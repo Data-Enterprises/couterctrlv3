@@ -157,29 +157,7 @@ export const SECTION_TEXT: Record<Severity, string> = {
   healthy: "text-severity_healthy_text",
 };
 
-/**
- * Drops the rows `subs/subs` returns with no real product code.
- *
- * These are the department's own catch-all bucket, not items: the payload
- * carries them as `product_code: 0` with the department name as the
- * description (and a matching `Refunded` twin), so they land in the item list
- * as a row called "Grocery" sitting inside Grocery. `product_code` is typed as
- * a string but the API sends it as a number on this endpoint, so both shapes
- * have to be caught, along with null and empty string.
- *
- * NOTE: those rows carry real money. Removing them means the item list no
- * longer sums to the sub department row above it — the difference is whatever
- * rang up against the department key rather than a scanned item.
- *
- * Sales-only on purpose. Sub Dept Margins, Vendors and Item Actions read the
- * same endpoint through the same fetcher and have not asked for this, so it
- * lives at the Sales call sites rather than inside `fetchSubDeptRows`.
- */
-export const withProductCode = <T extends { product_code: string }>(
-  rows: T[],
-): T[] => rows.filter((r) => !isDepartmentRing(r.product_code));
-
-// Moved to utils so the margin screens can label them too; re-exported for the
+// The department's own sales, labelled rather than dropped; re-exported for the
 // Sales call sites.
 export {
   DEPT_RING_KEY,
