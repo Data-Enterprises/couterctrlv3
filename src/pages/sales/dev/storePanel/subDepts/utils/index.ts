@@ -431,6 +431,9 @@ export const sortItems = (items: GradedItem[], sort: ItemSortState) =>
       })
     : items;
 
+/** The UPCs of these items, leaving out the department ring, which has none. */
+export const upcsOf = (items: { upc: string }[]) => items.map((i) => i.upc).filter(Boolean);
+
 /** The items matching a UPC or description search. */
 export const searchItems = (items: GradedItem[], text: string) => {
   const q = text.trim().toLowerCase();

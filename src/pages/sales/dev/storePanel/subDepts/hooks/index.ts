@@ -27,8 +27,9 @@ import {
   matchItemRows,
 } from "../../../../../../utils/itemGrading";
 import {
+  DEPT_RING_KEY,
+  foldDepartmentRings,
   scopeToStoreNumber,
-  withProductCode,
 } from "../../../utils/ledgerUtils";
 import { day } from "../utils";
 
@@ -157,20 +158,19 @@ export const useSubDeptItems = (
         ]);
         if (cancelled) return;
 
-        // withProductCode: the endpoint returns a department catch-all row
-        // (product_code 0, described as the department) alongside the real
-        // items. See ledgerUtils — it takes real money out of this list.
+        // What was rung on the department key (product_code 0, its coupons and
+        // refunds) becomes one labelled row, so the list adds up to the sub dept.
         // Fetched by number, kept by number AND name: ACE stores file several
         // departments under one number, and 0 asks for every department.
         const inDept = (rows: SubDeptMargin[]) =>
           rows.filter((r) => subDeptKey(r) === selectedKey);
-        const tyItems: SubDeptMargin[] = withProductCode(
+        const tyItems: SubDeptMargin[] = foldDepartmentRings(
           inDept(scopeToStoreNumber(tyRaw, storeNumber)),
         );
-        let lwItems: SubDeptMargin[] = withProductCode(
+        let lwItems: SubDeptMargin[] = foldDepartmentRings(
           inDept(scopeToStoreNumber(lwRaw, storeNumber)),
         );
-        let lyItems: SubDeptMargin[] = withProductCode(
+        let lyItems: SubDeptMargin[] = foldDepartmentRings(
           inDept(scopeToStoreNumber(lyRaw, storeNumber)),
         );
 
@@ -204,7 +204,8 @@ export const useSubDeptItems = (
               const ly = lyMap.get(code) ?? null;
               return {
                 productCode: code,
-                upc: code,
+                // The department ring has no UPC to copy or look up.
+                upc: code === DEPT_RING_KEY ? "" : code,
                 desc: ty.desc,
                 tyNet: ty.net,
                 tyQty: ty.qty,
@@ -242,7 +243,7 @@ export const useSubDeptItems = (
               const ly = lyMap.get(code) ?? null;
               return {
                 productCode: code,
-                upc: code,
+                upc: code === DEPT_RING_KEY ? "" : code,
                 desc: lw?.desc ?? ly?.desc ?? code,
                 tyNet: 0,
                 tyQty: 0,
