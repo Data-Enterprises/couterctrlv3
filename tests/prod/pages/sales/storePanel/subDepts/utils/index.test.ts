@@ -6,6 +6,7 @@ import {
   listNames,
   pickItems,
   sameFilter,
+  upcsOf,
 } from "@/pages/sales/prod/storePanel/subDepts/utils";
 import type { GradedItem } from "@/pages/sales/prod/storePanel/subDepts/interfaces";
 
@@ -68,5 +69,12 @@ describe("sameFilter", () => {
   it("ignores case and spaces in the search", () => {
     expect(sameFilter({ sev: "critical", text: "Pepsi ", active: "" }, { sev: "critical", text: "pepsi", active: "" })).toBe(true);
     expect(sameFilter({ sev: "critical", text: "pepsi", active: "" }, { sev: "critical", text: "coke", active: "" })).toBe(false);
+  });
+});
+
+describe("upcsOf", () => {
+  it("leaves out the department ring, which has no UPC to copy", () => {
+    const ring = { ...item("", "Sold directly to the sub department", "healthy"), productCode: "department" };
+    expect(upcsOf([...active, ring])).toEqual(["1", "2", "3"]);
   });
 });

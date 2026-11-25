@@ -128,7 +128,7 @@ const CompareSlideOver = ({ open, onClose, deptName, a, b, twDateLabel }: Compar
               <CompareBucketHead
                 text={bucketHead(tab, items.length)}
                 count={items.length}
-                onCopy={() => copyToClipboard(items.map((i) => i.row.upc))}
+                onCopy={() => copyToClipboard(items.map((i) => i.row.upc).filter(Boolean))}
               />
             }
           />
