@@ -9,6 +9,7 @@ import {
 
 // Utils
 import { getLYDate } from "../../../../../utils/dates";
+import { foldDepartmentRings, upcToCopy } from "../../../../../utils/departmentRings";
 import {
   buildItemRows,
   buildItemDetail,
@@ -79,21 +80,30 @@ const MarginPerfItemsTable = ({
   });
   const [sevFilter, setSevFilter] = useState<SevFilter>("all");
 
+  // What was rung on the department key is one labelled row, so the list adds up.
+  const folded = useMemo(
+    () => ({
+      ty: foldDepartmentRings(tyMargins),
+      lw: foldDepartmentRings(lwMargins),
+      ly: foldDepartmentRings(lyMargins),
+    }),
+    [tyMargins, lwMargins, lyMargins],
+  );
+
   // When a single day is selected in the day sidebar, scope all three
   // periods down to that day — TY to the day itself, LW/LY to that same
   // day's mapped date (holiday- and leap-year-aware for LY via getLYDate).
   const dayFilteredMargins = useMemo(() => {
-    if (!ctx.selectedWeekDay)
-      return { ty: tyMargins, lw: lwMargins, ly: lyMargins };
+    if (!ctx.selectedWeekDay) return folded;
     const tyDate = ctx.selectedWeekDay;
     const lwDate = shiftIso(tyDate, -7);
     const lyDate = getLYDate(tyDate);
     return {
-      ty: byDate(tyMargins, tyDate),
-      lw: byDate(lwMargins, lwDate),
-      ly: byDate(lyMargins, lyDate),
+      ty: byDate(folded.ty, tyDate),
+      lw: byDate(folded.lw, lwDate),
+      ly: byDate(folded.ly, lyDate),
     };
-  }, [ctx.selectedWeekDay, tyMargins, lwMargins, lyMargins]);
+  }, [ctx.selectedWeekDay, folded]);
 
   const rawRows = useMemo(
     () =>
@@ -162,13 +172,13 @@ const MarginPerfItemsTable = ({
     };
     for (const row of rawRows) {
       const sev = getItemSeverity(row, thresholdAmt, gradingMetric);
-      if (sev === "critical" || sev === "watch" || sev === "healthy")
+      if ((sev === "critical" || sev === "watch" || sev === "healthy") && upcToCopy(row.productCode))
         buckets[sev].push(row.productCode);
     }
     return buckets;
   }, [rawRows, thresholdAmt, gradingMetric]);
 
-  const allUpcs = useMemo(() => rawRows.map((r) => r.productCode), [rawRows]);
+  const allUpcs = useMemo(() => rawRows.map((r) => upcToCopy(r.productCode)).filter(Boolean), [rawRows]);
 
   const [ctxMenu, setCtxMenu] = useState<{
     x: number;
@@ -183,9 +193,9 @@ const MarginPerfItemsTable = ({
   const selectedDetail = useMemo(
     () =>
       selectedUpc
-        ? buildItemDetail(selectedUpc, tyMargins, lwMargins, lyMargins)
+        ? buildItemDetail(selectedUpc, folded.ty, folded.lw, folded.ly)
         : null,
-    [selectedUpc, tyMargins, lwMargins, lyMargins],
+    [selectedUpc, folded],
   );
   const selectedInsight = useMemo(
     () =>
@@ -202,7 +212,7 @@ const MarginPerfItemsTable = ({
         d.description.toLowerCase().includes(appliedDesc.toLowerCase()),
       );
     if (appliedUpc)
-      data = data.filter((d) => d.productCode.includes(appliedUpc));
+      data = data.filter((d) => upcToCopy(d.productCode).includes(appliedUpc));
 
     if (sevFilter !== "all") {
       data = data.filter(
@@ -305,7 +315,7 @@ const MarginPerfItemsTable = ({
                     onSelect={() =>
                       setSelectedUpc(isSel ? null : item.productCode)
                     }
-                    onMenu={(e) => openCtxMenu(e, item.productCode)}
+                    onMenu={(e) => openCtxMenu(e, upcToCopy(item.productCode))}
                   />
                 );
               })
