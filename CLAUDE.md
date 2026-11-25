@@ -364,10 +364,13 @@ a page can be entirely legal and still not look like the one it was meant to cop
 type scale of 8 / 9 / 9.5 / 13.5 / 17px and used `text-brand_slate` 27 times where Item Actions uses
 it never, with the audit clean throughout. `STYLE_REFERENCE` in `scripts/check-rules.mjs` pins a
 page's text colours and sizes to its reference's, and `check:rules`' `off-reference-look` fails a
-class the reference does not use. **An Actions page follows Item Actions** (`src/pages/itemReport/dev`):
-its scale is 10 / 10.5 / 11 / 11.5 / 12 / 13 / 14px, its captions are `cc-caps` and `cc-caps-strong`
-(`cc-caps-mono` is the phone screens'), its panel sections divide on `border-brand_navy/15`, and it
-reaches for `text-brand_slate` nowhere. A deliberate departure goes in that entry's `also` with the
+class the reference does not use. A reference is a page or a folder under `src/pages`.
+**Item Actions** (`src/pages/itemReport/dev`) is the look for an Actions page: its scale is 10 / 10.5 /
+11 / 11.5 / 12 / 13 / 14px, its captions are `cc-caps` and `cc-caps-strong` (`cc-caps-mono` is the
+phone screens'), its panel sections divide on `border-brand_navy/15`, and it reaches for
+`text-brand_slate` nowhere. **LP Actions follows Sales Investigate** (`src/pages/sales/dev/investigate`,
+since 25 Nov 2026): its case file copies Investigate's finding cards and carousels, so it is pinned to
+Investigate's type and colours instead. A deliberate departure goes in that entry's `also` with the
 reason it is not drift.
 
 ### Tailwind, in short

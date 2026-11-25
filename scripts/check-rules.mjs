@@ -72,17 +72,22 @@ const isDevTree = (f) => /^src\/pages\/[^/]+\/dev\//.test(f) || /^src\/component
  * where Item Actions uses it never, and the audit was clean throughout. This
  * pins a page's text colours and sizes to its reference's.
  *
+ * `page` is a page (its dev tree is read) or a folder under src/pages.
  * `also` is the deliberate departures, each with the reason it is not drift.
  */
 const STYLE_REFERENCE = {
+  // LP Actions' case file copies Sales Investigate's finding cards and
+  // carousels (25 Nov 2026), so it follows Investigate's look, not Item Actions'.
   lpActions: {
-    page: "itemReport",
+    page: "sales/dev/investigate",
     also: {
       "text-delta_negative_text":
         "up is the bad way on this page, so a rise is a direction, not a grade (§11)",
       "text-delta_positive_text": "the same, falling",
       "text-rate_text": "Observe the lane points at a terminal, not at a person",
       "text-volume_text": "Review procedure is a process finding, not a grade",
+      "text-severity_healthy_text":
+        "a check that passes is a grade, and a passed grade reads green (§11)",
     },
   },
 };
@@ -106,12 +111,13 @@ const textClasses = (src) =>
     .map((m) => m[0]);
 
 const refCache = new Map();
-/** The set a reference page actually uses, across its whole dev tree. */
+/** The set a reference uses: a page's whole dev tree, or one folder under src/pages. */
 const referenceText = (page) => {
   if (!refCache.has(page)) {
     const out = new Set();
+    const dir = page.includes("/") ? `src/pages/${page}` : `src/pages/${page}/dev`;
     const listed = execSync(
-      `git ls-files -co --exclude-standard src/pages/${page}/dev`,
+      `git ls-files -co --exclude-standard ${dir}`,
       { encoding: "utf8" },
     ).trim().split("\n");
     for (const rf of listed.filter(
