@@ -70,11 +70,11 @@ const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
       </div>
       <div className="cc-scroll px-3.5">
         {visible.map((i) => (
-          <ItemLine key={i.key} item={i} total={formatMeasure(i.total, "amount")} withType tintNew />
+          <ItemLine key={i.key} item={i} total={formatMeasure(i.total, "amount")} withType markNew />
         ))}
       </div>
       <div className="px-3.5 py-2 border-t border-brand_navy/15 text-[11.5px] text-content/95 flex-shrink-0">
-        Tinted: not on these exceptions in the usual weeks
+        Red: not on these exceptions in the usual weeks
       </div>
     </div>
   );
