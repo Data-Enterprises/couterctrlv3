@@ -76,6 +76,12 @@ const isDevTree = (f) => /^src\/pages\/[^/]+\/dev\//.test(f) || /^src\/component
  * `also` is the deliberate departures, each with the reason it is not drift.
  */
 const STYLE_REFERENCE = {
+  // Loss Prevention was rebuilt on Sales' layout (1 Dec 2026): its ledger, group
+  // share panel and store panel copy Sales', so it follows Sales' look.
+  lossPrevention: {
+    page: "sales",
+    also: {},
+  },
   // LP Actions' case file copies Sales Investigate's finding cards and
   // carousels (25 Nov 2026), so it follows Investigate's look, not Item Actions'.
   lpActions: {
