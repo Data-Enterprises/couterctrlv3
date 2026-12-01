@@ -50,6 +50,7 @@ const StorePanel = () => {
           onSelect={(iso) => dispatch(setPickedDay(iso || null))}
           weekDeltaBasis="usual"
           higherIsWorse
+          dayOnDateLine
         />
       </div>
       <StoreTabs />

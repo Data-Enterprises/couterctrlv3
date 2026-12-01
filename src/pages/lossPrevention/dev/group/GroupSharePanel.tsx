@@ -45,6 +45,7 @@ const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
             onSelect={(iso) => dispatch(setPickedDay(iso || null))}
             weekDeltaBasis="usual"
             higherIsWorse
+            dayOnDateLine
           />
         ) : (
           <div className="px-4 py-2 text-[12px] text-content/95 border-b border-line_hair">Reading the days&hellip;</div>

@@ -19,6 +19,8 @@ interface DayCardStripProps {
   /** Basis for the all-week card's delta, same contract as DayCardEntry. */
   weekDeltaBasis?: string;
   higherIsWorse?: boolean;
+  /** Three rows instead of four: the short day and the date on one line ("MON 11/16"). */
+  dayOnDateLine?: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ const DayCardStrip = ({
   onSelect,
   weekDeltaBasis,
   higherIsWorse = true,
+  dayOnDateLine = false,
 }: DayCardStripProps) => {
   if (days.length === 0) return null;
 
@@ -75,12 +78,21 @@ const DayCardStrip = ({
         }`}
       >
         <div className="flex flex-col items-center justify-center gap-0.5 py-2 px-1 bg-custom-white">
-          <div className="text-[9px] cc-caps-strong">
-            All Week
-          </div>
-          <div className="text-[12px] font-bold text-content leading-none">
-            {weekRange}
-          </div>
+          {dayOnDateLine ? (
+            <div className="flex items-baseline gap-1.5 leading-none">
+              <span className="text-[9px] cc-caps-strong">All Week</span>
+              <span className="text-[12px] font-bold text-content">{weekRange}</span>
+            </div>
+          ) : (
+            <>
+              <div className="text-[9px] cc-caps-strong">
+                All Week
+              </div>
+              <div className="text-[12px] font-bold text-content leading-none">
+                {weekRange}
+              </div>
+            </>
+          )}
           <div className="text-[12px] font-bold text-content mt-1">{weekValue}</div>
           <div className={`text-[11px] font-semibold ${deltaClass(weekDelta)}`}>
             {deltaText(weekDelta, weekDeltaBasis)}
@@ -108,12 +120,23 @@ const DayCardStrip = ({
               </span>
             )}
             <div className="flex flex-col items-center justify-center gap-0.5 py-2 px-1 bg-custom-white">
-              <div className="text-[9px] cc-caps-strong">
-                {label ?? date.toLocaleDateString("en-US", { weekday: "long" })}
-              </div>
-              <div className="text-[12px] font-bold text-content leading-none">
-                {subLabel ?? md(iso)}
-              </div>
+              {dayOnDateLine ? (
+                <div className="flex items-baseline gap-1.5 leading-none">
+                  <span className="text-[9px] cc-caps-strong">
+                    {label ?? date.toLocaleDateString("en-US", { weekday: "short" })}
+                  </span>
+                  <span className="text-[12px] font-bold text-content">{subLabel ?? md(iso)}</span>
+                </div>
+              ) : (
+                <>
+                  <div className="text-[9px] cc-caps-strong">
+                    {label ?? date.toLocaleDateString("en-US", { weekday: "long" })}
+                  </div>
+                  <div className="text-[12px] font-bold text-content leading-none">
+                    {subLabel ?? md(iso)}
+                  </div>
+                </>
+              )}
               <div className="text-[12px] font-bold text-content mt-1">
                 {value}
                 {valueNote && (
