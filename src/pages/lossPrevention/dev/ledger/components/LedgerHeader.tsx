@@ -3,22 +3,20 @@ import { useAppDispatch } from "../../../../../hooks";
 import { useLossPreventionCtx } from "../../hooks";
 
 // Redux
-import { setMetric, setThreshold, type LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
+import { setThreshold } from "../../../../../features/dev/devLossPreventionSlice";
 
 // Utils
 import { formatPct, headerDeltaPill } from "../../../../../utils/severity";
 import { formatMeasure } from "../../utils";
-import { METRIC_LABEL } from "../utils";
 
 // Components
 import BackButton from "../../../../../components-dev/BackButton";
 import PageInfoButton from "../../../../../components-dev/PageInfoButton";
 import ThresholdFilter from "../../../../../components-dev/filters/ThresholdFilter";
-import TypePicker from "./TypePicker";
 
 interface LedgerHeaderProps {
   weekLabel: string;
-  /** This week's total for the picked type, in the picked metric. */
+  /** This week's dollars for the picked type. */
   total: number;
   /** Percent against the usual week; null with no usual week. */
   vsUsualPct: number | null;
@@ -26,7 +24,7 @@ interface LedgerHeaderProps {
 }
 
 /** The store list's navy header: the week, its exception total against the usual week, and a row with
- *  the search, the dollars/count switch, the type picker, the threshold and the help button. */
+ *  the search, the threshold and the help button. */
 const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch }: LedgerHeaderProps) => {
   const dispatch = useAppDispatch();
   const { metric, threshold } = useLossPreventionCtx();
@@ -52,24 +50,7 @@ const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch }: LedgerHead
       <div className="flex items-center gap-2 cc-navy-header-row">
         <BackButton onClick={onOpenSearch} helpAnchor="search" />
 
-        <div className="w-px h-4 bg-custom-white/15 flex-shrink-0" />
-
-        <div data-help="metric" className="flex items-center flex-shrink-0 rounded overflow-hidden" style={{ height: 22 }}>
-          {(["amount", "count"] as LpMetric[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => dispatch(setMetric(m))}
-              className="px-2.5 text-[10px] text-custom-white font-medium transition-colors h-full capitalize"
-              style={{ background: metric === m ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.07)" }}
-            >
-              {METRIC_LABEL[m]}
-            </button>
-          ))}
-        </div>
-
         <div className="flex-1" />
-
-        <TypePicker />
 
         <div data-help="threshold" className="flex items-center gap-1.5 flex-shrink-0">
           <span className="text-[11px] text-custom-white font-medium">Threshold</span>

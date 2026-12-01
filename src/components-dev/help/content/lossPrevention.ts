@@ -22,12 +22,12 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Pick what to count",
-          pre: "The type picker in the list's header counts every exception type together, or one. Every figure on the page follows it.",
+          pre: "The type picker beside the Crit, Watch and OK chips counts every exception type together, or one. Every figure on the page follows it.",
           anchor: "type-picker",
         },
         {
-          title: "Dollars or count, and the threshold",
-          pre: "Grade on dollars or on how many, and set how far over its usual week counts as Critical. It starts at 5%.",
+          title: "Set the threshold",
+          pre: "Grades are on exception dollars. Set how far over its usual week counts as Critical; it starts at 5%.",
           anchor: "threshold",
         },
         {

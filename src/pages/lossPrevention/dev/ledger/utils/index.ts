@@ -13,9 +13,6 @@ export const TY_COL_W = 64;
 /** The width of the Trans column, header and cells. */
 export const TRANS_COL_W = 44;
 
-/** The header switch's choices: dollars or how many. */
-export const METRIC_LABEL: Record<LpMetric, string> = { amount: "dollars", count: "count" };
-
 /** The value a column sorts on. */
 export const sortValueOf = (row: Signal, col: LedgerSortCol, metric: LpMetric): number | null =>
   col === "ty" ? measureOf(row.totals, metric) : col === "pct" ? row.pct : row.totals.trans;

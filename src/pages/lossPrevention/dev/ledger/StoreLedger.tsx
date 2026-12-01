@@ -22,6 +22,7 @@ import SortHeader from "../../../../components-dev/SortHeader";
 import StoreColFilter from "../../../../components-dev/StoreColFilter";
 import LedgerHeader from "./components/LedgerHeader";
 import StoreRow from "./components/StoreRow";
+import TypePicker from "./components/TypePicker";
 
 interface StoreLedgerProps {
   onStoreSelect: (row: Signal) => void;
@@ -65,6 +66,7 @@ const StoreLedger = ({ onStoreSelect, onOpenSearch }: StoreLedgerProps) => {
             large
           />
         </div>
+        <TypePicker />
       </div>
 
       <div className="flex-1 overflow-hidden bg-custom-white rounded-b-xl shadow-sm border border-t-0 border-line_hair flex flex-col">
