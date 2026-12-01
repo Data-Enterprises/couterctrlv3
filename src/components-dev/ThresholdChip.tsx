@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 
 // Utils
-import { chipClass } from "../utils/index";
+import { chipClass } from "../utils/severity";
 
 // Components
-import ThresholdFilter from "../../../../components-dev/filters/ThresholdFilter";
-import ThresholdSlider from "../../../../components-dev/filters/ThresholdSlider";
+import ThresholdFilter from "./filters/ThresholdFilter";
+import ThresholdSlider from "./filters/ThresholdSlider";
 
 interface ThresholdChipProps {
   /** The grading threshold in percent; null while the box is cleared. */

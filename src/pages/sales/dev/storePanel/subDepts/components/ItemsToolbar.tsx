@@ -10,7 +10,7 @@ import type { SevFilter } from "../../../utils/index";
 
 // Components
 import SeverityChips from "../../../../../../components-dev/SeverityChips";
-import ThresholdChip from "../../../components/ThresholdChip";
+import ThresholdChip from "../../../../../../components-dev/ThresholdChip";
 import TextFilter from "../../../../../../components-dev/filters/TextFilter";
 import SelectFilter from "../../../../../../components-dev/filters/SelectFilter";
 
