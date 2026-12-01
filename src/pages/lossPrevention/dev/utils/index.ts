@@ -7,6 +7,7 @@ import type {
   TransactionOverview,
 } from "../../../../interfaces";
 import type { Severity } from "../../../../utils/severity";
+import type { Grade } from "../interfaces";
 import type { LpSearchScope } from "../../../../features/dev/devLossPreventionSlice";
 
 export const chunkSales = (data: TransactionListItem[]) => {
@@ -85,4 +86,20 @@ export const lpParams = (scope: LpSearchScope) => {
     lpBaseStart: pad(new Date(sy, sm - 1, sd - 20)),
     lpBaseEnd: pad(new Date(sy, sm - 1, sd - 7)),
   };
+};
+
+/** A grade's dot; grey for the ungraded. */
+export const GRADE_DOT: Record<Grade, string> = {
+  critical: "bg-red-500",
+  watch: "bg-amber-400",
+  healthy: "bg-emerald-500",
+  ungraded: "bg-ungraded",
+};
+
+/** A grade's change pill. */
+export const GRADE_PILL: Record<Grade, string> = {
+  critical: "bg-severity_critical_bg text-severity_critical_text",
+  watch: "bg-severity_watch_bg text-severity_watch_text",
+  healthy: "bg-severity_healthy_bg text-severity_healthy_text",
+  ungraded: "bg-fill_muted text-content",
 };

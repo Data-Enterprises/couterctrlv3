@@ -12,6 +12,13 @@ import type { TotalsRow } from "../interfaces";
 export const weekDaysOf = (start: string): string[] =>
   Array.from({ length: 7 }, (_, i) => shiftDays(start, i));
 
+/** A week as its label: "11/23 – 11/29/2026". */
+export const weekLabelOf = (start: string, end: string): string => {
+  const [, sm, sd] = start.split("-").map(Number);
+  const [ey, em, ed] = end.split("-").map(Number);
+  return `${sm}/${sd} – ${em}/${ed}/${ey}`;
+};
+
 /** The days the group's day cards read: this week's seven and the fourteen before. */
 export const groupDayList = (start: string): string[] =>
   Array.from({ length: 21 }, (_, i) => shiftDays(start, i - 14));

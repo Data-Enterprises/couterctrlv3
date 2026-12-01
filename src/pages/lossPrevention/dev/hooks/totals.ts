@@ -20,7 +20,7 @@ import { getCashierDetails } from "../../../../api/lossPrevention";
 import { reasonOf } from "../../../../utils/serverError";
 import { groupDayList } from "../utils/days";
 import { exceptionTypesOf } from "../utils/lines";
-import { gradeRows, LP_DEFAULT_THRESHOLD, storeTotalsOf } from "../utils/signals";
+import { gradeRows, LP_DEFAULT_THRESHOLD, nameStores, storeTotalsOf } from "../utils/signals";
 
 // Interfaces
 import type { CashierDetails } from "../../../../interfaces";
@@ -119,13 +119,16 @@ export const useGroupDays = (enabled: boolean) => {
 export const useStoreSignals = () => {
   const ctx = useLossPreventionCtx();
   const threshold = useLastValidThreshold(ctx.threshold, LP_DEFAULT_THRESHOLD);
-  const { typeTotals, typeFilter, metric } = ctx;
+  const { typeTotals, typeFilter, metric, assignedStores } = ctx;
   const rows = useMemo(
     () =>
       typeTotals
-        ? gradeRows(storeTotalsOf(typeTotals.week, typeFilter), storeTotalsOf(typeTotals.usual, typeFilter), metric, threshold)
+        ? nameStores(
+            gradeRows(storeTotalsOf(typeTotals.week, typeFilter), storeTotalsOf(typeTotals.usual, typeFilter), metric, threshold),
+            assignedStores,
+          )
         : [],
-    [typeTotals, typeFilter, metric, threshold],
+    [typeTotals, typeFilter, metric, threshold, assignedStores],
   );
   return { rows, threshold };
 };

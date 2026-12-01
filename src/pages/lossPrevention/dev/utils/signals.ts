@@ -1,5 +1,6 @@
 // Utils
-import { formatCurrency2 } from "../../../../utils";
+import { formatCurrency2, getStoreName } from "../../../../utils";
+import { applyStoreNumberToName } from "../../../../utils/storeIdentity";
 import {
   cashierKeyOf,
   cashierLabelOf,
@@ -12,7 +13,7 @@ import { ALL_TYPES, groupLines, totalsOf, usualOf } from "./lines";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../api/exceptionLines";
-import type { CashierDetails } from "../../../../interfaces";
+import type { CashierDetails, Store } from "../../../../interfaces";
 import type {
   BreakdownTile,
   Grade,
@@ -283,3 +284,38 @@ export const gradeLines = (
     metric,
     threshold,
   )[0];
+
+/** A store key's id and number. */
+export const storeOfKey = (key: string) => {
+  const [id, number] = key.split("|");
+  return { storeid: Number(id), store_number: number ?? "" };
+};
+
+/**
+ * Store rows with the names people know: the user's own store name, and for a
+ * storeid that carries two store numbers, the number in the name rewritten to
+ * this row's so the two never read the same.
+ */
+export const nameStores = <T extends TotalsRow>(rows: T[], assigned: Store[]): T[] => {
+  const numbersById = new Map<number, string[]>();
+  rows.forEach((r) => {
+    const { storeid, store_number } = storeOfKey(r.key);
+    numbersById.set(storeid, [...(numbersById.get(storeid) ?? []), store_number]);
+  });
+  return rows.map((r) => {
+    const { storeid, store_number } = storeOfKey(r.key);
+    const name = getStoreName(assigned, storeid, r.label);
+    return { ...r, label: applyStoreNumberToName(name, store_number, numbersById.get(storeid) ?? []) };
+  });
+};
+
+/** Each store's biggest exception type this week, by dollars. */
+export const leadTypeByStore = (week: CashierDetails[]): Map<string, string> => {
+  const best = new Map<string, { type: string; amount: number }>();
+  week.filter(isExceptionLine).forEach((d) => {
+    const k = storeKeyOf(d);
+    const amount = Math.abs(d.amount ?? 0);
+    if (amount > (best.get(k)?.amount ?? -1)) best.set(k, { type: d.sale_type, amount });
+  });
+  return new Map([...best.entries()].map(([k, v]) => [k, v.type]));
+};
