@@ -1,64 +1,86 @@
 // Interfaces
 import type { HelpContent } from "../helpTypes";
 
-/** Help for Loss Prevention — exception activity against each store's own history. */
+/** Help for Loss Prevention: exception activity against each store's, cashier's, lane's and hour's own usual week. */
 export const LOSS_PREVENTION_HELP: HelpContent = {
   screen: "Loss Prevention",
   purpose:
-    "Exception activity for one week, store by store, against each store's own prior two weeks — so unusual voids, refunds and no-sales surface early.",
+    "Exceptions for one week, store by store, graded against each one's usual week (the two weeks before), so unusual voids, refunds and no-sales stand out and can be traced to the receipt.",
 
   guides: [
     {
       id: "search",
       title: "Run a search",
-      desc: "A scope, a week, and an exception type",
+      desc: "A store or group, a week, and the exceptions to count",
       steps: [
         {
-          title: "Pick the scope and week",
+          title: "Pick the store or group and the week",
           pre: "Choose a store or group and a week-ending date, then press",
           chip: "Load exceptions",
           post: ". The week is the seven days ending on that date.",
-          anchor: "search",
+          anchor: "search-card",
         },
         {
-          title: "Pick the exception type",
-          pre: "Click a type in the row of tabs above the store list. The page opens on one for you, and switching type reloads the stores for the one you picked.",
-          anchor: "type-tabs",
+          title: "Pick what to count",
+          pre: "The type picker in the list's header counts every exception type together, or one. Every figure on the page follows it.",
+          anchor: "type-picker",
+        },
+        {
+          title: "Dollars or count, and the threshold",
+          pre: "Grade on dollars or on how many, and set how far over its usual week counts as Critical. It starts at 5%.",
+          anchor: "threshold",
         },
         {
           title: "Search again",
           pre: "Click",
           chip: "Back",
-          post: "at the top of the store list.",
+          post: "at the top of the store list to open the search again.",
           anchor: "search",
+        },
+      ],
+    },
+    {
+      id: "group",
+      title: "See where the group's exceptions went",
+      desc: "Share of group exceptions, on a group search",
+      steps: [
+        {
+          title: "Read the share list",
+          pre: "Before a store is opened, each store's share of the group's exceptions is set against the share it usually takes. A larger share is the bad direction.",
+          anchor: "share-balance",
+        },
+        {
+          title: "Pick a store",
+          pre: "The rail answers Is this new?, When did it happen?, Which exceptions? and Who rang it? from that store's own lines.",
+        },
+        {
+          title: "Pick a day",
+          pre: "Click a day card to grade every store on that day against the same weekday in the two weeks before; click it again for the week.",
         },
       ],
     },
     {
       id: "drill",
       title: "Get from a store to a receipt",
-      desc: "Store, cashier, transaction",
+      desc: "Summary, Cashiers, Lanes, Hours, Transactions",
       steps: [
         {
           title: "Open the store",
-          pre: "Click it in the list.",
-          see: "Its totals against the baseline, its cashiers, and its transactions.",
-          anchor: "store-list",
+          pre: "Click it in the list, or Open store in the group view.",
+          see: "Its KPIs against its usual week, its day cards, and five tabs. Summary shows its types, the cashiers and lanes to look at, and when it happened.",
+          anchor: "list",
         },
         {
-          title: "Narrow to a cashier",
-          pre: "Click one to see only their transactions, and click again to show everyone.",
+          title: "Look at a cashier, lane or hour",
+          pre: "On Cashiers, Lanes or Hours, pick one from the list. The finding says whether it stands out and Where it breaks down: more often, bigger, and in one place or one cashier.",
         },
         {
-          title: "Narrow to a day",
-          pre: "Use the",
-          chip: "Whole week",
-          post: "drop-down above the store list to grade every store on one day, or click a day card inside a store to narrow its cashiers and transactions. A single day is compared with the same weekday in the prior two weeks.",
-          anchor: "day-select",
+          title: "Read the carousel",
+          pre: "Types, By day, By hour, the lanes or cashiers, and the items. Show all items opens every item on the exceptions.",
         },
         {
           title: "Open the receipt",
-          pre: "Click the transaction ID in the transaction list, then Back to return.",
+          pre: "See these transactions, or the Transactions tab, lists every exception transaction with its flag. Click one for the whole receipt, the exception lines highlighted.",
         },
       ],
     },
@@ -67,15 +89,15 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
   fixes: [
     {
       id: "grading",
-      title: "A store or cashier is Critical",
+      title: "Something is Critical",
       questions: [
         {
           id: "what",
           title: "What is on the row?",
           options: [
             { label: "A Critical or Watch dot", result: "graded" },
-            { label: "A grey dot on a cashier", result: "no-history" },
-            { label: "Red numbers I don't understand", result: "colours" },
+            { label: "A grey dot or New", result: "no-history" },
+            { label: "A larger share in the group view", result: "share" },
           ],
         },
       ],
@@ -83,12 +105,12 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         {
           id: "graded",
           tone: "warn",
-          badge: "Up on its own baseline",
-          title: "Several figures rose against this store's own history",
-          why: "The grade counts how many of the four figures — transactions, quantity, total and average — went up against the baseline. No sale has no dollar figures, so it is graded on transactions and quantity alone. Critical means most rose, Watch means about half did. The comparison is always with the same store or cashier's own prior two weeks, never with anybody else.",
+          badge: "Over its usual week",
+          title: "It ran over its own usual week",
+          why: "Critical means more than the threshold over its usual week (the average of the two weeks before); Watch means over it by less; OK means at or under it. It is always compared with its own history, never with another store or cashier.",
           todo: [
-            "Open the store and see whether one cashier carries the rise.",
-            "Narrow to a single day — one day often explains the week.",
+            "Open the store and see which cashier, lane or hour carries it.",
+            "Pick a day; one day often explains the week.",
             "Open the receipts before drawing a conclusion.",
           ],
         },
@@ -96,16 +118,16 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
           id: "no-history",
           tone: "ok",
           badge: "Nothing to compare",
-          title: "That cashier has no history yet",
-          why: "A grey dot means the prior two weeks hold nothing for them, so there is no baseline to grade against — a new starter, or somebody who did not work those weeks.",
-          todo: ["Read their raw figures, and grade them once two weeks exist."],
+          title: "There is no usual week yet",
+          why: "Nothing in the two weeks before, so there is nothing to grade against: a new store, a new starter, or a lane not used before.",
+          todo: ["Read its figures as they are, and grade it once two weeks exist."],
         },
         {
-          id: "colours",
+          id: "share",
           tone: "ok",
-          badge: "Reading the page",
-          title: "Red is above the baseline, green is at or below it",
-          why: "The colour on a number is not a severity. It says which side of that store's own baseline the figure fell on.",
+          badge: "Reading the group view",
+          title: "A store can take a smaller share while its own exceptions rise",
+          why: "Shares add up to the whole group. When the group is up, most stores take a smaller share even if they rose too; the store's own grade in the list still shows its rise.",
           todo: [],
         },
       ],
@@ -114,24 +136,27 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
 
   terms: [
     {
-      term: "Baseline",
-      def: "The same store's — or cashier's — average for one week over the prior two weeks. Everything here is compared with its own history, not with other stores or cashiers.",
-      anchor: "store-list",
+      term: "Usual week",
+      def: "The average of the two weeks before the searched week. A single day is compared with the same weekday in those two weeks.",
+      anchor: "list",
     },
     {
       term: "Critical, Watch, OK",
-      def: "How many of the four figures (transactions, quantity, total and average) rose against the baseline; No sale is graded on transactions and quantity alone. Most of them is Critical, about half is Watch, most at or below it is OK.",
+      def: "More than the threshold over the usual week, over it by less, or at or under it. Grey means there is no usual week to compare with.",
       anchor: "severity-chips",
     },
     {
-      term: "Whole week",
-      def: "The drop-down above the store list that narrows every store to one day.",
-      anchor: "day-select",
+      term: "Share of group exceptions",
+      def: "A store's part of the group's exceptions this week, against the part it usually takes. A larger share is the bad direction.",
+      anchor: "share-balance",
     },
     {
-      term: "Sorting and filtering",
-      def: "Click a store-list heading to sort, again to reverse, a third time for worst first. Filter by store narrows the list; Crit, Watch and OK show only those. The transaction list filters on Trans ID, Date, Qty or Total.",
-      anchor: "sort",
+      term: "Where it breaks down",
+      def: "Three checks on a cashier, lane or hour: more often than usual, bigger than usual, and mostly in one place (one lane, or one cashier).",
+    },
+    {
+      term: "Flags",
+      def: "Big for this store: larger than 95% of the type's transactions in the usual weeks. Outside usual hours: in an hour with no exceptions in the usual weeks. Same item again: on two or more exception transactions this week.",
     },
   ],
 };
