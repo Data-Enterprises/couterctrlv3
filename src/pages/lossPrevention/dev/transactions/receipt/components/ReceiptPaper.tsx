@@ -16,7 +16,7 @@ interface ReceiptPaperProps {
   when: string;
 }
 
-/** The whole transaction, read like a printed receipt, with the exception lines highlighted. */
+/** The whole transaction, read like a printed receipt across the rail, with the exception lines highlighted. */
 const ReceiptPaper = ({ lines, storeName, when }: ReceiptPaperProps) => {
   const first = lines[0];
   const t = receiptTotals(lines);
@@ -25,7 +25,7 @@ const ReceiptPaper = ({ lines, storeName, when }: ReceiptPaperProps) => {
   const end = first ? clockOfLine({ sale_start_time: first.sale_end_time }) : "";
 
   return (
-    <div className="w-[396px] max-w-full bg-brand_paper rounded shadow-card px-6 py-5 flex flex-col gap-3 font-mono text-[12.5px] leading-relaxed text-content">
+    <div className="px-6 py-5 flex flex-col gap-3 font-mono text-[12.5px] leading-relaxed text-content">
       <div className="flex flex-col items-center text-center">
         <span className="text-[14px] font-bold">{storeName}</span>
         {address && <span>{address}</span>}
