@@ -30,7 +30,7 @@ const TxRow = ({ row, selected, onOpen }: TxRowProps) => (
         </span>
       )}
     </span>
-    <span className="cc-navy-link underline">{row.number}</span>
+    <span className="font-semibold text-brand_navy_hover underline">{row.number}</span>
     <span className="truncate">{row.when}</span>
     <span className="truncate">{row.lane}</span>
     <span className="truncate">{row.cashier}</span>

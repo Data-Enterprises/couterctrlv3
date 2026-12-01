@@ -23,7 +23,7 @@ const WhoCard = ({ title, noun, signals, metric, onAll }: WhoCardProps) => {
     <div className={`${SUMMARY_CARD} p-3.5 flex flex-col min-w-0`}>
       <div className="flex items-center">
         <span className="text-[14px] font-semibold text-content flex-1">{title}</span>
-        <button onClick={onAll} className="cc-navy-link text-[12px] font-semibold">
+        <button onClick={onAll} className="text-[12px] font-semibold text-brand_navy_hover hover:underline">
           All {noun} &rsaquo;
         </button>
       </div>
