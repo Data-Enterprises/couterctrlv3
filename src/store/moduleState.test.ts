@@ -20,6 +20,8 @@ const ALLOWED: Record<string, string> = {
     "the device's model name, not anybody's data",
   "pages/inventory/dev/utils/index.ts:NO_ROWS":
     "a shared empty array, never written to",
+  "pages/lossPrevention/dev/hooks/lines.ts:NONE":
+    "a shared empty array, never written to",
   "pages/sales/dev/storePanel/subDepts/hooks/index.ts:inFlightItems":
     "keys of requests still on the wire, emptied as each one lands",
   "pages/sales/dev/storePanel/top200/utils/index.ts:inFlight":
