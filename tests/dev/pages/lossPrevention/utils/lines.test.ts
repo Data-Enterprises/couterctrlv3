@@ -61,6 +61,15 @@ describe("Loss Prevention's line grouping", () => {
     expect(totalsOf([line({ total_sales: -12 }), line({ total_sales: 2 })]).amount).toBe(10);
   });
 
+  it("adds each type's dollars, so a refund never cancels a void", () => {
+    expect(
+      totalsOf([
+        line({ sale_id: "a", sale_type: "Voided", total_sales: 214.47 }),
+        line({ sale_id: "b", sale_type: "Refunded", total_sales: -5.99 }),
+      ]).amount,
+    ).toBeCloseTo(220.46);
+  });
+
   it("turns two weeks into a usual week, keeping the average transaction", () => {
     expect(usualOf({ trans: 8, lineCount: 10, qty: 12, amount: 200, avgTicket: 25 }, 2)).toEqual({
       trans: 4, lineCount: 5, qty: 6, amount: 100, avgTicket: 25,

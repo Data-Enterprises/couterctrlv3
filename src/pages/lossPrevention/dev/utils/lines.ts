@@ -31,13 +31,16 @@ export const exceptionRowsOf = (lines: ExceptionLine[], type: string): Exception
 /**
  * A set of lines added up.
  *
- * Dollars are the size of the signed sum: refunds and voids arrive negative, and
- * a void that reverses a coupon carries lines of both signs, so the lines are
- * summed first and the size taken after, as the store totals do.
+ * Dollars are each type's signed sum taken as a size, then added, as the store
+ * list adds the per-type totals: refunds arrive negative and voids positive, so
+ * one signed sum across types would let a refund cancel a void. Within a type the
+ * lines are summed first, because a void that reverses a coupon carries both signs.
  */
 export const totalsOf = (rows: ExceptionLine[]): LineTotals => {
   const trans = new Set(rows.map((r) => r.sale_id)).size;
-  const amount = Math.abs(rows.reduce((s, r) => s + (r.total_sales ?? 0), 0));
+  const byType = new Map<string, number>();
+  rows.forEach((r) => byType.set(r.sale_type, (byType.get(r.sale_type) ?? 0) + (r.total_sales ?? 0)));
+  const amount = [...byType.values()].reduce((s, v) => s + Math.abs(v), 0);
   return {
     trans,
     lineCount: rows.length,
