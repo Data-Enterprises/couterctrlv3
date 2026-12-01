@@ -81,9 +81,9 @@ describe("Loss Prevention's store panel", () => {
 describe("the store panel's figures", () => {
   it("grades the KPIs against the usual week", () => {
     const cells = storeKpis(WEEK, USUAL, 2, "amount", 5, null);
-    expect(cells.map((c) => c.label)).toEqual(["Exceptions", "Transactions", "Avg ticket", "Lines"]);
-    // $280 against a usual $30.
-    expect(cells[0]).toMatchObject({ value: "$280", sub: "usual $30", grade: "critical" });
+    expect(cells.map((c) => c.label)).toEqual(["Exceptions", "Transactions", "Avg ticket", "Qty"]);
+    // $280 against a usual $30, to the cent, with the rise as an arrow.
+    expect(cells[0]).toMatchObject({ value: "$280.00", sub: "usual $30.00", tag: "▲ 833.33%", grade: "critical" });
   });
 
   it("works out the store's share of the group", () => {

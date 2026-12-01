@@ -1,7 +1,7 @@
 // Utils
 import { formatCurrency2 } from "../../../../../utils";
 import { dayOfLine } from "../../../../../utils/exceptionLines";
-import { formatMeasure, kpiCell, shiftDays } from "../../utils";
+import { arrowTag, formatMeasure, kpiCell, kpiMeasure, shiftDays } from "../../utils";
 import { weekDaysOf } from "../../utils/days";
 import { totalsOf, usualOf } from "../../utils/lines";
 import { gradeOf, measureOf, pctChange, USUAL_WEEKS } from "../../utils/signals";
@@ -44,12 +44,12 @@ export const storeKpis = (
         label: "Share of group",
         sub: `usual ${share.usual.toFixed(1)}%`,
         value: `${share.now.toFixed(1)}%`,
-        tag: `${share.now - share.usual >= 0 ? "+" : "−"}${Math.abs(share.now - share.usual).toFixed(1)} pts`,
+        tag: arrowTag(share.now - share.usual, " pts", 1),
         grade: gradeOf(share.usual > 0 ? ((share.now - share.usual) / share.usual) * 100 : null, threshold),
       }
-    : kpiCell("Lines", now.lineCount, was?.lineCount ?? null, (n) => String(Math.round(n)), threshold);
+    : kpiCell("Qty", now.qty, was?.qty ?? null, (n) => String(Math.round(n)), threshold);
   return [
-    kpiCell("Exceptions", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => formatMeasure(n, metric), threshold),
+    kpiCell("Exceptions", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => kpiMeasure(n, metric), threshold),
     kpiCell("Transactions", now.trans, was?.trans ?? null, (n) => String(Math.round(n)), threshold),
     kpiCell("Avg ticket", now.avgTicket, was?.avgTicket ?? null, formatCurrency2, threshold),
     shareCell,

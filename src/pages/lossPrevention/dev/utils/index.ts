@@ -1,7 +1,6 @@
 // Utils
 import { isGroupSearch } from "../../../../features/searchSlice";
-import { formatBigNumber, formatCurrencyCompact } from "../../../../utils";
-import { formatPct, type Severity } from "../../../../utils/severity";
+import { formatBigNumber, formatCurrency2, formatCurrencyCompact } from "../../../../utils";
 import { gradeOf, pctChange } from "./signals";
 
 // Interfaces
@@ -9,6 +8,7 @@ import type {
   TransactionListItem,
   TransactionOverview,
 } from "../../../../interfaces";
+import type { Severity } from "../../../../utils/severity";
 import type { Grade, KpiCell } from "../interfaces";
 import type { LpMetric, LpSearchScope } from "../../../../features/dev/devLossPreventionSlice";
 
@@ -116,6 +116,14 @@ export const formatMeasure = (n: number, metric: LpMetric): string => {
 export const signedMeasure = (n: number, metric: LpMetric): string =>
   `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatMeasure(Math.abs(n), metric)}`;
 
+/** A KPI figure in full: dollars to the cent, or a whole count. */
+export const kpiMeasure = (n: number, metric: LpMetric): string =>
+  metric === "count" ? formatBigNumber(n, 0) : formatCurrency2(n);
+
+/** A KPI change with its direction as an arrow: "▲ 123.53%", "▼ 4.10 pts". */
+export const arrowTag = (change: number, unit: "%" | " pts", places: number): string =>
+  `${change > 0 ? "▲ " : change < 0 ? "▼ " : ""}${Math.abs(change).toFixed(places)}${unit}`;
+
 /** One KPI cell: a value against its usual, graded on the threshold. */
 export const kpiCell = (label: string, now: number, usual: number | null, show: (n: number) => string, threshold: number): KpiCell => {
   const pct = usual === null ? null : pctChange(now, usual);
@@ -123,7 +131,7 @@ export const kpiCell = (label: string, now: number, usual: number | null, show: 
     label,
     sub: usual === null ? "no usual week" : `usual ${show(usual)}`,
     value: show(now),
-    tag: pct === null ? "—" : formatPct(pct),
+    tag: pct === null ? "—" : arrowTag(pct, "%", 2),
     grade: gradeOf(pct, threshold),
   };
 };
