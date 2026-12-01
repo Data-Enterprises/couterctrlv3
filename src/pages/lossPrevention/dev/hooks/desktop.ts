@@ -52,6 +52,7 @@ import {
   uniqueCashiersOf,
   weekWindows,
 } from "../utils/desktop";
+import { storeOfKey } from "../utils/signals";
 
 // Interfaces
 import type {
@@ -60,6 +61,7 @@ import type {
   TransactionListItem,
   TransactionOverview,
 } from "../../../../interfaces";
+import type { Signal } from "../interfaces";
 
 /**
  * The desktop page's fetches: an exception type (and its baseline), a single
@@ -460,6 +462,23 @@ export const useLPDesktop = () => {
       });
   };
 
+  /** A row of the new store list opens the store panel on the panel's own type; a second click on the open store closes it. */
+  const handleLedgerSelect = (row: Signal) => {
+    const { storeid, store_number } = storeOfKey(row.key);
+    if (cashier.selectedStoreId === storeid && cashier.selectedStoreNumber === store_number) {
+      dispatch(reQuery());
+      dispatch(setSelectedStoreId(0));
+      dispatch(setSelectedStoreNumber(""));
+      return;
+    }
+    const same = (d: CashierDetails) => d.storeid === storeid && d.store_number === store_number;
+    const detail =
+      cashier.cashierDetails.find(same) ??
+      cashier.typeTotals?.week.find((d) => same(d) && d.sale_type === cashier.selectedSaleType) ??
+      cashier.typeTotals?.week.find(same);
+    if (detail) handleStoreSelect(detail);
+  };
+
   const handleShowAll = (filtered: TransactionListItem[]) => {
     const chunked = chunkSales(filtered);
     dispatch(setTransactionDrillDown(chunked));
@@ -471,6 +490,7 @@ export const useLPDesktop = () => {
     handleSaleTypeSelect,
     handleDaySelect,
     handleStoreSelect,
+    handleLedgerSelect,
     handleTransactionClick,
     handleShowAll,
   };

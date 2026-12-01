@@ -2,32 +2,30 @@
 import { useState } from "react";
 import { useLossPreventionCtx } from "../hooks";
 import { useLPDesktop } from "../hooks/desktop";
+import { useStoreSignals, useTypeTotals } from "../hooks/totals";
 
 // Components
+import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import SearchCard from "../../../../components-dev/SearchCard";
 import SearchPopup from "../../../../components-dev/SearchPopup";
+import GroupSharePanel from "../group/GroupSharePanel";
+import StoreLedger from "../ledger/StoreLedger";
 import LPTransactionPanel from "../transactions/LPTransactionPanel";
-import LPStorePanel from "./LPStorePanel";
 
 interface LPDesktopProps {
   getSaleTypes: () => void;
 }
 
 /** The desktop Loss Prevention page: the search card until exception types load, then the
- *  graded store list on the left and the picked store's cashiers and transactions on the
- *  right. Owns the fetches for an exception type, a single day and a store's transactions. */
+ *  graded store list on the left, and on the right the group's share of exceptions or the
+ *  picked store's cashiers and transactions. */
 const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   const cashier = useLossPreventionCtx();
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const {
-    loading,
-    handleSaleTypeSelect,
-    handleDaySelect,
-    handleStoreSelect,
-    handleTransactionClick,
-    handleShowAll,
-  } = useLPDesktop();
+  const { handleSaleTypeSelect, handleLedgerSelect, handleTransactionClick, handleShowAll } = useLPDesktop();
+  useTypeTotals();
+  const { rows } = useStoreSignals();
 
   // Checked before the entry card, matching Sales / Sub Dept Margins / Coupon
   // Sales: the Performance pages drop the card entirely for a full-page
@@ -64,19 +62,32 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
     );
   }
 
+  if (cashier.loadingTypeTotals && !cashier.typeTotals) {
+    return (
+      <div className="w-full h-[calc(100vh-3rem)] relative">
+        <LoadingIndicator message="Loading exception totals..." />
+      </div>
+    );
+  }
+
   return (
     <div className="h-[calc(100vh-3rem)] overflow-hidden p-4 flex gap-4">
-      <LPStorePanel
-        loading={loading}
-        onDaySelect={handleDaySelect}
-        onSaleTypeSelect={handleSaleTypeSelect}
-        onStoreSelect={handleStoreSelect}
+      <StoreLedger
+        onStoreSelect={handleLedgerSelect}
         onOpenSearch={() => setSearchModalOpen(true)}
+        onPickType={handleSaleTypeSelect}
       />
-      <LPTransactionPanel
-        onTransactionClick={handleTransactionClick}
-        onShowAll={handleShowAll}
-      />
+      {cashier.selectedStoreId ? (
+        <LPTransactionPanel onTransactionClick={handleTransactionClick} onShowAll={handleShowAll} />
+      ) : (
+        <div className="flex-1 min-w-0 shadow-lg" style={{ flexBasis: "52%" }}>
+          {rows.length > 1 ? (
+            <GroupSharePanel onOpenStore={handleLedgerSelect} />
+          ) : (
+            <EmptyPrompt title="No store selected" description="Select a store from the list to view its weekly report" />
+          )}
+        </div>
+      )}
       {searchModalOpen && (
         <SearchPopup onClose={() => setSearchModalOpen(false)}>
           <SearchCard
