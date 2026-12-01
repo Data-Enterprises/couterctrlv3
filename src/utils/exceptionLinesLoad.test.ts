@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loadWeekExceptions } from "@/pages/sales/dev/storePanel/summary/utils/recapExceptionsLoad";
+import { loadWeekExceptions } from "@/utils/exceptionLinesLoad";
 
 const getExceptions = vi.fn();
 vi.mock("@/api/exceptionLines", () => ({

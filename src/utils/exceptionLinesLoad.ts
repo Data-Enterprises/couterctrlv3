@@ -3,11 +3,11 @@ import {
   getExceptionLines,
   type ExceptionLine,
   type ExceptionLinesResp,
-} from "../../../../../../api/exceptionLines";
+} from "../api/exceptionLines";
 
 // Utils
-import { fetchAllPages } from "../../../../../../utils/paging";
-import { scopeToStoreNumber } from "../../../../../../utils/storeIdentity";
+import { fetchAllPages } from "./paging";
+import { scopeToStoreNumber } from "./storeIdentity";
 
 /** The endpoint's answer for a window with nothing in it. */
 const isEmptyAnswer = (j: ExceptionLinesResp) =>

@@ -7,7 +7,7 @@ import { cacheRecapExceptions } from "../../../../../../features/dev/devSalesLed
 
 // Utils
 import { exceptionsByDay } from "../utils/recapExceptions";
-import { loadWeekExceptions } from "../utils/recapExceptionsLoad";
+import { loadWeekExceptions } from "../../../../../../utils/exceptionLinesLoad";
 
 // Interfaces
 import type { WeekExceptionsState } from "../interfaces/index";
