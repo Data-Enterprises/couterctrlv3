@@ -9,7 +9,7 @@ import { measureOf, USUAL_WEEKS } from "../../utils/signals";
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { LpMetric, LpSubject } from "../../../../../features/dev/devLossPreventionSlice";
-import type { BreakdownTile } from "../../interfaces";
+import type { BreakdownTile, Grade } from "../../interfaces";
 import type { BarRow, ItemRow, ShareBar, SlideId } from "../interfaces";
 
 /** A subject's column heading. */
@@ -36,6 +36,14 @@ export const SLIDE_LABEL: Record<SlideId, string> = {
 };
 
 /** The reason line's colours for a row with no usual week to grade against. */
+/** A Types bar's fill by its grade, so the bars agree with the graded rows: red over the threshold, amber for any rise, navy otherwise. */
+export const TYPE_BAR_FILL: Record<Grade, string> = {
+  critical: "bg-red-500",
+  watch: "bg-amber-400",
+  healthy: "bg-brand_navy",
+  ungraded: "bg-brand_navy",
+};
+
 export const NEUTRAL_TONE: CtaTone = { border: "border-line_field", bg: "bg-fill_soft", hoverBg: "hover:bg-fill_muted", text: "text-content" };
 
 /** How many items the Items slide shows before Show all. */

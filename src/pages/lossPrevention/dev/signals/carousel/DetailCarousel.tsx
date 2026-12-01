@@ -26,11 +26,12 @@ interface DetailCarouselProps {
   week: ExceptionLine[];
   usual: ExceptionLine[];
   metric: LpMetric;
+  threshold: number;
   onShowItems: () => void;
 }
 
 /** The carousel under a cashier's, lane's or hour's finding: Types, By day, By hour, the other subject, Items. It keeps its place per subject. */
-const DetailCarousel = ({ subject, week, usual, metric, onShowItems }: DetailCarouselProps) => {
+const DetailCarousel = ({ subject, week, usual, metric, threshold, onShowItems }: DetailCarouselProps) => {
   const dispatch = useAppDispatch();
   const { slideBySubject, params } = useLossPreventionCtx();
   const order = SLIDES[subject];
@@ -49,7 +50,7 @@ const DetailCarousel = ({ subject, week, usual, metric, onShowItems }: DetailCar
           ) : undefined,
         body:
           id === "types" ? (
-            <TypesSlide bars={typeBars(week, usual, metric)} metric={metric} />
+            <TypesSlide bars={typeBars(week, usual, metric)} metric={metric} threshold={threshold} />
           ) : id === "day" ? (
             <BarsSlide bars={dayBars(week, usual, params.lpStart, metric)} metric={metric} showValues />
           ) : id === "hour" ? (
@@ -65,7 +66,7 @@ const DetailCarousel = ({ subject, week, usual, metric, onShowItems }: DetailCar
             <ItemsSlide items={items} />
           ),
       })),
-    [order, items, week, usual, metric, params.lpStart, onShowItems],
+    [order, items, week, usual, metric, threshold, params.lpStart, onShowItems],
   );
 
   const at = Math.max(0, order.indexOf(slideBySubject[subject] as (typeof order)[number]));

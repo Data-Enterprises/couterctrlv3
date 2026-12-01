@@ -65,7 +65,7 @@ const SignalDetail = ({ subject, signal, week, usual, metric, threshold, onSeeTr
       <div className="flex-1 min-h-0 flex flex-col bg-custom-white">
         <FindingCard tiles={tiles} onSeeTransactions={onSeeTransactions} />
         <div className="flex-1 min-h-0 flex flex-col">
-          <DetailCarousel subject={subject} week={week} usual={usual} metric={metric} onShowItems={showItems} />
+          <DetailCarousel subject={subject} week={week} usual={usual} metric={metric} threshold={threshold} onShowItems={showItems} />
         </div>
       </div>
       {itemsOpen && <ItemsRail title={signal.label} items={itemRows(week, usual)} onClose={() => setItemsOpen(false)} />}

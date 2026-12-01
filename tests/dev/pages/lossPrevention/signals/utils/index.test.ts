@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dayBars, findingSentence, itemRows, shareBars, SLIDES, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
+import { dayBars, findingSentence, itemRows, shareBars, SLIDES, TYPE_BAR_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
+import { gradeOf, pctChange } from "@/pages/lossPrevention/dev/utils/signals";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { BreakdownTile } from "@/pages/lossPrevention/dev/interfaces";
 
@@ -49,5 +50,12 @@ describe("the Cashiers, Lanes and Hours carousels", () => {
     const items = itemRows(week, usual);
     expect(items[0]).toMatchObject({ upc: "kit", qty: 3, total: 387, usualQty: 0, isNew: true, type: "Refunded" });
     expect(items[1]).toMatchObject({ label: "Gloves", usualQty: 1, isNew: false });
+  });
+
+  it("colour a Types bar by its grade, as the rows are graded", () => {
+    // $272 against a usual $180 is over a 5% threshold: red, though it has not doubled.
+    expect(TYPE_BAR_FILL[gradeOf(pctChange(272, 180), 5)]).toBe("bg-red-500");
+    expect(TYPE_BAR_FILL[gradeOf(pctChange(103, 100), 5)]).toBe("bg-amber-400");
+    expect(TYPE_BAR_FILL[gradeOf(pctChange(90, 100), 5)]).toBe("bg-brand_navy");
   });
 });
