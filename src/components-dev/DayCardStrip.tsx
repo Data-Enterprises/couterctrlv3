@@ -19,7 +19,7 @@ interface DayCardStripProps {
   /** Basis for the all-week card's delta, same contract as DayCardEntry. */
   weekDeltaBasis?: string;
   higherIsWorse?: boolean;
-  /** Three rows instead of four: the short day and the date on one line ("MON 11/16"). */
+  /** Three rows instead of four: the short day and the date on one line ("Mon 11/16"), and the week card shows its range alone. */
   dayOnDateLine?: boolean;
 }
 
@@ -79,10 +79,7 @@ const DayCardStrip = ({
       >
         <div className="flex flex-col items-center justify-center gap-0.5 py-2 px-1 bg-custom-white">
           {dayOnDateLine ? (
-            <div className="flex items-baseline gap-1.5 leading-none">
-              <span className="text-[9px] cc-caps-strong">All Week</span>
-              <span className="text-[12px] font-bold text-content">{weekRange}</span>
-            </div>
+            <div className="text-[12px] font-bold text-content leading-none">{weekRange}</div>
           ) : (
             <>
               <div className="text-[9px] cc-caps-strong">
@@ -121,11 +118,8 @@ const DayCardStrip = ({
             )}
             <div className="flex flex-col items-center justify-center gap-0.5 py-2 px-1 bg-custom-white">
               {dayOnDateLine ? (
-                <div className="flex items-baseline gap-1.5 leading-none">
-                  <span className="text-[9px] cc-caps-strong">
-                    {label ?? date.toLocaleDateString("en-US", { weekday: "short" })}
-                  </span>
-                  <span className="text-[12px] font-bold text-content">{subLabel ?? md(iso)}</span>
+                <div className="text-[12px] font-bold text-content leading-none">
+                  {label ?? date.toLocaleDateString("en-US", { weekday: "short" })} {subLabel ?? md(iso)}
                 </div>
               ) : (
                 <>

@@ -4,7 +4,8 @@ import DayCardStrip from "@/components-dev/DayCardStrip";
 
 /*
  * The day cards: four rows by default (the whole day name over the date), or
- * three when the page asks for the short day on the date's line.
+ * three when the page asks for the short day on the date's line, with the
+ * week card showing its range alone.
  */
 
 const days = [
@@ -21,10 +22,11 @@ describe("DayCardStrip", () => {
 
   it("puts the short day on the date's line when asked", () => {
     render(<DayCardStrip days={days} weekValue="$3.6K" weekDelta={55.12} selected="" onSelect={() => {}} dayOnDateLine />);
-    const mon = screen.getByText("Mon");
-    expect(mon.parentElement?.textContent).toBe("Mon11/16");
+    expect(screen.getByText("Mon 11/16")).toBeTruthy();
     expect(screen.queryByText("Monday")).toBeNull();
     expect(screen.getByText("$275")).toBeTruthy();
-    expect(screen.getByText("All Week").parentElement?.textContent).toBe("All Week11/16 – 11/17");
+    // The week card shows its range alone.
+    expect(screen.queryByText("All Week")).toBeNull();
+    expect(screen.getByText("11/16 – 11/17")).toBeTruthy();
   });
 });
