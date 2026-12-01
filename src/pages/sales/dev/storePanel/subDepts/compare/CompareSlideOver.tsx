@@ -28,7 +28,7 @@ import {
 import type { Bucket, BucketCell, CompareInput, CompareTotals } from "./interfaces";
 
 // Components
-import Carousel from "../../../components/Carousel";
+import Carousel from "../../../../../../components-dev/Carousel";
 import CompareBucketHead from "./components/CompareBucketHead";
 import CompareBucketSlide from "./components/CompareBucketSlide";
 import CompareHeader from "./components/CompareHeader";

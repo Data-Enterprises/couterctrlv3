@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Interfaces
-import type { Slide } from "../interfaces";
+import type { Slide } from "./interfaces";
 
 interface CarouselProps {
   slides: Slide[];
