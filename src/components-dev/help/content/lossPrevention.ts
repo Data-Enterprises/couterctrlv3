@@ -72,7 +72,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Look at a cashier, lane or hour",
-          pre: "On Cashiers, Lanes or Hours, pick one from the list. The finding says whether it stands out and Where it breaks down: more often, bigger, and in one place or one cashier.",
+          pre: "On Cashiers, Lanes or Hours, pick one from the list. The finding says whether it stands out, with three checks under it: more often, bigger, and in one place or one cashier.",
         },
         {
           title: "Read the carousel",
@@ -151,7 +151,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
       anchor: "share-balance",
     },
     {
-      term: "Where it breaks down",
+      term: "The three checks",
       def: "Three checks on a cashier, lane or hour: more often than usual, bigger than usual, and mostly in one place (one lane, or one cashier).",
     },
     {

@@ -52,7 +52,7 @@ describe("Loss Prevention's Cashiers tab", () => {
         <SignalTab subject="cashier" />
       </Provider>,
     );
-    await waitFor(() => expect(screen.getByText("Where it breaks down")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("It stands out.")).toBeTruthy());
     expect(screen.getAllByText("Dana R.").length).toBeGreaterThan(0);
     expect(screen.getByText("It stands out.")).toBeTruthy();
     expect(screen.getByText("More often ✗")).toBeTruthy();
@@ -70,8 +70,8 @@ describe("Loss Prevention's Cashiers tab", () => {
         <SignalTab subject="cashier" />
       </Provider>,
     );
-    await waitFor(() => expect(screen.getByText("See these transactions")).toBeTruthy());
-    fireEvent.click(screen.getByText("See these transactions"));
+    await waitFor(() => expect(screen.getByText(/See these transactions/)).toBeTruthy());
+    fireEvent.click(screen.getByText(/See these transactions/));
     const s = store.getState().dev.lossPrevention;
     expect(s.storeTab).toBe("transactions");
     expect(s.txFilters.cashier).toBe("12");

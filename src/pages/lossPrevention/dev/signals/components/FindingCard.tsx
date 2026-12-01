@@ -10,19 +10,27 @@ import BreakdownTile from "./BreakdownTile";
 
 interface FindingCardProps {
   tiles: Tile[];
+  /** Opens the Transactions tab filtered to this one; no button without it. */
+  onSeeTransactions?: () => void;
 }
 
-/** The finding: a headline and one sentence on what stands out, then the three Where it breaks down checks. */
-const FindingCard = ({ tiles }: FindingCardProps) => {
+/** The finding: a headline and one sentence on what stands out, the way to its transactions, then the three checks under it. */
+const FindingCard = ({ tiles, onSeeTransactions }: FindingCardProps) => {
   const headline = findingHeadline(tiles);
   const flagged = tiles.some((t) => t.fails);
   return (
     <div className="rounded-lg bg-custom-white shadow-card px-3.5 py-3 flex flex-col gap-2.5 flex-shrink-0">
-      <div className="rounded-md bg-bkg px-3 py-2.5">
-        <div className={`text-[14px] font-bold ${flagged ? "text-delta_negative_text" : "text-delta_positive_text"}`}>{headline}</div>
-        <div className="text-[12.5px] text-content leading-snug">{findingSentence(tiles)}</div>
+      <div className="rounded-md bg-bkg px-3 py-2.5 flex items-center gap-3">
+        <div className="flex-1 min-w-0">
+          <div className={`text-[14px] font-bold ${flagged ? "text-delta_negative_text" : "text-delta_positive_text"}`}>{headline}</div>
+          <div className="text-[12.5px] text-content leading-snug">{findingSentence(tiles)}</div>
+        </div>
+        {onSeeTransactions && (
+          <button onClick={onSeeTransactions} className="cc-btn-outline bg-custom-white text-[12px] px-3 py-1.5 flex-shrink-0">
+            See these transactions &rsaquo;
+          </button>
+        )}
       </div>
-      <div className="text-[10px] cc-caps-strong">Where it breaks down</div>
       <div className="grid grid-cols-3 gap-2.5">
         {tiles.map((t) => (
           <BreakdownTile key={t.id} tile={t} />

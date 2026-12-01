@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 // Utils
 import { formatCurrency2 } from "../../../../../utils";
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
-import { formatMeasure, kpiCell } from "../../utils";
+import { formatMeasure, kpiCell, kpiMeasure } from "../../utils";
 import { totalsOf, usualOf } from "../../utils/lines";
 import { breakdownTiles, measureOf, USUAL_WEEKS } from "../../utils/signals";
 import { itemRows, NEUTRAL_TONE } from "../utils";
@@ -42,8 +42,8 @@ const SignalDetail = ({ subject, signal, week, usual, metric, threshold, onSeeTr
     const whole = (n: number) => String(Math.round(n));
     return [
       kpiCell("Transactions", now.trans, was?.trans ?? null, whole, threshold),
-      kpiCell("Lines", now.lineCount, was?.lineCount ?? null, whole, threshold),
-      kpiCell("Total", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => formatMeasure(n, metric), threshold),
+      kpiCell("Qty", now.qty, was?.qty ?? null, whole, threshold),
+      kpiCell("Total", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => kpiMeasure(n, metric), threshold),
       kpiCell("Avg ticket", now.avgTicket, was?.avgTicket ?? null, formatCurrency2, threshold),
     ];
   }, [week, usual, metric, threshold]);
@@ -62,19 +62,12 @@ const SignalDetail = ({ subject, signal, week, usual, metric, threshold, onSeeTr
         }
       />
       <KpiStrip cells={cells} />
-      <div className="flex-1 min-h-0 p-3 flex flex-col gap-3 bg-bkg">
-        <FindingCard tiles={tiles} />
+      <div className="flex-1 min-h-0 p-3 flex flex-col gap-3 bg-custom-white">
+        <FindingCard tiles={tiles} onSeeTransactions={onSeeTransactions} />
         <div className="flex-1 min-h-0 flex flex-col">
           <DetailCarousel subject={subject} week={week} usual={usual} metric={metric} onShowItems={showItems} />
         </div>
       </div>
-      {onSeeTransactions && (
-        <div className="flex justify-end px-3.5 py-2 border-t border-line_hair flex-shrink-0">
-          <button onClick={onSeeTransactions} className="cc-btn-outline text-[12px] px-3 py-1.5">
-            See these transactions
-          </button>
-        </div>
-      )}
       {itemsOpen && <ItemsRail title={signal.label} items={itemRows(week, usual)} onClose={() => setItemsOpen(false)} />}
     </div>
   );
