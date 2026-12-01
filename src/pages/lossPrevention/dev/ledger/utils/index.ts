@@ -1,5 +1,4 @@
 // Utils
-import { formatBigNumber, formatCurrencyCompact } from "../../../../../utils";
 import { measureOf } from "../../utils/signals";
 
 // Interfaces
@@ -16,10 +15,6 @@ export const TRANS_COL_W = 44;
 
 /** The header switch's choices: dollars or how many. */
 export const METRIC_LABEL: Record<LpMetric, string> = { amount: "dollars", count: "count" };
-
-/** A figure in the picked metric: compact dollars, or a count. */
-export const formatMeasure = (n: number, metric: LpMetric): string =>
-  metric === "amount" ? formatCurrencyCompact(n) : formatBigNumber(n, 0);
 
 /** The value a column sorts on. */
 export const sortValueOf = (row: Signal, col: LedgerSortCol, metric: LpMetric): number | null =>

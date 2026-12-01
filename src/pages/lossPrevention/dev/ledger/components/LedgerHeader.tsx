@@ -7,7 +7,8 @@ import { setMetric, setThreshold, type LpMetric } from "../../../../../features/
 
 // Utils
 import { formatPct, headerDeltaPill } from "../../../../../utils/severity";
-import { formatMeasure, METRIC_LABEL } from "../utils";
+import { formatMeasure } from "../../utils";
+import { METRIC_LABEL } from "../utils";
 
 // Components
 import BackButton from "../../../../../components-dev/BackButton";

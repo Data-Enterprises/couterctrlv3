@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatMeasure, sortValueOf, visibleStores } from "@/pages/lossPrevention/dev/ledger/utils";
+import { sortValueOf, visibleStores } from "@/pages/lossPrevention/dev/ledger/utils";
+import { formatMeasure } from "@/pages/lossPrevention/dev/utils";
 import { leadTypeByStore, nameStores } from "@/pages/lossPrevention/dev/utils/signals";
 import { weekLabelOf } from "@/pages/lossPrevention/dev/utils/days";
 import type { Signal } from "@/pages/lossPrevention/dev/interfaces";
@@ -18,6 +19,7 @@ const signal = (over: Partial<Signal>): Signal => ({
 describe("the store list's helpers", () => {
   it("shows a figure as compact dollars or a count", () => {
     expect(formatMeasure(1206, "amount")).toBe("$1.2K");
+    expect(formatMeasure(394.4, "amount")).toBe("$394");
     expect(formatMeasure(41, "count")).toBe("41");
   });
 

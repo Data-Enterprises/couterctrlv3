@@ -1,5 +1,6 @@
 // Utils
 import { isGroupSearch } from "../../../../features/searchSlice";
+import { formatBigNumber, formatCurrencyCompact } from "../../../../utils";
 
 // Interfaces
 import type {
@@ -8,7 +9,7 @@ import type {
 } from "../../../../interfaces";
 import type { Severity } from "../../../../utils/severity";
 import type { Grade } from "../interfaces";
-import type { LpSearchScope } from "../../../../features/dev/devLossPreventionSlice";
+import type { LpMetric, LpSearchScope } from "../../../../features/dev/devLossPreventionSlice";
 
 export const chunkSales = (data: TransactionListItem[]) => {
   const chunked: TransactionListItem[][] = [];
@@ -103,3 +104,13 @@ export const GRADE_PILL: Record<Grade, string> = {
   healthy: "bg-severity_healthy_bg text-severity_healthy_text",
   ungraded: "bg-fill_muted text-content",
 };
+
+/** A figure in the picked metric: whole dollars under $1,000 and compact above ("$394", "$1.2K"), or a count. */
+export const formatMeasure = (n: number, metric: LpMetric): string => {
+  if (metric === "count") return formatBigNumber(n, 0);
+  return Math.abs(n) < 1000 ? `$${Math.round(n).toLocaleString("en-US")}` : formatCurrencyCompact(n);
+};
+
+/** A signed figure in the picked metric: "+$812", "−3". */
+export const signedMeasure = (n: number, metric: LpMetric): string =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatMeasure(Math.abs(n), metric)}`;

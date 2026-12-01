@@ -3,9 +3,9 @@ import { memo } from "react";
 
 // Utils
 import { formatPct, PCT_COL_W } from "../../../../../utils/severity";
-import { GRADE_DOT, GRADE_PILL } from "../../utils";
+import { formatMeasure, GRADE_DOT, GRADE_PILL } from "../../utils";
 import { measureOf } from "../../utils/signals";
-import { formatMeasure, TRANS_COL_W, TY_COL_W } from "../utils";
+import { TRANS_COL_W, TY_COL_W } from "../utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
