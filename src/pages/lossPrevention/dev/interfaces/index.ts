@@ -1,5 +1,6 @@
 // Interfaces
 import type { ExceptionLine } from "../../../../api/exceptionLines";
+import type { Severity } from "../../../../utils/severity";
 
 export type CashierSeverity = "critical" | "watch" | "ok" | "ungraded";
 
@@ -58,4 +59,50 @@ export interface LineGroup {
   label: string;
   totals: LineTotals;
   rows: ExceptionLine[];
+}
+
+/** Anything with a key, a label and totals: a line group, or a store from the store totals. */
+export interface TotalsRow {
+  key: string;
+  label: string;
+  totals: LineTotals;
+}
+
+/** A grade against the usual week, or ungraded when there is no usual week to compare with. */
+export type Grade = Severity | "ungraded";
+
+/** One row of a graded list: this week, its usual week, the change in percent and the grade. */
+export interface Signal extends TotalsRow {
+  usual: LineTotals | null;
+  pct: number | null;
+  grade: Grade;
+}
+
+/** One "Where it breaks down" tile: its name, what it found and whether it flags. */
+export interface BreakdownTile {
+  id: "often" | "bigger" | "place" | "cashier";
+  label: string;
+  value: string;
+  fails: boolean;
+}
+
+/** Why a transaction is flagged in the Transactions list. */
+export type TxFlag = "big" | "offHours" | "sameItem";
+
+/** Which way a store's share of the group's exceptions moved. */
+export type ShareBand = "larger" | "steady" | "smaller";
+
+/** A store's share of the group's exceptions this week against the share it usually takes. */
+export interface ShareRow {
+  key: string;
+  label: string;
+  /** Percent of the group's exceptions this week. */
+  share: number;
+  /** Percent it usually takes. */
+  usualShare: number;
+  /** Points between the two. */
+  change: number;
+  /** What the change is in dollars at this week's group total. */
+  worth: number;
+  band: ShareBand;
 }
