@@ -370,8 +370,9 @@ class the reference does not use. A reference is a page or a folder under `src/p
 phone screens'), its panel sections divide on `border-brand_navy/15`, and it reaches for
 `text-brand_slate` nowhere. **LP Actions follows Sales Investigate** (`src/pages/sales/dev/investigate`,
 since 25 Nov 2026): its case file copies Investigate's finding cards and carousels, so it is pinned to
-Investigate's type and colours instead. A deliberate departure goes in that entry's `also` with the
-reason it is not drift.
+Investigate's type and colours instead. **Loss Prevention follows Sales** (`src/pages/sales/dev`, since
+1 Dec 2026): it was rebuilt on Sales' ledger, store panel, tabs and carousels, so it is pinned to Sales.
+A deliberate departure goes in that entry's `also` with the reason it is not drift.
 
 ### Tailwind, in short
 
