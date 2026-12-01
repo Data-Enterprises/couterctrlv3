@@ -1,8 +1,7 @@
 // Utils
 import { formatCurrency2 } from "../../../../../utils";
 import { dayOfLine } from "../../../../../utils/exceptionLines";
-import { formatPct } from "../../../../../utils/severity";
-import { formatMeasure, shiftDays } from "../../utils";
+import { formatMeasure, kpiCell, shiftDays } from "../../utils";
 import { weekDaysOf } from "../../utils/days";
 import { totalsOf, usualOf } from "../../utils/lines";
 import { gradeOf, measureOf, pctChange, USUAL_WEEKS } from "../../utils/signals";
@@ -23,18 +22,6 @@ export const TAB_LABEL: Record<LpStoreTab, string> = {
   lanes: "Lanes",
   hours: "Hours",
   transactions: "Transactions",
-};
-
-/** One KPI cell: a value against its usual, graded on the threshold. */
-const cell = (label: string, now: number, usual: number | null, show: (n: number) => string, threshold: number): KpiCell => {
-  const pct = usual === null ? null : pctChange(now, usual);
-  return {
-    label,
-    sub: usual === null ? "no usual week" : `usual ${show(usual)}`,
-    value: show(now),
-    tag: pct === null ? "—" : formatPct(pct),
-    grade: gradeOf(pct, threshold),
-  };
 };
 
 /**
@@ -60,11 +47,11 @@ export const storeKpis = (
         tag: `${share.now - share.usual >= 0 ? "+" : "−"}${Math.abs(share.now - share.usual).toFixed(1)} pts`,
         grade: gradeOf(share.usual > 0 ? ((share.now - share.usual) / share.usual) * 100 : null, threshold),
       }
-    : cell("Lines", now.lineCount, was?.lineCount ?? null, (n) => String(Math.round(n)), threshold);
+    : kpiCell("Lines", now.lineCount, was?.lineCount ?? null, (n) => String(Math.round(n)), threshold);
   return [
-    cell("Exceptions", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => formatMeasure(n, metric), threshold),
-    cell("Transactions", now.trans, was?.trans ?? null, (n) => String(Math.round(n)), threshold),
-    cell("Avg ticket", now.avgTicket, was?.avgTicket ?? null, formatCurrency2, threshold),
+    kpiCell("Exceptions", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => formatMeasure(n, metric), threshold),
+    kpiCell("Transactions", now.trans, was?.trans ?? null, (n) => String(Math.round(n)), threshold),
+    kpiCell("Avg ticket", now.avgTicket, was?.avgTicket ?? null, formatCurrency2, threshold),
     shareCell,
   ];
 };

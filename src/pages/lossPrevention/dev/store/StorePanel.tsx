@@ -16,6 +16,7 @@ import DayCardStrip from "../../../../components-dev/DayCardStrip";
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import KpiStrip from "../components/KpiStrip";
+import SignalTab from "../signals/SignalTab";
 import SummaryTab from "../summary/SummaryTab";
 import StoreHeader from "./components/StoreHeader";
 import StoreTabs from "./components/StoreTabs";
@@ -62,6 +63,12 @@ const StorePanel = () => {
         </div>
       ) : ctx.storeTab === "summary" ? (
         <SummaryTab />
+      ) : ctx.storeTab === "cashiers" ? (
+        <SignalTab subject="cashier" />
+      ) : ctx.storeTab === "lanes" ? (
+        <SignalTab subject="lane" />
+      ) : ctx.storeTab === "hours" ? (
+        <SignalTab subject="hour" />
       ) : (
         <EmptyPrompt title="Next in this build" description="This tab is being built" />
       )}

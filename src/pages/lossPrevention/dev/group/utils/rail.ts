@@ -1,7 +1,7 @@
 // Utils
 import { dayOfLine, laneKeyOf, laneLabel } from "../../../../../utils/exceptionLines";
 import { formatMeasure, shiftDays, signedMeasure } from "../../utils";
-import { weekDaysOf } from "../../utils/days";
+import { weekdayOf, weekDaysOf } from "../../utils/days";
 import { groupBySubject, groupByType, groupLines, totalsOf } from "../../utils/lines";
 import { measureOf, pctChange, USUAL_WEEKS } from "../../utils/signals";
 
@@ -12,12 +12,6 @@ import type { RailAnswer } from "../interfaces";
 
 /** Some lines' figure in the picked metric. */
 const figure = (rows: ExceptionLine[], metric: LpMetric) => measureOf(totalsOf(rows), metric);
-
-/** A yyyy-mm-dd day's weekday name. */
-export const weekdayOf = (iso: string): string => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long" });
-};
 
 /**
  * Is this new? Last week against the week before it: if last week was already

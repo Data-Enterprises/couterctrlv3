@@ -1,0 +1,35 @@
+// Utils
+import { findingHeadline } from "../../utils/signals";
+import { findingSentence } from "../utils";
+
+// Interfaces
+import type { BreakdownTile as Tile } from "../../interfaces";
+
+// Components
+import BreakdownTile from "./BreakdownTile";
+
+interface FindingCardProps {
+  tiles: Tile[];
+}
+
+/** The finding: a headline and one sentence on what stands out, then the three Where it breaks down checks. */
+const FindingCard = ({ tiles }: FindingCardProps) => {
+  const headline = findingHeadline(tiles);
+  const flagged = tiles.some((t) => t.fails);
+  return (
+    <div className="rounded-lg bg-custom-white shadow-card px-3.5 py-3 flex flex-col gap-2.5 flex-shrink-0">
+      <div className="rounded-md bg-bkg px-3 py-2.5">
+        <div className={`text-[14px] font-bold ${flagged ? "text-delta_negative_text" : "text-delta_positive_text"}`}>{headline}</div>
+        <div className="text-[12.5px] text-content leading-snug">{findingSentence(tiles)}</div>
+      </div>
+      <div className="text-[10px] cc-caps-strong">Where it breaks down</div>
+      <div className="grid grid-cols-3 gap-2.5">
+        {tiles.map((t) => (
+          <BreakdownTile key={t.id} tile={t} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default FindingCard;

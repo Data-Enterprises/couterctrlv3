@@ -1,14 +1,15 @@
 // Utils
 import { isGroupSearch } from "../../../../features/searchSlice";
 import { formatBigNumber, formatCurrencyCompact } from "../../../../utils";
+import { formatPct, type Severity } from "../../../../utils/severity";
+import { gradeOf, pctChange } from "./signals";
 
 // Interfaces
 import type {
   TransactionListItem,
   TransactionOverview,
 } from "../../../../interfaces";
-import type { Severity } from "../../../../utils/severity";
-import type { Grade } from "../interfaces";
+import type { Grade, KpiCell } from "../interfaces";
 import type { LpMetric, LpSearchScope } from "../../../../features/dev/devLossPreventionSlice";
 
 export const chunkSales = (data: TransactionListItem[]) => {
@@ -114,3 +115,15 @@ export const formatMeasure = (n: number, metric: LpMetric): string => {
 /** A signed figure in the picked metric: "+$812", "−3". */
 export const signedMeasure = (n: number, metric: LpMetric): string =>
   `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatMeasure(Math.abs(n), metric)}`;
+
+/** One KPI cell: a value against its usual, graded on the threshold. */
+export const kpiCell = (label: string, now: number, usual: number | null, show: (n: number) => string, threshold: number): KpiCell => {
+  const pct = usual === null ? null : pctChange(now, usual);
+  return {
+    label,
+    sub: usual === null ? "no usual week" : `usual ${show(usual)}`,
+    value: show(now),
+    tag: pct === null ? "—" : formatPct(pct),
+    grade: gradeOf(pct, threshold),
+  };
+};

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isThisNew, weekdayOf, whenDidItHappen, whichExceptions, whoRangIt } from "@/pages/lossPrevention/dev/group/utils/rail";
+import { isThisNew, whenDidItHappen, whichExceptions, whoRangIt } from "@/pages/lossPrevention/dev/group/utils/rail";
+import { weekdayOf } from "@/pages/lossPrevention/dev/utils/days";
 import { barCeiling, byBand, pointsText, widthOf } from "@/pages/lossPrevention/dev/group/utils";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { ShareRow } from "@/pages/lossPrevention/dev/interfaces";

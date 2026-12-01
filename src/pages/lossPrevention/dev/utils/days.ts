@@ -93,3 +93,9 @@ export const storeRowsForDay = (
   }));
   return { week: storeTotalsOf(byDay[iso] ?? [], type), before };
 };
+
+/** A yyyy-mm-dd day's weekday name. */
+export const weekdayOf = (iso: string): string => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long" });
+};
