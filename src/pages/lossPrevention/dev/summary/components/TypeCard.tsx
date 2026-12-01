@@ -18,8 +18,10 @@ interface TypeCardProps {
 const TypeCard = ({ totals, types, metric }: TypeCardProps) => (
   <div className={`${SUMMARY_CARD} p-3.5 flex flex-col min-w-0`}>
     <span className="text-[14px] font-semibold text-content">By exception type</span>
-    <span className="text-[22px] font-bold text-content">{formatMeasure(measureOf(totals, metric), metric)}</span>
-    <span className="text-[14px] text-content/95">{totals.trans} transactions</span>
+    <div className="flex items-baseline gap-2">
+      <span className="text-[22px] font-bold text-content">{formatMeasure(measureOf(totals, metric), metric)}</span>
+      <span className="text-[14px] text-content/95">{totals.trans} transactions</span>
+    </div>
     <div className="border-t border-brand_line mt-2">
       {types.map((t) => (
         <div key={t.key} className="flex items-center gap-2 py-[7px] border-b border-line_hair text-[14px] text-content">

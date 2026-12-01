@@ -27,10 +27,12 @@ const WhoCard = ({ title, noun, signals, metric, onAll }: WhoCardProps) => {
           All {noun} &rsaquo;
         </button>
       </div>
-      <span className="text-[22px] font-bold text-content">
-        {counts.critical} of {signals.length}
-      </span>
-      <span className="text-[14px] text-content/95">{noun} critical</span>
+      <div className="flex items-baseline gap-2">
+        <span className="text-[22px] font-bold text-content">
+          {counts.critical} of {signals.length}
+        </span>
+        <span className="text-[14px] text-content/95">{noun} critical</span>
+      </div>
       <div className="border-t border-brand_line mt-2">
         {signals.slice(0, 3).map((s) => (
           <div key={s.key} className="flex items-baseline gap-3 py-2 border-b border-line_hair text-[14px] text-content">
