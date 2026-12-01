@@ -59,8 +59,8 @@ export interface LpGroupDays {
   byDay: Record<string, CashierDetails[]>;
 }
 
-/** The Transactions tab with nothing filtered. */
-export const LP_TX_FILTERS_NONE: LpTxFilters = { type: "all", cashier: null, lane: null, flaggedOnly: false };
+/** The Transactions tab as it opens: every type, cashier and lane, flagged transactions only. */
+export const LP_TX_FILTERS_DEFAULT: LpTxFilters = { type: "all", cashier: null, lane: null, flaggedOnly: true };
 
 export interface LossPreventionState {
   saleTypes: SaleType[];
@@ -124,7 +124,7 @@ const initialState: LossPreventionState = {
   storeLines: null,
   loadingStoreLines: false,
   storeLinesError: null,
-  txFilters: LP_TX_FILTERS_NONE,
+  txFilters: LP_TX_FILTERS_DEFAULT,
   typeTotals: null,
   loadingTypeTotals: false,
   groupDays: null,
@@ -206,14 +206,14 @@ export const lossPreventionSlice = createSlice({
     setLoadingGroupDays: (state, action: PayloadAction<boolean>) => {
       state.loadingGroupDays = action.payload;
     },
-    /** A different store opens fresh: its Summary, the whole week, nothing picked or filtered. */
+    /** A different store opens fresh: its Summary, the whole week, nothing picked, the Transactions filters as they open. */
     resetStorePicks: (state) => {
       state.storeTab = "summary";
       state.pickedDay = null;
       state.pickedCashier = null;
       state.pickedLane = null;
       state.pickedHour = null;
-      state.txFilters = LP_TX_FILTERS_NONE;
+      state.txFilters = LP_TX_FILTERS_DEFAULT;
     },
     resetCashierSlice: () => initialState,
   },

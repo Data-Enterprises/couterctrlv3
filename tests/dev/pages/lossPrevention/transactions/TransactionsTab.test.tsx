@@ -11,7 +11,7 @@ import {
 } from "@/features/dev/devLossPreventionSlice";
 import TransactionsTab from "@/pages/lossPrevention/dev/transactions/TransactionsTab";
 import { filterTxRows, receiptTotals, txRowsOf } from "@/pages/lossPrevention/dev/transactions/utils";
-import { LP_TX_FILTERS_NONE } from "@/features/dev/devLossPreventionSlice";
+import { LP_TX_FILTERS_DEFAULT } from "@/features/dev/devLossPreventionSlice";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { TransactionListItem } from "@/interfaces";
 
@@ -76,8 +76,10 @@ describe("Loss Prevention's Transactions tab", () => {
         <TransactionsTab />
       </Provider>,
     );
-    await waitFor(() => expect(screen.getByText("88213")).toBeTruthy());
+    // It opens on flagged transactions only.
+    await waitFor(() => expect(screen.getByText("71540")).toBeTruthy());
     expect(screen.getAllByText("Outside usual hours").length).toBeGreaterThan(0);
+    expect((screen.getByLabelText("Flagged only") as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByText("88213"));
     await waitFor(() => expect(screen.getByText("Trans #88213")).toBeTruthy());
     await waitFor(() => expect(screen.getByText(/Cordless drill kit 20V/)).toBeTruthy());
@@ -89,7 +91,7 @@ describe("Loss Prevention's Transactions tab", () => {
 
   it("opens filtered when another tab set the cashier", async () => {
     const store = opened();
-    store.dispatch(setTxFilters({ cashier: "7" }));
+    store.dispatch(setTxFilters({ cashier: "7", flaggedOnly: false }));
     render(
       <Provider store={store}>
         <TransactionsTab />
@@ -115,9 +117,10 @@ describe("the Transactions helpers", () => {
 
   it("filter on type, cashier, lane and flagged only", () => {
     const rows = txRowsOf(WEEK, new Map());
-    expect(filterTxRows(rows, { ...LP_TX_FILTERS_NONE, type: "Voided" }).map((x) => x.number)).toEqual(["71540"]);
-    expect(filterTxRows(rows, { ...LP_TX_FILTERS_NONE, lane: "4" }).map((x) => x.number)).toEqual(["88213"]);
-    expect(filterTxRows(rows, { ...LP_TX_FILTERS_NONE, flaggedOnly: true })).toEqual([]);
+    const all = { ...LP_TX_FILTERS_DEFAULT, flaggedOnly: false };
+    expect(filterTxRows(rows, { ...all, type: "Voided" }).map((x) => x.number)).toEqual(["71540"]);
+    expect(filterTxRows(rows, { ...all, lane: "4" }).map((x) => x.number)).toEqual(["88213"]);
+    expect(filterTxRows(rows, LP_TX_FILTERS_DEFAULT)).toEqual([]);
   });
 
   it("total a receipt and count its exception lines", () => {

@@ -54,6 +54,16 @@ const TransactionsTab = () => {
         {visible.map((r) => (
           <TxRow key={r.saleId} row={r} selected={open?.saleId === r.saleId} onOpen={setOpen} />
         ))}
+        {!visible.length && (
+          <div className="px-3 py-6 flex flex-col items-center gap-1.5 text-[12px] text-content">
+            <span>{ctx.txFilters.flaggedOnly ? "Nothing here is flagged." : "Nothing matches these filters."}</span>
+            {ctx.txFilters.flaggedOnly && (
+              <button onClick={() => dispatch(setTxFilters({ flaggedOnly: false }))} className="text-[12px] font-semibold text-brand_navy_hover hover:underline">
+                Show unflagged too
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2 px-3 py-2 border-t border-line_hair text-[11.5px] text-content/95 flex-shrink-0">
         <span className="flex-1">

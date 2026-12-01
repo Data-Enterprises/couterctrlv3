@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import reducer, {
-  LP_TX_FILTERS_NONE,
+  LP_TX_FILTERS_DEFAULT,
   resetStorePicks,
   setMetric,
   setPickedCashier,
@@ -27,7 +27,9 @@ describe("Loss Prevention's page state", () => {
     expect(s.threshold).toBe(5);
     expect(s.storeTab).toBe("summary");
     expect(s.slideBySubject).toEqual({ cashier: "types", lane: "types", hour: "types" });
-    expect(s.txFilters).toEqual(LP_TX_FILTERS_NONE);
+    expect(s.txFilters).toEqual(LP_TX_FILTERS_DEFAULT);
+    // The Transactions tab opens on flagged transactions only.
+    expect(s.txFilters.flaggedOnly).toBe(true);
   });
 
   it("keeps each subject's carousel slide on its own", () => {
@@ -37,11 +39,11 @@ describe("Loss Prevention's page state", () => {
 
   it("adds to the Transactions filters rather than replacing them", () => {
     let s = reducer(fresh(), setTxFilters({ cashier: "12" }));
-    s = reducer(s, setTxFilters({ flaggedOnly: true }));
-    expect(s.txFilters).toEqual({ type: "all", cashier: "12", lane: null, flaggedOnly: true });
+    s = reducer(s, setTxFilters({ flaggedOnly: false }));
+    expect(s.txFilters).toEqual({ type: "all", cashier: "12", lane: null, flaggedOnly: false });
   });
 
-  it("opens a different store fresh: Summary, the whole week, nothing picked or filtered", () => {
+  it("opens a different store fresh: Summary, the whole week, nothing picked, the Transactions filters as they open", () => {
     let s = reducer(fresh(), setStoreTab("cashiers"));
     s = reducer(s, setPickedDay("2026-11-28"));
     s = reducer(s, setPickedCashier("12"));
@@ -51,7 +53,7 @@ describe("Loss Prevention's page state", () => {
     expect(s.storeTab).toBe("summary");
     expect(s.pickedDay).toBeNull();
     expect(s.pickedCashier).toBeNull();
-    expect(s.txFilters).toEqual(LP_TX_FILTERS_NONE);
+    expect(s.txFilters).toEqual(LP_TX_FILTERS_DEFAULT);
     // The type picker and threshold belong to the page, not the store.
     expect(s.typeFilter).toBe("Refunded");
   });
@@ -73,7 +75,7 @@ describe("Loss Prevention's page state", () => {
     expect(s.threshold).toBe(5);
     expect(s.slideBySubject.cashier).toBe("types");
     expect(s.storeLines).toBeNull();
-    expect(s.txFilters).toEqual(LP_TX_FILTERS_NONE);
+    expect(s.txFilters).toEqual(LP_TX_FILTERS_DEFAULT);
     expect(s.typeTotals).toBeNull();
     expect(s.groupDays).toBeNull();
   });
