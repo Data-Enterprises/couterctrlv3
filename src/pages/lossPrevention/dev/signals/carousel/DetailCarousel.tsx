@@ -8,7 +8,7 @@ import { setSlide, type LpMetric, type LpSubject } from "../../../../../features
 
 // Utils
 import { hourBars } from "../../utils/hours";
-import { dayBars, itemRows, shareBars, SLIDE_LABEL, SLIDES, typeBars } from "../utils";
+import { dayBars, itemRows, ITEMS_SHOWN, shareBars, SLIDE_LABEL, SLIDES, typeBars } from "../utils";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
@@ -41,6 +41,12 @@ const DetailCarousel = ({ subject, week, usual, metric, onShowItems }: DetailCar
       order.map((id) => ({
         label: SLIDE_LABEL[id],
         count: id === "items" ? items.length : undefined,
+        tabAction:
+          id === "items" && items.length > ITEMS_SHOWN ? (
+            <button onClick={onShowItems} className="cc-btn-outline text-[11.5px] px-2.5 py-1 whitespace-nowrap">
+              Show all {items.length} items &rsaquo;
+            </button>
+          ) : undefined,
         body:
           id === "types" ? (
             <TypesSlide bars={typeBars(week, usual, metric)} metric={metric} />
@@ -56,7 +62,7 @@ const DetailCarousel = ({ subject, week, usual, metric, onShowItems }: DetailCar
           ) : id === "cashiers" ? (
             <ShareSlide rows={shareBars(week, usual, "cashier")} title="Cashier" />
           ) : (
-            <ItemsSlide items={items} onShowAll={onShowItems} />
+            <ItemsSlide items={items} />
           ),
       })),
     [order, items, week, usual, metric, params.lpStart, onShowItems],

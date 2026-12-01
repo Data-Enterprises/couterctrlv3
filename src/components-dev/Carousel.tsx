@@ -1,5 +1,5 @@
 // Hooks
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
 // Interfaces
 import type { Slide } from "./interfaces";
@@ -107,24 +107,26 @@ const Carousel = ({
     >
       <div className={`flex items-center gap-0.5 px-2 pt-1.5 border-b border-brand_navy/15 ${bare ? "bg-fill_soft" : ""}`}>
         {slides.map((sl, i) => (
-          <button
-            key={sl.label}
-            onClick={() => go(i)}
-            aria-current={i === at}
-            className={`relative px-2.5 pt-1.5 pb-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
-              i === at ? "text-content" : "text-content/95 hover:text-content"
-            }`}
-          >
-            {sl.label}
-            {sl.count !== undefined && (
-              <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-bkg text-[10px] tabular-nums tracking-normal">
-                {sl.count}
-              </span>
-            )}
-            {i === at && (
-              <span className="absolute left-1.5 right-1.5 -bottom-px h-0.5 bg-brand_navy" />
-            )}
-          </button>
+          <Fragment key={sl.label}>
+            <button
+              onClick={() => go(i)}
+              aria-current={i === at}
+              className={`relative px-2.5 pt-1.5 pb-2 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                i === at ? "text-content" : "text-content/95 hover:text-content"
+              }`}
+            >
+              {sl.label}
+              {sl.count !== undefined && (
+                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-bkg text-[10px] tabular-nums tracking-normal">
+                  {sl.count}
+                </span>
+              )}
+              {i === at && (
+                <span className="absolute left-1.5 right-1.5 -bottom-px h-0.5 bg-brand_navy" />
+              )}
+            </button>
+            {i === at && sl.tabAction ? <span className="flex items-center pb-1 mx-1">{sl.tabAction}</span> : null}
+          </Fragment>
         ))}
 
         <span className="ml-auto flex gap-1 pb-1">

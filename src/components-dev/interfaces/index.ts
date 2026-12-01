@@ -126,4 +126,6 @@ export interface Slide {
    *  is the finding, not a missing section. */
   count?: number;
   body: ReactNode;
+  /** Drawn just after this slide's tab while it is the slide showing: a control only this slide has. */
+  tabAction?: ReactNode;
 }
