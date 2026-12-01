@@ -15,7 +15,7 @@ interface ItemsSlideProps {
 
 /** The Items slide: the five biggest items on the exception lines, with Show all for the rest. */
 const ItemsSlide = ({ items, onShowAll }: ItemsSlideProps) => (
-  <div className="p-3 flex flex-col">
+  <div className="flex flex-col">
     <div className="grid grid-cols-[minmax(0,1fr)_40px_64px_84px] gap-2 text-[10px] cc-caps-strong pb-1 border-b border-line_hair">
       <span>Item</span>
       <span className="text-right">Qty</span>

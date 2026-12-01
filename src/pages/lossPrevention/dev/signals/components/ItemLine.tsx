@@ -15,11 +15,11 @@ const ItemLine = ({ item, total, withType = false, tintNew = false }: ItemLinePr
   <div
     className={`grid ${
       withType ? "grid-cols-[minmax(0,1fr)_72px_40px_64px_84px]" : "grid-cols-[minmax(0,1fr)_40px_64px_84px]"
-    } gap-2 items-center py-1.5 border-b border-line_hair text-[12px] ${
+    } gap-2 items-center py-1 border-b border-line_hair text-[12px] ${
       tintNew && item.isNew ? "bg-delta_negative_bg text-delta_negative_text px-1.5 -mx-1.5" : "text-content"
     }`}
   >
-    <span className="flex flex-col min-w-0">
+    <span className="flex flex-col min-w-0 leading-tight">
       <span className="font-medium truncate">{item.label}</span>
       <span className="text-[11px]">{item.upc || "no UPC"}</span>
     </span>
