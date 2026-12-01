@@ -44,8 +44,8 @@ const TransactionsTab = () => {
     <div className="flex-1 min-h-0 flex flex-col relative">
       <TxToolbar types={types} total={rows.length} cashiers={cashiers} lanes={lanes} />
       <div className="grid gap-2 px-3 py-1.5 bg-fill_soft border-b border-line_hair flex-shrink-0" style={{ gridTemplateColumns: TX_COLS }}>
-        {["Flag", "Trans ID", "When", "Lane", "Cashier", "Type", "Total"].map((h) => (
-          <span key={h} className={`${PERF_SORT_HEADER} ${h === "Total" ? "text-right" : ""}`}>
+        {["Flag", "Trans ID", "When", "Lane", "Cashier", "Type", "Qty", "Amount"].map((h) => (
+          <span key={h} className={`${PERF_SORT_HEADER} ${h === "Qty" || h === "Amount" ? "text-right" : ""}`}>
             {h}
           </span>
         ))}

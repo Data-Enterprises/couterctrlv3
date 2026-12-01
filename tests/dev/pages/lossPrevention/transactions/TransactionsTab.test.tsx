@@ -112,7 +112,7 @@ describe("the Transactions helpers", () => {
       ["71540", "offHours"],
       ["88213", null],
     ]);
-    expect(rows[1]).toMatchObject({ when: "Sat 4:52 pm", lane: "Lane 4", cashier: "Dana R.", type: "Refunded", total: 186.4 });
+    expect(rows[1]).toMatchObject({ when: "Sat 4:52 pm", lane: "Lane 4", cashier: "Dana R.", type: "Refunded", qty: 1, total: 186.4 });
   });
 
   it("filter on type, cashier, lane and flagged only", () => {

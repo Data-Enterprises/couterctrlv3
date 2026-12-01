@@ -33,14 +33,11 @@ export const FLAG_ORDER: TxFlag[] = ["big", "offHours", "sameItem"];
 export const txChipClass = (on: boolean) =>
   `text-[11px] font-semibold px-2 py-0.5 rounded-full border ${on ? "bg-brand_navy text-custom-white border-brand_navy" : "bg-custom-white text-content border-line_field"}`;
 
-/** The Transactions toolbar's cashier and lane menus. */
-export const TX_SELECT = "cc-field-sm text-[11px] max-w-[140px]";
-
 /** The receipt rail's square icon buttons. */
 export const RAIL_ICON_BUTTON = "cc-btn-outline w-7 h-7 flex items-center justify-center p-0";
 
-/** The list's columns: flag, trans ID, when, lane, cashier, type, total. */
-export const TX_COLS = "140px 80px 120px 110px minmax(0,1fr) 90px 84px";
+/** The list's columns: flag, trans ID, when, lane, cashier, type, qty, amount. */
+export const TX_COLS = "140px 80px 120px 110px minmax(0,1fr) 90px 48px 84px";
 
 /** This week's exception transactions, one row each, flagged ones first and the biggest first within that. */
 export const txRowsOf = (week: ExceptionLine[], flags: Map<string, TxFlag[]>): TxRow[] =>
@@ -58,6 +55,7 @@ export const txRowsOf = (week: ExceptionLine[], flags: Map<string, TxFlag[]>): T
         cashierKey: cashierKeyOf(first),
         cashier: cashierLabelOf(first),
         type: groupByType(g.rows)[0]?.key ?? first.sale_type,
+        qty: g.totals.qty,
         total: g.totals.amount,
         flag: FLAG_ORDER.find((f) => own.includes(f)) ?? null,
       };

@@ -6,7 +6,11 @@ import { useLossPreventionCtx } from "../../hooks";
 import { setTxFilters } from "../../../../../features/dev/devLossPreventionSlice";
 
 // Utils
-import { TX_SELECT, txChipClass } from "../utils";
+import { txChipClass } from "../utils";
+
+// Components
+import Checkbox from "../../../../../components-dev/Checkbox";
+import SelectFilter from "../../../../../components-dev/filters/SelectFilter";
 
 interface TxToolbarProps {
   /** Each type with how many transactions it has. */
@@ -32,31 +36,26 @@ const TxToolbar = ({ types, total, cashiers, lanes }: TxToolbarProps) => {
         </button>
       ))}
       <span className="flex-1" />
-      <select aria-label="Cashier" value={f.cashier ?? ""} onChange={(e) => dispatch(setTxFilters({ cashier: e.target.value || null }))} className={TX_SELECT}>
-        <option value="">All cashiers</option>
-        {cashiers.map((c) => (
-          <option key={c.key} value={c.key}>
-            {c.label}
-          </option>
-        ))}
-      </select>
-      <select aria-label="Lane" value={f.lane ?? ""} onChange={(e) => dispatch(setTxFilters({ lane: e.target.value || null }))} className={TX_SELECT}>
-        <option value="">All lanes</option>
-        {lanes.map((l) => (
-          <option key={l.key} value={l.key}>
-            {l.label}
-          </option>
-        ))}
-      </select>
-      <label className="text-[11px] text-content flex items-center gap-1">
-        <input
-          type="checkbox"
-          className="cc-checkbox"
-          checked={f.flaggedOnly}
-          onChange={(e) => dispatch(setTxFilters({ flaggedOnly: e.target.checked }))}
-        />
-        Flagged only
-      </label>
+      <SelectFilter
+        options={cashiers.map((c) => ({ label: c.label, value: c.key }))}
+        value={f.cashier ?? ""}
+        onChange={(v) => dispatch(setTxFilters({ cashier: v || null }))}
+        placeholder="All cashiers"
+        className="w-[140px]"
+      />
+      <SelectFilter
+        options={lanes.map((l) => ({ label: l.label, value: l.key }))}
+        value={f.lane ?? ""}
+        onChange={(v) => dispatch(setTxFilters({ lane: v || null }))}
+        placeholder="All lanes"
+        className="w-[110px]"
+      />
+      <Checkbox
+        checked={f.flaggedOnly}
+        onChange={(v) => dispatch(setTxFilters({ flaggedOnly: v }))}
+        label="Flagged only"
+        className="text-[11px] text-content"
+      />
     </div>
   );
 };

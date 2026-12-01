@@ -14,12 +14,12 @@ interface TxRowProps {
   onOpen: (row: TxRowData) => void;
 }
 
-/** One exception transaction: its flag, sale number, when, lane, cashier, type and total. Clicking it opens the receipt. */
+/** One exception transaction: its flag, sale number, when, lane, cashier, type, quantity and amount, striped every other row. Clicking it opens the receipt. */
 const TxRow = ({ row, selected, onOpen }: TxRowProps) => (
   <button
     onClick={() => onOpen(row)}
     className={`w-full grid items-center gap-2 px-3 py-2 text-left text-[12px] text-content border-l-2 border-b border-b-line_faint transition-colors ${
-      selected ? "cc-row-selected" : "border-transparent hover:bg-fill_soft"
+      selected ? "cc-row-selected" : "border-transparent even:bg-row_stripe hover:bg-fill_soft"
     }`}
     style={{ gridTemplateColumns: TX_COLS }}
   >
@@ -35,6 +35,7 @@ const TxRow = ({ row, selected, onOpen }: TxRowProps) => (
     <span className="truncate">{row.lane}</span>
     <span className="truncate">{row.cashier}</span>
     <span className="truncate">{row.type}</span>
+    <span className="text-right">{Math.round(row.qty)}</span>
     <span className="text-right font-semibold">{formatCurrency2(row.total)}</span>
   </button>
 );
