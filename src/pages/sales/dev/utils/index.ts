@@ -47,25 +47,3 @@ export const LABEL =
 export const DATE = "text-[10px] font-bold text-content mt-0.5";
 export const VALUE = "text-[13px] font-bold text-content";
 export const UNITS = "text-[10px] font-bold text-content";
-
-// One chip per grade; clicking the active chip goes back to "all".
-export const CHIPS = [
-  {
-    sev: "critical",
-    label: "Crit",
-    cls: "bg-severity_critical_bg text-severity_critical_text",
-    ring: "ring-severity_critical_text/40",
-  },
-  {
-    sev: "watch",
-    label: "Watch",
-    cls: "bg-severity_watch_bg text-severity_watch_text",
-    ring: "ring-severity_watch_text/40",
-  },
-  {
-    sev: "healthy",
-    label: "OK",
-    cls: "bg-severity_healthy_bg text-severity_healthy_text",
-    ring: "ring-severity_healthy_text/40",
-  },
-] as const;

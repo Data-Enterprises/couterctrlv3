@@ -9,7 +9,7 @@ import { setItemThreshold } from "../../../../../../features/dev/devSalesLedgerS
 import type { SevFilter } from "../../../utils/index";
 
 // Components
-import SeverityChips from "../../../components/SeverityChips";
+import SeverityChips from "../../../../../../components-dev/SeverityChips";
 import ThresholdChip from "../../../components/ThresholdChip";
 import TextFilter from "../../../../../../components-dev/filters/TextFilter";
 import SelectFilter from "../../../../../../components-dev/filters/SelectFilter";

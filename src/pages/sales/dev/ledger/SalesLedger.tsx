@@ -37,7 +37,7 @@ import DeptInvestigation from "../investigate/DeptInvestigation";
 import GroupComparisonPanel from "../groupCompare/GroupComparisonPanel";
 import StoreDetailPopup from "../storePanel/StoreDetailPopup";
 import LedgerRow from "../components/LedgerRow";
-import SeverityChips from "../components/SeverityChips";
+import SeverityChips from "../../../../components-dev/SeverityChips";
 import StoreColFilter from "../components/StoreColFilter";
 import LedgerEntryCard from "./components/LedgerEntryCard";
 import LedgerHeader from "./components/LedgerHeader";

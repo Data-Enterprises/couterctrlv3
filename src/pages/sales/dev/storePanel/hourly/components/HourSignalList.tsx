@@ -16,7 +16,7 @@ import type { HourRow, HourSortColumn, HourSortState } from "../interfaces";
 
 // Components
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
-import SeverityChips from "../../../components/SeverityChips";
+import SeverityChips from "../../../../../../components-dev/SeverityChips";
 import ThresholdChip from "../../../components/ThresholdChip";
 import HourSignalRow from "./HourSignalRow";
 

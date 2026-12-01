@@ -1,8 +1,8 @@
 // Utils
-import { CHIPS } from "../utils";
+import { CHIPS } from "./utils";
 
 // Interfaces
-import type { SevFilter } from "../utils/index";
+import type { SevFilter } from "../utils/severity";
 
 interface SeverityChipsProps {
   value: SevFilter;
