@@ -1,0 +1,105 @@
+// Utils
+import {
+  cashierKeyOf,
+  cashierLabelOf,
+  dayOfLine,
+  hourOfLine,
+  hourRangeLabel,
+  isExceptionLine,
+  laneKeyOf,
+  laneLabel,
+} from "../../../../utils/exceptionLines";
+
+// Interfaces
+import type { ExceptionLine } from "../../../../api/exceptionLines";
+import type { LineGroup, LineTotals, Subject } from "../interfaces";
+
+/** The type picker's value for every exception type at once. */
+export const ALL_TYPES = "all";
+
+/** The lines a figure counts: exceptions only, and only the picked type unless it is "all". */
+export const exceptionRowsOf = (lines: ExceptionLine[], type: string): ExceptionLine[] =>
+  lines.filter((l) => isExceptionLine(l) && (type === ALL_TYPES || l.sale_type === type));
+
+/**
+ * A set of lines added up.
+ *
+ * Dollars are the size of the signed sum: refunds and voids arrive negative, and
+ * a void that reverses a coupon carries lines of both signs, so the lines are
+ * summed first and the size taken after, as the store totals do.
+ */
+export const totalsOf = (rows: ExceptionLine[]): LineTotals => {
+  const trans = new Set(rows.map((r) => r.sale_id)).size;
+  const amount = Math.abs(rows.reduce((s, r) => s + (r.total_sales ?? 0), 0));
+  return {
+    trans,
+    lineCount: rows.length,
+    qty: rows.reduce((s, r) => s + Math.abs(r.qty ?? 0), 0),
+    amount,
+    avgTicket: trans ? amount / trans : 0,
+  };
+};
+
+/** A usual week from the weeks before: counts and dollars divided by the weeks; the average transaction is kept as it is. */
+export const usualOf = (totals: LineTotals, weeks: number): LineTotals => ({
+  trans: totals.trans / weeks,
+  lineCount: totals.lineCount / weeks,
+  qty: totals.qty / weeks,
+  amount: totals.amount / weeks,
+  avgTicket: totals.avgTicket,
+});
+
+/** Lines grouped by a key, each group with its label and totals, biggest dollars first. */
+export const groupLines = (
+  rows: ExceptionLine[],
+  keyOf: (l: ExceptionLine) => string,
+  labelOf: (l: ExceptionLine, key: string) => string,
+): LineGroup[] => {
+  const byKey = new Map<string, ExceptionLine[]>();
+  rows.forEach((r) => {
+    const k = keyOf(r);
+    byKey.set(k, [...(byKey.get(k) ?? []), r]);
+  });
+  return [...byKey.entries()]
+    .map(([key, group]) => ({ key, label: labelOf(group[0], key), totals: totalsOf(group), rows: group }))
+    .sort((a, b) => b.totals.amount - a.totals.amount);
+};
+
+/** The key a line has for a subject: a cashier's number, a lane's terminal, or the hour. */
+export const subjectKeyOf = (subject: Subject, l: ExceptionLine): string => {
+  if (subject === "cashier") return cashierKeyOf(l);
+  if (subject === "lane") return laneKeyOf(l);
+  const h = hourOfLine(l);
+  return h === null ? "" : String(h);
+};
+
+/** A subject key as its label: the cashier's name, "Lane 4" or "5 pm – 6 pm". */
+export const subjectLabelOf = (subject: Subject, l: ExceptionLine, key: string): string => {
+  if (subject === "cashier") return cashierLabelOf(l);
+  if (subject === "lane") return laneLabel(key);
+  return key === "" ? "No time" : hourRangeLabel(Number(key));
+};
+
+/** Lines grouped by cashier, lane or hour. */
+export const groupBySubject = (rows: ExceptionLine[], subject: Subject): LineGroup[] =>
+  groupLines(
+    rows,
+    (l) => subjectKeyOf(subject, l),
+    (l, key) => subjectLabelOf(subject, l, key),
+  );
+
+/** Lines grouped by day (yyyy-mm-dd), in date order. */
+export const groupByDay = (rows: ExceptionLine[]): LineGroup[] =>
+  groupLines(rows, dayOfLine, (_l, key) => key).sort((a, b) => a.key.localeCompare(b.key));
+
+/** Lines grouped by exception type, biggest dollars first. */
+export const groupByType = (rows: ExceptionLine[]): LineGroup[] =>
+  groupLines(rows, (l) => l.sale_type, (_l, key) => key);
+
+/** Lines grouped by item: the UPC, or the description when a line has no UPC. */
+export const groupByItem = (rows: ExceptionLine[]): LineGroup[] =>
+  groupLines(
+    rows,
+    (l) => l.product_code?.trim() || `desc:${l.product_description ?? ""}`,
+    (l) => l.product_description?.trim() || l.product_code?.trim() || "No description",
+  );
