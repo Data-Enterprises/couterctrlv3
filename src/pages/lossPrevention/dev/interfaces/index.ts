@@ -100,3 +100,20 @@ export interface ShareRow {
   worth: number;
   band: ShareBand;
 }
+
+/** One cell of a KPI strip: its label, the usual beneath it, this week's value and its change. */
+export interface KpiCell {
+  label: string;
+  sub: string;
+  value: string;
+  tag: string;
+  grade: Grade;
+}
+
+/** One hour's bar on the hourly card: this week's figure and its usual. */
+export interface HourBar {
+  hour: number;
+  label: string;
+  now: number;
+  usual: number;
+}

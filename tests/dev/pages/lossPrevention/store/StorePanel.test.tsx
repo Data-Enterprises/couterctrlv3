@@ -12,7 +12,8 @@ import {
 import StorePanel from "@/pages/lossPrevention/dev/store/StorePanel";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import { groupShareOf, storeDayCards, storeKpis } from "@/pages/lossPrevention/dev/store/utils";
-import { hourBars, hourFacts } from "@/pages/lossPrevention/dev/summary/utils";
+import { hourBars } from "@/pages/lossPrevention/dev/utils/hours";
+import { hourFacts } from "@/pages/lossPrevention/dev/summary/utils";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { CashierDetails } from "@/interfaces";
 import type { Signal } from "@/pages/lossPrevention/dev/interfaces";

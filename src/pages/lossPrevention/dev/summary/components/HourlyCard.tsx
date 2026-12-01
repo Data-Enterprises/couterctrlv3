@@ -4,7 +4,8 @@ import { SUMMARY_CARD } from "../utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
-import type { HourBar, HourFact } from "../interfaces";
+import type { HourBar } from "../../interfaces";
+import type { HourFact } from "../interfaces";
 
 interface HourlyCardProps {
   bars: HourBar[];

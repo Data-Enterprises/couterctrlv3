@@ -15,9 +15,9 @@ import { groupShareOf, storeDayCards, storeKpis } from "./utils";
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import KpiStrip from "../components/KpiStrip";
 import SummaryTab from "../summary/SummaryTab";
 import StoreHeader from "./components/StoreHeader";
-import StoreKpis from "./components/StoreKpis";
 import StoreTabs from "./components/StoreTabs";
 
 /** One store, laid out like Sales' store panel: the title bar tinted by its grade, its KPIs, its day cards and its tabs. */
@@ -39,7 +39,7 @@ const StorePanel = () => {
   return (
     <div className="cc-panel shadow-sm h-full">
       <StoreHeader name={store.signal?.label ?? ""} grade={store.signal?.grade ?? "ungraded"} />
-      <StoreKpis cells={cells} />
+      <KpiStrip cells={cells} />
       <div className="flex-shrink-0">
         <DayCardStrip
           days={days.days}

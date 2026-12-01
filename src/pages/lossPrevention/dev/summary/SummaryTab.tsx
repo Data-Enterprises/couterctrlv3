@@ -9,7 +9,8 @@ import { setStoreTab } from "../../../../features/dev/devLossPreventionSlice";
 // Utils
 import { groupBySubject, groupByType, totalsOf } from "../utils/lines";
 import { gradeRows } from "../utils/signals";
-import { hourBars, hourFacts } from "./utils";
+import { hourBars } from "../utils/hours";
+import { hourFacts } from "./utils";
 
 // Components
 import HourlyCard from "./components/HourlyCard";

@@ -11,8 +11,7 @@ import { gradeOf, measureOf, pctChange, USUAL_WEEKS } from "../../utils/signals"
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { DayCardEntry } from "../../../../../components-dev/interfaces";
 import type { LpMetric, LpStoreTab } from "../../../../../features/dev/devLossPreventionSlice";
-import type { LineTotals, Signal } from "../../interfaces";
-import type { KpiCell } from "../interfaces";
+import type { KpiCell, LineTotals, Signal } from "../../interfaces";
 
 /** The store panel's tabs, in order. */
 export const TAB_ORDER: LpStoreTab[] = ["summary", "cashiers", "lanes", "hours", "transactions"];
