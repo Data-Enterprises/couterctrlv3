@@ -1,6 +1,6 @@
 // Utils
 import { formatCurrency2 } from "../../../../../../utils";
-import { clockOfLine, laneLabel } from "../../../../../../utils/exceptionLines";
+import { clockOfLine } from "../../../../../../utils/exceptionLines";
 import { isExceptionReceiptLine, receiptTotals } from "../../utils";
 
 // Interfaces
@@ -13,15 +13,19 @@ interface ReceiptPaperProps {
   lines: TransactionListItem[];
   /** The store's name as the page shows it. */
   storeName: string;
-  when: string;
+  /** The sale's date, mm/dd/yyyy, and its short weekday. */
+  date: string;
+  day: string;
 }
 
-/** The whole transaction, read like a printed receipt across the rail, with the exception lines highlighted. */
-const ReceiptPaper = ({ lines, storeName, when }: ReceiptPaperProps) => {
+/** The whole transaction, read like a printed receipt across the rail: the store at the top, the date, time, lane and cashier
+ *  as labelled lines, then every line with the exceptions highlighted. */
+const ReceiptPaper = ({ lines, storeName, date, day }: ReceiptPaperProps) => {
   const first = lines[0];
   const t = receiptTotals(lines);
   const items = lines.filter((l) => l.sale_type !== "Tender" && l.sale_type !== "Description");
   const address = [first?.store_address, first?.store_city].filter(Boolean).join(", ");
+  const start = first ? clockOfLine(first) : "";
   const end = first ? clockOfLine({ sale_start_time: first.sale_end_time }) : "";
 
   return (
@@ -29,16 +33,22 @@ const ReceiptPaper = ({ lines, storeName, when }: ReceiptPaperProps) => {
       <div className="flex flex-col items-center text-center">
         <span className="text-[14px] font-bold">{storeName}</span>
         {address && <span>{address}</span>}
-        <span>
-          {when}
-          {end ? ` – ${end}` : ""}
-        </span>
-        {first && (
-          <span>
-            {laneLabel(String(first.terminal ?? "").trim())} | Cashier {first.cashier_name}
-          </span>
-        )}
       </div>
+      <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3.5">
+        <dt className="font-medium">Date</dt>
+        <dd>
+          {date} {day}
+        </dd>
+        <dt className="font-medium">Time</dt>
+        <dd>
+          {start || "—"}
+          {start && end ? ` – ${end}` : ""}
+        </dd>
+        <dt className="font-medium">Lane</dt>
+        <dd>{String(first?.terminal ?? "").trim() || "—"}</dd>
+        <dt className="font-medium">Cashier</dt>
+        <dd>{first?.cashier_name || "—"}</dd>
+      </dl>
       <div className="border-t border-dashed border-row_selected_border" />
       <div className="flex flex-col gap-1.5">
         {items.map((l) => (

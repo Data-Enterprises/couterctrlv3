@@ -82,7 +82,8 @@ describe("Loss Prevention's Transactions tab", () => {
     await waitFor(() => expect(screen.getByText("Trans #88213")).toBeTruthy());
     await waitFor(() => expect(screen.getByText(/Cordless drill kit 20V/)).toBeTruthy());
     expect(screen.getByText(/Claw hammer 16 oz/)).toBeTruthy();
-    expect(screen.getByText(/11\/28\/2026 \| Sat 4:52 pm/)).toBeTruthy();
+    expect(screen.getByText("11/28/2026 Sat")).toBeTruthy();
+    expect(screen.getByText("Time")).toBeTruthy();
     expect(screen.getByText("1 of 2 lines are exceptions | $129.00")).toBeTruthy();
   });
 

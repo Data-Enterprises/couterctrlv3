@@ -10,6 +10,7 @@ import { emailTransaction } from "../../../../../api/lossPrevention";
 import { formatDateSimple } from "../../../../../utils";
 import { exportData } from "../../../../../utils/export";
 import { reasonOf } from "../../../../../utils/serverError";
+import { weekdayOf } from "../../utils/days";
 import { RAIL_ICON_BUTTON } from "../utils";
 
 // Interfaces
@@ -55,12 +56,7 @@ const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => 
   return (
     <div className="absolute top-0 right-0 bottom-0 w-[520px] max-w-full bg-brand_paper border-l-2 border-brand_navy/25 shadow-lg flex flex-col z-10">
       <div className="flex items-center gap-2 px-3.5 py-2.5 bg-custom-white border-b border-brand_navy/15 flex-shrink-0">
-        <span className="flex-1 min-w-0 flex flex-col">
-          <span className="text-[14px] font-bold text-content">Trans #{row.number}</span>
-          <span className="text-[12px] text-content/95 truncate">
-            {row.type} | {row.lane} | {row.cashier}
-          </span>
-        </span>
+        <span className="flex-1 min-w-0 text-[14px] font-bold text-content">Trans #{row.number}</span>
         <button aria-label="Email this receipt" onClick={email} className={RAIL_ICON_BUTTON}>
           <EnvelopeIcon className="w-4 h-4" />
         </button>
@@ -79,7 +75,7 @@ const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => 
             <LoadingIndicator message="Reading the receipt" />
           </div>
         ) : (
-          <ReceiptPaper lines={lines} storeName={storeName} when={`${formatDateSimple(row.saleDate)} | ${row.when}`} />
+          <ReceiptPaper lines={lines} storeName={storeName} date={formatDateSimple(row.saleDate)} day={weekdayOf(row.saleDate).slice(0, 3)} />
         )}
       </div>
     </div>
