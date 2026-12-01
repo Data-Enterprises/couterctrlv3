@@ -19,6 +19,7 @@ import type {
   ThresholdValue,
 } from "../../interfaces";
 import type { SEARCH_TYPE } from "../searchSlice";
+import type { ExceptionLine } from "../../api/exceptionLines";
 
 /** What a Loss Prevention result was searched for: the week's end date and the store or group. */
 export interface LpSearchScope {
@@ -27,6 +28,34 @@ export interface LpSearchScope {
   lastStore: number;
   lastGroup: number;
 }
+
+/** Who or what a list in the store panel is about. */
+export type LpSubject = "cashier" | "lane" | "hour";
+
+/** What a figure measures: exception dollars, or how many exceptions. */
+export type LpMetric = "amount" | "count";
+
+/** A store panel tab. */
+export type LpStoreTab = "summary" | "cashiers" | "lanes" | "hours" | "transactions";
+
+/** The open store's exception lines: this week and the two weeks before, and the store and week they belong to. */
+export interface LpStoreLines {
+  /** storeid|store_number|week start, so a different store or week reads again. */
+  key: string;
+  week: ExceptionLine[];
+  usual: ExceptionLine[];
+}
+
+/** The Transactions tab's filters, kept so another tab can open it filtered. */
+export interface LpTxFilters {
+  type: string;
+  cashier: string | null;
+  lane: string | null;
+  flaggedOnly: boolean;
+}
+
+/** The Transactions tab with nothing filtered. */
+export const LP_TX_FILTERS_NONE: LpTxFilters = { type: "all", cashier: null, lane: null, flaggedOnly: false };
 
 type SelectedCashier = {
   cashier_number: number;
@@ -96,6 +125,26 @@ export interface LossPreventionState {
   searchString: string;
   transactionLoadingMessage: string;
   viewTransactionsMobile: boolean;
+  /** The type picker: "all" or one exception type. Every figure on the page follows it. */
+  typeFilter: string;
+  /** What the grades measure. */
+  metric: LpMetric;
+  /** The grading threshold in percent over the usual week; null while its box is cleared. */
+  threshold: number | null;
+  /** The open store tab. */
+  storeTab: LpStoreTab;
+  /** The day picked on the store's day cards, shared by every tab; null for the whole week. */
+  pickedDay: string | null;
+  /** The picked row on the Cashiers, Lanes and Hours tabs, by key. */
+  pickedCashier: string | null;
+  pickedLane: string | null;
+  pickedHour: string | null;
+  /** Each subject's open carousel slide, kept when the detail remounts. */
+  slideBySubject: Record<LpSubject, string>;
+  storeLines: LpStoreLines | null;
+  loadingStoreLines: boolean;
+  storeLinesError: string | null;
+  txFilters: LpTxFilters;
 }
 
 const initialState: LossPreventionState = {
@@ -146,6 +195,19 @@ const initialState: LossPreventionState = {
   cashierDetailsTrendDirection: 0,
   transactionLoadingMessage: "",
   viewTransactionsMobile: false,
+  typeFilter: "all",
+  metric: "amount",
+  threshold: 5,
+  storeTab: "summary",
+  pickedDay: null,
+  pickedCashier: null,
+  pickedLane: null,
+  pickedHour: null,
+  slideBySubject: { cashier: "types", lane: "types", hour: "types" },
+  storeLines: null,
+  loadingStoreLines: false,
+  storeLinesError: null,
+  txFilters: LP_TX_FILTERS_NONE,
 };
 
 export const lossPreventionSlice = createSlice({
@@ -345,6 +407,54 @@ export const lossPreventionSlice = createSlice({
     setCashierDetailsTrendDirection: (state, action: PayloadAction<number>) => {
       state.cashierDetailsTrendDirection = action.payload;
     },
+    setTypeFilter: (state, action: PayloadAction<string>) => {
+      state.typeFilter = action.payload;
+    },
+    setMetric: (state, action: PayloadAction<LpMetric>) => {
+      state.metric = action.payload;
+    },
+    setThreshold: (state, action: PayloadAction<number | null>) => {
+      state.threshold = action.payload;
+    },
+    setStoreTab: (state, action: PayloadAction<LpStoreTab>) => {
+      state.storeTab = action.payload;
+    },
+    setPickedDay: (state, action: PayloadAction<string | null>) => {
+      state.pickedDay = action.payload;
+    },
+    setPickedCashier: (state, action: PayloadAction<string | null>) => {
+      state.pickedCashier = action.payload;
+    },
+    setPickedLane: (state, action: PayloadAction<string | null>) => {
+      state.pickedLane = action.payload;
+    },
+    setPickedHour: (state, action: PayloadAction<string | null>) => {
+      state.pickedHour = action.payload;
+    },
+    setSlide: (state, action: PayloadAction<{ subject: LpSubject; slide: string }>) => {
+      state.slideBySubject[action.payload.subject] = action.payload.slide;
+    },
+    setStoreLines: (state, action: PayloadAction<LpStoreLines | null>) => {
+      state.storeLines = action.payload;
+    },
+    setLoadingStoreLines: (state, action: PayloadAction<boolean>) => {
+      state.loadingStoreLines = action.payload;
+    },
+    setStoreLinesError: (state, action: PayloadAction<string | null>) => {
+      state.storeLinesError = action.payload;
+    },
+    setTxFilters: (state, action: PayloadAction<Partial<LpTxFilters>>) => {
+      state.txFilters = { ...state.txFilters, ...action.payload };
+    },
+    /** A different store opens fresh: its Summary, the whole week, nothing picked or filtered. */
+    resetStorePicks: (state) => {
+      state.storeTab = "summary";
+      state.pickedDay = null;
+      state.pickedCashier = null;
+      state.pickedLane = null;
+      state.pickedHour = null;
+      state.txFilters = LP_TX_FILTERS_NONE;
+    },
     resetCashierSlice: () => initialState,
   },
 });
@@ -398,5 +508,19 @@ export const {
   setCashierDetailsTrendDirection,
   setTransactionLoadingMessage,
   setViewTransactionsMobile,
+  setTypeFilter,
+  setMetric,
+  setThreshold,
+  setStoreTab,
+  setPickedDay,
+  setPickedCashier,
+  setPickedLane,
+  setPickedHour,
+  setSlide,
+  setStoreLines,
+  setLoadingStoreLines,
+  setStoreLinesError,
+  setTxFilters,
+  resetStorePicks,
 } = lossPreventionSlice.actions;
 export default lossPreventionSlice.reducer;

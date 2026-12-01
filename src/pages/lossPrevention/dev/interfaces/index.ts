@@ -38,12 +38,6 @@ export interface PeerAverages {
  *  an amount, but naming them here costs nothing and keeps the union whole. */
 export type LpSortCol = "trans" | "qty" | "amount" | "avg";
 
-/** Who or what a list in the store panel is about. */
-export type Subject = "cashier" | "lane" | "hour";
-
-/** What a figure measures: exception dollars, or how many exceptions. */
-export type LpMetric = "amount" | "count";
-
 /** A set of exception lines added up: transactions, lines, quantity, dollars and the average transaction. */
 export interface LineTotals {
   trans: number;

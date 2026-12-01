@@ -12,7 +12,8 @@ import {
 
 // Interfaces
 import type { ExceptionLine } from "../../../../api/exceptionLines";
-import type { LineGroup, LineTotals, Subject } from "../interfaces";
+import type { LineGroup, LineTotals } from "../interfaces";
+import type { LpSubject } from "../../../../features/dev/devLossPreventionSlice";
 
 /** The type picker's value for every exception type at once. */
 export const ALL_TYPES = "all";
@@ -66,7 +67,7 @@ export const groupLines = (
 };
 
 /** The key a line has for a subject: a cashier's number, a lane's terminal, or the hour. */
-export const subjectKeyOf = (subject: Subject, l: ExceptionLine): string => {
+export const subjectKeyOf = (subject: LpSubject, l: ExceptionLine): string => {
   if (subject === "cashier") return cashierKeyOf(l);
   if (subject === "lane") return laneKeyOf(l);
   const h = hourOfLine(l);
@@ -74,14 +75,14 @@ export const subjectKeyOf = (subject: Subject, l: ExceptionLine): string => {
 };
 
 /** A subject key as its label: the cashier's name, "Lane 4" or "5 pm – 6 pm". */
-export const subjectLabelOf = (subject: Subject, l: ExceptionLine, key: string): string => {
+export const subjectLabelOf = (subject: LpSubject, l: ExceptionLine, key: string): string => {
   if (subject === "cashier") return cashierLabelOf(l);
   if (subject === "lane") return laneLabel(key);
   return key === "" ? "No time" : hourRangeLabel(Number(key));
 };
 
 /** Lines grouped by cashier, lane or hour. */
-export const groupBySubject = (rows: ExceptionLine[], subject: Subject): LineGroup[] =>
+export const groupBySubject = (rows: ExceptionLine[], subject: LpSubject): LineGroup[] =>
   groupLines(
     rows,
     (l) => subjectKeyOf(subject, l),

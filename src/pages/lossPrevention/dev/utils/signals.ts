@@ -17,14 +17,13 @@ import type {
   BreakdownTile,
   Grade,
   LineTotals,
-  LpMetric,
   ShareBand,
   ShareRow,
   Signal,
-  Subject,
   TotalsRow,
   TxFlag,
 } from "../interfaces";
+import type { LpMetric, LpSubject } from "../../../../features/dev/devLossPreventionSlice";
 
 /** The grading threshold a page starts on, in percent over the usual week. */
 export const LP_DEFAULT_THRESHOLD = 5;
@@ -117,7 +116,7 @@ const topShare = (
 export const breakdownTiles = (
   signal: Signal,
   rows: ExceptionLine[],
-  subject: Subject,
+  subject: LpSubject,
   threshold: number,
 ): BreakdownTile[] => {
   const { totals, usual } = signal;
