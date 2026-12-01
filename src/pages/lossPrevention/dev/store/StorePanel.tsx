@@ -1,0 +1,72 @@
+// Hooks
+import { useMemo } from "react";
+import { useAppDispatch } from "../../../../hooks";
+import { useLossPreventionCtx } from "../hooks";
+import { useOpenStore } from "../hooks/store";
+
+// Redux
+import { setPickedDay } from "../../../../features/dev/devLossPreventionSlice";
+
+// Utils
+import { USUAL_WEEKS } from "../utils/signals";
+import { groupShareOf, storeDayCards, storeKpis } from "./utils";
+
+// Components
+import DayCardStrip from "../../../../components-dev/DayCardStrip";
+import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
+import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SummaryTab from "../summary/SummaryTab";
+import StoreHeader from "./components/StoreHeader";
+import StoreKpis from "./components/StoreKpis";
+import StoreTabs from "./components/StoreTabs";
+
+/** One store, laid out like Sales' store panel: the title bar tinted by its grade, its KPIs, its day cards and its tabs. */
+const StorePanel = () => {
+  const dispatch = useAppDispatch();
+  const ctx = useLossPreventionCtx();
+  const store = useOpenStore();
+  const { metric, threshold } = store;
+
+  const cells = useMemo(
+    () => storeKpis(store.scopedWeek, store.scopedUsual, USUAL_WEEKS, metric, threshold, groupShareOf(store.rows, store.key, metric)),
+    [store.scopedWeek, store.scopedUsual, metric, threshold, store.rows, store.key],
+  );
+  const days = useMemo(
+    () => storeDayCards(store.week, store.usual, ctx.params.lpStart, metric),
+    [store.week, store.usual, ctx.params.lpStart, metric],
+  );
+
+  return (
+    <div className="cc-panel shadow-sm h-full">
+      <StoreHeader name={store.signal?.label ?? ""} grade={store.signal?.grade ?? "ungraded"} />
+      <StoreKpis cells={cells} />
+      <div className="flex-shrink-0">
+        <DayCardStrip
+          days={days.days}
+          weekValue={days.weekValue}
+          weekDelta={days.weekDelta}
+          selected={ctx.pickedDay ?? ""}
+          onSelect={(iso) => dispatch(setPickedDay(iso || null))}
+          weekDeltaBasis="usual"
+          higherIsWorse
+        />
+      </div>
+      <StoreTabs />
+      {store.error ? (
+        <div className="p-4">
+          <div className="cc-notice text-[12px]">{store.error}</div>
+        </div>
+      ) : store.loading ? (
+        <div className="flex-1 relative">
+          <LoadingIndicator message="Loading this store's exceptions" />
+        </div>
+      ) : ctx.storeTab === "summary" ? (
+        <SummaryTab />
+      ) : (
+        <EmptyPrompt title="Next in this build" description="This tab is being built" />
+      )}
+    </div>
+  );
+};
+
+export default StorePanel;

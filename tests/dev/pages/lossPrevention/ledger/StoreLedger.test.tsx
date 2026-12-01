@@ -42,10 +42,10 @@ const loaded = () => {
   return store;
 };
 
-const renderLedger = (store: ReturnType<typeof setupStore>, onPickType = vi.fn(), onStoreSelect = vi.fn()) =>
+const renderLedger = (store: ReturnType<typeof setupStore>, onStoreSelect = vi.fn()) =>
   render(
     <Provider store={store}>
-      <StoreLedger onStoreSelect={onStoreSelect} onOpenSearch={vi.fn()} onPickType={onPickType} />
+      <StoreLedger onStoreSelect={onStoreSelect} onOpenSearch={vi.fn()} />
     </Provider>,
   );
 
@@ -66,11 +66,11 @@ describe("Loss Prevention's store list", () => {
     expect(screen.getByText("OK (1)")).toBeTruthy();
   });
 
-  it("re-grades on one type when it is picked, and keeps the store panel on that type", () => {
-    const onPickType = vi.fn();
-    renderLedger(loaded(), onPickType);
+  it("re-grades on one type when it is picked", () => {
+    const store = loaded();
+    renderLedger(store);
     fireEvent.change(screen.getByLabelText("Exception type"), { target: { value: "Voided" } });
-    expect(onPickType).toHaveBeenCalledWith("Voided");
+    expect(store.getState().dev.lossPrevention.typeFilter).toBe("Voided");
     // 104's voids: $100 against a usual $100, level.
     expect(screen.getAllByText("+0.00%").length).toBeGreaterThan(0);
     expect(screen.queryByText(/mostly/)).toBeNull();
@@ -85,7 +85,7 @@ describe("Loss Prevention's store list", () => {
 
   it("opens a store with a click", () => {
     const onStoreSelect = vi.fn();
-    renderLedger(loaded(), vi.fn(), onStoreSelect);
+    renderLedger(loaded(), onStoreSelect);
     fireEvent.click(screen.getByText("117 Riverside"));
     expect(onStoreSelect).toHaveBeenCalledWith(expect.objectContaining({ key: "117|117" }));
   });

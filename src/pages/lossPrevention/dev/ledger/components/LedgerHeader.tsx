@@ -23,12 +23,11 @@ interface LedgerHeaderProps {
   /** Percent against the usual week; null with no usual week. */
   vsUsualPct: number | null;
   onOpenSearch: () => void;
-  onPickType: (type: string) => void;
 }
 
 /** The store list's navy header: the week, its exception total against the usual week, and a row with
  *  the search, the dollars/count switch, the type picker, the threshold and the help button. */
-const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch, onPickType }: LedgerHeaderProps) => {
+const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch }: LedgerHeaderProps) => {
   const dispatch = useAppDispatch();
   const { metric, threshold } = useLossPreventionCtx();
   // Up is the bad direction here, so the pill takes the colour of the opposite move.
@@ -70,7 +69,7 @@ const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch, onPickType }
 
         <div className="flex-1" />
 
-        <TypePicker onPickType={onPickType} />
+        <TypePicker />
 
         <div data-help="threshold" className="flex items-center gap-1.5 flex-shrink-0">
           <span className="text-[11px] text-custom-white font-medium">Threshold</span>

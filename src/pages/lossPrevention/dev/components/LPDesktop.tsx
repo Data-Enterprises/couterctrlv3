@@ -1,7 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useLossPreventionCtx } from "../hooks";
-import { useLPDesktop } from "../hooks/desktop";
+import { useStorePicker } from "../hooks/store";
 import { useStoreSignals, useTypeTotals } from "../hooks/totals";
 
 // Components
@@ -11,7 +11,7 @@ import SearchCard from "../../../../components-dev/SearchCard";
 import SearchPopup from "../../../../components-dev/SearchPopup";
 import GroupSharePanel from "../group/GroupSharePanel";
 import StoreLedger from "../ledger/StoreLedger";
-import LPTransactionPanel from "../transactions/LPTransactionPanel";
+import StorePanel from "../store/StorePanel";
 
 interface LPDesktopProps {
   getSaleTypes: () => void;
@@ -19,11 +19,11 @@ interface LPDesktopProps {
 
 /** The desktop Loss Prevention page: the search card until exception types load, then the
  *  graded store list on the left, and on the right the group's share of exceptions or the
- *  picked store's cashiers and transactions. */
+ *  open store's panel. */
 const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   const cashier = useLossPreventionCtx();
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const { handleSaleTypeSelect, handleLedgerSelect, handleTransactionClick, handleShowAll } = useLPDesktop();
+  const openStore = useStorePicker();
   useTypeTotals();
   const { rows } = useStoreSignals();
 
@@ -72,22 +72,16 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
 
   return (
     <div className="h-[calc(100vh-3rem)] overflow-hidden p-4 flex gap-4">
-      <StoreLedger
-        onStoreSelect={handleLedgerSelect}
-        onOpenSearch={() => setSearchModalOpen(true)}
-        onPickType={handleSaleTypeSelect}
-      />
-      {cashier.selectedStoreId ? (
-        <LPTransactionPanel onTransactionClick={handleTransactionClick} onShowAll={handleShowAll} />
-      ) : (
-        <div className="flex-1 min-w-0 shadow-lg" style={{ flexBasis: "52%" }}>
-          {rows.length > 1 ? (
-            <GroupSharePanel onOpenStore={handleLedgerSelect} />
-          ) : (
-            <EmptyPrompt title="No store selected" description="Select a store from the list to view its weekly report" />
-          )}
-        </div>
-      )}
+      <StoreLedger onStoreSelect={openStore} onOpenSearch={() => setSearchModalOpen(true)} />
+      <div className="flex-1 min-w-0 shadow-lg" style={{ flexBasis: "52%" }}>
+        {cashier.selectedStoreId ? (
+          <StorePanel />
+        ) : rows.length > 1 ? (
+          <GroupSharePanel onOpenStore={openStore} />
+        ) : (
+          <EmptyPrompt title="No store selected" description="Select a store from the list to view its weekly report" />
+        )}
+      </div>
       {searchModalOpen && (
         <SearchPopup onClose={() => setSearchModalOpen(false)}>
           <SearchCard

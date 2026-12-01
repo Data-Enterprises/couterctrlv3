@@ -26,12 +26,11 @@ import StoreRow from "./components/StoreRow";
 interface StoreLedgerProps {
   onStoreSelect: (row: Signal) => void;
   onOpenSearch: () => void;
-  onPickType: (type: string) => void;
 }
 
 /** Loss Prevention's store list, laid out like Sales' ledger: the header, the Crit / Watch / OK chips,
  *  and every store graded on the picked type against its usual week, worst first. */
-const StoreLedger = ({ onStoreSelect, onOpenSearch, onPickType }: StoreLedgerProps) => {
+const StoreLedger = ({ onStoreSelect, onOpenSearch }: StoreLedgerProps) => {
   const ctx = useLossPreventionCtx();
   const { rows } = useStoreSignals();
   const [sevFilter, setSevFilter] = useState<SevFilter>("all");
@@ -55,7 +54,6 @@ const StoreLedger = ({ onStoreSelect, onOpenSearch, onPickType }: StoreLedgerPro
         total={total}
         vsUsualPct={pctChange(total, usualTotal)}
         onOpenSearch={onOpenSearch}
-        onPickType={onPickType}
       />
 
       <div className="flex items-center justify-between px-4 py-2 bg-custom-white border-x border-line_hair">
