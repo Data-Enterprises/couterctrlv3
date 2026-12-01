@@ -64,7 +64,7 @@ const DetailCarousel = ({ subject, week, usual, metric, onShowItems }: DetailCar
 
   const at = Math.max(0, order.indexOf(slideBySubject[subject] as (typeof order)[number]));
   return (
-    <Carousel slides={slides} at={at} onAt={(i) => dispatch(setSlide({ subject, slide: order[i] }))} fill />
+    <Carousel slides={slides} at={at} onAt={(i) => dispatch(setSlide({ subject, slide: order[i] }))} fill bare />
   );
 };
 

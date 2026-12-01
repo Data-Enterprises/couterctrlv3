@@ -19,7 +19,7 @@ const FindingCard = ({ tiles, onSeeTransactions }: FindingCardProps) => {
   const headline = findingHeadline(tiles);
   const flagged = tiles.some((t) => t.fails);
   return (
-    <div className="rounded-lg bg-custom-white shadow-card px-3.5 py-3 flex flex-col gap-2.5 flex-shrink-0">
+    <div className="px-3.5 py-3 flex flex-col gap-2.5 flex-shrink-0 border-b border-brand_navy/15">
       <div className="rounded-md bg-bkg px-3 py-2.5 flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <div className={`text-[14px] font-bold ${flagged ? "text-delta_negative_text" : "text-delta_positive_text"}`}>{headline}</div>

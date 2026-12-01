@@ -62,7 +62,7 @@ const SignalDetail = ({ subject, signal, week, usual, metric, threshold, onSeeTr
         }
       />
       <KpiStrip cells={cells} />
-      <div className="flex-1 min-h-0 p-3 flex flex-col gap-3 bg-custom-white">
+      <div className="flex-1 min-h-0 flex flex-col bg-custom-white">
         <FindingCard tiles={tiles} onSeeTransactions={onSeeTransactions} />
         <div className="flex-1 min-h-0 flex flex-col">
           <DetailCarousel subject={subject} week={week} usual={usual} metric={metric} onShowItems={showItems} />
