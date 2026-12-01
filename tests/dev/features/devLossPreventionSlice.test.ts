@@ -11,6 +11,8 @@ import reducer, {
   setThreshold,
   setTxFilters,
   setTypeFilter,
+  setTypeTotals,
+  setGroupDays,
 } from "@/features/dev/devLossPreventionSlice";
 import { setupStore } from "@/store";
 import { resetAppSlice } from "@/features/appSlice";
@@ -62,6 +64,8 @@ describe("Loss Prevention's page state", () => {
     store.dispatch(setSlide({ subject: "cashier", slide: "hour" }));
     store.dispatch(setStoreLines({ key: "104|104|2026-11-23", week: [], usual: [] }));
     store.dispatch(setTxFilters({ cashier: "12" }));
+    store.dispatch(setTypeTotals({ key: "0|104|2026-11-23", week: [], usual: [] }));
+    store.dispatch(setGroupDays({ key: "0|104|2026-11-23", byDay: {} }));
     store.dispatch(resetAppSlice());
     const s = store.getState().dev.lossPrevention;
     expect(s.typeFilter).toBe("all");
@@ -70,5 +74,7 @@ describe("Loss Prevention's page state", () => {
     expect(s.slideBySubject.cashier).toBe("types");
     expect(s.storeLines).toBeNull();
     expect(s.txFilters).toEqual(LP_TX_FILTERS_NONE);
+    expect(s.typeTotals).toBeNull();
+    expect(s.groupDays).toBeNull();
   });
 });

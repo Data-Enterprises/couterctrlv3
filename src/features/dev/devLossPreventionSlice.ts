@@ -54,6 +54,20 @@ export interface LpTxFilters {
   flaggedOnly: boolean;
 }
 
+/** Every store's per-type totals for the searched week and the two weeks before; the type picker filters them without reading again. */
+export interface LpTypeTotals {
+  /** The search they belong to, so a new search reads again. */
+  key: string;
+  week: CashierDetails[];
+  usual: CashierDetails[];
+}
+
+/** Each day's per-store, per-type totals for the search: this week's days and the two weeks before, by yyyy-mm-dd. */
+export interface LpGroupDays {
+  key: string;
+  byDay: Record<string, CashierDetails[]>;
+}
+
 /** The Transactions tab with nothing filtered. */
 export const LP_TX_FILTERS_NONE: LpTxFilters = { type: "all", cashier: null, lane: null, flaggedOnly: false };
 
@@ -145,6 +159,10 @@ export interface LossPreventionState {
   loadingStoreLines: boolean;
   storeLinesError: string | null;
   txFilters: LpTxFilters;
+  typeTotals: LpTypeTotals | null;
+  loadingTypeTotals: boolean;
+  groupDays: LpGroupDays | null;
+  loadingGroupDays: boolean;
 }
 
 const initialState: LossPreventionState = {
@@ -208,6 +226,10 @@ const initialState: LossPreventionState = {
   loadingStoreLines: false,
   storeLinesError: null,
   txFilters: LP_TX_FILTERS_NONE,
+  typeTotals: null,
+  loadingTypeTotals: false,
+  groupDays: null,
+  loadingGroupDays: false,
 };
 
 export const lossPreventionSlice = createSlice({
@@ -446,6 +468,18 @@ export const lossPreventionSlice = createSlice({
     setTxFilters: (state, action: PayloadAction<Partial<LpTxFilters>>) => {
       state.txFilters = { ...state.txFilters, ...action.payload };
     },
+    setTypeTotals: (state, action: PayloadAction<LpTypeTotals | null>) => {
+      state.typeTotals = action.payload;
+    },
+    setLoadingTypeTotals: (state, action: PayloadAction<boolean>) => {
+      state.loadingTypeTotals = action.payload;
+    },
+    setGroupDays: (state, action: PayloadAction<LpGroupDays | null>) => {
+      state.groupDays = action.payload;
+    },
+    setLoadingGroupDays: (state, action: PayloadAction<boolean>) => {
+      state.loadingGroupDays = action.payload;
+    },
     /** A different store opens fresh: its Summary, the whole week, nothing picked or filtered. */
     resetStorePicks: (state) => {
       state.storeTab = "summary";
@@ -522,5 +556,9 @@ export const {
   setStoreLinesError,
   setTxFilters,
   resetStorePicks,
+  setTypeTotals,
+  setLoadingTypeTotals,
+  setGroupDays,
+  setLoadingGroupDays,
 } = lossPreventionSlice.actions;
 export default lossPreventionSlice.reducer;

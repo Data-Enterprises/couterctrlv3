@@ -8,15 +8,21 @@ import {
   isExceptionLine,
   laneKeyOf,
   laneLabel,
+  NOT_EXCEPTIONS,
 } from "../../../../utils/exceptionLines";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../api/exceptionLines";
+import type { SaleType } from "../../../../interfaces";
 import type { LineGroup, LineTotals } from "../interfaces";
 import type { LpSubject } from "../../../../features/dev/devLossPreventionSlice";
 
 /** The type picker's value for every exception type at once. */
 export const ALL_TYPES = "all";
+
+/** The exception types a search found, sorted, without tenders and notes: the type picker's choices. */
+export const exceptionTypesOf = (saleTypes: SaleType[]): string[] =>
+  [...new Set(saleTypes.map((t) => t.sale_type))].filter((t) => !NOT_EXCEPTIONS.has(t)).sort();
 
 /** The lines a figure counts: exceptions only, and only the picked type unless it is "all". */
 export const exceptionRowsOf = (lines: ExceptionLine[], type: string): ExceptionLine[] =>
