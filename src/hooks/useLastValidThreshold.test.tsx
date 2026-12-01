@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { useLastValidThreshold } from "@/pages/sales/dev/hooks";
+import { useLastValidThreshold } from "@/hooks/useLastValidThreshold";
 
 /*
  * A cleared threshold box keeps grading on the last number typed, so rows do

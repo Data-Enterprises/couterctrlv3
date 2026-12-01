@@ -1,8 +1,9 @@
 // Hooks
 import { useState, useMemo } from "react";
 import { useAppDispatch } from "../../../../hooks";
+import { useLastValidThreshold } from "../../../../hooks/useLastValidThreshold";
 import { useTriStateSort } from "../../../../utils/useTriStateSort";
-import { useLastValidThreshold, useSalesCtx, useSalesState } from "../hooks";
+import { useSalesCtx, useSalesState } from "../hooks";
 import { useLedgerSearch, useLedgerSelection } from "./hooks";
 
 // Redux

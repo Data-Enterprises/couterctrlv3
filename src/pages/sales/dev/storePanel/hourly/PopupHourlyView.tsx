@@ -1,6 +1,7 @@
 // Hooks
 import { useMemo, useState } from "react";
-import { useLastValidThreshold, useSalesCtx, useSalesState } from "../../hooks";
+import { useSalesCtx, useSalesState } from "../../hooks";
+import { useLastValidThreshold } from "../../../../../hooks/useLastValidThreshold";
 
 // Utils
 import { buildHourRows } from "./utils";
