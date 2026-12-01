@@ -13,11 +13,11 @@ import { groupShareOf, storeDayCards, storeKpis } from "./utils";
 
 // Components
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
-import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import KpiStrip from "../components/KpiStrip";
 import SignalTab from "../signals/SignalTab";
 import SummaryTab from "../summary/SummaryTab";
+import TransactionsTab from "../transactions/TransactionsTab";
 import StoreHeader from "./components/StoreHeader";
 import StoreTabs from "./components/StoreTabs";
 
@@ -70,7 +70,7 @@ const StorePanel = () => {
       ) : ctx.storeTab === "hours" ? (
         <SignalTab subject="hour" />
       ) : (
-        <EmptyPrompt title="Next in this build" description="This tab is being built" />
+        <TransactionsTab />
       )}
     </div>
   );
