@@ -11,7 +11,7 @@ import { CTA_ICON, CTA_TONE, DETAIL_TONE, pct1 } from "../utils";
 
 // Components
 import CtaStrip from "../../../../../components-dev/CtaStrip";
-import QuestionSection from "./QuestionSection";
+import QuestionSection from "../../../../../components-dev/QuestionSection";
 
 interface GroupShareStoreDetailProps {
   row: ShareRow | null;
