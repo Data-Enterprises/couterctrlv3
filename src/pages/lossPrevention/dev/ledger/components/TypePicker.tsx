@@ -9,6 +9,9 @@ import { setTypeFilter } from "../../../../../features/dev/devLossPreventionSlic
 // Utils
 import { exceptionTypesOf, ALL_TYPES } from "../../utils/lines";
 
+// Components
+import SelectFilter from "../../../../../components-dev/filters/SelectFilter";
+
 /** The store list header's exception type picker: every type together, or one. Every figure on the page follows it. */
 const TypePicker = () => {
   const ctx = useLossPreventionCtx();
@@ -16,20 +19,15 @@ const TypePicker = () => {
   const types = useMemo(() => exceptionTypesOf(ctx.saleTypes), [ctx.saleTypes]);
 
   return (
-    <select
-      data-help="type-picker"
-      aria-label="Exception type"
-      value={ctx.typeFilter}
-      onChange={(e) => dispatch(setTypeFilter(e.target.value))}
-      className="h-[22px] max-w-[132px] px-1 text-[11px] font-medium rounded border border-custom-white/20 bg-brand_navy text-custom-white flex-shrink-0"
-    >
-      <option value={ALL_TYPES}>All exceptions</option>
-      {types.map((t) => (
-        <option key={t} value={t}>
-          {t}
-        </option>
-      ))}
-    </select>
+    <div data-help="type-picker" className="flex-shrink-0">
+      <SelectFilter
+        options={types.map((t) => ({ label: t, value: t }))}
+        value={ctx.typeFilter === ALL_TYPES ? "" : ctx.typeFilter}
+        onChange={(v) => dispatch(setTypeFilter(v || ALL_TYPES))}
+        placeholder="All exceptions"
+        className="w-[132px]"
+      />
+    </div>
   );
 };
 

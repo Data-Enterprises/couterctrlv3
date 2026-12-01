@@ -69,7 +69,8 @@ describe("Loss Prevention's store list", () => {
   it("re-grades on one type when it is picked", () => {
     const store = loaded();
     renderLedger(store);
-    fireEvent.change(screen.getByLabelText("Exception type"), { target: { value: "Voided" } });
+    fireEvent.click(screen.getByText("All exceptions"));
+    fireEvent.click(screen.getByText("Voided"));
     expect(store.getState().dev.lossPrevention.typeFilter).toBe("Voided");
     // 104's voids: $100 against a usual $100, level.
     expect(screen.getAllByText("+0.00%").length).toBeGreaterThan(0);
