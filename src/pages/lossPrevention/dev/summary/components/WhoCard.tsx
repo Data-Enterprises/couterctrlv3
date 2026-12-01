@@ -1,5 +1,5 @@
 // Utils
-import { formatMeasure, GRADE_DOT, signedMeasure } from "../../utils";
+import { formatMeasure, signedMeasure } from "../../utils";
 import { gradeCounts, measureOf } from "../../utils/signals";
 import { SUMMARY_CARD } from "../utils";
 
@@ -16,7 +16,7 @@ interface WhoCardProps {
   onAll: () => void;
 }
 
-/** Summary's cashiers or lanes to look at: how many are critical, and the three worst against their usual week. */
+/** Summary's cashiers or lanes to look at: how many are critical, and the three worst, each with its usual week beside its change. */
 const WhoCard = ({ title, noun, signals, metric, onAll }: WhoCardProps) => {
   const counts = gradeCounts(signals);
   return (
@@ -33,15 +33,12 @@ const WhoCard = ({ title, noun, signals, metric, onAll }: WhoCardProps) => {
       <span className="text-[14px] text-content/95">{noun} critical</span>
       <div className="border-t border-brand_line mt-2">
         {signals.slice(0, 3).map((s) => (
-          <div key={s.key} className="flex items-center gap-2 py-[7px] border-b border-line_hair text-[14px] text-content">
-            <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${GRADE_DOT[s.grade]}`} />
-            <span className="flex-1 min-w-0 flex flex-col">
-              <span className="font-medium truncate">{s.label}</span>
-              <span className="text-[12px] text-content/95 truncate">
-                {s.usual ? `usual ${formatMeasure(measureOf(s.usual, metric), metric)}` : "no usual week"}
-              </span>
+          <div key={s.key} className="flex items-baseline gap-3 py-2 border-b border-line_hair text-[14px] text-content">
+            <span className="flex-1 min-w-0 font-medium truncate">{s.label}</span>
+            <span className="text-[12px] text-content/95 whitespace-nowrap">
+              {s.usual ? `usual ${formatMeasure(measureOf(s.usual, metric), metric)}` : "no usual week"}
             </span>
-            <span className="font-semibold">
+            <span className="font-semibold min-w-[56px] text-right">
               {s.usual ? signedMeasure(measureOf(s.totals, metric) - measureOf(s.usual, metric), metric) : formatMeasure(measureOf(s.totals, metric), metric)}
             </span>
           </div>
