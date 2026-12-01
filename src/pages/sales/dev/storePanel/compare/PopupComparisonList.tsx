@@ -26,7 +26,7 @@ import type { LedgerRowData } from "../../interfaces";
 
 // Components
 import SortHeader from "../../../../../components-dev/SortHeader";
-import StoreColFilter from "../../components/StoreColFilter";
+import StoreColFilter from "../../../../../components-dev/StoreColFilter";
 
 interface PopupComparisonListProps {
   rows: LedgerRowData[];

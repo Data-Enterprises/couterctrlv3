@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 // Components
-import ColFilter from "../../../../components-dev/filters/ColFilterPopover";
-import { colInputStyle } from "../../../../components-dev/filters/colFilterStyles";
+import ColFilter from "./filters/ColFilterPopover";
+import { colInputStyle } from "./filters/colFilterStyles";
 
 interface StoreColFilterProps {
   /** The applied filter. Empty means the column is not filtering. */
