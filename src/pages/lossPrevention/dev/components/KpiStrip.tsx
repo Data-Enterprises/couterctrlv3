@@ -12,7 +12,7 @@ interface KpiStripProps {
 const KpiStrip = ({ cells }: KpiStripProps) => (
   <div className="grid grid-cols-4 divide-x divide-line_hair border-b border-line_hair bg-fill_soft flex-shrink-0">
     {cells.map((c) => (
-      <div key={c.label} className="px-3 pt-2.5 pb-2 text-center min-w-0">
+      <div key={c.label} className="px-3 pt-2 pb-1.5 text-center min-w-0">
         <div className="text-[11px] cc-caps-strong">{c.label}</div>
         <div className="flex items-baseline justify-center flex-wrap gap-x-1.5 mt-0.5">
           <span className="text-[15px] font-bold text-content">{c.value}</span>
