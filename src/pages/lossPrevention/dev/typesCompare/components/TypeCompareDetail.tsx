@@ -51,12 +51,12 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
           <TypeStoreCard name={theirsName} side={theirs} metric={metric} theirs />
         </div>
         <div className="flex flex-col gap-2.5 rounded-lg bg-fill_muted shadow-card px-3 py-3">
-          <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">
+          <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">
             <span />
             <span className="flex items-center gap-1.5 min-w-0">
               <span className="truncate">{hereName}</span>
               <span className="font-normal">against</span>
-              <span className="truncate bg-store_compare_tint px-1.5 rounded-sm">{theirsName}</span>
+              <span className="truncate bg-fill_track_strong px-1.5 rounded-sm">{theirsName}</span>
             </span>
           </div>
           <SplitBarRow
@@ -65,7 +65,7 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
             hereText={formatRate(here.rate, metric)}
             theirsText={formatRate(theirs.rate, metric)}
           />
-          <SplitBarRow label="Transactions" share={splitShare(hereTrans, theirsTrans)} hereText={String(hereTrans)} theirsText={String(theirsTrans)} />
+          <SplitBarRow label="Trans" share={splitShare(hereTrans, theirsTrans)} hereText={String(hereTrans)} theirsText={String(theirsTrans)} />
           <SplitBarRow
             label="Top cashier"
             share={splitShare(hereTop?.share ?? 0, theirsTop?.share ?? 0)}
