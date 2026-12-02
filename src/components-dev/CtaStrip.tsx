@@ -96,7 +96,7 @@ const CtaStrip = ({
           <ChevronDownIcon className={`w-3 h-3 flex-shrink-0 ${tone.text}`} />
         )}
       </button>
-      {action && <span className="flex-shrink-0 pr-2 flex items-center">{action}</span>}
+      {action && <span className={`flex-shrink-0 self-stretch flex items-center pl-2 pr-2 border-l ${tone.border}`}>{action}</span>}
       {/* Stays mounted and grows open from under the strip, as the rails slide,
           instead of popping in and out. */}
       <div
