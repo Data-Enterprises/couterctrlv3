@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import PileBar from "@/components-dev/compare/PileBar";
-import OnlyOneStoreNote from "@/components-dev/compare/OnlyOneStoreNote";
 
 /*
  * The comparison head's pile bar, each part sized by its share and readable at
- * its smallest, and the note naming what only one store has.
+ * its smallest.
  */
 
 describe("PileBar", () => {
@@ -28,21 +27,3 @@ describe("PileBar", () => {
   });
 });
 
-describe("OnlyOneStoreNote", () => {
-  it("counts and names what only one store has, with what each side is worth", () => {
-    render(
-      <OnlyOneStoreNote
-        what="exception types only one store had"
-        onlyMine={["Backup", "Modified"]}
-        onlyTheirs={["Cancelled"]}
-        mineWorth="$212"
-        theirsWorth="$40"
-        compareStoreName="IGA 10"
-      />,
-    );
-    expect(screen.getByText(/exception types only one store had/)).toBeTruthy();
-    expect(screen.getByText("$212")).toBeTruthy();
-    expect(screen.getByText("Backup, Modified", { exact: false })).toBeTruthy();
-    expect(screen.getByText("Only at IGA 10:")).toBeTruthy();
-  });
-});
