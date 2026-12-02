@@ -41,7 +41,7 @@ const TransactionsTab = () => {
   if (!rows.length) return <EmptyPrompt title="No exceptions" description="Nothing for this type in this week" />;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col relative">
+    <div className="flex-1 min-h-0 flex flex-col">
       <TxToolbar types={types} total={rows.length} cashiers={cashiers} lanes={lanes} />
       <div className="grid gap-2 px-3 py-1.5 bg-fill_soft border-b border-line_hair flex-shrink-0" style={{ gridTemplateColumns: TX_COLS }}>
         {["Flag", "Trans ID", "When", "Lane", "Cashier", "Type", "Qty", "Amount"].map((h) => (

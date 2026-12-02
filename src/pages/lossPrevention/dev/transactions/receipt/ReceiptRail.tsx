@@ -1,6 +1,6 @@
 // Hooks
 import { useToast } from "../../../../../components/toasts/hooks/useToast";
-import { useLossPreventionCtx } from "../../hooks";
+import { useLossPreventionCtx, useSlideRail } from "../../hooks";
 import { useReceipt } from "../hooks";
 
 // API
@@ -28,11 +28,12 @@ interface ReceiptRailProps {
   onClose: () => void;
 }
 
-/** The receipt rail: the receipt itself slides over the list, the whole transaction, with Email, CSV and close at its top right. */
+/** The receipt rail: the receipt itself slides in over the store panel, under its header, the whole transaction, with Email, CSV and close at its top right. */
 const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => {
   const toast = useToast();
   const { url, token } = useLossPreventionCtx();
   const { lines, loading, error } = useReceipt(row.saleId, row.saleDate, storeId);
+  const { shown, close } = useSlideRail(onClose);
 
   const email = () =>
     emailTransaction(url, token, row.saleId)
@@ -61,14 +62,18 @@ const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => 
       <button aria-label="Download CSV" onClick={csv} disabled={!lines.length} className={RAIL_ICON_BUTTON}>
         <ArrowDownTrayIcon className="w-4 h-4" />
       </button>
-      <button aria-label="Close receipt" onClick={onClose} className={RAIL_ICON_BUTTON}>
+      <button aria-label="Close receipt" onClick={close} className={RAIL_ICON_BUTTON}>
         <XMarkIcon className="w-4 h-4" />
       </button>
     </span>
   );
 
   return (
-    <div className="absolute top-0 right-0 bottom-0 w-[520px] max-w-full bg-brand_paper border-l-2 border-brand_navy/25 shadow-lg flex flex-col z-10">
+    <div
+      className={`absolute top-0 right-0 bottom-0 w-[520px] max-w-full bg-brand_paper border-l-2 border-brand_navy/25 shadow-rail flex flex-col z-30 transition-transform duration-200 ease-out motion-reduce:transition-none ${
+        shown ? "translate-x-0" : "translate-x-full"
+      }`}
+    >
       <div className="cc-scroll">
         {error || loading ? (
           <div className="flex flex-col gap-3 px-6 py-5">

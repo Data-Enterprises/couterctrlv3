@@ -135,3 +135,6 @@ export const kpiCell = (label: string, now: number, usual: number | null, show: 
     grade: gradeOf(pct, threshold),
   };
 };
+
+/** How long a rail takes to slide in or out, as the help panel and Sales' rails do. */
+export const RAIL_SLIDE_MS = 200;

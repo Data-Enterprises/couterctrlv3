@@ -1,5 +1,6 @@
 // Hooks
 import { useMemo, useState } from "react";
+import { useSlideRail } from "../../hooks";
 
 // Utils
 import { formatMeasure } from "../../utils";
@@ -19,6 +20,7 @@ interface ItemsRailProps {
 
 /** Show all items: a rail that slides over the detail with every item on the exception lines, a search and type chips. */
 const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
+  const { shown, close } = useSlideRail(onClose);
   const [query, setQuery] = useState<string>("");
   const [type, setType] = useState<string>("all");
   const types = useMemo(() => [...new Set(items.map((i) => i.type))].sort(), [items]);
@@ -30,7 +32,11 @@ const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
   const total = items.reduce((s, i) => s + i.total, 0);
 
   return (
-    <div className="absolute top-0 right-0 bottom-0 w-[520px] max-w-full bg-custom-white border-l-2 border-brand_navy/25 shadow-lg flex flex-col z-10">
+    <div
+      className={`absolute top-0 right-0 bottom-0 w-[520px] max-w-full bg-custom-white border-l-2 border-brand_navy/25 shadow-rail flex flex-col z-10 transition-transform duration-200 ease-out motion-reduce:transition-none ${
+        shown ? "translate-x-0" : "translate-x-full"
+      }`}
+    >
       <div className="flex items-start gap-2 px-3.5 py-2.5 border-b border-brand_navy/15 flex-shrink-0">
         <span className="flex-1 min-w-0 flex flex-col">
           <span className="text-[13px] font-bold text-content truncate">{title} | items on the exceptions</span>
@@ -38,7 +44,7 @@ const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
             {items.length} items | qty {Math.round(qty)} | {formatMeasure(total, "amount")}
           </span>
         </span>
-        <button aria-label="Close items" onClick={onClose} className="cc-btn-outline w-7 h-7 flex items-center justify-center p-0">
+        <button aria-label="Close items" onClick={close} className="cc-btn-outline w-7 h-7 flex items-center justify-center p-0">
           <XMarkIcon className="w-4 h-4" />
         </button>
       </div>

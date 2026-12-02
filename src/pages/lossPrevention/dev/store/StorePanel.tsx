@@ -40,39 +40,42 @@ const StorePanel = () => {
   return (
     <div className="cc-panel shadow-sm h-full">
       <StoreHeader name={store.signal?.label ?? ""} grade={store.signal?.grade ?? "ungraded"} />
-      <KpiStrip cells={cells} />
-      <div className="flex-shrink-0">
-        <DayCardStrip
-          days={days.days}
-          weekValue={days.weekValue}
-          weekDelta={days.weekDelta}
-          selected={ctx.pickedDay ?? ""}
-          onSelect={(iso) => dispatch(setPickedDay(iso || null))}
-          weekDeltaBasis="usual"
-          higherIsWorse
-          dayOnDateLine
-        />
+      {/* Everything under the header, and the frame the receipt rail slides over. */}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <KpiStrip cells={cells} />
+        <div className="flex-shrink-0">
+          <DayCardStrip
+            days={days.days}
+            weekValue={days.weekValue}
+            weekDelta={days.weekDelta}
+            selected={ctx.pickedDay ?? ""}
+            onSelect={(iso) => dispatch(setPickedDay(iso || null))}
+            weekDeltaBasis="usual"
+            higherIsWorse
+            dayOnDateLine
+          />
+        </div>
+        <StoreTabs />
+        {store.error ? (
+          <div className="p-4">
+            <div className="cc-notice text-[12px]">{store.error}</div>
+          </div>
+        ) : store.loading ? (
+          <div className="flex-1 relative">
+            <LoadingIndicator message="Loading this store's exceptions" />
+          </div>
+        ) : ctx.storeTab === "summary" ? (
+          <SummaryTab />
+        ) : ctx.storeTab === "cashiers" ? (
+          <SignalTab subject="cashier" />
+        ) : ctx.storeTab === "lanes" ? (
+          <SignalTab subject="lane" />
+        ) : ctx.storeTab === "hours" ? (
+          <SignalTab subject="hour" />
+        ) : (
+          <TransactionsTab />
+        )}
       </div>
-      <StoreTabs />
-      {store.error ? (
-        <div className="p-4">
-          <div className="cc-notice text-[12px]">{store.error}</div>
-        </div>
-      ) : store.loading ? (
-        <div className="flex-1 relative">
-          <LoadingIndicator message="Loading this store's exceptions" />
-        </div>
-      ) : ctx.storeTab === "summary" ? (
-        <SummaryTab />
-      ) : ctx.storeTab === "cashiers" ? (
-        <SignalTab subject="cashier" />
-      ) : ctx.storeTab === "lanes" ? (
-        <SignalTab subject="lane" />
-      ) : ctx.storeTab === "hours" ? (
-        <SignalTab subject="hour" />
-      ) : (
-        <TransactionsTab />
-      )}
     </div>
   );
 };
