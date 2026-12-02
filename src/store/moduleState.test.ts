@@ -22,6 +22,10 @@ const ALLOWED: Record<string, string> = {
     "a shared empty array, never written to",
   "pages/lossPrevention/dev/hooks/lines.ts:NONE":
     "a shared empty array, never written to",
+  "pages/lossPrevention/dev/investigate/hooks/index.ts:NONE":
+    "a shared empty array, never written to",
+  "pages/lossPrevention/dev/investigate/hooks/index.ts:NO_LINES":
+    "a shared empty array, never written to",
   "pages/sales/dev/storePanel/subDepts/hooks/index.ts:inFlightItems":
     "keys of requests still on the wire, emptied as each one lands",
   "pages/sales/dev/storePanel/top200/utils/index.ts:inFlight":

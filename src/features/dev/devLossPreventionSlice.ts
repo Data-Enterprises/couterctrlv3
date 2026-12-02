@@ -71,7 +71,14 @@ export interface LpStoreSales {
 /** An open investigation: the open store against the counterpart on one type, or one of the open store's cashiers on the picked type. */
 export type LpInvestigation =
   | { kind: "store"; type: string }
-  | { kind: "cashier"; type: string; cashier: string; cashierName: string };
+  | {
+      kind: "cashier";
+      type: string;
+      cashier: string;
+      cashierName: string;
+      /** The store investigation it was opened from, which Back returns to. */
+      from?: { kind: "store"; type: string };
+    };
 
 /** One store's exception lines for the six weeks before its usual weeks, so a cashier's last eight weeks can be shown. */
 export interface LpHistoryLines {

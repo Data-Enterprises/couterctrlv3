@@ -1,0 +1,205 @@
+// Utils
+import { cashierKeyOf, cashierLabelOf, clockOfLine, dayOfLine, hourOfLine, laneKeyOf } from "../../../../../utils/exceptionLines";
+import { exceptionRowsOf } from "../../utils/lines";
+import { NO_SALE_NEAR_MIN, OVERLAP_MIN, PAID_OUT_NEAR_RECEIPTS, REFUND_SOON_MIN } from ".";
+
+// Interfaces
+import type { ExceptionLine } from "../../../../../api/exceptionLines";
+import type { LpPaidOut } from "../../../../../features/dev/devLossPreventionSlice";
+import type { Around, LpEvent } from "../interfaces";
+
+/** The sale type a training-mode line carries. */
+export const TRAINING_TYPE = "TRAIN";
+
+/** Receipts rung in training mode: every line on them is left out of every figure. */
+export const trainingReceipts = (lines: ExceptionLine[]): Set<string> =>
+  new Set(lines.filter((l) => l.sale_type === TRAINING_TYPE).map((l) => l.sale_id));
+
+/** Minutes after midnight a line was rung, or null with no time. */
+export const minuteOfLine = (l: Pick<ExceptionLine, "sale_start_time">): number | null => {
+  const digits = String(l.sale_start_time ?? "").replace(/\D/g, "");
+  if (digits.length < 3) return null;
+  const even = digits.length % 2 === 1 ? `0${digits}` : digits;
+  const h = Number(even.slice(0, 2));
+  const m = Number(even.slice(2, 4));
+  return h <= 23 && m <= 59 ? h * 60 + m : null;
+};
+
+/** The receipt's number on its lane, from its id (storeid-sale_id-terminal-M-D-Y). */
+export const saleNoOf = (saleId: string): number => Number(saleId.split("-")[1]) || 0;
+
+/**
+ * Each receipt's lines of the type as one event, training receipts left out. Dollars are the type's signed sum taken
+ * as a size, as the page adds them, so a void that reverses a coupon nets inside its own receipt.
+ */
+export const eventsOf = (lines: ExceptionLine[], type: string, training: Set<string>): LpEvent[] => {
+  const byReceipt = new Map<string, ExceptionLine[]>();
+  exceptionRowsOf(lines, type)
+    .filter((l) => !training.has(l.sale_id))
+    .forEach((l) => byReceipt.set(l.sale_id, [...(byReceipt.get(l.sale_id) ?? []), l]));
+  return [...byReceipt.values()]
+    .map((rows) => {
+      const first = rows[0];
+      const byType = new Map<string, number>();
+      rows.forEach((r) => byType.set(r.sale_type, (byType.get(r.sale_type) ?? 0) + (r.total_sales ?? 0)));
+      const byItem = new Map<string, { code: string; label: string; amount: number }>();
+      rows.forEach((r) => {
+        const code = r.product_code?.trim() ?? "";
+        const label = r.product_description?.trim() || code || "No description";
+        const k = code || label;
+        const was = byItem.get(k) ?? { code, label, amount: 0 };
+        byItem.set(k, { ...was, amount: was.amount + Math.abs(r.total_sales ?? 0) });
+      });
+      return {
+        saleId: first.sale_id,
+        storeid: first.storeid,
+        day: dayOfLine(first),
+        lane: laneKeyOf(first),
+        cashier: cashierKeyOf(first),
+        cashierName: cashierLabelOf(first),
+        hour: hourOfLine(first),
+        minute: minuteOfLine(first),
+        clock: clockOfLine(first),
+        saleNo: saleNoOf(first.sale_id),
+        amount: [...byType.values()].reduce((s, v) => s + Math.abs(v), 0),
+        qty: rows.reduce((s, r) => s + Math.abs(r.qty ?? 0), 0),
+        lines: rows,
+        items: [...byItem.values()].sort((a, b) => b.amount - a.amount),
+        discounted: rows.some((r) => !!r.is_discounted),
+        coupon: rows.some((r) => !!r.is_coupon),
+      };
+    })
+    .sort((a, b) => a.day.localeCompare(b.day) || (a.minute ?? 0) - (b.minute ?? 0) || a.saleNo - b.saleNo);
+};
+
+/** What an event weighs in the picked measure: its dollars, or one for a type told in counts. */
+export const sizeOf = (e: LpEvent, metric: "amount" | "qty"): number => (metric === "qty" ? 1 : e.amount);
+
+/** Events added up in the picked measure. */
+export const sumOf = (events: LpEvent[], metric: "amount" | "qty"): number => events.reduce((s, e) => s + sizeOf(e, metric), 0);
+
+/** True when a refund line is keyed to a department rather than an item, so there is no item code to check. */
+export const isDeptKeyed = (l: Pick<ExceptionLine, "product_code">): boolean => !/\d{6,}/.test(l.product_code ?? "");
+
+/**
+ * What came around each event. A refund on the same receipt, or on the same lane by the same cashier within minutes
+ * after; a paid out on the same lane within a few receipts after (paid outs carry no time); a No Sale on the same
+ * lane within a couple of minutes; the same item on another of these events that day. Sequences, never links: a
+ * refund does not name the sale it undoes.
+ */
+export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: LpPaidOut[], training: Set<string>): Map<string, Around> => {
+  const refunds = eventsOf(allWeek, "Refunded", training);
+  const noSales = eventsOf(allWeek, "No Sale", training);
+  const itemDays = new Map<string, number>();
+  events.forEach((e) => e.items.forEach((i) => i.code && itemDays.set(`${e.day}|${i.code}`, (itemDays.get(`${e.day}|${i.code}`) ?? 0) + 1)));
+  const out = new Map<string, Around>();
+  events.forEach((e) => {
+    const refundSame = refunds.find((r) => r.saleId === e.saleId) ?? null;
+    const refundSoon =
+      refunds.find(
+        (r) =>
+          r.saleId !== e.saleId &&
+          r.day === e.day &&
+          r.lane === e.lane &&
+          r.cashier === e.cashier &&
+          r.minute !== null &&
+          e.minute !== null &&
+          r.minute >= e.minute &&
+          r.minute - e.minute <= REFUND_SOON_MIN,
+      ) ?? null;
+    const paidOut =
+      paidOuts.find((p) => {
+        if (p.sale_date.slice(0, 10) !== e.day || String(p.terminal).trim() !== e.lane) return false;
+        const gap = saleNoOf(p.sale_id) - e.saleNo;
+        return gap > 0 && gap <= PAID_OUT_NEAR_RECEIPTS;
+      }) ?? null;
+    const noSaleNear = noSales.some(
+      (n) => n.day === e.day && n.lane === e.lane && n.minute !== null && e.minute !== null && Math.abs(n.minute - e.minute) <= NO_SALE_NEAR_MIN,
+    );
+    const sameItem = e.items.some((i) => i.code && (itemDays.get(`${e.day}|${i.code}`) ?? 0) > 1);
+    out.set(e.saleId, { refundSame, refundSoon, paidOut, noSaleNear, sameItem });
+  });
+  return out;
+};
+
+/** What came after an event, as a few words and a tag colour for the receipts tables; null when nothing did. */
+export const aroundText = (a: Around | undefined): { t: string; tag: "red" | "amber" } | null => {
+  if (!a) return null;
+  if (a.refundSame) return { t: "refund on the receipt", tag: "red" };
+  if (a.refundSoon) return { t: "refund soon after", tag: "red" };
+  if (a.paidOut) return { t: "paid out soon after", tag: "red" };
+  if (a.noSaleNear) return { t: "No Sale beside it", tag: "amber" };
+  if (a.sameItem) return { t: "same item again", tag: "amber" };
+  return null;
+};
+
+/** Money that went out right after the events: refunds and paid outs, each counted once. */
+export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
+  const sameIds = new Set<string>();
+  const soonIds = new Set<string>();
+  const paidIds = new Set<string>();
+  let same = 0;
+  let soon = 0;
+  let paid = 0;
+  events.forEach((e) => {
+    const a = around.get(e.saleId);
+    if (!a) return;
+    if (a.refundSame && !sameIds.has(a.refundSame.saleId)) {
+      sameIds.add(a.refundSame.saleId);
+      same += a.refundSame.amount;
+    }
+    if (a.refundSoon && !soonIds.has(a.refundSoon.saleId)) {
+      soonIds.add(a.refundSoon.saleId);
+      soon += a.refundSoon.amount;
+    }
+    if (a.paidOut && !paidIds.has(a.paidOut.sale_id)) {
+      paidIds.add(a.paidOut.sale_id);
+      paid += Math.abs(a.paidOut.amount);
+    }
+  });
+  return {
+    same: { n: sameIds.size, amount: same },
+    soon: { n: soonIds.size, amount: soon },
+    paid: { n: paidIds.size, amount: paid },
+    n: sameIds.size + soonIds.size + paidIds.size,
+    amount: same + soon + paid,
+  };
+};
+
+/** How often each kind of thing came with the events, per 100 events, so the bigger store is not read as worse. */
+export const aroundRates = (events: LpEvent[], around: Map<string, Around>) => {
+  const n = events.length;
+  const per = (f: (a: Around) => boolean) => (n ? (events.filter((e) => { const a = around.get(e.saleId); return !!a && f(a); }).length / n) * 100 : 0);
+  return {
+    refund: per((a) => !!a.refundSame || !!a.refundSoon),
+    noSale: per((a) => a.noSaleNear),
+    sameItem: per((a) => a.sameItem),
+    paidOut: per((a) => !!a.paidOut),
+  };
+};
+
+/**
+ * Overlapping logins: one cashier's receipts on two different lanes within a couple of minutes, which reads as an
+ * ID someone else was using. Counted as receipts.
+ */
+export const overlapsOf = (lines: ExceptionLine[]): Map<string, number> => {
+  const byCashier = new Map<string, { lane: string; day: string; minute: number }[]>();
+  lines.forEach((l) => {
+    const minute = minuteOfLine(l);
+    const k = cashierKeyOf(l);
+    if (minute === null || !k) return;
+    byCashier.set(k, [...(byCashier.get(k) ?? []), { lane: laneKeyOf(l), day: dayOfLine(l), minute }]);
+  });
+  const out = new Map<string, number>();
+  byCashier.forEach((rows, k) => {
+    rows.sort((a, b) => a.day.localeCompare(b.day) || a.minute - b.minute);
+    let n = 0;
+    for (let i = 1; i < rows.length; i++) {
+      const a = rows[i - 1];
+      const b = rows[i];
+      if (a.day === b.day && a.lane !== b.lane && b.minute - a.minute <= OVERLAP_MIN) n++;
+    }
+    if (n) out.set(k, n);
+  });
+  return out;
+};

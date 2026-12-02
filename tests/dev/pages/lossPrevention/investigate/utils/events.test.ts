@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { aroundOf, aroundText, eventsOf, moneyAfter, overlapsOf, trainingReceipts } from "@/pages/lossPrevention/dev/investigate/utils/events";
+import { aheadRun } from "@/pages/lossPrevention/dev/investigate/utils/shares";
+import { windowsOf } from "@/pages/lossPrevention/dev/investigate/utils/windows";
+import type { ExceptionLine } from "@/api/exceptionLines";
+
+/*
+ * The investigation's arithmetic: a receipt's lines of the type are one event, training receipts are left out,
+ * and what came after a void is read as a sequence on the same lane: a refund on the receipt or minutes after, a
+ * paid out a few receipts after, a No Sale beside it.
+ */
+
+let n = 0;
+const line = (over: Partial<ExceptionLine>): ExceptionLine => ({
+  storeid: 27, store_name: "027 - IGA GLASGOW KY", store_number: "027", sale_type: "Voided", sale_date: "2026-11-20",
+  line_number: ++n, terminal: 3, total_sales: 10, net_sales: 10, sale_id: "27-100-3-11-20-2026", product_code: "0283600123",
+  product_description: "CIG CARTON KING", price_type: null, qty: 1, weight: null, is_discounted: false, is_coupon: false,
+  total_rounded_tax: 0, cashier_number: 12, cashier_name: "Dana R.", sale_start_time: "181200", sale_end_time: null, ...over,
+});
+
+describe("LP Investigate's events", () => {
+  it("makes one event of a receipt's lines and leaves training receipts out", () => {
+    const lines = [
+      line({ total_sales: 10 }),
+      line({ total_sales: 5, product_code: "0018200007", product_description: "BEER 12PK CAN" }),
+      line({ sale_id: "27-101-3-11-20-2026", total_sales: 20 }),
+      line({ sale_id: "27-102-3-11-20-2026", sale_type: "TRAIN", total_sales: 21.25 }),
+      line({ sale_id: "27-102-3-11-20-2026", total_sales: 7 }),
+    ];
+    const training = trainingReceipts(lines);
+    const events = eventsOf(lines, "Voided", training);
+    expect(training.size).toBe(1);
+    expect(events.map((e) => e.saleId)).toEqual(["27-100-3-11-20-2026", "27-101-3-11-20-2026"]);
+    expect(events[0].amount).toBe(15);
+    expect(events[0].items.map((i) => i.label)).toEqual(["CIG CARTON KING", "BEER 12PK CAN"]);
+    expect(events[0].saleNo).toBe(100);
+  });
+
+  it("reads a refund minutes after a void on the same lane by the same cashier, and a paid out a few receipts after", () => {
+    const lines = [
+      line({}),
+      line({ sale_id: "27-103-3-11-20-2026", sale_type: "Refunded", total_sales: -30, product_code: "GROCERY", product_description: "Grocery", sale_start_time: "182000" }),
+      line({ sale_id: "27-104-3-11-20-2026", sale_type: "No Sale", total_sales: 0, sale_start_time: "181300" }),
+    ];
+    const events = eventsOf(lines, "Voided", new Set());
+    const paid = [{ sale_id: "27-102-3-11-20-2026", sale_date: "2026-11-20", terminal: 3, cashier_number: 12, cashier_name: "Dana R.", amount: 20 }];
+    const around = aroundOf(events, lines, paid, new Set());
+    const a = around.get("27-100-3-11-20-2026")!;
+    expect(a.refundSoon?.amount).toBe(30);
+    expect(a.paidOut?.amount).toBe(20);
+    expect(a.noSaleNear).toBe(true);
+    expect(aroundText(a)).toEqual({ t: "refund soon after", tag: "red" });
+    // Each refund and paid out is counted once, however many voids sit before it.
+    expect(moneyAfter(events, around)).toMatchObject({ n: 2, amount: 50 });
+  });
+
+  it("does not read a refund on another lane, or a paid out before the void, as coming after it", () => {
+    const lines = [
+      line({}),
+      line({ sale_id: "27-103-4-11-20-2026", terminal: 4, sale_type: "Refunded", total_sales: -30, sale_start_time: "181500" }),
+    ];
+    const events = eventsOf(lines, "Voided", new Set());
+    const paid = [{ sale_id: "27-99-3-11-20-2026", sale_date: "2026-11-20", terminal: 3, cashier_number: 12, cashier_name: "Dana R.", amount: 20 }];
+    const a = aroundOf(events, lines, paid, new Set()).get("27-100-3-11-20-2026")!;
+    expect(a.refundSoon).toBeNull();
+    expect(a.paidOut).toBeNull();
+    expect(aroundText(a)).toBeNull();
+  });
+
+  it("counts one cashier ringing on two lanes a minute apart as an overlapping login", () => {
+    const lines = [line({}), line({ sale_id: "27-200-5-11-20-2026", terminal: 5, sale_start_time: "181300" })];
+    expect(overlapsOf(lines).get("12")).toBe(1);
+  });
+
+  it("finds the windows: neighbouring hours on one day and lane with at least three receipts, biggest first", () => {
+    const at = (no: number, time: string, lane = 3) => line({ sale_id: `27-${no}-${lane}-11-20-2026`, terminal: lane, sale_start_time: time, total_sales: 10 });
+    const lines = [at(1, "180500"), at(2, "184000"), at(3, "191000"), at(4, "200000"), at(5, "090000", 1), at(6, "093000", 1)];
+    const windows = windowsOf(eventsOf(lines, "Voided", new Set()), "amount");
+    expect(windows).toHaveLength(1);
+    expect(windows[0]).toMatchObject({ lane: "3", from: 18, to: 21, amount: 40 });
+  });
+
+  it("finds the run of slots where this store is furthest ahead of the other", () => {
+    expect(aheadRun([10, 10, 30, 30, 20], [20, 20, 15, 15, 30])).toEqual({ from: 2, to: 4, mine: 60, theirs: 30 });
+    expect(aheadRun([20, 20], [20, 20])).toBeNull();
+  });
+});
