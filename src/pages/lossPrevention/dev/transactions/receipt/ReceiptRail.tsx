@@ -28,7 +28,7 @@ interface ReceiptRailProps {
   onClose: () => void;
 }
 
-/** The receipt rail: the receipt itself slides over the list, the whole transaction, with Email and CSV beside the close button. */
+/** The receipt rail: the receipt itself slides over the list, the whole transaction, with Email, CSV and close at its top right. */
 const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => {
   const toast = useToast();
   const { url, token } = useLossPreventionCtx();
@@ -53,29 +53,43 @@ const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => 
       `receipt_${row.number}`,
     );
 
+  const actions = (
+    <span className="flex items-center gap-2 flex-shrink-0">
+      <button aria-label="Email this receipt" onClick={email} className={RAIL_ICON_BUTTON}>
+        <EnvelopeIcon className="w-4 h-4" />
+      </button>
+      <button aria-label="Download CSV" onClick={csv} disabled={!lines.length} className={RAIL_ICON_BUTTON}>
+        <ArrowDownTrayIcon className="w-4 h-4" />
+      </button>
+      <button aria-label="Close receipt" onClick={onClose} className={RAIL_ICON_BUTTON}>
+        <XMarkIcon className="w-4 h-4" />
+      </button>
+    </span>
+  );
+
   return (
     <div className="absolute top-0 right-0 bottom-0 w-[520px] max-w-full bg-brand_paper border-l-2 border-brand_navy/25 shadow-lg flex flex-col z-10">
-      <div className="flex items-center gap-2 px-3.5 py-2.5 bg-custom-white border-b border-brand_navy/15 flex-shrink-0">
-        <span className="flex-1 min-w-0 text-[14px] font-bold text-content">Trans #{row.number}</span>
-        <button aria-label="Email this receipt" onClick={email} className={RAIL_ICON_BUTTON}>
-          <EnvelopeIcon className="w-4 h-4" />
-        </button>
-        <button aria-label="Download CSV" onClick={csv} disabled={!lines.length} className={RAIL_ICON_BUTTON}>
-          <ArrowDownTrayIcon className="w-4 h-4" />
-        </button>
-        <button aria-label="Close receipt" onClick={onClose} className={RAIL_ICON_BUTTON}>
-          <XMarkIcon className="w-4 h-4" />
-        </button>
-      </div>
       <div className="cc-scroll">
-        {error ? (
-          <div className="cc-notice text-[12px] m-4">{error}</div>
-        ) : loading ? (
-          <div className="relative w-full h-40">
-            <LoadingIndicator message="Reading the receipt" />
+        {error || loading ? (
+          <div className="flex flex-col gap-3 px-6 py-5">
+            <div className="flex justify-end">{actions}</div>
+            {error ? (
+              <div className="cc-notice text-[12px]">{error}</div>
+            ) : (
+              <div className="relative w-full h-40">
+                <LoadingIndicator message="Reading the receipt" />
+              </div>
+            )}
           </div>
         ) : (
-          <ReceiptPaper lines={lines} storeName={storeName} date={formatDateSimple(row.saleDate)} day={weekdayOf(row.saleDate).slice(0, 3)} />
+          <ReceiptPaper
+            lines={lines}
+            storeName={storeName}
+            number={row.number}
+            date={formatDateSimple(row.saleDate)}
+            day={weekdayOf(row.saleDate).slice(0, 3)}
+            actions={actions}
+          />
         )}
       </div>
     </div>

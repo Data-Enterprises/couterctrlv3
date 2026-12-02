@@ -81,7 +81,9 @@ describe("Loss Prevention's Transactions tab", () => {
     expect(screen.getAllByText("Outside usual hours").length).toBeGreaterThan(0);
     expect((screen.getByLabelText("Flagged only") as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByText("88213"));
-    await waitFor(() => expect(screen.getByText("Trans #88213")).toBeTruthy());
+    // The receipt carries its trans number above the date; no header bar.
+    await waitFor(() => expect(screen.getByText("Trans")).toBeTruthy());
+    expect(screen.getAllByText("88213")).toHaveLength(2);
     await waitFor(() => expect(screen.getByText(/Cordless drill kit 20V/)).toBeTruthy());
     expect(screen.getByText(/Claw hammer 16 oz/)).toBeTruthy();
     expect(screen.getByText("11/28/2026 Sat")).toBeTruthy();

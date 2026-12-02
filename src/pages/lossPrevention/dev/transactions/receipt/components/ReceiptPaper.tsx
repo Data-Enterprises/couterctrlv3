@@ -4,6 +4,7 @@ import { clockOfLine } from "../../../../../../utils/exceptionLines";
 import { isExceptionReceiptLine, receiptTotals } from "../../utils";
 
 // Interfaces
+import type { ReactNode } from "react";
 import type { TransactionListItem } from "../../../../../../interfaces";
 
 // Components
@@ -13,14 +14,18 @@ interface ReceiptPaperProps {
   lines: TransactionListItem[];
   /** The store's name as the page shows it. */
   storeName: string;
+  /** The transaction number a register prints. */
+  number: string;
   /** The sale's date, mm/dd/yyyy, and its short weekday. */
   date: string;
   day: string;
+  /** Email, CSV and close, at the top right beside the store. */
+  actions: ReactNode;
 }
 
-/** The whole transaction, read like a printed receipt across the rail: the store at the top, the date, time, lane and cashier
- *  as labelled lines, then every line with the exceptions highlighted. */
-const ReceiptPaper = ({ lines, storeName, date, day }: ReceiptPaperProps) => {
+/** The whole transaction, read like a printed receipt across the rail: the store at the top left beside the buttons, the trans
+ *  number, date, time, lane and cashier as labelled lines, then every line with the exceptions highlighted. */
+const ReceiptPaper = ({ lines, storeName, number, date, day, actions }: ReceiptPaperProps) => {
   const first = lines[0];
   const t = receiptTotals(lines);
   const items = lines.filter((l) => l.sale_type !== "Tender" && l.sale_type !== "Description");
@@ -30,11 +35,16 @@ const ReceiptPaper = ({ lines, storeName, date, day }: ReceiptPaperProps) => {
 
   return (
     <div className="px-6 py-5 flex flex-col gap-3 font-mono text-[12.5px] leading-relaxed text-content">
-      <div className="flex flex-col items-center text-center">
-        <span className="text-[14px] font-bold">{storeName}</span>
-        {address && <span>{address}</span>}
+      <div className="flex items-start gap-3">
+        <div className="flex-1 min-w-0 flex flex-col">
+          <span className="text-[14px] font-bold">{storeName}</span>
+          {address && <span>{address}</span>}
+        </div>
+        {actions}
       </div>
       <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3.5">
+        <dt className="font-medium">Trans</dt>
+        <dd>{number}</dd>
         <dt className="font-medium">Date</dt>
         <dd>
           {date} {day}
