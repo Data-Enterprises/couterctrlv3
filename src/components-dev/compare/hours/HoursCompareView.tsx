@@ -26,6 +26,8 @@ interface HoursCompareViewProps {
   modeLabels: Record<HourCompareMode, string>;
   /** The page's ? button. */
   info?: ReactNode;
+  /** A filter the page narrows the hours with (LP's exception type), at the head's right. */
+  filter?: ReactNode;
   /** The page's way in from the picked hour, beside its checks. */
   action?: ReactNode;
   /** The picked hour broken down, where the page has the figures for it. */
@@ -36,7 +38,7 @@ interface HoursCompareViewProps {
 
 /**
  * The Hours tab in compare mode, one view for every page that has one: the gap as the finding with the two stores'
- * keys, what the hours add up to, an hour a row on the left, and the picked hour as a report on the right. Opens on
+ * keys, what the hours add up to in a KPI strip, an hour a row on the left, and the picked hour as a report on the right. Opens on
  * the hour the open store is furthest on the wrong side.
  */
 const HoursCompareView = ({
@@ -47,6 +49,7 @@ const HoursCompareView = ({
   headTail,
   modeLabels,
   info,
+  filter,
   action,
   breakdownOf,
   footNote,
@@ -83,14 +86,14 @@ const HoursCompareView = ({
         }
         right={
           <>
+            {filter}
             <StoreKeys mineName={mineName} theirsName={theirsName} />
             <HourModeSwitch labels={modeLabels} mode={mode} onMode={setMode} />
             {info}
           </>
         }
-      >
-        <HoursSummaryStrip cells={summary} />
-      </CompareHead>
+      />
+      <HoursSummaryStrip cells={summary} />
 
       {!rows.length ? (
         <div className="flex-1 flex items-center justify-center px-4 text-center text-[12.5px] text-content/95">

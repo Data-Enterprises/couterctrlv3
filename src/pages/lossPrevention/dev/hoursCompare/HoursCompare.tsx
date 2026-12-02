@@ -20,10 +20,11 @@ import HoursCompareView from "../../../../components-dev/compare/hours/HoursComp
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import PageInfoButton from "../../../../components-dev/PageInfoButton";
+import TypePicker from "../components/TypePicker";
 
 /**
  * The Hours tab while a counterpart is chosen, as Sales' Hourly becomes its comparison: the shared Hours compare
- * on exceptions, each store against its usual, with the picked hour broken down by type.
+ * on exceptions, each store against its usual, narrowed by the page's exception type, with the picked hour broken down by type.
  */
 const HoursCompare = () => {
   const dispatch = useAppDispatch();
@@ -70,6 +71,7 @@ const HoursCompare = () => {
       words={words}
       headTail="in exceptions"
       modeLabels={{ totals: "Totals", share: "Share" }}
+      filter={<TypePicker />}
       info={<PageInfoButton page="loss-prevention" variant="light" title="How two stores are compared" className="flex-shrink-0 -my-1" />}
       action={
         <button

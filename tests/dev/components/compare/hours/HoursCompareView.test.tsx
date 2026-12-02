@@ -47,6 +47,8 @@ describe("the shared Hours compare", () => {
   it("switches the list to each hour's share of the day, and a click picks the hour", () => {
     view();
     expect(screen.getAllByText("+$200").length).toBeGreaterThan(0);
+    // Each row reads as the Types list's: each store against its usual under the hour.
+    expect(screen.getByText("Up 500% on its usual · 117 up 0%")).toBeTruthy();
     fireEvent.click(screen.getByText("Share"));
     expect(screen.getByText("+25.0 pts")).toBeTruthy();
     expect(screen.getByText("−25.0 pts")).toBeTruthy();

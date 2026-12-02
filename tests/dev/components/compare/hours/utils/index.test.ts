@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hourGates, hourRange, hoursSummary, hourTone, hourValues, worstHour } from "@/components-dev/compare/hours/utils";
+import { hourGates, hourLineSays, hourRange, hoursSummary, hourTone, hourValues, worstHour } from "@/components-dev/compare/hours/utils";
 import type { HourCompareRow, HourWords } from "@/components-dev/compare/hours/interfaces";
 
 const ROWS: HourCompareRow[] = [
@@ -21,6 +21,8 @@ describe("the hours compare helpers", () => {
     expect(worstHour(ROWS, hourValues(ROWS, "totals"), "less")).toBe(17);
     expect(worstHour(ROWS, hourValues(ROWS, "totals"), "more")).toBe(16);
     expect(hourRange(23)).toBe("11 pm – 12 am");
+    expect(hourLineSays(ROWS[1], LP)).toBe("Up 500% on its usual · 117 up 0%");
+    expect(hourLineSays({ ...ROWS[1], mine: 0, theirs: 0 }, LP)).toBe("Neither store rang");
   });
 
   it("adds the day up and checks the picked hour", () => {

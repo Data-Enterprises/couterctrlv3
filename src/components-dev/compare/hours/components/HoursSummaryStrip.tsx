@@ -5,14 +5,17 @@ interface HoursSummaryStripProps {
   cells: HourSummaryCell[];
 }
 
-/** What the hours add up to, under the head: the day's gap, the hours on the wrong side, the widest hour, each store against its usual. */
+/**
+ * What the hours add up to, in the panel's KPI strip look (full width, divided, centred): the day's gap, the hours on
+ * the wrong side, the widest hour, each store against its usual.
+ */
 const HoursSummaryStrip = ({ cells }: HoursSummaryStripProps) => (
-  <div className="mt-2.5 grid grid-cols-4 rounded-lg border border-brand_navy/15 bg-custom-white">
-    {cells.map((c, i) => (
-      <div key={c.label} className={`px-3 py-1.5 text-center min-w-0 ${i ? "border-l border-brand_navy/15" : ""}`}>
-        <div className="text-[10px] cc-caps truncate">{c.label}</div>
-        <div className="text-[14px] font-bold tabular-nums text-content truncate">{c.value}</div>
-        <div className="text-[11px] text-content/95 truncate">{c.sub}</div>
+  <div className="grid grid-cols-4 divide-x divide-line_hair border-b border-line_hair bg-fill_soft flex-shrink-0">
+    {cells.map((c) => (
+      <div key={c.label} className="px-3 pt-2 pb-1.5 text-center min-w-0">
+        <div className="text-[11px] cc-caps-strong truncate">{c.label}</div>
+        <div className="text-[15px] font-bold text-content tabular-nums truncate mt-0.5">{c.value}</div>
+        <div className="text-[12px] text-content truncate mt-0.5">{c.sub}</div>
       </div>
     ))}
   </div>

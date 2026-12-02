@@ -5,8 +5,8 @@ import { formatBigNumber, formatCurrency2 } from "../../../../utils";
 import type { CompareGate } from "../../interfaces";
 import type { HourCompareMode, HourCompareRow, HourSummaryCell, HourTone, HourUnit, HourValues, HourWords } from "../interfaces";
 
-/** The hour list's columns: the hour, the two stores' bars, the gap. */
-export const HOUR_ROW_COLS = "64px minmax(0,1fr) 112px";
+/** The hour list's columns, as the Types and Sub dept compare lists: tone dot, hour, gap, trans. */
+export const HOUR_ROW_COLS = "10px minmax(0,1fr) 92px 64px";
 
 /** The hour list's share of the panel, as Sales' compare lists. */
 export const HOUR_LIST_WIDTH = "39.5%";
@@ -17,14 +17,6 @@ export const HOUR_TONE_DOT: Record<HourTone, string> = {
   watch: "bg-amber-400",
   healthy: "bg-emerald-500",
   none: "bg-ungraded",
-};
-
-/** Each tone's gap figure on the list. */
-export const HOUR_TONE_TEXT: Record<HourTone, string> = {
-  critical: "text-severity_critical_text",
-  watch: "text-severity_watch_text",
-  healthy: "text-severity_healthy_text",
-  none: "text-content",
 };
 
 /** A figure in full: dollars to the cent, or a count. */
@@ -169,4 +161,19 @@ export const hourFindings = (row: HourCompareRow, share: HourValues, words: Hour
       ? `${theirsShort} rang nothing in this hour.`
       : `${mineShort} is ${move(row.mine, row.mineUsual)} against ${usualWord}, ${theirsShort} ${move(row.theirs, row.theirsUsual)}.`,
   ];
+};
+
+/** A difference's colour on the list, by the page's sense of bad: red on the bad side, green on the good. */
+export const gapInk = (diff: number, better: "more" | "less"): string =>
+  diff === 0 ? "text-content" : diff * badSign(better) > 0 ? "text-delta_negative_text" : "text-delta_positive_text";
+
+/** The line under an hour, as the Types list's: "Up 1,061% on its usual · 15 up 62%". */
+export const hourLineSays = (row: HourCompareRow, words: HourWords): string => {
+  if (row.mine === 0 && row.theirs === 0) return "Neither store rang";
+  const move = (now: number, base: number | null) => {
+    const p = pctVs(now, base);
+    return p === null ? `no ${words.usualWord}` : `${p.startsWith("−") ? "down" : "up"} ${p.slice(1)}`;
+  };
+  const mine = pctVs(row.mine, row.mineUsual) === null ? `No ${words.usualWord} here` : `${move(row.mine, row.mineUsual).replace(/^./, (c) => c.toUpperCase())} on its ${words.usualWord}`;
+  return `${mine} · ${words.theirsShort} ${move(row.theirs, row.theirsUsual)}`;
 };
