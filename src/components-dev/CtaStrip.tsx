@@ -23,6 +23,8 @@ interface CtaStripProps {
    *  why — see the rules above. */
   defaultOpen?: boolean;
   className?: string;
+  /** A control at the strip's right, outside its Show / Hide button (Investigate). */
+  action?: ReactNode;
 }
 
 /**
@@ -59,16 +61,17 @@ const CtaStrip = ({
   detail,
   defaultOpen = false,
   className = "",
+  action,
 }: CtaStripProps) => {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
     <div
-      className={`relative flex-shrink-0 border-b ${tone.border} ${className}`}
+      className={`relative flex-shrink-0 border-b ${tone.border} ${action ? `flex items-center ${tone.bg}` : ""} ${className}`}
     >
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center gap-1.5 px-3 py-1.5 ${tone.bg} ${tone.hoverBg} transition-colors`}
+        className={`${action ? "flex-1 min-w-0" : "w-full"} flex items-center gap-1.5 px-3 py-1.5 ${tone.bg} ${tone.hoverBg} transition-colors`}
       >
         {icon}
         <span className={`text-[12px] font-semibold truncate ${tone.text}`}>
@@ -93,6 +96,7 @@ const CtaStrip = ({
           <ChevronDownIcon className={`w-3 h-3 flex-shrink-0 ${tone.text}`} />
         )}
       </button>
+      {action && <span className="flex-shrink-0 pr-2 flex items-center">{action}</span>}
       {/* Stays mounted and grows open from under the strip, as the rails slide,
           instead of popping in and out. */}
       <div

@@ -22,4 +22,14 @@ describe("CtaStrip", () => {
     fireEvent.click(screen.getByText("Hide"));
     expect(panel.getAttribute("aria-hidden")).toBe("true");
   });
+
+  it("carries a control at its right that does not open it", () => {
+    let clicked = 0;
+    render(
+      <CtaStrip tone={tone} label="Voided" detail={<span>the working</span>} action={<button onClick={() => (clicked += 1)}>Investigate</button>} />,
+    );
+    fireEvent.click(screen.getByText("Investigate"));
+    expect(clicked).toBe(1);
+    expect(screen.getByText("Show")).toBeTruthy();
+  });
 });
