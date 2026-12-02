@@ -33,7 +33,9 @@ const GroupedBars = ({ groups, picked, onPick, mineName, theirsName }: GroupedBa
             className={`flex-1 h-full flex items-end gap-0.5 rounded-sm ${picked === g.key ? "outline outline-2 outline-offset-2 outline-brand_navy" : ""}`}
           >
             {[g.mine, g.theirs].map((b, i) => (
-              <span key={i} className={`relative flex-1 rounded-t ${b.tone}`} style={{ height: pct(b.value), backgroundImage: i === 1 ? COMPARE_HATCH : undefined }}>
+              <span key={i} className="relative flex-1 h-full flex items-end">
+                <span className={`w-full rounded-t ${b.tone}`} style={{ height: pct(b.value), backgroundImage: i === 1 ? COMPARE_HATCH : undefined }} />
+                {/* Measured against the whole chart, not the bar, so the mark sits at the usual's own height. */}
                 {b.usual !== null && <span className="absolute -left-0.5 -right-0.5 h-0.5 bg-content" style={{ bottom: pct(b.usual) }} />}
               </span>
             ))}

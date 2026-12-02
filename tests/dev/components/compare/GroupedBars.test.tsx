@@ -17,11 +17,15 @@ describe("GroupedBars", () => {
     const onPick = vi.fn();
     render(<GroupedBars groups={groups} picked="16" onPick={onPick} mineName="Glasgow" theirsName="IGA 10" />);
     const four = screen.getByTitle("4p");
-    const [mine, theirs] = Array.from(four.children) as HTMLElement[];
+    const [mineCol, theirsCol] = Array.from(four.children) as HTMLElement[];
+    const [mine, mineUsual] = Array.from(mineCol.children) as HTMLElement[];
+    const theirs = theirsCol.children[0] as HTMLElement;
     expect(mine.style.height).toBe("50%");
     expect(theirs.style.height).toBe("100%");
     expect(theirs.style.backgroundImage).toContain("repeating-linear-gradient");
     expect(mine.className).toContain("bg-red-500");
+    // The usual mark sits at the usual's own height on the chart's scale (25 of 100), not a share of its bar.
+    expect(mineUsual.style.bottom).toBe("25%");
     expect(four.className).toContain("outline-brand_navy");
     fireEvent.click(screen.getByTitle("5p"));
     expect(onPick).toHaveBeenCalledWith("17");
