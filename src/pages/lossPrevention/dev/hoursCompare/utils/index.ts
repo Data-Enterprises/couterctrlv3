@@ -8,6 +8,7 @@ import { gradeOf, measureOf, pctChange, USUAL_WEEKS } from "../../utils/signals"
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { GroupedBarGroup } from "../../../../../components-dev/compare/interfaces";
+import type { HourBreakdown, HourCompareRow } from "../../../../../components-dev/compare/hours/interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
 import type { HourMode, HourPair, HourSide } from "../interfaces";
 
@@ -74,3 +75,31 @@ export const hourGroups = (pairs: HourPair[], mode: HourMode): GroupedBarGroup[]
 /** The hour the open store most outran the counterpart, where the readout opens. */
 export const widestGapHour = (pairs: HourPair[]): HourPair | null =>
   [...pairs].sort((a, b) => b.here.now - b.theirs.now - (a.here.now - a.theirs.now))[0] ?? null;
+
+/** The hour pairs as the shared Hours compare's rows: each store's exceptions, usual and transactions. */
+export const hourCompareRows = (pairs: HourPair[]): HourCompareRow[] =>
+  pairs.map((p) => ({
+    hour: p.hour,
+    label: p.label,
+    mine: p.here.now,
+    theirs: p.theirs.now,
+    mineUsual: p.here.usual,
+    theirsUsual: p.theirs.usual,
+    mineTrans: p.here.trans,
+    theirsTrans: p.theirs.trans,
+  }));
+
+/** The picked hour by exception type, the four biggest across both stores. */
+export const hourTypeBreakdown = (here: ExceptionLine[], theirs: ExceptionLine[], hour: number, metric: LpMetric): HourBreakdown => {
+  const inHour = (rows: ExceptionLine[]) => rows.filter((l) => hourOfLine(l) === hour);
+  const mine = inHour(here);
+  const their = inHour(theirs);
+  const types = [...new Set([...mine, ...their].map((l) => l.sale_type))];
+  const of = (rows: ExceptionLine[], type: string) => measureOf(totalsOf(rows.filter((l) => l.sale_type === type)), metric);
+  const lines = types
+    .map((type) => ({ name: type, mine: of(mine, type), theirs: of(their, type) }))
+    .filter((l) => l.mine > 0 || l.theirs > 0)
+    .sort((a, b) => b.mine + b.theirs - (a.mine + a.theirs))
+    .slice(0, 4);
+  return { title: "By type", lines };
+};

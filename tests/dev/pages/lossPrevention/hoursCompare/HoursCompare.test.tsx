@@ -10,13 +10,12 @@ import {
   setSelectedStoreNumber,
 } from "@/features/dev/devLossPreventionSlice";
 import HoursCompare from "@/pages/lossPrevention/dev/hoursCompare/HoursCompare";
-import { hourGroups, hourPairs, widestGapHour } from "@/pages/lossPrevention/dev/hoursCompare/utils";
+import { hourCompareRows, hourGroups, hourPairs, hourTypeBreakdown, widestGapHour } from "@/pages/lossPrevention/dev/hoursCompare/utils";
 import type { ExceptionLine } from "@/api/exceptionLines";
 
 /*
- * Hours compare: every hour both stores side by side on one chart, each graded
- * on its own usual, Totals or Share, and the hour where the open store most
- * outran the counterpart in the readout.
+ * Hours compare: every hour both stores side by side on the shared Hours
+ * compare, each against its own usual, and the picked hour broken down by type.
  */
 
 const line = (over: Partial<ExceptionLine>): ExceptionLine => ({
@@ -49,7 +48,7 @@ const opened = () => {
 };
 
 describe("Loss Prevention's Hours compare", () => {
-  it("charts both stores by hour and opens the readout on the widest gap", async () => {
+  it("lays both stores' hours out on the shared view and opens the report on the worst hour", async () => {
     const store = opened();
     render(
       <Provider store={store}>
@@ -57,8 +56,10 @@ describe("Loss Prevention's Hours compare", () => {
       </Provider>,
     );
     await waitFor(() => expect(screen.getByText("5 pm – 6 pm")).toBeTruthy());
-    expect(screen.getByTitle("4p")).toBeTruthy();
-    expect(screen.getByText("+$200 against 117 Riverside in this hour")).toBeTruthy();
+    expect(screen.getByText("4p")).toBeTruthy();
+    expect(screen.getByText("+500% vs +0% at 117")).toBeTruthy();
+    expect(screen.getByText("By type")).toBeTruthy();
+    expect((screen.getByText("Investigate this hour") as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByText("Share"));
     fireEvent.click(screen.getByTitle("Back to all stores"));
     expect(store.getState().dev.lossPrevention.counterpart).toBeNull();
@@ -76,5 +77,17 @@ describe("the hour pairs", () => {
     const shares = hourGroups(pairs, "share");
     expect(shares[1].mine).toMatchObject({ value: 100, tone: "bg-red-500" });
     expect(shares[1].theirs).toMatchObject({ value: 50, usual: 100, tone: "bg-brand_navy/30" });
+  });
+});
+
+describe("the hour rows", () => {
+  it("hand the shared view each store's hour, usual and transactions, and break an hour down by type", () => {
+    const pairs = hourPairs({ week: HERE_WEEK, usual: HERE_USUAL }, { week: THEIR_WEEK, usual: THEIR_USUAL }, "amount", 5);
+    expect(hourCompareRows(pairs)[1]).toEqual({
+      hour: 17, label: "5p", mine: 300, theirs: 100, mineUsual: 50, theirsUsual: 100, mineTrans: 1, theirsTrans: 1,
+    });
+    expect(hourTypeBreakdown(HERE_WEEK, THEIR_WEEK, 17, "amount")).toEqual({
+      title: "By type", lines: [{ name: "Refunded", mine: 300, theirs: 100 }],
+    });
   });
 });
