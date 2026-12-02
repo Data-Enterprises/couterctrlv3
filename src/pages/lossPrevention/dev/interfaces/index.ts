@@ -1,5 +1,6 @@
 // Interfaces
 import type { ExceptionLine } from "../../../../api/exceptionLines";
+import type { LpMetric } from "../../../../features/dev/devLossPreventionSlice";
 import type { Severity } from "../../../../utils/severity";
 
 export type CashierSeverity = "critical" | "watch" | "ok" | "ungraded";
@@ -126,4 +127,14 @@ export interface HourBar {
 export interface SalesTotals {
   net: number;
   qty: number;
+}
+
+/** One bar: a key and label, this week's figure and its usual. */
+export interface BarRow {
+  key: string;
+  label: string;
+  now: number;
+  usual: number;
+  /** Set when this row is measured apart from the rest: No Sale on the Types slide is in qty. */
+  unit?: LpMetric;
 }

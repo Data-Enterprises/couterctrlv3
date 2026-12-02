@@ -1,16 +1,14 @@
 // Utils
-import { cashierKeyOf, cashierLabelOf, dayOfLine, laneKeyOf, laneLabel } from "../../../../../utils/exceptionLines";
-import { shiftDays } from "../../utils";
-import { weekdayOf, weekDaysOf } from "../../utils/days";
-import { groupByItem, groupByType, groupLines, totalsOf } from "../../utils/lines";
+import { cashierKeyOf, cashierLabelOf, laneKeyOf, laneLabel } from "../../../../../utils/exceptionLines";
+import { groupByItem, groupByType, groupLines } from "../../utils/lines";
 import { measureOf, metricFor, USUAL_WEEKS } from "../../utils/signals";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { LpMetric, LpSubject } from "../../../../../features/dev/devLossPreventionSlice";
-import type { BreakdownTile, Grade } from "../../interfaces";
-import type { BarRow, ItemRow, ShareBar, SlideId } from "../interfaces";
+import type { BarRow, BreakdownTile, Grade } from "../../interfaces";
+import type { ItemRow, ShareBar, SlideId } from "../interfaces";
 
 /** A subject's column heading. */
 export const SUBJECT_TITLE: Record<LpSubject, string> = { cashier: "Cashier", lane: "Lane", hour: "Hour", type: "Type" };
@@ -84,17 +82,6 @@ export const typeBars = (week: ExceptionLine[], usual: ExceptionLine[], metric: 
       ...(unit !== metric ? { unit } : {}),
     };
   });
-};
-
-/** The By day slide: each day against the same weekday in the two weeks before. */
-export const dayBars = (week: ExceptionLine[], usual: ExceptionLine[], start: string, metric: LpMetric): BarRow[] => {
-  const fig = (rows: ExceptionLine[], iso: string) => measureOf(totalsOf(rows.filter((l) => dayOfLine(l) === iso)), metric);
-  return weekDaysOf(start).map((iso) => ({
-    key: iso,
-    label: weekdayOf(iso).slice(0, 3),
-    now: fig(week, iso),
-    usual: (fig(usual, shiftDays(iso, -7)) + fig(usual, shiftDays(iso, -14))) / USUAL_WEEKS,
-  }));
 };
 
 /** A share slide: how the lines split by lane or by cashier this week, against the usual weeks. */

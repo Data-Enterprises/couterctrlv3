@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  dayBars,
   dayFigure,
   groupDayCards,
   groupDayList,
@@ -9,6 +10,7 @@ import {
 } from "@/pages/lossPrevention/dev/utils/days";
 import { exceptionTypesOf } from "@/pages/lossPrevention/dev/utils/lines";
 import type { CashierDetails } from "@/interfaces";
+import type { ExceptionLine } from "@/api/exceptionLines";
 
 const d = (over: Partial<CashierDetails>): CashierDetails => ({
   transaction_count: 1, total_items: 1, amount: -10, qty: 1, avg_item_amount: 0, avg_item_qty: 0, weight: 0,
@@ -63,5 +65,15 @@ describe("the group's days", () => {
   it("offers the picker's types sorted, without tenders or notes", () => {
     expect(exceptionTypesOf([{ sale_type: "Voided" }, { sale_type: "Tender" }, { sale_type: "Refunded" }, { sale_type: "Description" }]))
       .toEqual(["Refunded", "Voided"]);
+  });
+});
+
+describe("each day against its weekday", () => {
+  it("sets each day against the same weekday in the two weeks before", () => {
+    const line = (over: Partial<ExceptionLine>) => ({ sale_type: "Refunded", total_sales: -10, sale_id: "x", qty: -1, ...over }) as ExceptionLine;
+    const week = [line({ sale_date: "2026-11-28T00:00:00", total_sales: -500 }), line({ sale_date: "2026-11-28T00:00:00", sale_type: "Voided", total_sales: -40, sale_id: "y" })];
+    const usual = [line({ sale_date: "2026-11-21T00:00:00", total_sales: -80 }), line({ sale_date: "2026-11-14T00:00:00", total_sales: -80, sale_id: "z" })];
+    const sat = dayBars(week, usual, "2026-11-23", "amount").find((b) => b.key === "2026-11-28")!;
+    expect(sat).toMatchObject({ label: "Sat", now: 540, usual: 80 });
   });
 });

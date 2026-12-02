@@ -1,12 +1,15 @@
 // Utils
 import { shiftDays } from ".";
+import { totalsOf } from "./lines";
 import { measureOf, pctChange, storeTotalsOf, USUAL_WEEKS } from "./signals";
+import { dayOfLine } from "../../../../utils/exceptionLines";
 
 // Interfaces
 import type { CashierDetails } from "../../../../interfaces";
 import type { DayCardEntry } from "../../../../components-dev/interfaces";
 import type { LpMetric } from "../../../../features/dev/devLossPreventionSlice";
-import type { TotalsRow } from "../interfaces";
+import type { ExceptionLine } from "../../../../api/exceptionLines";
+import type { BarRow, TotalsRow } from "../interfaces";
 
 /** The seven yyyy-mm-dd days of the week that starts on `start`. */
 export const weekDaysOf = (start: string): string[] =>
@@ -98,4 +101,15 @@ export const storeRowsForDay = (
 export const weekdayOf = (iso: string): string => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long" });
+};
+
+/** Each day of the week against the same weekday in the two weeks before. */
+export const dayBars = (week: ExceptionLine[], usual: ExceptionLine[], start: string, metric: LpMetric): BarRow[] => {
+  const fig = (rows: ExceptionLine[], iso: string) => measureOf(totalsOf(rows.filter((l) => dayOfLine(l) === iso)), metric);
+  return weekDaysOf(start).map((iso) => ({
+    key: iso,
+    label: weekdayOf(iso).slice(0, 3),
+    now: fig(week, iso),
+    usual: (fig(usual, shiftDays(iso, -7)) + fig(usual, shiftDays(iso, -14))) / USUAL_WEEKS,
+  }));
 };

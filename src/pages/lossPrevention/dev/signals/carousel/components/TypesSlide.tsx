@@ -5,7 +5,7 @@ import { TYPE_BAR_FILL } from "../../utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../../features/dev/devLossPreventionSlice";
-import type { BarRow } from "../../interfaces";
+import type { BarRow } from "../../../interfaces";
 
 interface TypesSlideProps {
   bars: BarRow[];

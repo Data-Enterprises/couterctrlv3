@@ -1,18 +1,5 @@
-// Interfaces
-import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
-
 /** A slide in the Cashiers, Lanes or Hours carousel. */
 export type SlideId = "types" | "day" | "hour" | "lanes" | "cashiers" | "items";
-
-/** One bar: a key and label, this week's figure and its usual. */
-export interface BarRow {
-  key: string;
-  label: string;
-  now: number;
-  usual: number;
-  /** Set when this row is measured apart from the rest: No Sale on the Types slide is in qty. */
-  unit?: LpMetric;
-}
 
 /** One row of a share slide: this week's share of the lines and the share in the usual weeks. */
 export interface ShareBar {

@@ -4,7 +4,7 @@ import { gradeOf, pctChange } from "../../../utils/signals";
 
 // Interfaces
 import type { LpMetric } from "../../../../../../features/dev/devLossPreventionSlice";
-import type { BarRow } from "../../interfaces";
+import type { BarRow } from "../../../interfaces";
 
 interface BarsSlideProps {
   bars: BarRow[];

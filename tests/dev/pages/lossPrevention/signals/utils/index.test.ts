@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayBars, findingSentence, itemRows, shareBars, SLIDES, TYPE_BAR_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
+import { findingSentence, itemRows, shareBars, SLIDES, TYPE_BAR_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
 import { gradeOf, pctChange } from "@/pages/lossPrevention/dev/utils/signals";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { BreakdownTile } from "@/pages/lossPrevention/dev/interfaces";
@@ -28,12 +28,10 @@ describe("the Cashiers, Lanes and Hours carousels", () => {
     expect(findingSentence([t("often", false), t("bigger", false), t("place", false)])).toBe("In line with its usual week.");
   });
 
-  it("compare each type, and each day with the same weekday, against the usual", () => {
+  it("compare each type against the usual", () => {
     const week = [line({ total_sales: -500 }), line({ sale_type: "Voided", total_sales: -40 })];
     const usual = [line({ sale_date: "2026-11-21T00:00:00", total_sales: -80 }), line({ sale_date: "2026-11-14T00:00:00", total_sales: -80 })];
     expect(typeBars(week, usual, "amount")[0]).toMatchObject({ label: "Refunded", now: 500, usual: 80 });
-    const sat = dayBars(week, usual, "2026-11-23", "amount").find((b) => b.key === "2026-11-28")!;
-    expect(sat).toMatchObject({ label: "Sat", now: 540, usual: 80 });
   });
 
   it("split the lines by lane against the usual weeks' split", () => {
