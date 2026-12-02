@@ -89,11 +89,13 @@ export const cashierSummary = (f: CashierFacts): Board => {
       a: shareGrew ? `No | ${Math.round(f.share)}% of the store’s, usually ${Math.round(f.usualShare)}%` : `Yes | ${Math.round(f.share)}% of the store’s, as usual`,
       state: shareGrew ? "look" : "clear",
     },
-    {
-      q: type === "Refunded" ? "Money out?" : type === "No Sale" ? "Beside a void?" : "Money out near them?",
-      a: f.money.out.n ? `Yes | ${count(f.money.out.n)} ${type === "Refunded" ? noun(type, f.money.out.n) : "times"}, ${money(f.money.out.amount)}` : "No",
-      state: f.money.out.n ? "look" : "clear",
-    },
+    type === "Backup"
+      ? { q: "Money?", a: "Can’t tell | a Backup re-opens a suspended sale", state: "clear" }
+      : {
+          q: type === "Refunded" ? "Money paid back?" : type === "No Sale" ? "Beside a void?" : "Money out near them?",
+          a: f.money.out.n ? `Yes | ${count(f.money.out.n)} ${type === "Refunded" ? noun(type, f.money.out.n) : "times"}, ${money(f.money.out.amount)}` : "No",
+          state: f.money.out.n ? "look" : "clear",
+        },
   ];
 
   const days = ownDays(f);

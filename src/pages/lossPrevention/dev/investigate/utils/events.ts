@@ -78,17 +78,76 @@ export const sizeOf = (e: LpEvent, metric: "amount" | "qty"): number => (metric 
 /** Events added up in the picked measure. */
 export const sumOf = (events: LpEvent[], metric: "amount" | "qty"): number => events.reduce((s, e) => s + sizeOf(e, metric), 0);
 
+/** What a refund receipt did with money, read from its payment's sign: paid back, an exchange that took money in, or nothing paid. */
+export type RefundOutcome = "paidBack" | "exchange" | "nothing";
+
+/**
+ * Each receipt's payment sign and whether it was cancelled, from the Tender and Cancelled lines the exception read
+ * carries. Only the sign is read, never the sum as a figure: a payment keyed and voided reads as money in until the
+ * backend marks voided lines, and payments typed as sales (gift cards, eWIC) are not in these lines at all.
+ */
+export const paymentsOf = (lines: ExceptionLine[]): Map<string, { tender: number; hasTender: boolean; cancelled: boolean }> => {
+  const out = new Map<string, { tender: number; hasTender: boolean; cancelled: boolean }>();
+  lines.forEach((l) => {
+    const was = out.get(l.sale_id) ?? { tender: 0, hasTender: false, cancelled: false };
+    if (l.sale_type === "Tender") out.set(l.sale_id, { ...was, tender: was.tender + (l.total_sales ?? 0), hasTender: true });
+    else if (l.sale_type === "Cancelled") out.set(l.sale_id, { ...was, cancelled: true });
+    else if (!out.has(l.sale_id)) out.set(l.sale_id, was);
+  });
+  return out;
+};
+
+/** A refund receipt's outcome: cancelled or with no payment is nothing paid; a negative payment paid money back; a positive one was an exchange. */
+export const refundOutcome = (p: { tender: number; hasTender: boolean; cancelled: boolean } | undefined): RefundOutcome => {
+  if (!p || p.cancelled || !p.hasTender) return "nothing";
+  if (p.tender < -0.005) return "paidBack";
+  return p.tender > 0.005 ? "exchange" : "nothing";
+};
+
+/** A void put right on the same receipt at a lower price: the item voided, then rung again as a price override. */
+export interface RerungCheaper {
+  event: LpEvent;
+  label: string;
+  code: string;
+  /** Each, as voided and as rung again. */
+  voided: number;
+  rung: number;
+}
+
+/**
+ * Items voided and then rung again cheaper on the same receipt, as a Modified line (a price override). Both lines are
+ * in the exception read, so this needs no sales lines; an item rung again on another receipt still does.
+ */
+export const rerungCheaper = (events: LpEvent[], allWeek: ExceptionLine[]): RerungCheaper[] => {
+  const modified = new Map<string, ExceptionLine[]>();
+  allWeek.filter((l) => l.sale_type === "Modified").forEach((l) => modified.set(l.sale_id, [...(modified.get(l.sale_id) ?? []), l]));
+  const each = (l: ExceptionLine) => Math.abs(l.total_sales ?? 0) / Math.max(1, Math.abs(l.qty ?? 1));
+  const out: RerungCheaper[] = [];
+  events.forEach((ev) => {
+    const mods = modified.get(ev.saleId) ?? [];
+    ev.lines
+      .filter((l) => l.sale_type === "Voided" && l.product_code)
+      .forEach((v) => {
+        const m = mods.find((x) => x.product_code === v.product_code && each(x) < each(v) - 0.005);
+        if (m) out.push({ event: ev, label: v.product_description?.trim() || v.product_code || "", code: v.product_code ?? "", voided: each(v), rung: each(m) });
+      });
+  });
+  return out;
+};
+
 /** True when a refund line is keyed to a department rather than an item, so there is no item code to check. */
 export const isDeptKeyed = (l: Pick<ExceptionLine, "product_code">): boolean => !/\d{6,}/.test(l.product_code ?? "");
 
 /**
- * What came around each event. A refund on the same receipt, or on the same lane by the same cashier within minutes
- * after; a paid out on the same lane within a few receipts after (paid outs carry no time); a No Sale on the same
+ * What came around each event. A refund that paid money back on the same receipt, or on the same lane by the same
+ * cashier within minutes after; a paid out on the same lane within a few receipts after (paid outs carry no time); a No Sale on the same
  * lane within a couple of minutes; the same item on another of these events that day. Sequences, never links: a
  * refund does not name the sale it undoes.
  */
 export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: LpPaidOut[], training: Set<string>): Map<string, Around> => {
-  const refunds = eventsOf(allWeek, "Refunded", training);
+  // Only a refund that paid money back is money out: an exchange took money in, and a cancelled receipt paid nothing.
+  const payments = paymentsOf(allWeek);
+  const refunds = eventsOf(allWeek, "Refunded", training).filter((r) => refundOutcome(payments.get(r.saleId)) === "paidBack");
   const noSales = eventsOf(allWeek, "No Sale", training);
   const itemDays = new Map<string, number>();
   events.forEach((e) => e.items.forEach((i) => i.code && itemDays.set(`${e.day}|${i.code}`, (itemDays.get(`${e.day}|${i.code}`) ?? 0) + 1)));

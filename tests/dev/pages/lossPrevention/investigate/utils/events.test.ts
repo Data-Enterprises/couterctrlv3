@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { aroundOf, aroundText, eventsOf, moneyAfter, overlapsOf, trainingReceipts } from "@/pages/lossPrevention/dev/investigate/utils/events";
+import {
+  aroundOf,
+  aroundText,
+  eventsOf,
+  moneyAfter,
+  overlapsOf,
+  paymentsOf,
+  refundOutcome,
+  rerungCheaper,
+  trainingReceipts,
+} from "@/pages/lossPrevention/dev/investigate/utils/events";
+import { moneySlide } from "@/pages/lossPrevention/dev/investigate/utils/money";
+import { sideOf } from "@/pages/lossPrevention/dev/investigate/utils/data";
 import { aheadRun } from "@/pages/lossPrevention/dev/investigate/utils/shares";
 import { windowsOf } from "@/pages/lossPrevention/dev/investigate/utils/windows";
 import type { ExceptionLine } from "@/api/exceptionLines";
@@ -40,6 +52,7 @@ describe("LP Investigate's events", () => {
     const lines = [
       line({}),
       line({ sale_id: "27-103-3-11-20-2026", sale_type: "Refunded", total_sales: -30, product_code: "GROCERY", product_description: "Grocery", sale_start_time: "182000" }),
+      line({ sale_id: "27-103-3-11-20-2026", sale_type: "Tender", total_sales: -30, product_code: null, product_description: "Cash", sale_start_time: "182000" }),
       line({ sale_id: "27-104-3-11-20-2026", sale_type: "No Sale", total_sales: 0, sale_start_time: "181300" }),
     ];
     const events = eventsOf(lines, "Voided", new Set());
@@ -65,6 +78,63 @@ describe("LP Investigate's events", () => {
     expect(a.refundSoon).toBeNull();
     expect(a.paidOut).toBeNull();
     expect(aroundText(a)).toBeNull();
+  });
+
+  it("reads a refund receipt's payment sign: paid back, an exchange, or nothing paid", () => {
+    const lines = [
+      line({ sale_id: "r1", sale_type: "Refunded", total_sales: -10 }),
+      line({ sale_id: "r1", sale_type: "Tender", total_sales: -10 }),
+      line({ sale_id: "r2", sale_type: "Refunded", total_sales: -10 }),
+      line({ sale_id: "r2", sale_type: "Tender", total_sales: 20 }),
+      line({ sale_id: "r3", sale_type: "Refunded", total_sales: -10 }),
+      line({ sale_id: "r3", sale_type: "Cancelled", total_sales: 6 }),
+      line({ sale_id: "r4", sale_type: "Refunded", total_sales: -10 }),
+    ];
+    const p = paymentsOf(lines);
+    expect(["r1", "r2", "r3", "r4"].map((id) => refundOutcome(p.get(id)))).toEqual(["paidBack", "exchange", "nothing", "nothing"]);
+  });
+
+  it("does not count an exchange, or a refund on a cancelled receipt, as money out after a void", () => {
+    const lines = [
+      line({}),
+      line({ sale_type: "Refunded", total_sales: -9.99 }),
+      line({ sale_type: "Tender", total_sales: 20 }),
+      line({ sale_id: "27-200-3-11-20-2026", sale_start_time: "190000" }),
+      line({ sale_id: "27-200-3-11-20-2026", sale_type: "Refunded", total_sales: -9.99, sale_start_time: "190000" }),
+      line({ sale_id: "27-200-3-11-20-2026", sale_type: "Cancelled", total_sales: 5, sale_start_time: "190000" }),
+    ];
+    const events = eventsOf(lines, "Voided", new Set());
+    expect(moneyAfter(events, aroundOf(events, lines, [], new Set()))).toMatchObject({ n: 0, amount: 0 });
+  });
+
+  it("splits the Refunded slide by what each receipt's payment did", () => {
+    const lines = [
+      line({ sale_id: "r1", sale_type: "Refunded", total_sales: -30, product_code: null }),
+      line({ sale_id: "r1", sale_type: "Tender", total_sales: -30 }),
+      line({ sale_id: "r2", sale_type: "Refunded", total_sales: -10 }),
+      line({ sale_id: "r2", sale_type: "Tender", total_sales: 20 }),
+    ];
+    const side = sideOf(27, "027 - IGA GLASGOW KY", lines, [], [], "Refunded");
+    const slide = moneySlide("Refunded", { name: side.name, short: side.short, events: side.week, around: new Map(), side }, null);
+    expect(slide.claim).toBe("027 paid back $30.00 on 1 of 2 refund receipts");
+    expect(slide.out).toEqual({ n: 1, amount: 30 });
+  });
+
+  it("says a Backup re-opens a suspended sale and claims nothing about money", () => {
+    const side = sideOf(484, "484 - PLF BOWLING GREEN KY", [line({ storeid: 484, sale_type: "Backup", cashier_name: "SCO 3" })], [], [], "Backup");
+    const slide = moneySlide("Backup", { name: side.name, short: side.short, events: side.week, around: new Map(), side }, null);
+    expect(slide.claim).toBe("A Backup re-opens a suspended sale, so it says nothing about money");
+    expect(slide.out).toEqual({ n: 0, amount: 0 });
+  });
+
+  it("finds an item voided and rung again cheaper on the same receipt as a price override", () => {
+    const lines = [
+      line({ total_sales: 3.14, product_code: "0011", product_description: "CHICKEN BROTH" }),
+      line({ sale_type: "Modified", total_sales: 1.1, product_code: "0011", product_description: "CHICKEN BROTH" }),
+    ];
+    const found = rerungCheaper(eventsOf(lines, "Voided", new Set()), lines);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ label: "CHICKEN BROTH", voided: 3.14, rung: 1.1 });
   });
 
   it("counts one cashier ringing on two lanes a minute apart as an overlapping login", () => {

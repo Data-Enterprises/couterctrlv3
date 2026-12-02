@@ -1,6 +1,6 @@
 // Utils
 import { boardRow, figure, receiptOf, totalRow } from "../../utils/board";
-import { aroundRates, isDeptKeyed } from "../../utils/events";
+import { aroundRates, isDeptKeyed, rerungCheaper } from "../../utils/events";
 import { slicesOf } from "../../utils/shares";
 import { count, dayText, money, noun, pct } from "../../utils";
 
@@ -38,6 +38,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
   const coup = f.own.filter((e) => e.coupon).length;
   const oDisc = f.others.length ? (f.others.filter((e) => e.discounted).length / f.others.length) * 100 : 0;
   const oCoup = f.others.length ? (f.others.filter((e) => e.coupon).length / f.others.length) * 100 : 0;
+  const cheaper = rerungCheaper(f.own, f.S.allWeek);
   const ra = aroundRates(f.own, f.around);
   const rb = aroundRates(f.others, f.around);
   const rate = (label: string, a: number, b: number) => ({ label, a, b, aText: a.toFixed(1), bText: b.toFixed(1), hot: a > b * 1.5 && a - b >= 1 });
@@ -47,7 +48,9 @@ export const cashierWhat = (f: CashierFacts): Board => {
     boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? `${count(items[0].events.length)} ${n}` : "", items[0] ? figure(items[0].size, metric) : "", items[0] && items[0].events.length >= 3 ? "amber" : "grey"),
     boardRow("refunds", "Refunds", deptKeyed ? `${count(deptKeyed)} keyed to a department` : "right after their events", `${count(refunds.length)} refunds`, refunds.length ? money(refunds.reduce((s, x) => s + x.r.amount, 0)) : "", refunds.length ? "red" : "grey"),
     boardRow("discounts", "Discounts and coupons", "on their events", `${count(disc + coup)} receipts`, "", disc + coup ? "amber" : "grey", false),
-    boardRow("again", "Sold again for less", "waiting on item sales lines", "", "", "grey", false),
+    cheaper.length
+      ? boardRow("again", "Rung again for less", "on the same receipt", `${count(cheaper.length)} ${cheaper.length === 1 ? "item" : "items"}`, money(cheaper.reduce((s, c) => s + (c.voided - c.rung), 0)), "red")
+      : boardRow("again", "Rung again for less", "none on the same receipt", "", "", "grey", false),
   ];
 
   const refundRows: TableRow[] = [
@@ -148,15 +151,30 @@ export const cashierWhat = (f: CashierFacts): Board => {
     },
     {
       key: "again",
-      label: "Sold again for less",
-      claim: "Sold again for less: waiting on data",
-      sub: "An item taken off, then sold again soon after for less. It needs the item sales lines alongside the exception lines, which the backend has not confirmed.",
+      label: "Rung again for less",
+      claim: cheaper.length ? `${count(cheaper.length)} ${cheaper.length === 1 ? "item was" : "items were"} voided, then rung again cheaper on the same receipt` : "Nothing was rung again cheaper on the same receipt",
+      sub: "A void, then the same item as a price override on the same receipt. A price override can be a real markdown; the receipt and the shelf price show which.",
       blocks: [
+        ...(cheaper.length
+          ? [
+              {
+                kind: "table" as const,
+                title: "Voided, then rung again",
+                boxed: true,
+                cols: "refunds" as const,
+                head: ["When", "Item", "Voided at, rung at", "Taken off"],
+                right: [3],
+                rows: cheaper.map((c) => ({
+                  cells: [{ t: `${dayText(c.event.day).split(" ")[0]} ${c.event.clock}`, b: true }, c.label, `${money(c.voided)} \u2192 ${money(c.rung)}`, { t: money(c.voided - c.rung), hot: true }],
+                  receipt: receiptOf(c.event),
+                })),
+              },
+            ]
+          : []),
         {
-          kind: "facts",
-          intro: "Until then, the nearest the data supports is on the Refunds slide.",
+          kind: "facts" as const,
+          intro: "On another receipt it needs the item sales lines, which the backend has not confirmed.",
           rows: [
-            { k: "Needs", v: "item sales lines (normal sales, not just exceptions) for the week" },
             { k: "Would show", v: "the item, the price taken off, the price it sold at, how soon, and the lane" },
             { k: "Never claims", v: "that the two sales are linked; only that they sat close together" },
           ],

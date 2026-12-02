@@ -1,5 +1,5 @@
 // Utils
-import { eventsOf, isDeptKeyed, moneyAfter, trainingReceipts } from "./events";
+import { eventsOf, isDeptKeyed, moneyAfter, paymentsOf, refundOutcome, trainingReceipts } from "./events";
 import { totalRow } from "./board";
 import { count, money, NO_SALE_NEAR_MIN, noun, PAID_OUT_NEAR_RECEIPTS, REFUND_SOON_MIN } from ".";
 
@@ -26,12 +26,19 @@ interface MoneySlide {
 
 const SEQUENCE_NOTE = "A sequence worth a look, not a link: a refund does not name the sale it undoes.";
 
-/** Refunds split into those keyed to a department (no item code to check) and those rung on an item. */
-const refundKinds = (refunds: LpEvent[]) => {
-  const dept = refunds.filter((r) => r.lines.some(isDeptKeyed));
-  const item = refunds.filter((r) => !r.lines.some(isDeptKeyed));
+/**
+ * Refunds split by what the receipt's payment did: paid back (keyed to a department, with no item code to check, or
+ * rung on an item), an exchange that took money in, or nothing paid (cancelled, or no payment).
+ */
+const refundKinds = (refunds: LpEvent[], side: StoreSide) => {
+  const payments = paymentsOf(side.allWeek);
+  const by = (o: string) => refunds.filter((r) => refundOutcome(payments.get(r.saleId)) === o);
+  const back = by("paidBack");
+  const dept = back.filter((r) => r.lines.some(isDeptKeyed));
+  const item = back.filter((r) => !r.lines.some(isDeptKeyed));
   const sum = (l: LpEvent[]) => l.reduce((s, e) => s + e.amount, 0);
-  return { dept: { n: dept.length, amount: sum(dept) }, item: { n: item.length, amount: sum(item) } };
+  const pair = (l: LpEvent[]) => ({ n: l.length, amount: sum(l) });
+  return { dept: pair(dept), item: pair(item), exchange: pair(by("exchange")), nothing: pair(by("nothing")) };
 };
 
 /** No Sales beside a void on the same lane, and No Sales rung back to back. */
@@ -58,13 +65,14 @@ const drawerOf = (events: LpEvent[], side: StoreSide) => {
 export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | null): MoneySlide => {
   const two = theirs !== null;
   if (type === "Refunded") {
-    const a = refundKinds(mine.events);
-    const b = theirs ? refundKinds(theirs.events) : null;
+    const a = refundKinds(mine.events, mine.side);
+    const b = theirs ? refundKinds(theirs.events, theirs.side) : null;
     const amount = a.dept.amount + a.item.amount;
+    const backN = a.dept.n + a.item.n;
     return {
-      claim: `${mine.short} paid back ${money(amount)} in ${count(mine.events.length)} ${noun(type, mine.events.length)}`,
-      sub: "A refund is money out. Those keyed to a department carry no item code to check.",
-      out: { n: mine.events.length, amount },
+      claim: `${mine.short} paid back ${money(amount)} on ${count(backN)} of ${count(mine.events.length)} refund receipts`,
+      sub: "The receipt\u2019s payment decides it: paid back when it is negative, an exchange when the customer bought more than they returned. Those keyed to a department carry no item code to check.",
+      out: { n: backN, amount },
       blocks: [
         {
           kind: "table",
@@ -74,9 +82,30 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
           rows: [
             { cells: ["Keyed to a department", count(a.dept.n), { t: money(a.dept.amount), hot: a.dept.n > 0 }, ...(b ? [count(b.dept.n), money(b.dept.amount)] : [])] },
             { cells: ["Rung on an item", count(a.item.n), money(a.item.amount), ...(b ? [count(b.item.n), money(b.item.amount)] : [])] },
-            totalRow("Paid back", count(mine.events.length), money(amount), ...(b ? [count(theirs!.events.length), money(b.dept.amount + b.item.amount)] : [])),
+            totalRow("Paid back", count(backN), money(amount), ...(b ? [count(b.dept.n + b.item.n), money(b.dept.amount + b.item.amount)] : [])),
+            { cells: ["Exchanges: money came in", count(a.exchange.n), money(a.exchange.amount), ...(b ? [count(b.exchange.n), money(b.exchange.amount)] : [])] },
+            { cells: ["Nothing paid: cancelled, or no payment", count(a.nothing.n), money(a.nothing.amount), ...(b ? [count(b.nothing.n), money(b.nothing.amount)] : [])] },
           ],
-          note: "Could be customer returns or corrections; the receipts and the tape show which.",
+          note: "Could be customer returns or corrections; the receipts and the tape show which. A payment keyed and voided reads as money in until the backend marks voided lines.",
+        },
+      ],
+    };
+  }
+  if (type === "Backup") {
+    const items = mine.events.reduce((s, e) => s + e.amount, 0);
+    const bItems = theirs ? theirs.events.reduce((s, e) => s + e.amount, 0) : 0;
+    return {
+      claim: "A Backup re-opens a suspended sale, so it says nothing about money",
+      sub: "The sale is usually finished at another register or later. The data shows which sales were re-opened, not which were suspended, where, or by whom, or whether each was paid.",
+      out: { n: 0, amount: 0 },
+      blocks: [
+        {
+          kind: "table",
+          cols: two ? "moneyAfter" : "threeCol",
+          head: two ? ["", "Receipts", mine.short, "Receipts", theirs!.short] : ["", "Receipts", "Items on them"],
+          right: two ? [1, 2, 3, 4] : [1, 2],
+          rows: [{ cells: ["Sales re-opened, and the items on them", count(mine.events.length), money(items), ...(theirs ? [count(theirs.events.length), money(bItems)] : [])] }],
+          note: "Where and when it was re-opened is all the data holds; the suspended sale itself is not in it.",
         },
       ],
     };
