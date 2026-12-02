@@ -23,8 +23,8 @@ export interface LpSearchScope {
 /** Who or what a list in the store panel is about. */
 export type LpSubject = "cashier" | "lane" | "hour";
 
-/** What a figure measures: exception dollars, or how many exceptions. */
-export type LpMetric = "amount" | "count";
+/** What a figure measures: exception dollars, or units for a type with no dollars (No Sale). */
+export type LpMetric = "amount" | "qty";
 
 /** A store panel tab. */
 export type LpStoreTab = "summary" | "cashiers" | "lanes" | "hours" | "transactions";

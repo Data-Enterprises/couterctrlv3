@@ -17,16 +17,16 @@ const signal = (over: Partial<Signal>): Signal => ({
 });
 
 describe("the store list's helpers", () => {
-  it("shows a figure as compact dollars or a count", () => {
+  it("shows a figure as compact dollars or a qty", () => {
     expect(formatMeasure(1206, "amount")).toBe("$1.2K");
     expect(formatMeasure(394.4, "amount")).toBe("$394");
-    expect(formatMeasure(41, "count")).toBe("41");
+    expect(formatMeasure(41, "qty")).toBe("41");
   });
 
   it("sorts on this week, the change or transactions", () => {
     const r = signal({ pct: 12 });
     expect(sortValueOf(r, "ty", "amount")).toBe(400);
-    expect(sortValueOf(r, "ty", "count")).toBe(4);
+    expect(sortValueOf(r, "ty", "qty")).toBe(5);
     expect(sortValueOf(r, "pct", "amount")).toBe(12);
     expect(sortValueOf(r, "trans", "amount")).toBe(4);
   });

@@ -61,7 +61,13 @@ export const gradeOf = (pct: number | null, threshold: number): Grade => {
 
 /** What a row is graded on: its dollars, or how many transactions. */
 export const measureOf = (t: LineTotals, metric: LpMetric): number =>
-  metric === "amount" ? t.amount : t.trans;
+  metric === "amount" ? t.amount : t.qty;
+
+/** Exception types with no dollars, measured and graded on qty instead. */
+export const QTY_TYPES = new Set(["No Sale"]);
+
+/** What the page measures for the picked type: qty for a type with no dollars, else the page's metric. */
+export const metricFor = (type: string, metric: LpMetric): LpMetric => (QTY_TYPES.has(type) ? "qty" : metric);
 
 /**
  * Rows graded against their usual week: each row's usual comes from the row

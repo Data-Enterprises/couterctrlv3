@@ -3,7 +3,7 @@ import { cashierKeyOf, cashierLabelOf, dayOfLine, laneKeyOf, laneLabel } from ".
 import { shiftDays } from "../../utils";
 import { weekdayOf, weekDaysOf } from "../../utils/days";
 import { groupByItem, groupByType, groupLines, totalsOf } from "../../utils/lines";
-import { measureOf, USUAL_WEEKS } from "../../utils/signals";
+import { measureOf, metricFor, USUAL_WEEKS } from "../../utils/signals";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
@@ -78,8 +78,19 @@ export const findingSentence = (tiles: BreakdownTile[]): string => {
 
 /** The Types slide: each exception type this week against its usual week. */
 export const typeBars = (week: ExceptionLine[], usual: ExceptionLine[], metric: LpMetric): BarRow[] => {
-  const was = new Map(groupByType(usual).map((g) => [g.key, measureOf(g.totals, metric) / USUAL_WEEKS]));
-  return groupByType(week).map((g) => ({ key: g.key, label: g.key, now: measureOf(g.totals, metric), usual: was.get(g.key) ?? 0 }));
+  const was = new Map(groupByType(usual).map((g) => [g.key, g.totals]));
+  return groupByType(week).map((g) => {
+    // A type with no dollars (No Sale) is measured in qty, beside the others' dollars.
+    const unit = metricFor(g.key, metric);
+    const before = was.get(g.key);
+    return {
+      key: g.key,
+      label: g.key,
+      now: measureOf(g.totals, unit),
+      usual: before ? measureOf(before, unit) / USUAL_WEEKS : 0,
+      ...(unit !== metric ? { unit } : {}),
+    };
+  });
 };
 
 /** The By day slide: each day against the same weekday in the two weeks before. */

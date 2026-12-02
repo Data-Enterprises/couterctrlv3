@@ -6,6 +6,7 @@ import {
   gradeLines,
   gradeOf,
   gradeRows,
+  metricFor,
   pctChange,
   percentile,
   shareRows,
@@ -84,11 +85,17 @@ describe("graded rows", () => {
     expect(gradeCounts(rows)).toEqual({ critical: 1, watch: 0, healthy: 1, ungraded: 1 });
   });
 
-  it("grade on how many when the metric is count", () => {
+  it("measure No Sale on qty, since it has no dollars, and every other type on the page's metric", () => {
+    expect(metricFor("No Sale", "amount")).toBe("qty");
+    expect(metricFor("Voided", "amount")).toBe("amount");
+    expect(metricFor("all", "amount")).toBe("amount");
+  });
+
+  it("grade on qty when the metric is qty, as No Sale is", () => {
     const rows = gradeRows(
       [{ key: "a", label: "A", totals: totals(12, 10) }],
       [{ key: "a", label: "A", totals: totals(20, 400) }],
-      "count",
+      "qty",
       5,
     );
     expect(rows[0].pct).toBe(20);

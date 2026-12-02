@@ -61,4 +61,16 @@ describe("the Cashiers, Lanes and Hours carousels", () => {
     expect(COLUMN_FILL[gradeOf(pctChange(947, 82), 5)]).toBe("bg-red-500");
     expect(COLUMN_FILL[gradeOf(pctChange(90, 100), 5)]).toBe("bg-brand_navy/30");
   });
+
+  it("show No Sale on the Types slide in qty, beside the others' dollars", () => {
+    const week = [
+      line({ sale_id: "v", sale_type: "Voided", total_sales: 50, qty: 2 }),
+      line({ sale_id: "n1", sale_type: "No Sale", total_sales: 0, qty: 1 }),
+      line({ sale_id: "n2", sale_type: "No Sale", total_sales: 0, qty: 1 }),
+    ];
+    const usual = [line({ sale_id: "u", sale_type: "No Sale", total_sales: 0, qty: 1 })];
+    const bars = typeBars(week, usual, "amount");
+    expect(bars.find((b) => b.key === "Voided")).toEqual({ key: "Voided", label: "Voided", now: 50, usual: 0 });
+    expect(bars.find((b) => b.key === "No Sale")).toEqual({ key: "No Sale", label: "No Sale", now: 2, usual: 0.5, unit: "qty" });
+  });
 });

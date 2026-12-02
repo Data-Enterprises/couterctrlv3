@@ -61,7 +61,7 @@ describe("Loss Prevention's page state", () => {
   it("is cleared on sign-out", () => {
     const store = setupStore();
     store.dispatch(setTypeFilter("Voided"));
-    store.dispatch(setMetric("count"));
+    store.dispatch(setMetric("qty"));
     store.dispatch(setThreshold(12));
     store.dispatch(setSlide({ subject: "cashier", slide: "hour" }));
     store.dispatch(setStoreLines({ key: "104|104|2026-11-23", week: [], usual: [] }));

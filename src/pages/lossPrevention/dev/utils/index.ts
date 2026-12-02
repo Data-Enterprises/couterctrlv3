@@ -108,7 +108,7 @@ export const GRADE_PILL: Record<Grade, string> = {
 
 /** A figure in the picked metric: whole dollars under $1,000 and compact above ("$394", "$1.2K"), or a count. */
 export const formatMeasure = (n: number, metric: LpMetric): string => {
-  if (metric === "count") return formatBigNumber(n, 0);
+  if (metric === "qty") return formatBigNumber(n, 0);
   return Math.abs(n) < 1000 ? `$${Math.round(n).toLocaleString("en-US")}` : formatCurrencyCompact(n);
 };
 
@@ -118,7 +118,7 @@ export const signedMeasure = (n: number, metric: LpMetric): string =>
 
 /** A KPI figure in full: dollars to the cent, or a whole count. */
 export const kpiMeasure = (n: number, metric: LpMetric): string =>
-  metric === "count" ? formatBigNumber(n, 0) : formatCurrency2(n);
+  metric === "qty" ? formatBigNumber(n, 0) : formatCurrency2(n);
 
 /** A KPI change with its direction as an arrow: "▲ 123.53%", "▼ 4.10 pts". */
 export const arrowTag = (change: number, unit: "%" | " pts", places: number): string =>
