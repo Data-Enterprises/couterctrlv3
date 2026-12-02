@@ -19,9 +19,9 @@ import {
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/20/solid";
-import Block from "./Block";
-import Measure from "./Measure";
-import Tile from "./Tile";
+import Block from "../../../../../../components-dev/compare/Block";
+import Measure from "../../../../../../components-dev/compare/Measure";
+import Tile from "../../../../../../components-dev/compare/Tile";
 
 interface DetailProps {
   row: ReportRow;

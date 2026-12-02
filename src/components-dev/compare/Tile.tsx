@@ -1,5 +1,5 @@
 // Interfaces
-import type { CompareGate } from "../../../../../../components-dev/compare/interfaces";
+import type { CompareGate } from "./interfaces";
 
 // Components
 import Mark from "./Mark";

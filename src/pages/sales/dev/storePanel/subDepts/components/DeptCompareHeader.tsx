@@ -1,6 +1,7 @@
 // Utils
 import { severityDotClass } from "../../../../../../utils/severity";
-import { COMPARE_NOTE_TONE, money, word } from "../utils";
+import { COMPARE_NOTE_TONE } from "../../../../../../components-dev/compare/utils";
+import { money, word } from "../utils";
 
 // Interfaces
 import type { buildReport, hashTotals } from "../../../utils/deptReport";
