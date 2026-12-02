@@ -126,20 +126,6 @@ export const topCashierOf = (lines: ExceptionLine[], type: string): TopCashier |
   return { label: top.label, share: top.totals.amount / total };
 };
 
-/** The narrowest a side of a split bar draws, so its figure still fits; 15% to 85%. */
-export const SPLIT_MIN = 0.15;
-
-/**
- * The open store's part of a split bar: its share of the pair, even (half) when neither has any.
- * Kept between SPLIT_MIN and 1 − SPLIT_MIN so both figures stay readable.
- */
-export const splitShare = (here: number | null, theirs: number | null): number => {
-  const h = Math.max(0, here ?? 0);
-  const t = Math.max(0, theirs ?? 0);
-  const share = h + t > 0 ? h / (h + t) : 0.5;
-  return Math.min(1 - SPLIT_MIN, Math.max(SPLIT_MIN, share));
-};
-
 /**
  * The type's finding as the strip's bullets: how far it rose here, how far at the counterpart, and how its rate
  * compares. ["Voided is up 234% here.", "Up 16% at IGA 15.", "Runs at 3.1× IGA 15's share of sales."]

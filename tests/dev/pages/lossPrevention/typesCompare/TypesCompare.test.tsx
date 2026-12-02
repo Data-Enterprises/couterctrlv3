@@ -12,7 +12,7 @@ import {
 } from "@/features/dev/devLossPreventionSlice";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import TypesCompare from "@/pages/lossPrevention/dev/typesCompare/TypesCompare";
-import { splitShare, topCashierOf, typeCompareRows, typeFindings, typePiles } from "@/pages/lossPrevention/dev/typesCompare/utils";
+import { topCashierOf, typeCompareRows, typeFindings, typePiles } from "@/pages/lossPrevention/dev/typesCompare/utils";
 import type { CashierDetails } from "@/interfaces";
 import type { ExceptionLine } from "@/api/exceptionLines";
 
@@ -129,13 +129,5 @@ describe("the type comparison", () => {
     expect(typeFindings(refunds, "117 Riverside")).toEqual(["Refunded is up 350% here.", "Up 5% at 117 Riverside."]);
     const withRates = { ...refunds, here: { ...refunds.here, rate: 3.59 }, theirs: { ...refunds.theirs, rate: 1.15 } };
     expect(typeFindings(withRates, "117 Riverside")[2]).toBe("Runs at 3.1× 117 Riverside's share of sales.");
-  });
-
-  it("splits each bar by the open store's share of the pair, even when neither has any, never too thin to read", () => {
-    expect(splitShare(225, 199)).toBeCloseTo(225 / 424);
-    expect(splitShare(null, null)).toBe(0.5);
-    // 3.59% against 1.15% is a 76 / 24 split; 99 against 1 still leaves room for the 1.
-    expect(splitShare(3.59, 1.15)).toBeCloseTo(0.757, 2);
-    expect(splitShare(99, 1)).toBe(0.85);
   });
 });
