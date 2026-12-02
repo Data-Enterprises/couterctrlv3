@@ -37,7 +37,9 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
   const change = f.usualSizeA > 0 ? ((f.sizeA - f.usualSizeA) / f.usualSizeA) * 100 : null;
   const isNew = change !== null && change >= NEW_PCT;
   const cashiers = f.cashiersA.length;
-  const enough = f.nA >= MIN_EVENTS && cashiers >= 3;
+  const enough = f.nA >= MIN_EVENTS;
+  // Self-checkout stations are lanes, not cashiers; a type rung only there is counted by lane.
+  const who = cashiers ? `${cashiers} ${cashiers === 1 ? "cashier" : "cashiers"}` : `${f.lanesA.length} ${f.lanesA.length === 1 ? "lane" : "lanes"}`;
   const lead = metric === "qty" || Math.abs(f.more) >= Math.abs(f.bigger) ? "more" : "bigger";
 
   const checks: Check[] = [
@@ -55,7 +57,7 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
     },
     {
       q: "Enough to go on?",
-      a: enough ? `Yes | ${count(f.nA)} ${n}, ${cashiers} cashiers` : `No | ${count(f.nA)} ${noun(type, f.nA)}, ${cashiers} ${cashiers === 1 ? "cashier" : "cashiers"}`,
+      a: `${enough ? "Yes" : "No"} | ${count(f.nA)} ${noun(type, f.nA)}, ${who}`,
       state: enough ? "clear" : "look",
     },
     {

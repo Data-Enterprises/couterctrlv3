@@ -99,7 +99,9 @@ export const storeWhere = (f: StoreFacts): Board => {
   const two = f.cashiersA.slice(0, 2);
   const cashiersRow: BoardRow = f.concentrated
     ? boardRow("cashiers", "Cashiers", `2 of ${f.cashiersA.length}`, `${Math.round(f.topA.both)}% of ${n}; ${B.short}’s top two ${Math.round(f.topB.both)}%`, `${count(two.reduce((s, c) => s + c.events.length, 0))} ${n}`, "red", false)
-    : boardRow("cashiers", "Cashiers", `spread over ${f.cashiersA.length}`, `the top two ring ${Math.round(f.topA.both)}%`, "", "grey", false);
+    : f.cashiersA.length
+      ? boardRow("cashiers", "Cashiers", `spread over ${f.cashiersA.length}`, `the top two ring ${Math.round(f.topA.both)}%`, "", "grey", false)
+      : boardRow("cashiers", "Cashiers", "self-checkout lanes only", "", "", "grey", false);
 
   const rows = [hoursRow, lanesRow, daysRow, cashiersRow];
 

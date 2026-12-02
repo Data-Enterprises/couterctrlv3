@@ -43,6 +43,15 @@ const data: InvestigationData = {
 const inputs = { reported: 600, rateMine: 3.59, rateTheirs: 1.15, rateText: (r: number | null) => `${r}%`, rateLabel: "of sales" };
 
 describe("LP Investigate's store steps", () => {
+  it("never treats a self-checkout station as a cashier", () => {
+    const sco = sideOf(484, "484", Array.from({ length: 25 }, (_v, i) => line(484, 100 + i, { cashier_name: `SCO ${1 + (i % 2)}`, cashier_number: 90 + (i % 2) })), [], [], "Voided");
+    const g = storeFacts({ ...data, mine: sco });
+    expect(g.cashiersA).toEqual([]);
+    expect(g.concentrated).toBe(false);
+    expect(storeWhere(g).rows.find((r) => r.key === "cashiers")?.detail).toBe("self-checkout lanes only");
+    expect(storeSummary(g, inputs).checks?.find((c) => c.q === "Enough to go on?")?.a).toBe("Yes | 25 voids, 1 lane");
+  });
+
   const f = storeFacts(data);
 
   it("splits the gap exactly into more voids and bigger voids", () => {

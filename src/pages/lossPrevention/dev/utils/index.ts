@@ -162,5 +162,8 @@ export const kpiCell = (label: string, now: number, usual: number | null, show: 
   };
 };
 
+/** True for a self-checkout station's login ("SCO 1"): a lane, not a person, so it gets no cashier investigation. */
+export const isSelfCheckout = (cashierName: string): boolean => /^\s*SCO\b/i.test(cashierName);
+
 /** How long a rail takes to slide in or out, as the help panel and Sales' rails do. */
 export const RAIL_SLIDE_MS = 200;

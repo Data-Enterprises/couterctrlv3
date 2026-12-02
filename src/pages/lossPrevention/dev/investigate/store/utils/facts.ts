@@ -5,6 +5,7 @@ import { moneySlide } from "../../utils/money";
 import { aheadRun, bandShares, dayShares, slicesOf, topTwo, usualWeeks } from "../../utils/shares";
 import { windowsOf } from "../../utils/windows";
 import { AHEAD_PTS } from "../../utils";
+import { isSelfCheckout } from "../../../utils";
 
 // Interfaces
 import type { InvestigationData } from "../../interfaces";
@@ -36,8 +37,9 @@ export const storeFacts = (d: InvestigationData) => {
   const usualB = usualWeeks(B.usual, d.usualStart);
   const usualSizeA = sumOf(A.usual, metric) / 2;
 
-  const cashiersA = slicesOf(A.week, (e) => e.cashier, (e) => e.cashierName, metric);
-  const cashiersB = slicesOf(B.week, (e) => e.cashier, (e) => e.cashierName, metric);
+  // People only: a self-checkout station is a lane, so it counts on Lanes and never as a cashier. Shares stay of the whole store.
+  const cashiersA = slicesOf(A.week, (e) => e.cashier, (e) => e.cashierName, metric).filter((c) => !isSelfCheckout(c.label));
+  const cashiersB = slicesOf(B.week, (e) => e.cashier, (e) => e.cashierName, metric).filter((c) => !isSelfCheckout(c.label));
   const topA = topTwo(cashiersA);
   const topB = topTwo(cashiersB);
   const concentrated = cashiersA.length >= 3 && topA.both >= CONCENTRATED_MIN && topA.both - topB.both >= CONCENTRATED_PTS;

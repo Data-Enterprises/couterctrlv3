@@ -18,6 +18,7 @@ import {
 } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
+import { isSelfCheckout } from "../utils";
 import { groupBySubject, subjectKeyOf } from "../utils/lines";
 import { gradeRows, gradeTypeRows, metricFor } from "../utils/signals";
 
@@ -79,9 +80,9 @@ const SignalTab = ({ subject }: SignalTabProps) => {
           dispatch(setStoreTab("transactions"));
         };
 
-  // A cashier's investigation opens from here only; it reads the picked type.
+  // A cashier's investigation opens from here only; it reads the picked type. A self-checkout station is a lane, not a person.
   const investigate =
-    subject === "cashier" && signal
+    subject === "cashier" && signal && !isSelfCheckout(signal.label)
       ? () => dispatch(setInvestigation({ kind: "cashier", type: ctx.typeFilter, cashier: signal.key, cashierName: signal.label }))
       : undefined;
 
