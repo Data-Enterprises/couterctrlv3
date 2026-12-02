@@ -6,6 +6,7 @@ import type { CompareTotals, divergenceByDept } from "../utils/topItemsCompare";
 
 // Components
 import CompareHead from "../../../../../../../components-dev/compare/CompareHead";
+import PileBar from "../../../../../../../components-dev/compare/PileBar";
 import CtaStrip from "../../../../../../../components-dev/CtaStrip";
 
 interface CompareHeadlineProps {
@@ -35,47 +36,45 @@ const CompareHeadline = ({
     <CompareHead
       onBack={onBack}
       headline={
-        <span
-          data-help="top200-piles"
-          className="flex-1 flex h-[30px] rounded-md overflow-hidden bg-bkg text-[12px] font-semibold"
-        >
-          <span
-            className="flex items-center px-2.5 text-custom-white whitespace-nowrap overflow-hidden bg-brand_navy"
-            style={{
-              width: `${Math.max(12, (totals.both / pileTotal) * 100)}%`,
-            }}
-          >
-            <span className="truncate">
-              {totals.both} in both · {money(totals.sharedMineSales)}
-            </span>
-          </span>
-          {/* Three weights of one colour: solid, a quarter, a tenth, all with
-              dark text on the two tints. The piles are COUNTS of items, not
-              the stores themselves -- the row bars are where a store wears its
-              own colour. */}
-          {totals.onlyMine > 0 && (
-            <span
-              className="flex items-center px-2.5 text-content whitespace-nowrap overflow-hidden bg-brand_navy/25"
-              style={{
-                width: `${Math.max(10, (totals.onlyMine / pileTotal) * 100)}%`,
-              }}
-            >
-              <span className="truncate">
-                {totals.onlyMine} only {openStoreName}
-              </span>
-            </span>
-          )}
-          {totals.onlyTheirs > 0 && (
-            <span className="flex items-center px-2.5 flex-1 text-content whitespace-nowrap overflow-hidden bg-brand_navy/15">
-              <span className="truncate">
-                {totals.onlyTheirs} only {compareStoreName}
-              </span>
-            </span>
-          )}
-        </span>
+        /* Three weights of one colour: the piles are counts of items, not the
+           stores themselves; the row bars are where a store wears its colour. */
+        <PileBar
+          helpAnchor="top200-piles"
+          segments={[
+            {
+              key: "both",
+              label: `${totals.both} in both · ${money(totals.sharedMineSales)}`,
+              share: totals.both / pileTotal,
+              minPct: 12,
+              tone: "text-custom-white bg-brand_navy",
+            },
+            ...(totals.onlyMine > 0
+              ? [
+                  {
+                    key: "mine",
+                    label: `${totals.onlyMine} only ${openStoreName}`,
+                    share: totals.onlyMine / pileTotal,
+                    minPct: 10,
+                    tone: "text-content bg-brand_navy/25",
+                  },
+                ]
+              : []),
+            ...(totals.onlyTheirs > 0
+              ? [
+                  {
+                    key: "theirs",
+                    label: `${totals.onlyTheirs} only ${compareStoreName}`,
+                    share: 0,
+                    minPct: 0,
+                    tone: "text-content bg-brand_navy/15",
+                    grow: true,
+                  },
+                ]
+              : []),
+          ]}
+        />
       }
     >
-
       {/* The anchor lives on a wrapper: CtaStrip takes no `data-help` and
           would drop it, leaving the help panel pointing at nothing. */}
       {byDept.length > 0 && (

@@ -7,11 +7,12 @@ import type { buildReport, hashTotals } from "../../../utils/deptReport";
 
 // Components
 import CompareHead from "../../../../../../components-dev/compare/CompareHead";
+import OnlyOneStoreNote from "../../../../../../components-dev/compare/OnlyOneStoreNote";
+import PileBar from "../../../../../../components-dev/compare/PileBar";
 import CtaStrip from "../../../../../../components-dev/CtaStrip";
 import PageInfoButton from "../../../../../../components-dev/PageInfoButton";
 import ConcentratedNote from "./ConcentratedNote";
 import HashNote from "./HashNote";
-import NotComparedNote from "./NotComparedNote";
 
 interface DeptCompareHeaderProps {
   report: ReturnType<typeof buildReport>;
@@ -88,23 +89,30 @@ const DeptCompareHeader = ({
            One bar split into "5 departments / 21 others" was a share of the
            behind pile -- a percentage of a figure the reader had not been
            given. */
-        <span className="flex h-6 rounded-md overflow-hidden bg-bkg mt-2.5 text-[11.5px] font-semibold">
-          <span
-            className={`flex items-center px-2.5 text-custom-white whitespace-nowrap overflow-hidden ${severityDotClass.critical}`}
-            style={{
-              width: `${Math.max(12, (underTotal / (underTotal + overTotal)) * 100)}%`,
-            }}
-          >
-            <span className="truncate">{money(underTotal)} behind</span>
-          </span>
-          {overTotal > 0 && (
-            <span
-              className={`flex items-center px-2.5 text-custom-white whitespace-nowrap overflow-hidden flex-1 ${severityDotClass.healthy}`}
-            >
-              <span className="truncate">{money(overTotal)} ahead</span>
-            </span>
-          )}
-        </span>
+        <PileBar
+          className="mt-2.5"
+          segments={[
+            {
+              key: "behind",
+              label: `${money(underTotal)} behind`,
+              share: underTotal / (underTotal + overTotal),
+              minPct: 12,
+              tone: `text-custom-white ${severityDotClass.critical}`,
+            },
+            ...(overTotal > 0
+              ? [
+                  {
+                    key: "ahead",
+                    label: `${money(overTotal)} ahead`,
+                    share: 0,
+                    minPct: 0,
+                    tone: `text-custom-white ${severityDotClass.healthy}`,
+                    grow: true,
+                  },
+                ]
+              : []),
+          ]}
+        />
       )}
 
       {/*
@@ -172,11 +180,12 @@ const DeptCompareHeader = ({
                 />
               )}
               {notComparedShown && (
-                <NotComparedNote
-                  onlyMine={onlyMine}
-                  onlyTheirs={onlyTheirs}
-                  onlyMineTotal={onlyMineTotal}
-                  onlyTheirsTotal={onlyTheirsTotal}
+                <OnlyOneStoreNote
+                  what="departments only one store carries"
+                  onlyMine={onlyMine.map((r) => r.name)}
+                  onlyTheirs={onlyTheirs.map((r) => r.name)}
+                  mineWorth={money(onlyMineTotal)}
+                  theirsWorth={money(onlyTheirsTotal)}
                   compareStoreName={compareStoreName}
                 />
               )}
