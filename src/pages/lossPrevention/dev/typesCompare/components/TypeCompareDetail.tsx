@@ -54,10 +54,11 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
         <div className="flex flex-col gap-2.5 px-4 py-3.5">
           <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">
             <span />
-            <span className="flex items-center gap-1.5 min-w-0">
+            {/* Each name over its own end of the bars, "vs" between them. */}
+            <span className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 min-w-0">
               <span className="truncate">{hereName}</span>
-              <span className="font-normal">against</span>
-              <span className="truncate bg-fill_track_strong px-1.5 rounded-sm">{theirsName}</span>
+              <span className="font-normal">vs</span>
+              <span className="truncate justify-self-end bg-fill_track_strong px-1.5 rounded-sm">{theirsName}</span>
             </span>
           </div>
           <SplitBarRow

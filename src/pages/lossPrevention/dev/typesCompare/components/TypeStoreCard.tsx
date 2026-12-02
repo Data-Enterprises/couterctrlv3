@@ -23,7 +23,7 @@ const TypeStoreCard = ({ name, side, metric, theirs = false }: TypeStoreCardProp
         <span className="text-[26px] font-bold leading-none text-content tabular-nums">{side.totals ? formatWhole(side.now, metric) : "None"}</span>
         <span className={`text-[12px] cc-tag ${GRADE_PILL[side.grade]}`}>{side.pct === null ? "no usual" : formatChange(side.pct)}</span>
       </div>
-      <span className="relative h-3 rounded bg-bkg">
+      <span className="relative h-3.5 rounded bg-bkg">
         <span className={`absolute left-0 top-0 bottom-0 rounded ${COLUMN_FILL[side.grade]}`} style={{ width: `${(side.now / top) * 100}%` }} />
         {side.usualNow !== null && (
           <span className="absolute -top-1 -bottom-1 w-0.5 bg-content" style={{ left: `${(side.usualNow / top) * 100}%` }} />

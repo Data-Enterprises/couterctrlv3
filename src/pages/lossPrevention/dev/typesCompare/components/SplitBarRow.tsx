@@ -10,7 +10,7 @@ interface SplitBarRowProps {
 const SplitBarRow = ({ label, share, hereText, theirsText }: SplitBarRowProps) => (
   <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-2.5 items-center">
     <span className="text-[11px] cc-caps-strong">{label}</span>
-    <span className="flex h-[22px] rounded overflow-hidden text-[11.5px] font-bold tabular-nums">
+    <span className="flex h-6 rounded overflow-hidden text-[11.5px] font-bold tabular-nums">
       <span className="flex items-center px-2 bg-brand_navy text-custom-white whitespace-nowrap overflow-hidden" style={{ width: `${share * 100}%` }}>
         <span className="truncate">{hereText}</span>
       </span>
