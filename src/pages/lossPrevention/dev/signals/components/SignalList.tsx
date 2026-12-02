@@ -30,7 +30,7 @@ const SignalList = ({ subject, rows, metric, pickedKey, onPick }: SignalListProp
   const visible = rows.filter((r) => sev === "all" || r.grade === sev);
 
   return (
-    <div className="w-[341px] flex-shrink-0 border-r border-line_hair flex flex-col min-h-0">
+    <div className="w-[345px] flex-shrink-0 border-r border-line_hair flex flex-col min-h-0">
       <div className="flex items-center gap-1.5 p-2 bg-fill_muted border-b border-line_hair flex-shrink-0">
         <SeverityChips value={sev} onChange={setSev} counts={{ critical: counts.critical, watch: counts.watch, healthy: counts.healthy }} />
         {counts.ungraded > 0 && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-fill_track text-content">New ({counts.ungraded})</span>}
