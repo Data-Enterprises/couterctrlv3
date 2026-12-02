@@ -42,11 +42,11 @@ const ListRow = ({ row, selected, onSelect }: ListRowProps) => {
             ahead ? "bg-emerald-500" : "bg-red-500"
           }`}
         />
-        <span className="min-w-0 truncate text-[12px] font-semibold text-content">
+        <span className="min-w-0 truncate text-[13px] font-semibold text-content">
           {row.name}
         </span>
         <span
-          className={`text-right text-[12px] font-bold tabular-nums whitespace-nowrap ${
+          className={`text-right text-[13px] font-bold tabular-nums whitespace-nowrap ${
             ahead ? "text-delta_positive_text" : "text-delta_negative_text"
           }`}
         >
@@ -57,7 +57,7 @@ const ListRow = ({ row, selected, onSelect }: ListRowProps) => {
             one down four thousand on the same units, and the sentence
             underneath can only say which after the fact. */}
         <span
-          className={`text-right text-[12px] tabular-nums whitespace-nowrap ${
+          className={`text-right text-[13px] tabular-nums whitespace-nowrap ${
             row.mineUnits - row.theirsUnits >= 0
               ? "text-delta_positive_text"
               : "text-delta_negative_text"
@@ -68,7 +68,7 @@ const ListRow = ({ row, selected, onSelect }: ListRowProps) => {
             : units(row.mineUnits - row.theirsUnits, row.weighed)}
         </span>
       </span>
-      <span className="block pl-4 text-[11px] text-content/95 truncate">
+      <span className="block pl-4 text-[12px] text-content/95 truncate">
         {FINDING_SAYS[row.chain.finding]}
       </span>
     </button>

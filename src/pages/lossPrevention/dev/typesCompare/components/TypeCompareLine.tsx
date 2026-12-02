@@ -34,13 +34,13 @@ const TypeCompareLine = ({ row, selected, theirsShort, onPick }: TypeCompareLine
     >
       <span className="grid items-center gap-2" style={{ gridTemplateColumns: TYPE_LIST_COLS }}>
         <span className={`block w-2 h-2 rounded-full flex-shrink-0 ${row.only ? "bg-ungraded" : GRADE_DOT[row.here.grade]}`} />
-        <span className="min-w-0 truncate text-[12px] font-semibold text-content">{row.type}</span>
-        <span className={`text-right text-[12px] font-bold tabular-nums whitespace-nowrap ${ink(row.gap)}`}>{gapText(row)}</span>
-        <span className={`text-right text-[12px] tabular-nums whitespace-nowrap ${ink(row.transGap)}`}>
+        <span className="min-w-0 truncate text-[13px] font-semibold text-content">{row.type}</span>
+        <span className={`text-right text-[13px] font-bold tabular-nums whitespace-nowrap ${ink(row.gap)}`}>{gapText(row)}</span>
+        <span className={`text-right text-[13px] tabular-nums whitespace-nowrap ${ink(row.transGap)}`}>
           {row.transGap === null ? "—" : `${row.transGap > 0 ? "+" : row.transGap < 0 ? "−" : ""}${formatBigNumber(Math.abs(row.transGap), 0)}`}
         </span>
       </span>
-      <span className="block pl-4 text-[11px] text-content/95 truncate">{typeLineSays(row, theirsShort)}</span>
+      <span className="block pl-4 text-[12px] text-content/95 truncate">{typeLineSays(row, theirsShort)}</span>
     </button>
   );
 };
