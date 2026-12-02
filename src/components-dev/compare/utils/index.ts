@@ -1,0 +1,3 @@
+/** The store picker's sticky header row. */
+export const COMPARE_PICKER_HEAD =
+  "sticky top-0 z-10 bg-custom-white grid items-center gap-2.5 px-2 py-1.5 border-b border-brand_navy/15";
