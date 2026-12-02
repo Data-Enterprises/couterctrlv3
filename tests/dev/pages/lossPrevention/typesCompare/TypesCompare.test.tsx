@@ -12,9 +12,8 @@ import {
 } from "@/features/dev/devLossPreventionSlice";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import TypesCompare from "@/pages/lossPrevention/dev/typesCompare/TypesCompare";
-import { topCashierOf, typeCompareRows, typeFindings, typeGates, typeHead } from "@/pages/lossPrevention/dev/typesCompare/utils";
+import { typeCompareRows, typeFindings, typeGates, typeHead } from "@/pages/lossPrevention/dev/typesCompare/utils";
 import type { CashierDetails } from "@/interfaces";
-import type { ExceptionLine } from "@/api/exceptionLines";
 
 /*
  * Types compare: every exception type, the open store against the counterpart,
@@ -128,13 +127,6 @@ describe("the type comparison", () => {
       ["+50% vs +100% at 117", "pass"],
       ["$300.00 vs $400.00", "pass"],
     ]);
-  });
-
-  it("names who rang most of a type, by its dollars", () => {
-    const line = (cashier: string, n: number, amount: number) =>
-      ({ sale_type: "Refunded", cashier_number: n, cashier_name: cashier, total_sales: amount, sale_id: `${n}${amount}` }) as ExceptionLine;
-    expect(topCashierOf([line("Dana R.", 12, -70), line("Marcus T.", 7, -30)], "Refunded")).toEqual({ label: "Dana R.", share: 0.7 });
-    expect(topCashierOf([], "Refunded")).toBeNull();
   });
 
   it("states the picked type's finding as bullets, with the rate when both stores have sales", () => {

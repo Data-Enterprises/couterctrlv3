@@ -1,28 +1,19 @@
 // Utils
 import { formatBigNumber } from "../../../../../utils";
-import { formatMeasure, kpiMeasure, signedMeasure } from "../../utils";
-import { dayBars } from "../../utils/days";
-import { ALL_TYPES, groupBySubject, usualOf } from "../../utils/lines";
+import { kpiMeasure } from "../../utils";
+import { ALL_TYPES, usualOf } from "../../utils/lines";
 import { rateOf } from "../../utils/rates";
 import { gradeOf, measureOf, metricFor, pctChange, QTY_TYPES, storeKeyOf, storeTotalsOf, USUAL_WEEKS } from "../../utils/signals";
 
 // Interfaces
-import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { CompareGate } from "../../../../../components-dev/compare/interfaces";
-import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { CashierDetails } from "../../../../../interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
-import type { BarRow, LineTotals, SalesTotals } from "../../interfaces";
-import type { TopCashier, TypeCompareRow, TypeSide } from "../interfaces";
+import type { LineTotals, SalesTotals } from "../../interfaces";
+import type { TypeCompareRow, TypeSide } from "../interfaces";
 
 /** The type list's columns, as Sales' Sub dept list: grade dot, type, exception gap, trans. */
 export const TYPE_LIST_COLS = "10px minmax(0,1fr) 92px 64px";
-
-/** The type list's columns: type, here against its usual, the counterpart against its usual, the gap. */
-export const TYPE_COMPARE_COLS = "minmax(0,1fr) 100px 110px 100px";
-
-/** The strip holding what only one store had. */
-export const ONLY_ONE_TONE: CtaTone = { border: "border-line_field", bg: "bg-fill_soft", hoverBg: "hover:bg-fill_muted", text: "text-content" };
 
 /** One store's week or usual for one type, from the per-store, per-type reads. */
 const typeTotalsOf = (details: CashierDetails[], storeKey: string, type: string): LineTotals | null =>
@@ -97,44 +88,6 @@ export const typeCompareRows = (
         Number(a.metric !== metric) - Number(b.metric !== metric) ||
         (b.gap ?? -Infinity) - (a.gap ?? -Infinity),
     );
-};
-
-/** The pile bar's three counts: types up more here, up more at the counterpart, and had by only one store. */
-export const typePiles = (rows: TypeCompareRow[]) => ({
-  here: rows.filter((r) => (r.gap ?? 0) > 0).length,
-  theirs: rows.filter((r) => (r.gap ?? 0) < 0).length,
-  only: rows.filter((r) => r.only).length,
-});
-
-/** A type's two weeks under its name: "$4.2K vs $1.5K", here then the counterpart. */
-export const weeksText = (here: TypeSide, theirs: TypeSide, metric: LpMetric): string =>
-  `${here.totals ? formatMeasure(here.now, metric) : "none"} vs ${theirs.totals ? formatMeasure(theirs.now, metric) : "none"}`;
-
-/** What a side's week is worth against its usual, compact for a list line: "+$2.9K over usual"; null with no usual. */
-export const overUsualText = (side: TypeSide, metric: LpMetric): { text: string; over: boolean } | null => {
-  if (!side.totals || side.usualNow === null) return null;
-  const diff = side.now - side.usualNow;
-  return diff >= 0
-    ? { text: `${signedMeasure(diff, metric)} over usual`, over: true }
-    : { text: `${formatMeasure(-diff, metric)} under usual`, over: false };
-};
-
-/** The picked type's days at one store, from its lines: each day against the same weekday in the two weeks before. */
-export const typeDays = (week: ExceptionLine[], usual: ExceptionLine[], type: string, lpStart: string, metric: LpMetric): BarRow[] =>
-  dayBars(
-    week.filter((l) => l.sale_type === type),
-    usual.filter((l) => l.sale_type === type),
-    lpStart,
-    metric,
-  );
-
-/** Who rang most of a type at a store, by its dollars, and their share; null when nobody did. */
-export const topCashierOf = (lines: ExceptionLine[], type: string): TopCashier | null => {
-  const rows = lines.filter((l) => l.sale_type === type);
-  const top = groupBySubject(rows, "cashier")[0];
-  const total = rows.reduce((s, l) => s + Math.abs(l.total_sales ?? 0), 0);
-  if (!top || total === 0) return null;
-  return { label: top.label, share: top.totals.amount / total };
 };
 
 /**

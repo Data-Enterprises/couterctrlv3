@@ -15,12 +15,6 @@ export interface TypeSide {
   usualRate: number | null;
 }
 
-/** Who rang most of a type at a store, and their share of its dollars. */
-export interface TopCashier {
-  label: string;
-  share: number;
-}
-
 /** One exception type, the open store against the counterpart. */
 export interface TypeCompareRow {
   type: string;
