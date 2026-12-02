@@ -11,12 +11,18 @@ interface TypeCardProps {
   totals: LineTotals;
   types: Signal[];
   metric: LpMetric;
+  onAll: () => void;
 }
 
-/** Summary's exception types: the store's total, then each type against its usual week. */
-const TypeCard = ({ totals, types, metric }: TypeCardProps) => (
+/** Summary's exception types: the store's total, then each type against its usual week, and the way to the Types tab. */
+const TypeCard = ({ totals, types, metric, onAll }: TypeCardProps) => (
   <div className={`${SUMMARY_CARD} p-3.5 flex flex-col min-w-0`}>
-    <span className="text-[14px] font-semibold text-content">By exception type</span>
+    <div className="flex items-center">
+      <span className="text-[14px] font-semibold text-content flex-1">By exception type</span>
+      <button onClick={onAll} className="text-[12px] font-semibold text-brand_navy_hover hover:underline">
+        All types &rsaquo;
+      </button>
+    </div>
     <div className="flex items-baseline gap-2">
       <span className="text-[22px] font-bold text-content">{formatMeasure(measureOf(totals, metric), metric)}</span>
       <span className="text-[14px] text-content/95">{totals.trans} transactions</span>

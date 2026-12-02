@@ -13,16 +13,17 @@ import type { BreakdownTile, Grade } from "../../interfaces";
 import type { BarRow, ItemRow, ShareBar, SlideId } from "../interfaces";
 
 /** A subject's column heading. */
-export const SUBJECT_TITLE: Record<LpSubject, string> = { cashier: "Cashier", lane: "Lane", hour: "Hour" };
+export const SUBJECT_TITLE: Record<LpSubject, string> = { cashier: "Cashier", lane: "Lane", hour: "Hour", type: "Type" };
 
 /** A subject's plural, for counts and links. */
-export const SUBJECT_NOUN: Record<LpSubject, string> = { cashier: "cashiers", lane: "lanes", hour: "hours" };
+export const SUBJECT_NOUN: Record<LpSubject, string> = { cashier: "cashiers", lane: "lanes", hour: "hours", type: "types" };
 
-/** Each subject's carousel, in Steve's order: Types, By day, By hour, the other subject, Items. An hour has no By hour slide, so it shows both Cashiers and Lanes. */
+/** Each subject's carousel, in Steve's order: Types, By day, By hour, the other subject, Items. An hour has no By hour slide, so it shows both Cashiers and Lanes; a type has no Types slide, so it shows By day, By hour, Cashiers, Lanes and Items. */
 export const SLIDES: Record<LpSubject, SlideId[]> = {
   cashier: ["types", "day", "hour", "lanes", "items"],
   lane: ["types", "day", "hour", "cashiers", "items"],
   hour: ["types", "day", "cashiers", "lanes", "items"],
+  type: ["day", "hour", "cashiers", "lanes", "items"],
 };
 
 /** Each slide's tab name. */

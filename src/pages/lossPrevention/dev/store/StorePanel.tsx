@@ -68,6 +68,8 @@ const StorePanel = () => {
           </div>
         ) : ctx.storeTab === "summary" ? (
           <SummaryTab />
+        ) : ctx.storeTab === "types" ? (
+          <SignalTab subject="type" />
         ) : ctx.storeTab === "cashiers" ? (
           <SignalTab subject="cashier" />
         ) : ctx.storeTab === "lanes" ? (

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
-import { setSaleTypes, setSearchedScope, setSelectedStoreId, setSelectedStoreNumber } from "@/features/dev/devLossPreventionSlice";
+import { setSaleTypes, setSearchedScope, setSelectedStoreId, setSelectedStoreNumber, setStoreSales } from "@/features/dev/devLossPreventionSlice";
 import SignalTab from "@/pages/lossPrevention/dev/signals/SignalTab";
 import type { ExceptionLine } from "@/api/exceptionLines";
 
@@ -75,5 +75,35 @@ describe("Loss Prevention's Cashiers tab", () => {
     const s = store.getState().dev.lossPrevention;
     expect(s.storeTab).toBe("transactions");
     expect(s.txFilters.cashier).toBe("12");
+  });
+});
+
+describe("Loss Prevention's Types tab", () => {
+  beforeAll(() => {
+    Element.prototype.scrollTo = vi.fn();
+  });
+
+  it("grades each exception type, reads its rate against the store's sales, and opens its transactions", async () => {
+    const store = opened();
+    // $1,000 of sales a day this week, so the week's $245 of refunds is 3.50% of sales.
+    const byDay: Record<string, { net: number; qty: number }> = {};
+    ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"].forEach((d) => (byDay[d] = { net: 1000, qty: 500 }));
+    store.dispatch(setStoreSales({ key: "0|104|2026-11-23", byStore: { "104|104": byDay } }));
+    render(
+      <Provider store={store}>
+        <SignalTab subject="type" />
+      </Provider>,
+    );
+    await waitFor(() => expect(screen.getByText("Type")).toBeTruthy());
+    expect(screen.getAllByText("Refunded").length).toBeGreaterThan(0);
+    expect(screen.getByText("% of sales")).toBeTruthy();
+    expect(screen.getByText("3.50%")).toBeTruthy();
+    // A type's carousel opens on By day; it has no Types slide of its own.
+    expect(screen.getByText("By day")).toBeTruthy();
+    expect(screen.queryByText("Types")).toBeNull();
+    fireEvent.click(screen.getByText(/See these transactions/));
+    const s = store.getState().dev.lossPrevention;
+    expect(s.storeTab).toBe("transactions");
+    expect(s.txFilters).toMatchObject({ type: "Refunded", cashier: null, lane: null });
   });
 });

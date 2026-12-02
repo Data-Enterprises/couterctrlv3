@@ -6,13 +6,14 @@ import { formatCurrency2 } from "../../../../../utils";
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
 import { formatMeasure, kpiCell, kpiMeasure } from "../../utils";
 import { totalsOf, usualOf } from "../../utils/lines";
+import { rateKpiCell, rateOf } from "../../utils/rates";
 import { breakdownTiles, measureOf, USUAL_WEEKS } from "../../utils/signals";
 import { itemRows, NEUTRAL_TONE } from "../utils";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { LpMetric, LpSubject } from "../../../../../features/dev/devLossPreventionSlice";
-import type { Signal } from "../../interfaces";
+import type { SalesTotals, Signal } from "../../interfaces";
 
 // Components
 import CtaStrip from "../../../../../components-dev/CtaStrip";
@@ -28,11 +29,13 @@ interface SignalDetailProps {
   usual: ExceptionLine[];
   metric: LpMetric;
   threshold: number;
+  /** The store's sales for the same days, given for a type: its fourth KPI is then the exception rate, not the average ticket. */
+  rateSales?: { week: SalesTotals; usual: SalesTotals };
   onSeeTransactions?: () => void;
 }
 
-/** One cashier, lane or hour: its reason line, its KPIs against its usual week, the finding and its tiles, and the carousel. */
-const SignalDetail = ({ subject, signal, week, usual, metric, threshold, onSeeTransactions }: SignalDetailProps) => {
+/** One type, cashier, lane or hour: its reason line, its KPIs against its usual week, the finding and its tiles, and the carousel. */
+const SignalDetail = ({ subject, signal, week, usual, metric, threshold, rateSales, onSeeTransactions }: SignalDetailProps) => {
   const [itemsOpen, setItemsOpen] = useState<boolean>(false);
   const showItems = useCallback(() => setItemsOpen(true), []);
   const tiles = useMemo(() => breakdownTiles(signal, week, subject, threshold), [signal, week, subject, threshold]);
@@ -44,9 +47,11 @@ const SignalDetail = ({ subject, signal, week, usual, metric, threshold, onSeeTr
       kpiCell("Transactions", now.trans, was?.trans ?? null, whole, threshold),
       kpiCell("Qty", now.qty, was?.qty ?? null, whole, threshold),
       kpiCell("Total", measureOf(now, metric), was ? measureOf(was, metric) : null, (n) => kpiMeasure(n, metric), threshold),
-      kpiCell("Avg ticket", now.avgTicket, was?.avgTicket ?? null, formatCurrency2, threshold),
+      rateSales
+        ? rateKpiCell(rateOf(now, rateSales.week, metric), was ? rateOf(was, rateSales.usual, metric) : null, metric, threshold)
+        : kpiCell("Avg ticket", now.avgTicket, was?.avgTicket ?? null, formatCurrency2, threshold),
     ];
-  }, [week, usual, metric, threshold]);
+  }, [week, usual, metric, threshold, rateSales]);
   const tone = signal.grade === "ungraded" ? NEUTRAL_TONE : CTA_SEVERITY_CLASSES[signal.grade];
   const usualText = signal.usual ? `against its usual ${formatMeasure(measureOf(signal.usual, metric), metric)}` : "with no usual week yet";
 

@@ -1,5 +1,5 @@
 // Hooks
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useAppDispatch } from "../../../../hooks";
 import { useLossPreventionCtx } from ".";
 import { searchKeyOf } from "./totals";
@@ -11,7 +11,9 @@ import { setLoadingStoreSales, setStoreSales } from "../../../../features/dev/de
 import { getStoreDailySales } from "../../../../api/salesReads";
 
 // Utils
-import { groupSales } from "../utils/rates";
+import { shiftDays } from "../utils";
+import { weekDaysOf } from "../utils/days";
+import { groupSales, salesOver, usualSales } from "../utils/rates";
 
 /**
  * Every store's sales by day for the search and the two weeks before, for the exception rates: one read per search,
@@ -44,4 +46,18 @@ export const useStoreSales = () => {
       });
     // params is rebuilt every render; key carries everything it holds that matters.
   }, [key, cached, apiEnv, dispatch]);
+};
+
+/**
+ * The open store's sales for the week, or the picked day, and its usual: what its exception rates are measured
+ * against. The same day scope as its exception figures; zero until the sales read lands.
+ */
+export const useOpenStoreSales = () => {
+  const { storeSales, selectedStoreId, selectedStoreNumber, pickedDay, params } = useLossPreventionCtx();
+  return useMemo(() => {
+    const key = `${selectedStoreId}|${selectedStoreNumber}`;
+    const days = pickedDay ? [pickedDay] : weekDaysOf(params.lpStart);
+    const before = days.flatMap((d) => [shiftDays(d, -7), shiftDays(d, -14)]);
+    return { week: salesOver(storeSales, key, days), usual: usualSales(salesOver(storeSales, key, before)) };
+  }, [storeSales, selectedStoreId, selectedStoreNumber, pickedDay, params.lpStart]);
 };

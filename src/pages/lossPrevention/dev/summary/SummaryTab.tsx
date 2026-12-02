@@ -37,7 +37,7 @@ const SummaryTab = () => {
   return (
     <div className="cc-scroll bg-custom-white p-3.5">
       <div className="grid grid-cols-3 gap-3.5">
-        <TypeCard totals={totalsOf(week)} types={types} metric={metric} />
+        <TypeCard totals={totalsOf(week)} types={types} metric={metric} onAll={() => dispatch(setStoreTab("types"))} />
         <WhoCard title="Cashiers to look at" noun="cashiers" signals={cashiers} metric={metric} onAll={() => dispatch(setStoreTab("cashiers"))} />
         <WhoCard title="Lanes to look at" noun="lanes" signals={lanes} metric={metric} onAll={() => dispatch(setStoreTab("lanes"))} />
         <HourlyCard bars={bars} facts={facts} metric={metric} />

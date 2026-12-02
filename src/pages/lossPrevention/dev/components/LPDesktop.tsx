@@ -1,6 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useLossPreventionCtx } from "../hooks";
+import { useStoreSales } from "../hooks/sales";
 import { useStorePicker } from "../hooks/store";
 import { useStoreSignals, useTypeTotals } from "../hooks/totals";
 
@@ -25,6 +26,7 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const openStore = useStorePicker();
   useTypeTotals();
+  useStoreSales();
   const { rows } = useStoreSignals();
 
   // Checked before the entry card, matching Sales / Sub Dept Margins / Coupon

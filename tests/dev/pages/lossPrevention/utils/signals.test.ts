@@ -6,6 +6,7 @@ import {
   gradeLines,
   gradeOf,
   gradeRows,
+  gradeTypeRows,
   metricFor,
   pctChange,
   percentile,
@@ -83,6 +84,22 @@ describe("graded rows", () => {
     ]);
     expect(rows[0].pct).toBe(200);
     expect(gradeCounts(rows)).toEqual({ critical: 1, watch: 0, healthy: 1, ungraded: 1 });
+  });
+
+  it("grade each type on its own measure: No Sale on qty, the rest on dollars", () => {
+    const qtyOnly = (key: string, qty: number) => ({ key, label: key, totals: { trans: qty, lineCount: qty, qty, amount: 0, avgTicket: 0 } });
+    const rows = gradeTypeRows(
+      [{ key: "Voided", label: "Voided", totals: totals(10, 300) }, qtyOnly("No Sale", 30)],
+      [{ key: "Voided", label: "Voided", totals: totals(20, 400) }, qtyOnly("No Sale", 40)],
+      "amount",
+      5,
+    );
+    // Voided: $300 against a usual $200. No Sale: 30 against a usual 20, graded though it has no dollars.
+    expect(rows.map((r) => [r.key, r.pct])).toEqual([
+      ["Voided", 50],
+      ["No Sale", 50],
+    ]);
+    expect(rows.every((r) => r.grade === "critical")).toBe(true);
   });
 
   it("measure No Sale on qty, since it has no dollars, and every other type on the page's metric", () => {

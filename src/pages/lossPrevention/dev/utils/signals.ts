@@ -95,6 +95,15 @@ export const gradeRows = (
     );
 };
 
+/** Exception types graded against their usual, each on its own measure: a type with no dollars (No Sale) on qty. */
+export const gradeTypeRows = (week: TotalsRow[], before: TotalsRow[], metric: LpMetric, threshold: number): Signal[] => {
+  const part = (rows: TotalsRow[], qty: boolean) => rows.filter((r) => QTY_TYPES.has(r.key) === qty);
+  return [
+    ...gradeRows(part(week, false), part(before, false), metric, threshold),
+    ...gradeRows(part(week, true), part(before, true), "qty", threshold),
+  ].sort((a, b) => GRADE_RANK[a.grade] - GRADE_RANK[b.grade] || (b.pct ?? -Infinity) - (a.pct ?? -Infinity));
+};
+
 /** How many rows carry each grade, for the Crit, Watch and OK chips. */
 export const gradeCounts = (rows: { grade: Grade }[]) => ({
   critical: rows.filter((r) => r.grade === "critical").length,

@@ -22,7 +22,7 @@ export interface LpSearchScope {
 }
 
 /** Who or what a list in the store panel is about. */
-export type LpSubject = "cashier" | "lane" | "hour";
+export type LpSubject = "cashier" | "lane" | "hour" | "type";
 
 /** What a figure measures: exception dollars, or units for a type with no dollars (No Sale). */
 export type LpMetric = "amount" | "qty";
@@ -97,10 +97,11 @@ export interface LossPreventionState {
   storeTab: LpStoreTab;
   /** The day picked on the day cards, shared by the group view and every tab; null for the whole week. */
   pickedDay: string | null;
-  /** The picked row on the Cashiers, Lanes and Hours tabs, by key. */
+  /** The picked row on the Types, Cashiers, Lanes and Hours tabs, by key. */
   pickedCashier: string | null;
   pickedLane: string | null;
   pickedHour: string | null;
+  pickedType: string | null;
   /** Each subject's open carousel slide, kept when the detail remounts. */
   slideBySubject: Record<LpSubject, string>;
   storeLines: LpStoreLines | null;
@@ -137,7 +138,8 @@ const initialState: LossPreventionState = {
   pickedCashier: null,
   pickedLane: null,
   pickedHour: null,
-  slideBySubject: { cashier: "types", lane: "types", hour: "types" },
+  pickedType: null,
+  slideBySubject: { cashier: "types", lane: "types", hour: "types", type: "day" },
   storeLines: null,
   loadingStoreLines: false,
   storeLinesError: null,
@@ -202,6 +204,9 @@ export const lossPreventionSlice = createSlice({
     setPickedHour: (state, action: PayloadAction<string | null>) => {
       state.pickedHour = action.payload;
     },
+    setPickedType: (state, action: PayloadAction<string | null>) => {
+      state.pickedType = action.payload;
+    },
     setSlide: (state, action: PayloadAction<{ subject: LpSubject; slide: string }>) => {
       state.slideBySubject[action.payload.subject] = action.payload.slide;
     },
@@ -255,6 +260,7 @@ export const lossPreventionSlice = createSlice({
       state.pickedCashier = null;
       state.pickedLane = null;
       state.pickedHour = null;
+      state.pickedType = null;
       state.txFilters = LP_TX_FILTERS_DEFAULT;
     },
     resetCashierSlice: () => initialState,
@@ -276,6 +282,7 @@ export const {
   setPickedCashier,
   setPickedLane,
   setPickedHour,
+  setPickedType,
   setSlide,
   setStoreLines,
   setLoadingStoreLines,

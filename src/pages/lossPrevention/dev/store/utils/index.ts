@@ -13,7 +13,7 @@ import type { LpMetric, LpStoreTab } from "../../../../../features/dev/devLossPr
 import type { KpiCell, LineTotals, Signal } from "../../interfaces";
 
 /** The store panel's tabs, in order. */
-export const TAB_ORDER: LpStoreTab[] = ["summary", "cashiers", "lanes", "hours", "transactions"];
+export const TAB_ORDER: LpStoreTab[] = ["summary", "types", "cashiers", "lanes", "hours", "transactions"];
 
 /** Each tab's name. */
 export const TAB_LABEL: Record<LpStoreTab, string> = {

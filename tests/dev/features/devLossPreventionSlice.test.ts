@@ -29,7 +29,7 @@ describe("Loss Prevention's page state", () => {
     expect(s.metric).toBe("amount");
     expect(s.threshold).toBe(5);
     expect(s.storeTab).toBe("summary");
-    expect(s.slideBySubject).toEqual({ cashier: "types", lane: "types", hour: "types" });
+    expect(s.slideBySubject).toEqual({ cashier: "types", lane: "types", hour: "types", type: "day" });
     expect(s.txFilters).toEqual(LP_TX_FILTERS_DEFAULT);
     // The Transactions tab opens on flagged transactions only.
     expect(s.txFilters.flaggedOnly).toBe(true);
@@ -37,7 +37,7 @@ describe("Loss Prevention's page state", () => {
 
   it("keeps each subject's carousel slide on its own", () => {
     const s = reducer(fresh(), setSlide({ subject: "lane", slide: "items" }));
-    expect(s.slideBySubject).toEqual({ cashier: "types", lane: "items", hour: "types" });
+    expect(s.slideBySubject).toEqual({ cashier: "types", lane: "items", hour: "types", type: "day" });
   });
 
   it("adds to the Transactions filters rather than replacing them", () => {

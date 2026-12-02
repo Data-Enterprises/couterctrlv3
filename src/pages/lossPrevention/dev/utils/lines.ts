@@ -75,22 +75,24 @@ export const groupLines = (
     .sort((a, b) => b.totals.amount - a.totals.amount);
 };
 
-/** The key a line has for a subject: a cashier's number, a lane's terminal, or the hour. */
+/** The key a line has for a subject: a cashier's number, a lane's terminal, the hour, or the exception type. */
 export const subjectKeyOf = (subject: LpSubject, l: ExceptionLine): string => {
+  if (subject === "type") return l.sale_type;
   if (subject === "cashier") return cashierKeyOf(l);
   if (subject === "lane") return laneKeyOf(l);
   const h = hourOfLine(l);
   return h === null ? "" : String(h);
 };
 
-/** A subject key as its label: the cashier's name, "Lane 4" or "5 pm – 6 pm". */
+/** A subject key as its label: the cashier's name, "Lane 4", "5 pm – 6 pm" or the type. */
 export const subjectLabelOf = (subject: LpSubject, l: ExceptionLine, key: string): string => {
+  if (subject === "type") return key;
   if (subject === "cashier") return cashierLabelOf(l);
   if (subject === "lane") return laneLabel(key);
   return key === "" ? "No time" : hourRangeLabel(Number(key));
 };
 
-/** Lines grouped by cashier, lane or hour. */
+/** Lines grouped by cashier, lane, hour or exception type. */
 export const groupBySubject = (rows: ExceptionLine[], subject: LpSubject): LineGroup[] =>
   groupLines(
     rows,

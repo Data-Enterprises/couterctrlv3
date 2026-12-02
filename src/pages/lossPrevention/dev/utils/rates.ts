@@ -1,9 +1,10 @@
 // Utils
+import { kpiCell } from ".";
 import { USUAL_WEEKS } from "./signals";
 
 // Interfaces
 import type { LpMetric, LpStoreSales } from "../../../../features/dev/devLossPreventionSlice";
-import type { LineTotals, SalesTotals } from "../interfaces";
+import type { KpiCell, LineTotals, SalesTotals } from "../interfaces";
 
 /** What a rate is called beside its figure: exception dollars against net sales, or units against units sold. */
 export const RATE_LABEL: Record<LpMetric, string> = { amount: "% of sales", qty: "per 1k sold" };
@@ -49,3 +50,9 @@ export const groupSales = (
   });
   return out;
 };
+
+/** The rate as a KPI cell against its usual, graded like the others; a dash with no sales to measure against. */
+export const rateKpiCell = (now: number | null, usual: number | null, metric: LpMetric, threshold: number): KpiCell =>
+  now === null
+    ? { label: RATE_LABEL[metric], value: "—", usual: null, tag: "—", grade: "ungraded" }
+    : kpiCell(RATE_LABEL[metric], now, usual, (n) => formatRate(n, metric), threshold);

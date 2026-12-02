@@ -3,7 +3,7 @@ import { useState } from "react";
 
 // Utils
 import { PERF_SORT_HEADER } from "../../../../../components-dev/utils";
-import { gradeCounts } from "../../utils/signals";
+import { gradeCounts, metricFor } from "../../utils/signals";
 import { SUBJECT_TITLE } from "../utils";
 
 // Interfaces
@@ -23,7 +23,7 @@ interface SignalListProps {
   onPick: (key: string) => void;
 }
 
-/** A tab's list: every cashier, lane or hour graded against its own usual week, worst first, with its chips. */
+/** A tab's list: every type, cashier, lane or hour graded against its own usual week, worst first, with its chips. A type with no dollars reads in qty. */
 const SignalList = ({ subject, rows, metric, pickedKey, onPick }: SignalListProps) => {
   const [sev, setSev] = useState<SevFilter>("all");
   const counts = gradeCounts(rows);
@@ -44,7 +44,7 @@ const SignalList = ({ subject, rows, metric, pickedKey, onPick }: SignalListProp
       </div>
       <div className="cc-scroll">
         {visible.map((r) => (
-          <SignalRow key={r.key} row={r} metric={metric} selected={r.key === pickedKey} onPick={onPick} />
+          <SignalRow key={r.key} row={r} metric={subject === "type" ? metricFor(r.key, metric) : metric} selected={r.key === pickedKey} onPick={onPick} />
         ))}
       </div>
     </div>
