@@ -110,6 +110,69 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
       ],
     },
+    {
+      id: "investigate-store",
+      title: "Investigate a type against the other store",
+      desc: "Types compare, a type, then Investigate: why this store rings more of it",
+      steps: [
+        {
+          title: "Open the investigation",
+          pre: "On Types, with a store to compare with, pick a type and click",
+          chip: "Investigate",
+          post: ". It takes the whole page; the other store stands in for normal.",
+          see: "Four steps across the top, each with its answer under its name: Summary, Where, Receipts and Hand-off.",
+          anchor: "tabs",
+        },
+        {
+          title: "Check it is real on Summary",
+          pre: "It holds when the receipts agree with the week's totals. The checks say whether it is more than a busier store, new or standing, enough to go on, clean data, more often or bigger, and spread or concentrated. Red points somewhere to look; green rules it out.",
+          see: "Does it move money? A void never moves money on its own; what is shown is refunds and paid outs right after the voids, as sequences, never as proof the two are linked.",
+        },
+        {
+          title: "Find where it sits",
+          pre: "Where sets this store's share of the type against the other store's, by hours, lanes, days and cashiers, and says whether each is new. Cashiers shows concentration only; the other store's cashiers are never named.",
+          see: "Each of this store's two cashiers opens their own investigation from there.",
+        },
+        {
+          title: "Pull the receipts",
+          pre: "Receipts lists the windows worth pulling on tape, and every receipt of the type in a grid you can filter by cashier, lane, hour, item and what came around it. Click a receipt to open it.",
+        },
+        {
+          title: "Hand it off",
+          pre: "Hand-off has a list for each owner: footage, cashier investigations to open, pricing, equipment, the store manager, and what fits the usual pattern. Each list has its own CSV; the export in the navy bar is every receipt in the investigation.",
+          anchor: "export",
+        },
+      ],
+    },
+    {
+      id: "investigate-cashier",
+      title: "Investigate a cashier",
+      desc: "Cashiers, a cashier, then Investigate: a starting point for a conversation",
+      steps: [
+        {
+          title: "Open the investigation",
+          pre: "On Cashiers, pick a cashier and click",
+          chip: "Investigate",
+          post: ". It reads the type picked at the top of the page.",
+          see: "Summary, When, Where and what, and Hand-off.",
+          anchor: "tabs",
+        },
+        {
+          title: "Rule out the innocent readings first",
+          pre: "Summary checks whether the receipts are really theirs, whether they are new or in training, and whether there is enough to go on, before whether it is normal for them, like their colleagues, and whether money went out right after.",
+          see: "Their weeks show under the card: the eight weeks when the earlier weeks can be read, else three. Opened again after a conversation, the weeks since show there.",
+        },
+        {
+          title: "See when and where",
+          pre: "When lists the windows to watch, each against the store's other cashiers on the same lane and hours. Where and what covers the lane, items, refunds, and discounts and coupons.",
+        },
+        {
+          title: "Take it to a conversation",
+          pre: "Hand-off lists the coaching points with their receipts, the windows to pull, items to check, the lane to check, and when to look again. Every list has its own CSV.",
+          see: "Nothing here says what the person did or why. Every hand-off lists what else it could be.",
+        },
+      ],
+    },
   ],
 
   fixes: [
@@ -161,6 +224,18 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
   ],
 
   terms: [
+    {
+      term: "Investigation",
+      def: "A full-page look at why one store rings more of a type than another store, or at one cashier's pattern. It shows what, where and when; never why or who is responsible.",
+    },
+    {
+      term: "Money out",
+      def: "A refund paid back or a paid out from the drawer. A void never moves money on its own; refunds and paid outs right after one are shown as sequences, not links.",
+    },
+    {
+      term: "Window",
+      def: "A stretch of neighbouring hours on one day and lane holding at least three receipts of the type: the minutes worth pulling on tape.",
+    },
     {
       term: "Usual week",
       def: "The average of the two weeks before the searched week. A single day is compared with the same weekday in those two weeks.",
