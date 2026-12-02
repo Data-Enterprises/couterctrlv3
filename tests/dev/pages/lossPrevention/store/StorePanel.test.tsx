@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import {
+  setCounterpart,
   setSaleTypes,
   setSearchedScope,
   setSelectedStoreId,
@@ -76,6 +77,18 @@ describe("Loss Prevention's store panel", () => {
     expect(screen.getByText("When it happened")).toBeTruthy();
     fireEvent.click(screen.getByText("All cashiers ›"));
     expect(store.getState().dev.lossPrevention.storeTab).toBe("cashiers");
+  });
+
+  it("names both stores in its title in compare mode, as Sales' does", () => {
+    const store = opened();
+    store.dispatch(setCounterpart({ storeid: 117, storeNumber: "117", storeName: "117 Riverside" }));
+    render(
+      <Provider store={store}>
+        <StorePanel />
+      </Provider>,
+    );
+    expect(screen.getByText(/ vs 117 Riverside$/)).toBeTruthy();
+    expect(screen.queryByText("Weekly LP Report")).toBeNull();
   });
 });
 

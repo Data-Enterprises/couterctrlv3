@@ -43,7 +43,7 @@ const StorePanel = () => {
 
   return (
     <div className="cc-panel shadow-sm h-full">
-      <StoreHeader name={store.signal?.label ?? ""} grade={store.signal?.grade ?? "ungraded"} />
+      <StoreHeader name={store.signal?.label ?? ""} grade={store.signal?.grade ?? "ungraded"} counterpartName={ctx.counterpart?.storeName ?? null} />
       {/* Everything under the header, and the frame the receipt rail slides over. */}
       <div className="relative flex-1 min-h-0 flex flex-col">
         <KpiStrip cells={cells} />
