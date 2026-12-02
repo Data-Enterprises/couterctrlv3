@@ -44,6 +44,14 @@ export const TYPE_BAR_FILL: Record<Grade, string> = {
   ungraded: "bg-brand_navy",
 };
 
+/** A By day or By hour column's fill by its grade: red over the threshold, amber for any rise, pale navy otherwise. */
+export const COLUMN_FILL: Record<Grade, string> = {
+  critical: "bg-red-500",
+  watch: "bg-amber-400",
+  healthy: "bg-brand_navy/30",
+  ungraded: "bg-brand_navy/30",
+};
+
 export const NEUTRAL_TONE: CtaTone = { border: "border-line_field", bg: "bg-fill_soft", hoverBg: "hover:bg-fill_muted", text: "text-content" };
 
 /** How many items the Items slide shows before Show all. */

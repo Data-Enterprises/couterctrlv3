@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayBars, findingSentence, itemRows, shareBars, SLIDES, TYPE_BAR_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
+import { dayBars, findingSentence, itemRows, shareBars, SLIDES, TYPE_BAR_FILL, COLUMN_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
 import { gradeOf, pctChange } from "@/pages/lossPrevention/dev/utils/signals";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { BreakdownTile } from "@/pages/lossPrevention/dev/interfaces";
@@ -52,10 +52,13 @@ describe("the Cashiers, Lanes and Hours carousels", () => {
     expect(items[1]).toMatchObject({ label: "Gloves", usualQty: 1, isNew: false });
   });
 
-  it("colour a Types bar by its grade, as the rows are graded", () => {
+  it("colour the Types bars and the day and hour columns by their grade, as the rows are graded", () => {
     // $272 against a usual $180 is over a 5% threshold: red, though it has not doubled.
     expect(TYPE_BAR_FILL[gradeOf(pctChange(272, 180), 5)]).toBe("bg-red-500");
     expect(TYPE_BAR_FILL[gradeOf(pctChange(103, 100), 5)]).toBe("bg-amber-400");
     expect(TYPE_BAR_FILL[gradeOf(pctChange(90, 100), 5)]).toBe("bg-brand_navy");
+    // The By day and By hour columns follow the same grade, pale navy when not up.
+    expect(COLUMN_FILL[gradeOf(pctChange(947, 82), 5)]).toBe("bg-red-500");
+    expect(COLUMN_FILL[gradeOf(pctChange(90, 100), 5)]).toBe("bg-brand_navy/30");
   });
 });

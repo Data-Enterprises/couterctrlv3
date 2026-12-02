@@ -52,11 +52,12 @@ const DetailCarousel = ({ subject, week, usual, metric, threshold, onShowItems }
           id === "types" ? (
             <TypesSlide bars={typeBars(week, usual, metric)} metric={metric} threshold={threshold} />
           ) : id === "day" ? (
-            <BarsSlide bars={dayBars(week, usual, params.lpStart, metric)} metric={metric} showValues />
+            <BarsSlide bars={dayBars(week, usual, params.lpStart, metric)} metric={metric} threshold={threshold} showValues />
           ) : id === "hour" ? (
             <BarsSlide
               bars={hourBars(week, usual, metric).map((b) => ({ key: String(b.hour), label: b.label, now: b.now, usual: b.usual }))}
               metric={metric}
+              threshold={threshold}
             />
           ) : id === "lanes" ? (
             <ShareSlide rows={shareBars(week, usual, "lane")} title="Lane" />
