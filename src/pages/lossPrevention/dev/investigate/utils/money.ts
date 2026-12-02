@@ -102,7 +102,7 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
           cols: two ? "moneyAfter" : "threeCol",
           head: two ? ["", "Receipts", mine.short, "Receipts", theirs!.short] : ["", "Receipts", "Items on them"],
           right: two ? [1, 2, 3, 4] : [1, 2],
-          rows: [{ cells: ["Sales re-opened, and the items on them", count(mine.events.length), money(items), ...(theirs ? [count(theirs.events.length), money(bItems)] : [])] }],
+          rows: [{ cells: ["Sales backed up, and the items on them", count(mine.events.length), money(items), ...(theirs ? [count(theirs.events.length), money(bItems)] : [])] }],
         },
       ],
     };
