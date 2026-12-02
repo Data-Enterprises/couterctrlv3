@@ -340,7 +340,8 @@ separates its rows with `cc-navy-header-row` (exactly `pt-1.5 mt-1 border-t bord
   glass as the way back (a client's IT lead: nobody reads the icon as "back"):
   - **From a page's results to its search:** `BackButton` ("‹ Back"; `tone="navy"` in a navy
     panel header, `tone="light"` on a white phone card). It also steps back up a phone drill
-    (`MobilePerfHeader`'s `onBack`).
+    (`MobilePerfHeader`'s `onBack`), and leaves compare mode (`src/components-dev/compare/CompareHead`,
+    hover text "Back to all stores").
   - **Back a level to a named screen:** `MobileBackLink` ("‹ Back to stores", top-left of a white
     header; `MobilePerfDetail` draws it from `backLabel`).
   - **Closing a re-search:** the search card's own `onBack` / `backLabel`, which draws
