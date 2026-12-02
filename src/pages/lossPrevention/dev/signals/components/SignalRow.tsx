@@ -20,7 +20,7 @@ interface SignalRowProps {
 const SignalRow = ({ row, metric, selected, onPick }: SignalRowProps) => (
   <button
     onClick={() => onPick(row.key)}
-    className={`w-full flex items-center gap-2 px-2.5 py-2 text-left transition-colors border-l-2 border-b border-b-brand_navy/15 ${
+    className={`w-full flex items-center gap-3 px-2.5 py-2 text-left transition-colors border-l-2 border-b border-b-brand_navy/15 ${
       selected ? "cc-row-selected" : "border-transparent hover:bg-fill_soft"
     }`}
   >
@@ -35,7 +35,7 @@ const SignalRow = ({ row, metric, selected, onPick }: SignalRowProps) => (
     <span className="w-14 text-right text-[12px] font-semibold text-content flex-shrink-0">
       {formatMeasure(measureOf(row.totals, metric), metric)}
     </span>
-    <span className={`w-[62px] text-center text-[12px] font-semibold py-0.5 rounded flex-shrink-0 ${GRADE_PILL[row.grade]}`}>
+    <span className={`w-[84px] text-center text-[12px] font-semibold px-1 py-0.5 rounded flex-shrink-0 whitespace-nowrap ${GRADE_PILL[row.grade]}`}>
       {row.pct === null ? "—" : formatChange(row.pct)}
     </span>
   </button>
