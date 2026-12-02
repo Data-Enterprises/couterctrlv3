@@ -21,13 +21,14 @@ interface TypeCompareDetailProps {
   theirsName: string;
   /** The counterpart's number, for the checks. */
   theirsShort: string;
+  onInvestigate: () => void;
 }
 
 /**
  * The picked type as a report, as Sales' Sub dept compare: the strip with the finding behind it, the three checks
  * with Investigate beside them, and this week against the counterpart.
  */
-const TypeCompareDetail = ({ row, hereName, theirsName, theirsShort }: TypeCompareDetailProps) => {
+const TypeCompareDetail = ({ row, hereName, theirsName, theirsShort, onInvestigate }: TypeCompareDetailProps) => {
   const sev = typeTone(row);
   const tone = sev === "ungraded" ? COMPARE_NOTE_TONE : CTA_SEVERITY_CLASSES[sev];
   const Icon = sev === "critical" ? ExclamationTriangleIcon : sev === "watch" ? ExclamationCircleIcon : sev === "healthy" ? CheckCircleIcon : null;
@@ -54,11 +55,7 @@ const TypeCompareDetail = ({ row, hereName, theirsName, theirsShort }: TypeCompa
         <Block
           title="Where it breaks down"
           action={
-            <button
-              disabled
-              title="LP Investigate is built next"
-              className="cc-btn-primary text-[12px] font-bold whitespace-nowrap disabled:cursor-not-allowed"
-            >
+            <button onClick={onInvestigate} className="cc-btn-primary text-[12px] font-bold whitespace-nowrap">
               Investigate
             </button>
           }

@@ -79,14 +79,17 @@ describe("Loss Prevention's Types compare", () => {
   });
 
   it("reports the picked type: its checks beside Investigate, and this week against the counterpart", () => {
+    const store = opened();
     render(
-      <Provider store={opened()}>
+      <Provider store={store}>
         <TypesCompare />
       </Provider>,
     );
     expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
     expect(screen.getByText("Where it breaks down")).toBeTruthy();
-    expect((screen.getByText("Investigate") as HTMLButtonElement).disabled).toBe(true);
+    // Investigate opens the store vs store investigation on the picked type.
+    fireEvent.click(screen.getByText("Investigate"));
+    expect(store.getState().dev.lossPrevention.investigation).toEqual({ kind: "store", type: "Refunded" });
     expect(screen.getByText("+350% vs +5% at 117")).toBeTruthy();
     expect(screen.getByText("$900.00 vs $210.00")).toBeTruthy();
     expect(screen.getByText("This week against 117 Riverside")).toBeTruthy();

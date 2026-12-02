@@ -7,6 +7,7 @@ import { useOpenStore } from "../hooks/store";
 
 // Redux
 import {
+  setInvestigation,
   setPickedCashier,
   setPickedHour,
   setPickedLane,
@@ -29,7 +30,7 @@ interface SignalTabProps {
   subject: LpSubject;
 }
 
-/** The Types, Cashiers, Lanes and Hours tabs: every one graded against its own usual week on the left, and the picked one's finding and carousel on the right. */
+/** The Types, Cashiers, Lanes and Hours tabs: every one graded against its own usual week on the left, and the picked one's finding and carousel on the right; a cashier's opens their investigation. */
 const SignalTab = ({ subject }: SignalTabProps) => {
   const dispatch = useAppDispatch();
   const ctx = useLossPreventionCtx();
@@ -78,6 +79,12 @@ const SignalTab = ({ subject }: SignalTabProps) => {
           dispatch(setStoreTab("transactions"));
         };
 
+  // A cashier's investigation opens from here only; it reads the picked type.
+  const investigate =
+    subject === "cashier" && signal
+      ? () => dispatch(setInvestigation({ kind: "cashier", type: ctx.typeFilter, cashier: signal.key, cashierName: signal.label }))
+      : undefined;
+
   if (!rows.length) return <EmptyPrompt title="No exceptions" description="Nothing for this type in this week" />;
 
   return (
@@ -94,6 +101,7 @@ const SignalTab = ({ subject }: SignalTabProps) => {
           threshold={threshold}
           rateSales={subject === "type" ? openSales : undefined}
           onSeeTransactions={seeTransactions}
+          onInvestigate={investigate}
         />
       )}
     </div>

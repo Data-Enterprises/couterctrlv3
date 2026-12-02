@@ -12,10 +12,12 @@ interface FindingCardProps {
   tiles: Tile[];
   /** Opens the Transactions tab filtered to this one; no button without it. */
   onSeeTransactions?: () => void;
+  /** Opens this one's investigation; no button without it. */
+  onInvestigate?: () => void;
 }
 
-/** The finding: a headline and one sentence on what stands out, the way to its transactions, then the three checks under it. */
-const FindingCard = ({ tiles, onSeeTransactions }: FindingCardProps) => {
+/** The finding: a headline and one sentence on what stands out, the way to its transactions and its investigation, then the three checks under it. */
+const FindingCard = ({ tiles, onSeeTransactions, onInvestigate }: FindingCardProps) => {
   const headline = findingHeadline(tiles);
   const flagged = tiles.some((t) => t.fails);
   return (
@@ -28,6 +30,11 @@ const FindingCard = ({ tiles, onSeeTransactions }: FindingCardProps) => {
         {onSeeTransactions && (
           <button onClick={onSeeTransactions} className="cc-btn-outline bg-custom-white text-[12px] px-3 py-1.5 flex-shrink-0">
             See these transactions &rsaquo;
+          </button>
+        )}
+        {onInvestigate && (
+          <button onClick={onInvestigate} className="cc-btn-primary text-[12px] font-bold px-3 py-1.5 flex-shrink-0 whitespace-nowrap">
+            Investigate
           </button>
         )}
       </div>

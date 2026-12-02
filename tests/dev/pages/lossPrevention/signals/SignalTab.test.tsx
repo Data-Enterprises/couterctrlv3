@@ -76,6 +76,18 @@ describe("Loss Prevention's Cashiers tab", () => {
     expect(s.storeTab).toBe("transactions");
     expect(s.txFilters.cashier).toBe("12");
   });
+
+  it("opens the picked cashier's investigation on the picked type", async () => {
+    const store = opened();
+    render(
+      <Provider store={store}>
+        <SignalTab subject="cashier" />
+      </Provider>,
+    );
+    await waitFor(() => expect(screen.getByText("Investigate")).toBeTruthy());
+    fireEvent.click(screen.getByText("Investigate"));
+    expect(store.getState().dev.lossPrevention.investigation).toEqual({ kind: "cashier", type: "all", cashier: "12", cashierName: "Dana R." });
+  });
 });
 
 describe("Loss Prevention's Types tab", () => {

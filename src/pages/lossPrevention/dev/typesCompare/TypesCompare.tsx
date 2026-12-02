@@ -5,7 +5,7 @@ import { useLossPreventionCtx } from "../hooks";
 import { useOpenStore } from "../hooks/store";
 
 // Redux
-import { setCounterpart, setPickedType } from "../../../../features/dev/devLossPreventionSlice";
+import { setCounterpart, setInvestigation, setPickedType } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
 import { COMPARE_NOTE_TONE } from "../../../../components-dev/compare/utils";
@@ -180,6 +180,7 @@ const TypesCompare = () => {
               hereName={hereName}
               theirsName={cp.storeName}
               theirsShort={cp.storeNumber}
+              onInvestigate={() => dispatch(setInvestigation({ kind: "store", type: picked.type }))}
             />
           )}
         </div>

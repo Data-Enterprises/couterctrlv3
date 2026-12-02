@@ -32,10 +32,12 @@ interface SignalDetailProps {
   /** The store's sales for the same days, given for a type: its fourth KPI is then the exception rate, not the average ticket. */
   rateSales?: { week: SalesTotals; usual: SalesTotals };
   onSeeTransactions?: () => void;
+  /** Opens this one's investigation: a cashier's, from the Cashiers tab. */
+  onInvestigate?: () => void;
 }
 
 /** One type, cashier, lane or hour: its reason line, its KPIs against its usual week, the finding and its tiles, and the carousel. */
-const SignalDetail = ({ subject, signal, week, usual, metric, threshold, rateSales, onSeeTransactions }: SignalDetailProps) => {
+const SignalDetail = ({ subject, signal, week, usual, metric, threshold, rateSales, onSeeTransactions, onInvestigate }: SignalDetailProps) => {
   const [itemsOpen, setItemsOpen] = useState<boolean>(false);
   const showItems = useCallback(() => setItemsOpen(true), []);
   const tiles = useMemo(() => breakdownTiles(signal, week, subject, threshold), [signal, week, subject, threshold]);
@@ -68,7 +70,7 @@ const SignalDetail = ({ subject, signal, week, usual, metric, threshold, rateSal
       />
       <KpiStrip cells={cells} />
       <div className="flex-1 min-h-0 flex flex-col bg-custom-white">
-        <FindingCard tiles={tiles} onSeeTransactions={onSeeTransactions} />
+        <FindingCard tiles={tiles} onSeeTransactions={onSeeTransactions} onInvestigate={onInvestigate} />
         <div className="flex-1 min-h-0 flex flex-col">
           <DetailCarousel subject={subject} week={week} usual={usual} metric={metric} threshold={threshold} onShowItems={showItems} />
         </div>

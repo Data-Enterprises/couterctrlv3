@@ -11,6 +11,7 @@ import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicato
 import SearchCard from "../../../../components-dev/SearchCard";
 import SearchPopup from "../../../../components-dev/SearchPopup";
 import GroupSharePanel from "../group/GroupSharePanel";
+import LpInvestigation from "../investigate/LpInvestigation";
 import StoreLedger from "../ledger/StoreLedger";
 import StorePanel from "../store/StorePanel";
 
@@ -20,7 +21,7 @@ interface LPDesktopProps {
 
 /** The desktop Loss Prevention page: the search card until exception types load, then the
  *  graded store list on the left, and on the right the group's share of exceptions or the
- *  open store's panel. */
+ *  open store's panel; an open investigation takes the whole page. */
 const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   const cashier = useLossPreventionCtx();
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -68,6 +69,15 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
     return (
       <div className="w-full h-[calc(100vh-3rem)] relative">
         <LoadingIndicator message="Loading exception totals..." />
+      </div>
+    );
+  }
+
+  // An open investigation takes the whole page, as Sales Investigate does; the panels keep their picks underneath.
+  if (cashier.investigation) {
+    return (
+      <div className="h-[calc(100vh-3rem)] overflow-hidden p-4">
+        <LpInvestigation />
       </div>
     );
   }
