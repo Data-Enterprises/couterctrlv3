@@ -1,75 +1,77 @@
 // Utils
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
-import { formatChange, formatMeasure, GRADE_PILL } from "../../utils";
 import { formatRate, RATE_LABEL } from "../../utils/rates";
-import { ONLY_ONE_TONE } from "../utils";
+import { butterflyPair, ONLY_ONE_TONE, typeSentence } from "../utils";
 
 // Interfaces
-import type { ReactNode } from "react";
-import type { TypeCompareRow } from "../interfaces";
+import type { TopCashier, TypeCompareRow } from "../interfaces";
 
 // Components
 import CtaStrip from "../../../../../components-dev/CtaStrip";
+import ButterflyRow from "./ButterflyRow";
+import TypeStoreCard from "./TypeStoreCard";
 
 interface TypeCompareDetailProps {
   row: TypeCompareRow;
   hereName: string;
   theirsName: string;
-  /** Who rang most of the type at each store, read from their lines. */
-  hereTop: string;
-  theirsTop: string;
+  /** Who rang most of the type at each store, read from their lines; the counterpart's arrives after. */
+  hereTop: TopCashier | null;
+  theirsTop: TopCashier | null;
+  theirsLoading: boolean;
 }
 
-/** The picked type, the two stores side by side, and the way into LP Investigate once it is built. */
-const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop }: TypeCompareDetailProps) => {
+/**
+ * The picked type, the two stores side by side: the finding in a sentence, a card per store with its week against
+ * its usual, the rate, transactions and top cashier as mirrored bars, and the way into LP Investigate once it is built.
+ */
+const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, theirsLoading }: TypeCompareDetailProps) => {
   const { here, theirs, metric } = row;
   const tone = here.grade === "ungraded" ? ONLY_ONE_TONE : CTA_SEVERITY_CLASSES[here.grade];
-  const lines: { label: string; here: ReactNode; theirs: ReactNode }[] = [
-    { label: "This week", here: <b>{formatMeasure(here.now, metric)}</b>, theirs: formatMeasure(theirs.now, metric) },
-    {
-      label: "Usual",
-      here: here.usualNow === null ? "—" : formatMeasure(here.usualNow, metric),
-      theirs: theirs.usualNow === null ? "—" : formatMeasure(theirs.usualNow, metric),
-    },
-    {
-      label: "vs usual",
-      here: <span className={`text-[11.5px] cc-tag ${GRADE_PILL[here.grade]}`}>{here.pct === null ? "no usual" : formatChange(here.pct)}</span>,
-      theirs: <span className={`text-[11.5px] cc-tag ${GRADE_PILL[theirs.grade]}`}>{theirs.pct === null ? "no usual" : formatChange(theirs.pct)}</span>,
-    },
-    { label: RATE_LABEL[metric], here: formatRate(here.rate, metric), theirs: formatRate(theirs.rate, metric) },
-    { label: "Transactions", here: here.totals?.trans ?? 0, theirs: theirs.totals?.trans ?? 0 },
-    { label: "Top cashier", here: hereTop, theirs: theirsTop },
-  ];
+  const rate = butterflyPair(here.rate, theirs.rate, formatRate(here.rate, metric), formatRate(theirs.rate, metric), "bg-brand_navy/30");
+  const trans = butterflyPair(
+    here.totals?.trans ?? 0,
+    theirs.totals?.trans ?? 0,
+    String(here.totals?.trans ?? 0),
+    String(theirs.totals?.trans ?? 0),
+    "bg-brand_navy/30",
+  );
+  const topText = (t: TopCashier | null) => (t ? `${t.label} ${Math.round(t.share * 100)}%` : "—");
+  // A cashier's share is already out of 100, so both bars are measured against the whole, not each other.
+  const top = {
+    here: { share: hereTop?.share ?? 0, text: topText(hereTop), tone: "bg-brand_navy" },
+    theirs: { share: theirsTop?.share ?? 0, text: theirsLoading ? "…" : topText(theirsTop), tone: "bg-brand_navy" },
+  };
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col">
+    <div className="flex-1 min-w-0 flex flex-col min-h-0">
       <CtaStrip
         tone={tone}
         label={`${row.type}: here against ${theirsName}`}
-        detail={
-          <>
-            {hereName} {here.pct === null ? "has no usual week for it" : `is ${formatChange(here.pct)} on its usual`};{" "}
-            {theirsName} {theirs.pct === null ? "has no usual week for it" : `is ${formatChange(theirs.pct)}`}.
-          </>
-        }
+        detail={<>Each store is set against its own usual week; the bars below set the two stores against each other, each pair on its own scale.</>}
       />
-      <div className="px-4 py-3 flex flex-col">
-        <div className="grid grid-cols-[110px_minmax(0,1fr)_minmax(0,1fr)] gap-3 pb-1.5 border-b border-brand_navy/15 text-[11px] cc-caps-strong">
-          <span />
-          <span className="truncate">{hereName}</span>
-          <span className="truncate bg-store_compare_tint px-1.5 rounded-sm">{theirsName}</span>
+      <div className="cc-scroll px-4 py-3.5 flex flex-col gap-3.5">
+        <p className="rounded-lg border border-brand_line bg-brand_paper px-3 py-2.5 text-[15px] font-semibold leading-snug text-content">
+          {typeSentence(row, theirsName)}
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <TypeStoreCard name={hereName} side={here} metric={metric} />
+          <TypeStoreCard name={theirsName} side={theirs} metric={metric} theirs />
         </div>
-        {lines.map((l) => (
-          <div key={l.label} className="grid grid-cols-[110px_minmax(0,1fr)_minmax(0,1fr)] gap-3 items-center py-2 border-b border-line_hair text-[12.5px] text-content tabular-nums">
-            <span>{l.label}</span>
-            <span className="min-w-0 truncate">{l.here}</span>
-            <span className="min-w-0 truncate">{l.theirs}</span>
+        <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">
+            <span className="text-right truncate">{hereName}</span>
+            <span />
+            <span className="justify-self-start truncate bg-store_compare_tint px-1.5 rounded-sm">{theirsName}</span>
           </div>
-        ))}
+          <ButterflyRow label={RATE_LABEL[metric]} here={rate.here} theirs={rate.theirs} />
+          <ButterflyRow label="Transactions" here={trans.here} theirs={trans.theirs} />
+          <ButterflyRow label="Top cashier" here={top.here} theirs={top.theirs} />
+        </div>
         <button
           disabled
           title="LP Investigate is built next"
-          className="cc-btn-primary self-end mt-3 text-[12.5px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cc-btn-primary self-end text-[12.5px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Investigate {row.type} &rsaquo;
         </button>

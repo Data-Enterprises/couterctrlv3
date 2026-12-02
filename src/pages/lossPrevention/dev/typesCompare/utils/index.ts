@@ -10,7 +10,7 @@ import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { CashierDetails } from "../../../../../interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
 import type { LineTotals, SalesTotals } from "../../interfaces";
-import type { TypeCompareRow, TypeSide } from "../interfaces";
+import type { ButterflySide, TopCashier, TypeCompareRow, TypeSide } from "../interfaces";
 
 /** The type list's columns: type, here against its usual, the counterpart against its usual, the gap. */
 export const TYPE_COMPARE_COLS = "minmax(0,1fr) 100px 110px 100px";
@@ -97,11 +97,39 @@ export const typePiles = (rows: TypeCompareRow[]) => ({
 export const weeksText = (here: TypeSide, theirs: TypeSide, metric: LpMetric): string =>
   `${here.totals ? formatMeasure(here.now, metric) : "none"} vs ${theirs.totals ? formatMeasure(theirs.now, metric) : "none"}`;
 
-/** Who rang most of a type at a store, by its dollars, and their share: "SCO Lane 2, 71%". */
-export const topCashierOf = (lines: ExceptionLine[], type: string): string => {
+/** Who rang most of a type at a store, by its dollars, and their share; null when nobody did. */
+export const topCashierOf = (lines: ExceptionLine[], type: string): TopCashier | null => {
   const rows = lines.filter((l) => l.sale_type === type);
   const top = groupBySubject(rows, "cashier")[0];
   const total = rows.reduce((s, l) => s + Math.abs(l.total_sales ?? 0), 0);
-  if (!top || total === 0) return "—";
-  return `${top.label}, ${Math.round((top.totals.amount / total) * 100)}%`;
+  if (!top || total === 0) return null;
+  return { label: top.label, share: top.totals.amount / total };
+};
+
+/** A butterfly row's two sides, each bar measured against the pair's larger value. */
+export const butterflyPair = (
+  here: number | null,
+  theirs: number | null,
+  hereText: string,
+  theirsText: string,
+  tone: string,
+): { here: ButterflySide; theirs: ButterflySide } => {
+  const max = Math.max(here ?? 0, theirs ?? 0) || 1;
+  return {
+    here: { share: (here ?? 0) / max, text: hereText, tone },
+    theirs: { share: (theirs ?? 0) / max, text: theirsText, tone },
+  };
+};
+
+/**
+ * The type's finding in a sentence: how far it rose at each store, and how its rate compares.
+ * "Voided is up 234% here and 16% at IGA 15, and runs at 3.1× IGA 15's share of sales."
+ */
+export const typeSentence = (row: TypeCompareRow, theirsName: string): string => {
+  const move = (pct: number | null) => (pct === null ? "with no usual week" : `${pct >= 0 ? "up" : "down"} ${Math.round(Math.abs(pct))}%`);
+  const here = row.here.pct === null ? "has no usual week here" : `is ${move(row.here.pct)} here`;
+  const theirs = row.theirs.totals ? `${move(row.theirs.pct)} at ${theirsName}` : `none at ${theirsName}`;
+  const measure = row.metric === "amount" ? "share of sales" : "rate per 1,000 sold";
+  const rate = row.here.rate && row.theirs.rate ? `, and runs at ${(row.here.rate / row.theirs.rate).toFixed(1)}× ${theirsName}'s ${measure}` : "";
+  return `${row.type} ${here} and ${theirs}${rate}.`;
 };

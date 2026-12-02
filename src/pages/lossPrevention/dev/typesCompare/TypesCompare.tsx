@@ -156,7 +156,8 @@ const TypesCompare = () => {
               hereName={hereName}
               theirsName={cp.storeName}
               hereTop={topCashierOf(hereLines, picked.type)}
-              theirsTop={theirLines.loading ? "…" : topCashierOf(theirLines.week, picked.type)}
+              theirsTop={topCashierOf(theirLines.week, picked.type)}
+              theirsLoading={theirLines.loading}
             />
           )}
         </div>

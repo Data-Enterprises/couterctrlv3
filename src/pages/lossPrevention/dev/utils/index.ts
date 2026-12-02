@@ -114,6 +114,10 @@ export const GRADE_PILL: Record<Grade, string> = {
   ungraded: "bg-fill_muted text-content",
 };
 
+/** A figure in full whole units, for a card's big number: "$4,201" or "86". */
+export const formatWhole = (n: number, metric: LpMetric): string =>
+  metric === "qty" ? formatBigNumber(n, 0) : `$${Math.round(n).toLocaleString("en-US")}`;
+
 /** A figure in the picked metric: whole dollars under $1,000 and compact above ("$394", "$1.2K"), or a count. */
 export const formatMeasure = (n: number, metric: LpMetric): string => {
   if (metric === "qty") return formatBigNumber(n, 0);

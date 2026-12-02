@@ -13,6 +13,19 @@ export interface TypeSide {
   rate: number | null;
 }
 
+/** Who rang most of a type at a store, and their share of its dollars. */
+export interface TopCashier {
+  label: string;
+  share: number;
+}
+
+/** One side of a butterfly row: its bar as a share of the pair's larger side, its text, and its fill. */
+export interface ButterflySide {
+  share: number;
+  text: string;
+  tone: string;
+}
+
 /** One exception type, the open store against the counterpart. */
 export interface TypeCompareRow {
   type: string;
