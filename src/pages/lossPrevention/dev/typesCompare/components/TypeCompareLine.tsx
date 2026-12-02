@@ -4,7 +4,7 @@ import { memo } from "react";
 // Utils
 import { formatBigNumber } from "../../../../../utils";
 import { GRADE_DOT } from "../../utils";
-import { gapText, TYPE_LIST_COLS, typeLineSays } from "../utils";
+import { gapText, TYPE_LIST_COLS, typeLineSays, typeTone } from "../utils";
 
 // Interfaces
 import type { TypeCompareRow } from "../interfaces";
@@ -33,7 +33,7 @@ const TypeCompareLine = ({ row, selected, theirsShort, onPick }: TypeCompareLine
       }`}
     >
       <span className="grid items-center gap-2" style={{ gridTemplateColumns: TYPE_LIST_COLS }}>
-        <span className={`block w-2 h-2 rounded-full flex-shrink-0 ${row.only ? "bg-ungraded" : GRADE_DOT[row.here.grade]}`} />
+        <span className={`block w-2 h-2 rounded-full flex-shrink-0 ${GRADE_DOT[typeTone(row)]}`} />
         <span className="min-w-0 truncate text-[13px] font-semibold text-content">{row.type}</span>
         <span className={`text-right text-[13px] font-bold tabular-nums whitespace-nowrap ${ink(row.gap)}`}>{gapText(row)}</span>
         <span className={`text-right text-[13px] tabular-nums whitespace-nowrap ${ink(row.transGap)}`}>

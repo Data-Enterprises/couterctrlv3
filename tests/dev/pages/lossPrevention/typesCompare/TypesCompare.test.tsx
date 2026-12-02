@@ -12,7 +12,7 @@ import {
 } from "@/features/dev/devLossPreventionSlice";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import TypesCompare from "@/pages/lossPrevention/dev/typesCompare/TypesCompare";
-import { typeCompareRows, typeFindings, typeGates, typeHead } from "@/pages/lossPrevention/dev/typesCompare/utils";
+import { typeCompareRows, typeFindings, typeGates, typeHead, typeTone } from "@/pages/lossPrevention/dev/typesCompare/utils";
 import type { CashierDetails } from "@/interfaces";
 
 /*
@@ -118,6 +118,14 @@ describe("the type comparison", () => {
       ["Backup", null, "here"],
     ]);
     expect(typeHead(rows, "amount")).toEqual({ net: 640, ahead: 690, behind: 100, onlyHereWorth: 50, onlyTheirsWorth: 0 });
+  });
+
+  it("tones a type by its gap to the counterpart, not its own drift", () => {
+    const [refunds, voids, backups] = typeCompareRows(WEEK, USUAL, "104|104", "117|117", "all", "amount", 5, NO_SALES, NO_SALES);
+    expect(typeTone(refunds)).toBe("critical");
+    // Voids are up 50% on their usual here but $100 under the counterpart: green, as the gap reads.
+    expect(typeTone(voids)).toBe("healthy");
+    expect(typeTone(backups)).toBe("ungraded");
   });
 
   it("fails each check where this store is worse", () => {

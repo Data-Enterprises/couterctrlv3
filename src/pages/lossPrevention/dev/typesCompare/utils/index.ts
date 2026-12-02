@@ -9,7 +9,7 @@ import { gradeOf, measureOf, metricFor, pctChange, QTY_TYPES, storeKeyOf, storeT
 import type { CompareGate } from "../../../../../components-dev/compare/interfaces";
 import type { CashierDetails } from "../../../../../interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
-import type { LineTotals, SalesTotals } from "../../interfaces";
+import type { Grade, LineTotals, SalesTotals } from "../../interfaces";
 import type { TypeCompareRow, TypeSide } from "../interfaces";
 
 /** The type list's columns, as Sales' Sub dept list: grade dot, type, exception gap, trans. */
@@ -173,3 +173,12 @@ export const typeGates = (row: TypeCompareRow, theirsShort: string): CompareGate
   ];
 };
 
+/**
+ * A type's tone against the counterpart, for its dot and its strip, as Sales' compare list: healthy where this store
+ * rings no more than the counterpart, its own grade (at least watch) where it rings more, ungraded for a one-store type.
+ */
+export const typeTone = (row: TypeCompareRow): Grade => {
+  if (row.only || row.gap === null) return "ungraded";
+  if (row.gap <= 0) return "healthy";
+  return row.here.grade === "critical" ? "critical" : "watch";
+};

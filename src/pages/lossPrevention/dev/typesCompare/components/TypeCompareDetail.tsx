@@ -3,7 +3,7 @@ import { COMPARE_NOTE_TONE } from "../../../../../components-dev/compare/utils";
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
 import { kpiMeasure } from "../../utils";
 import { formatRate, RATE_LABEL } from "../../utils/rates";
-import { typeFindings, typeGates } from "../utils";
+import { typeFindings, typeGates, typeTone } from "../utils";
 
 // Interfaces
 import type { TypeCompareRow } from "../interfaces";
@@ -28,7 +28,7 @@ interface TypeCompareDetailProps {
  * with Investigate beside them, and this week against the counterpart.
  */
 const TypeCompareDetail = ({ row, hereName, theirsName, theirsShort }: TypeCompareDetailProps) => {
-  const sev = row.here.grade;
+  const sev = typeTone(row);
   const tone = sev === "ungraded" ? COMPARE_NOTE_TONE : CTA_SEVERITY_CLASSES[sev];
   const Icon = sev === "critical" ? ExclamationTriangleIcon : sev === "watch" ? ExclamationCircleIcon : sev === "healthy" ? CheckCircleIcon : null;
   const fmt = (v: number) => kpiMeasure(v, row.metric);
