@@ -81,6 +81,13 @@ export interface BreakdownTile {
   fails: boolean;
 }
 
+/** A receipt to open in the receipt rail: its id, its day and the sale number a person reads. */
+export interface ReceiptRef {
+  saleId: string;
+  saleDate: string;
+  number: string;
+}
+
 /** Why a transaction is flagged in the Transactions list. */
 export type TxFlag = "big" | "offHours" | "sameItem";
 

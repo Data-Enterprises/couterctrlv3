@@ -76,7 +76,7 @@ const TransactionsTab = () => {
         )}
       </div>
       {open && (
-        <ReceiptRail row={open} storeId={ctx.selectedStoreId} storeName={signal?.label ?? ""} onClose={() => setOpen(null)} />
+        <ReceiptRail receipt={open} storeId={ctx.selectedStoreId} storeName={signal?.label ?? ""} onClose={() => setOpen(null)} />
       )}
     </div>
   );

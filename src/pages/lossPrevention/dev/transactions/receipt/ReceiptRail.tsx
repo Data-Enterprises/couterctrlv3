@@ -14,7 +14,7 @@ import { weekdayOf } from "../../utils/days";
 import { RAIL_ICON_BUTTON } from "../utils";
 
 // Interfaces
-import type { TxRow } from "../interfaces";
+import type { ReceiptRef } from "../../interfaces";
 
 // Components
 import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
@@ -22,14 +22,14 @@ import ReceiptPaper from "./components/ReceiptPaper";
 import { ArrowDownTrayIcon, EnvelopeIcon, XMarkIcon } from "@heroicons/react/20/solid";
 
 interface ReceiptRailProps {
-  row: TxRow;
+  receipt: ReceiptRef;
   storeId: number;
   storeName: string;
   onClose: () => void;
 }
 
 /** The receipt rail: the receipt itself slides in over the store panel, under its header, the whole transaction, with Email, CSV and close at its top right. */
-const ReceiptRail = ({ row, storeId, storeName, onClose }: ReceiptRailProps) => {
+const ReceiptRail = ({ receipt: row, storeId, storeName, onClose }: ReceiptRailProps) => {
   const toast = useToast();
   const { url, token } = useLossPreventionCtx();
   const { lines, loading, error } = useReceipt(row.saleId, row.saleDate, storeId);
