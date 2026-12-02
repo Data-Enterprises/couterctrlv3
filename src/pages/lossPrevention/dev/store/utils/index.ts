@@ -15,6 +15,9 @@ import type { KpiCell, LineTotals, Signal } from "../../interfaces";
 /** The store panel's tabs, in order. */
 export const TAB_ORDER: LpStoreTab[] = ["summary", "types", "compare", "cashiers", "lanes", "hours", "transactions"];
 
+/** The tabs that compare two stores; while a counterpart is chosen they are the only tabs shown. */
+export const COMPARE_TABS: LpStoreTab[] = ["types", "compare", "hours"];
+
 /** Each tab's name. */
 export const TAB_LABEL: Record<LpStoreTab, string> = {
   summary: "Summary",

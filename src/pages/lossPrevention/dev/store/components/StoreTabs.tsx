@@ -6,20 +6,24 @@ import { useLossPreventionCtx } from "../../hooks";
 import { setStoreTab } from "../../../../../features/dev/devLossPreventionSlice";
 
 // Utils
-import { TAB_LABEL, TAB_ORDER } from "../utils";
+import { COMPARE_TABS, TAB_LABEL, TAB_ORDER } from "../utils";
 
 interface StoreTabsProps {
   /** A search of more than one store: only then is Compare offered. */
   hasGroup: boolean;
 }
 
-/** The store panel's tabs: Summary, Types, Compare (a group search only), Cashiers, Lanes, Hours and Transactions. */
+/**
+ * The store panel's tabs: Summary, Types, Compare (a group search only), Cashiers, Lanes, Hours and Transactions;
+ * while a counterpart is chosen, only the tabs that compare (Types, Compare, Hours), so a tab shown is a tab that compares.
+ */
 const StoreTabs = ({ hasGroup }: StoreTabsProps) => {
   const dispatch = useAppDispatch();
-  const { storeTab } = useLossPreventionCtx();
+  const { storeTab, counterpart } = useLossPreventionCtx();
+  const shown = TAB_ORDER.filter((t) => (counterpart ? COMPARE_TABS.includes(t) : hasGroup || t !== "compare"));
   return (
     <div className="flex items-center border-b border-line_hair px-3 flex-shrink-0">
-      {TAB_ORDER.filter((t) => hasGroup || t !== "compare").map((t) => (
+      {shown.map((t) => (
         <button
           key={t}
           onClick={() => dispatch(setStoreTab(t))}

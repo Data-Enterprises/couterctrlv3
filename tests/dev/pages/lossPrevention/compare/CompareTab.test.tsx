@@ -9,6 +9,7 @@ import {
   setSelectedStoreNumber,
   setStoreSales,
   setTypeTotals,
+  setCounterpart,
 } from "@/features/dev/devLossPreventionSlice";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import CompareTab from "@/pages/lossPrevention/dev/compare/CompareTab";
@@ -97,5 +98,16 @@ describe("Loss Prevention's Compare tab", () => {
       </Provider>,
     );
     expect(screen.queryByText("Compare")).toBeNull();
+  });
+
+  it("shows only the tabs that compare while a counterpart is chosen", () => {
+    const store = opened();
+    store.dispatch(setCounterpart({ storeid: 117, storeNumber: "117", storeName: "117 Riverside" }));
+    render(
+      <Provider store={store}>
+        <StoreTabs hasGroup />
+      </Provider>,
+    );
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Types", "Compare", "Hours"]);
   });
 });

@@ -106,7 +106,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
           title: "Go back to the one store",
           pre: "Click",
           chip: "Back",
-          post: "at the top of Types or Hours. Summary, Cashiers, Lanes and Transactions always show the open store on its own.",
+          post: "at the top of Types or Hours. While two stores are compared, only the tabs that compare are shown; Summary, Cashiers, Lanes and Transactions come back with the one store.",
         },
       ],
     },
