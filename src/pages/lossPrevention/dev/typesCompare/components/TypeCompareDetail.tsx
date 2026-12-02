@@ -45,12 +45,13 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
           </ul>
         }
       />
-      <div className="cc-scroll px-4 py-3.5 flex flex-col gap-3.5">
-        <div className="grid grid-cols-2 gap-3">
+      {/* Sectioned with the house's subtle rules rather than boxed: the two stores, then the split bars. */}
+      <div className="cc-scroll flex flex-col">
+        <div className="grid grid-cols-2 divide-x divide-brand_navy/15 border-b border-brand_navy/15">
           <TypeStoreCard name={hereName} side={here} metric={metric} />
           <TypeStoreCard name={theirsName} side={theirs} metric={metric} theirs />
         </div>
-        <div className="flex flex-col gap-2.5 rounded-lg bg-fill_muted shadow-card px-3 py-3">
+        <div className="flex flex-col gap-2.5 px-4 py-3.5">
           <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">
             <span />
             <span className="flex items-center gap-1.5 min-w-0">
@@ -76,7 +77,7 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
         <button
           disabled
           title="LP Investigate is built next"
-          className="cc-btn-primary self-end text-[12.5px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cc-btn-primary self-end mx-4 mb-3.5 text-[12.5px] px-3.5 py-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Investigate {row.type} &rsaquo;
         </button>

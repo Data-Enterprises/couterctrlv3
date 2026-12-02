@@ -9,20 +9,16 @@ interface TypeStoreCardProps {
   name: string;
   side: TypeSide;
   metric: LpMetric;
-  /** The counterpart's card is tinted, as the counterpart is everywhere. */
+  /** The counterpart's name sits on the grey chip, as it does over the split bars. */
   theirs?: boolean;
 }
 
-/** One store's week for the picked type: the figure large, its change graded, and a bullet bar of the week against a mark at its usual. */
+/** One store's section for the picked type: the figure large, its change graded, and a bullet bar of the week against a mark at its usual. */
 const TypeStoreCard = ({ name, side, metric, theirs = false }: TypeStoreCardProps) => {
   const top = Math.max(side.now, side.usualNow ?? 0) || 1;
   return (
-    <div
-      className={`rounded-lg border shadow-card p-3 flex flex-col gap-2 min-w-0 ${
-        theirs ? "bg-store_compare_tint/45 border-brand_navy/20" : "bg-brand_paper border-brand_line"
-      }`}
-    >
-      <span className="text-[11px] cc-caps-strong truncate">{name}</span>
+    <div className="px-4 py-3 flex flex-col gap-2 min-w-0">
+      <span className={`text-[11px] cc-caps-strong truncate self-start ${theirs ? "bg-fill_track_strong px-1.5 rounded-sm" : ""}`}>{name}</span>
       <div className="flex items-baseline gap-2 flex-wrap">
         <span className="text-[26px] font-bold leading-none text-content tabular-nums">{side.totals ? formatWhole(side.now, metric) : "None"}</span>
         <span className={`text-[12px] cc-tag ${GRADE_PILL[side.grade]}`}>{side.pct === null ? "no usual" : formatChange(side.pct)}</span>
