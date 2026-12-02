@@ -4,6 +4,7 @@ import { formatRate, RATE_LABEL } from "../../utils/rates";
 import { ONLY_ONE_TONE, splitShare, typeFindings } from "../utils";
 
 // Interfaces
+import type { BarRow } from "../../interfaces";
 import type { TopCashier, TypeCompareRow } from "../interfaces";
 
 // Components
@@ -19,13 +20,28 @@ interface TypeCompareDetailProps {
   hereTop: TopCashier | null;
   theirsTop: TopCashier | null;
   theirsLoading: boolean;
+  /** The type's seven days at each store, against each weekday's usual. */
+  hereDays: BarRow[];
+  theirsDays: BarRow[];
+  threshold: number;
 }
 
 /**
- * The picked type, the two stores side by side: the finding as bullets in the strip, a card per store with its week against
- * its usual, the rate, transactions and top cashier as bars split between the two stores, and the way into LP Investigate once it is built.
+ * The picked type, the two stores side by side: the finding as bullets in the strip, a section per store with its week,
+ * what it is worth over its usual and its seven days, the rate, transactions and top cashier as bars split between the
+ * two stores, and the way into LP Investigate once it is built.
  */
-const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, theirsLoading }: TypeCompareDetailProps) => {
+const TypeCompareDetail = ({
+  row,
+  hereName,
+  theirsName,
+  hereTop,
+  theirsTop,
+  theirsLoading,
+  hereDays,
+  theirsDays,
+  threshold,
+}: TypeCompareDetailProps) => {
   const { here, theirs, metric } = row;
   const tone = here.grade === "ungraded" ? ONLY_ONE_TONE : CTA_SEVERITY_CLASSES[here.grade];
   const hereTrans = here.totals?.trans ?? 0;
@@ -48,8 +64,8 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
       {/* Sectioned with the house's subtle rules rather than boxed: the two stores, then the split bars. */}
       <div className="cc-scroll flex flex-col">
         <div className="grid grid-cols-2 divide-x divide-brand_navy/15 border-b border-brand_navy/15">
-          <TypeStoreCard name={hereName} side={here} metric={metric} />
-          <TypeStoreCard name={theirsName} side={theirs} metric={metric} theirs />
+          <TypeStoreCard name={hereName} side={here} metric={metric} days={hereDays} threshold={threshold} />
+          <TypeStoreCard name={theirsName} side={theirs} metric={metric} days={theirsDays} threshold={threshold} theirs />
         </div>
         <div className="flex flex-col gap-2.5 px-4 py-3.5">
           <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">

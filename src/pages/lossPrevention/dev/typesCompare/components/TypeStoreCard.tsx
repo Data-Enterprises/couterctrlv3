@@ -1,37 +1,48 @@
 // Utils
-import { COLUMN_FILL, formatChange, formatWhole, GRADE_PILL } from "../../utils";
+import { formatChange, formatWhole, GRADE_PILL, overUnder } from "../../utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
+import type { BarRow } from "../../interfaces";
 import type { TypeSide } from "../interfaces";
+
+// Components
+import TypeWeekChart from "./TypeWeekChart";
 
 interface TypeStoreCardProps {
   name: string;
   side: TypeSide;
   metric: LpMetric;
+  /** The type's seven days at this store, against each weekday's usual. */
+  days: BarRow[];
+  threshold: number;
   /** The counterpart's name sits on the grey chip, as it does over the split bars. */
   theirs?: boolean;
 }
 
-/** One store's section for the picked type: the figure large, its change graded, and a bullet bar of the week against a mark at its usual. */
-const TypeStoreCard = ({ name, side, metric, theirs = false }: TypeStoreCardProps) => {
-  const top = Math.max(side.now, side.usualNow ?? 0) || 1;
-  return (
-    <div className="px-4 py-3 flex flex-col gap-2 min-w-0">
-      <span className={`text-[11px] cc-caps-strong truncate self-start ${theirs ? "bg-fill_track_strong px-1.5 rounded-sm" : ""}`}>{name}</span>
-      <div className="flex items-baseline gap-2 flex-wrap">
+/**
+ * One store's section for the picked type: the figure large with its graded change, what it is worth over its
+ * usual and the usual stacked at the right, and the seven days against each weekday's usual.
+ */
+const TypeStoreCard = ({ name, side, metric, days, threshold, theirs = false }: TypeStoreCardProps) => (
+  <div className="px-4 py-3 flex flex-col gap-2 min-w-0">
+    <span className={`text-[11px] cc-caps-strong truncate self-start ${theirs ? "bg-fill_track_strong px-1.5 rounded-sm" : ""}`}>{name}</span>
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex items-baseline gap-2 flex-wrap min-w-0">
         <span className="text-[26px] font-bold leading-none text-content tabular-nums">{side.totals ? formatWhole(side.now, metric) : "None"}</span>
         <span className={`text-[12px] cc-tag ${GRADE_PILL[side.grade]}`}>{side.pct === null ? "no usual" : formatChange(side.pct)}</span>
       </div>
-      <span className="relative h-3.5 rounded bg-bkg">
-        <span className={`absolute left-0 top-0 bottom-0 rounded ${COLUMN_FILL[side.grade]}`} style={{ width: `${(side.now / top) * 100}%` }} />
-        {side.usualNow !== null && (
-          <span className="absolute -top-1 -bottom-1 w-0.5 bg-content" style={{ left: `${(side.usualNow / top) * 100}%` }} />
-        )}
-      </span>
-      <span className="text-[12px] text-content">{side.usualNow === null ? "no usual week" : `usual ${formatWhole(side.usualNow, metric)} (the mark)`}</span>
+      {side.usualNow !== null && (
+        <div className="flex flex-col items-end text-right flex-shrink-0 leading-tight">
+          <span className={`text-[13px] font-bold ${side.now >= side.usualNow ? "text-delta_negative_text" : "text-delta_positive_text"}`}>
+            {overUnder(side.now, side.usualNow, metric)}
+          </span>
+          <span className="text-[12px] text-content">usual {formatWhole(side.usualNow, metric)}</span>
+        </div>
+      )}
     </div>
-  );
-};
+    <TypeWeekChart days={days} threshold={threshold} />
+  </div>
+);
 
 export default TypeStoreCard;

@@ -81,7 +81,13 @@ describe("Loss Prevention's Types compare", () => {
     // The picked type side by side: its findings in the strip, a card per store, and the mirrored rows.
     expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
     expect(screen.getByText("$900")).toBeTruthy();
-    expect(screen.getAllByText("usual $200 (the mark)")).toHaveLength(2);
+    // What each store's refunds are worth over their usual, beside the usual, and in the list and the headline.
+    expect(screen.getAllByText("usual $200")).toHaveLength(2);
+    expect(screen.getByText("+$700 over")).toBeTruthy();
+    expect(screen.getByText("+$10 over")).toBeTruthy();
+    expect(screen.getByText("+$700 over usual")).toBeTruthy();
+    expect(screen.getByText("(+$850 over)")).toBeTruthy();
+    expect(screen.getByText("(+$210 over)")).toBeTruthy();
     expect(screen.getByText("Top cashier")).toBeTruthy();
   });
 

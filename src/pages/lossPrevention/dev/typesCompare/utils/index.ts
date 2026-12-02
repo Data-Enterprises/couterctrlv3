@@ -1,5 +1,6 @@
 // Utils
-import { formatMeasure } from "../../utils";
+import { formatMeasure, signedMeasure } from "../../utils";
+import { dayBars } from "../../utils/days";
 import { ALL_TYPES, groupBySubject, usualOf } from "../../utils/lines";
 import { rateOf } from "../../utils/rates";
 import { gradeOf, measureOf, metricFor, pctChange, storeKeyOf, storeTotalsOf, USUAL_WEEKS } from "../../utils/signals";
@@ -9,7 +10,7 @@ import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { CashierDetails } from "../../../../../interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
-import type { LineTotals, SalesTotals } from "../../interfaces";
+import type { BarRow, LineTotals, SalesTotals } from "../../interfaces";
 import type { TopCashier, TypeCompareRow, TypeSide } from "../interfaces";
 
 /** The type list's columns: type, here against its usual, the counterpart against its usual, the gap. */
@@ -96,6 +97,24 @@ export const typePiles = (rows: TypeCompareRow[]) => ({
 /** A type's two weeks under its name: "$4.2K vs $1.5K", here then the counterpart. */
 export const weeksText = (here: TypeSide, theirs: TypeSide, metric: LpMetric): string =>
   `${here.totals ? formatMeasure(here.now, metric) : "none"} vs ${theirs.totals ? formatMeasure(theirs.now, metric) : "none"}`;
+
+/** What a side's week is worth against its usual, compact for a list line: "+$2.9K over usual"; null with no usual. */
+export const overUsualText = (side: TypeSide, metric: LpMetric): { text: string; over: boolean } | null => {
+  if (!side.totals || side.usualNow === null) return null;
+  const diff = side.now - side.usualNow;
+  return diff >= 0
+    ? { text: `${signedMeasure(diff, metric)} over usual`, over: true }
+    : { text: `${formatMeasure(-diff, metric)} under usual`, over: false };
+};
+
+/** The picked type's days at one store, from its lines: each day against the same weekday in the two weeks before. */
+export const typeDays = (week: ExceptionLine[], usual: ExceptionLine[], type: string, lpStart: string, metric: LpMetric): BarRow[] =>
+  dayBars(
+    week.filter((l) => l.sale_type === type),
+    usual.filter((l) => l.sale_type === type),
+    lpStart,
+    metric,
+  );
 
 /** Who rang most of a type at a store, by its dollars, and their share; null when nobody did. */
 export const topCashierOf = (lines: ExceptionLine[], type: string): TopCashier | null => {

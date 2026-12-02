@@ -118,6 +118,14 @@ export const GRADE_PILL: Record<Grade, string> = {
 export const formatWhole = (n: number, metric: LpMetric): string =>
   metric === "qty" ? formatBigNumber(n, 0) : `$${Math.round(n).toLocaleString("en-US")}`;
 
+/** A difference in full whole units with its sign: "+$2,909", "−$120", "+22". */
+export const signedWhole = (n: number, metric: LpMetric): string =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatWhole(Math.abs(n), metric)}`;
+
+/** What a week is worth against its usual, as words: "+$2,909 over" or "$120 under". */
+export const overUnder = (now: number, usual: number, metric: LpMetric): string =>
+  now >= usual ? `${signedWhole(now - usual, metric)} over` : `${formatWhole(usual - now, metric)} under`;
+
 /** A figure in the picked metric: whole dollars under $1,000 and compact above ("$394", "$1.2K"), or a count. */
 export const formatMeasure = (n: number, metric: LpMetric): string => {
   if (metric === "qty") return formatBigNumber(n, 0);

@@ -9,10 +9,10 @@ import { useOpenStore } from "../hooks/store";
 import { setCounterpart, setPickedType } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
-import { formatChange } from "../utils";
+import { formatChange, overUnder } from "../utils";
 import { weekSalesOf } from "../utils/rates";
-import { storeKeyOf } from "../utils/signals";
-import { ONLY_ONE_TONE, topCashierOf, TYPE_COMPARE_COLS, typeCompareRows, typePiles } from "./utils";
+import { measureOf, storeKeyOf } from "../utils/signals";
+import { ONLY_ONE_TONE, topCashierOf, TYPE_COMPARE_COLS, typeCompareRows, typeDays, typePiles } from "./utils";
 
 // Components
 import CompareHead from "../../../../components-dev/compare/CompareHead";
@@ -32,7 +32,7 @@ import TypeCompareLine from "./components/TypeCompareLine";
 const TypesCompare = () => {
   const dispatch = useAppDispatch();
   const ctx = useLossPreventionCtx();
-  const { key: hereKey, signal, rows, week: hereLines, metric, threshold } = useOpenStore();
+  const { key: hereKey, signal, rows, week: hereLines, usual: hereUsualLines, metric, threshold } = useOpenStore();
   const theirLines = useCounterpartLines();
   const cp = ctx.counterpart;
   const theirsKey = cp ? storeKeyOf({ storeid: cp.storeid, store_number: cp.storeNumber }) : "";
@@ -62,6 +62,10 @@ const TypesCompare = () => {
   const onlyTheirs = typeRows.filter((r) => r.only === "theirs");
   const picked = typeRows.find((r) => r.type === ctx.pickedType) ?? typeRows[0] ?? null;
   const worse = signal?.pct !== null && signal?.pct !== undefined && (theirSignal?.pct ?? -Infinity) < signal.pct;
+  // What each store's week is worth against its usual, for the headline.
+  const worth = (s: typeof signal) => (s?.usual ? overUnder(measureOf(s.totals, metric), measureOf(s.usual, metric), metric) : null);
+  const hereWorth = worth(signal);
+  const theirsWorth = worth(theirSignal);
 
   // Back clears the counterpart and the panel swaps this for the single-store tab.
   if (!cp) return null;
@@ -82,7 +86,10 @@ const TypesCompare = () => {
                 <span className={worse ? "text-delta_negative_text" : "text-delta_positive_text"}>
                   {Math.abs(signal.pct).toFixed(2)}%
                 </span>{" "}
-                on its usual, against {cp.storeName}&rsquo;s {theirSignal?.pct === null || !theirSignal ? "no usual" : formatChange(theirSignal.pct)}
+                on its usual
+                {hereWorth && <span className="font-semibold"> ({hereWorth})</span>}, against {cp.storeName}&rsquo;s{" "}
+                {theirSignal?.pct === null || !theirSignal ? "no usual" : formatChange(theirSignal.pct)}
+                {theirsWorth && <span className="font-semibold"> ({theirsWorth})</span>}
               </>
             )}
           </p>
@@ -158,6 +165,9 @@ const TypesCompare = () => {
               hereTop={topCashierOf(hereLines, picked.type)}
               theirsTop={topCashierOf(theirLines.week, picked.type)}
               theirsLoading={theirLines.loading}
+              hereDays={typeDays(hereLines, hereUsualLines, picked.type, ctx.params.lpStart, picked.metric)}
+              theirsDays={typeDays(theirLines.week, theirLines.usual, picked.type, ctx.params.lpStart, picked.metric)}
+              threshold={threshold}
             />
           )}
         </div>
