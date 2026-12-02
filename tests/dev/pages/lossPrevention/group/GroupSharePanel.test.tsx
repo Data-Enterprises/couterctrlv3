@@ -61,14 +61,16 @@ describe("Loss Prevention's group view", () => {
     await waitFor(() => expect(screen.getByText("Is this new?")).toBeTruthy());
   });
 
-  it("opens the picked store", async () => {
+  it("opens the picked store on its Compare tab", async () => {
     const onOpenStore = vi.fn();
+    const store = loaded();
     render(
-      <Provider store={loaded()}>
+      <Provider store={store}>
         <GroupSharePanel onOpenStore={onOpenStore} />
       </Provider>,
     );
-    fireEvent.click(screen.getByText("Open store"));
+    fireEvent.click(screen.getByText("Open Store Comparison"));
     expect(onOpenStore).toHaveBeenCalledWith(expect.objectContaining({ key: "104|104" }));
+    expect(store.getState().dev.lossPrevention.storeTab).toBe("compare");
   });
 });

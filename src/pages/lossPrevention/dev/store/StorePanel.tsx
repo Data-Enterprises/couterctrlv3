@@ -15,6 +15,7 @@ import { groupShareOf, storeDayCards, storeKpis } from "./utils";
 // Components
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import CompareTab from "../compare/CompareTab";
 import KpiStrip from "../components/KpiStrip";
 import SignalTab from "../signals/SignalTab";
 import SummaryTab from "../summary/SummaryTab";
@@ -57,7 +58,7 @@ const StorePanel = () => {
             formatDelta={formatChange}
           />
         </div>
-        <StoreTabs />
+        <StoreTabs hasGroup={store.rows.length > 1} />
         {store.error ? (
           <div className="p-4">
             <div className="cc-notice text-[12px]">{store.error}</div>
@@ -70,6 +71,8 @@ const StorePanel = () => {
           <SummaryTab />
         ) : ctx.storeTab === "types" ? (
           <SignalTab subject="type" />
+        ) : ctx.storeTab === "compare" ? (
+          <CompareTab />
         ) : ctx.storeTab === "cashiers" ? (
           <SignalTab subject="cashier" />
         ) : ctx.storeTab === "lanes" ? (

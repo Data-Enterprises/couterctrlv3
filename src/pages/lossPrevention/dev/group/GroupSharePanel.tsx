@@ -5,7 +5,7 @@ import { useGroupDays } from "../hooks/totals";
 import { useGroupShare } from "./hooks";
 
 // Redux
-import { setPickedDay } from "../../../../features/dev/devLossPreventionSlice";
+import { setPickedDay, setStoreTab } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
 import { formatChange } from "../utils";
@@ -61,7 +61,11 @@ const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
         threshold={threshold}
         onOpenStore={(key) => {
           const row = graded.find((r) => r.key === key);
-          if (row) onOpenStore(row);
+          // Opens on Compare, as Sales' group view does.
+          if (row) {
+            onOpenStore(row);
+            dispatch(setStoreTab("compare"));
+          }
         }}
       />
     </div>

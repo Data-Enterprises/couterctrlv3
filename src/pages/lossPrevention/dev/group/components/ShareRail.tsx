@@ -69,7 +69,7 @@ const ShareRail = ({ row, threshold, onOpenStore }: ShareRailProps) => {
           onClick={onOpenStore}
           className="mt-3 flex-shrink-0 w-full rounded-md bg-brand_navy text-custom-white text-[12.5px] font-semibold py-2.5 hover:bg-brand_navy_hover transition-colors"
         >
-          Open store
+          Open Store Comparison
         </button>
       </div>
     </aside>

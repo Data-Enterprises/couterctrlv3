@@ -66,7 +66,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
       steps: [
         {
           title: "Open the store",
-          pre: "Click it in the list, or Open store in the group view.",
+          pre: "Click it in the list, or Open Store Comparison in the group view, which opens it on Compare.",
           see: "Its KPIs against its usual week, its day cards, and five tabs. Summary shows its types, the cashiers and lanes to look at, and when it happened.",
           anchor: "list",
         },
