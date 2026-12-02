@@ -10,7 +10,7 @@ import { PCT_COL_W, type SevFilter } from "../../../../utils/severity";
 import { weekLabelOf } from "../utils/days";
 import { ALL_TYPES } from "../utils/lines";
 import { gradeCounts, leadTypeByStore, measureOf, pctChange, storeKeyOf } from "../utils/signals";
-import { sortValueOf, TRANS_COL_W, TY_COL_W, visibleStores } from "./utils";
+import { sortValueOf, TY_COL_W, visibleStores } from "./utils";
 
 // Interfaces
 import type { Signal } from "../interfaces";
@@ -78,7 +78,6 @@ const StoreLedger = ({ onStoreSelect, onOpenSearch }: StoreLedgerProps) => {
           <div className="flex items-center gap-[14px]">
             <SortHeader col="ty" label="This wk" sort={sort} onSort={handleSort} width={TY_COL_W} className={`${PERF_SORT_HEADER} justify-end pl-2.5`} />
             <SortHeader col="pct" label="vs Usual" sort={sort} onSort={handleSort} width={PCT_COL_W} className={`${PERF_SORT_HEADER} justify-center`} />
-            <SortHeader col="trans" label="Trans" sort={sort} onSort={handleSort} width={TRANS_COL_W} className={`${PERF_SORT_HEADER} justify-center`} />
           </div>
         </div>
         <div data-help="list" className="flex-1 overflow-y-auto thin-scrollbar">

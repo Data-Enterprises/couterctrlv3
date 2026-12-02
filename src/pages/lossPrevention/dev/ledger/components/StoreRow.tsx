@@ -5,7 +5,7 @@ import { memo } from "react";
 import { PCT_COL_W } from "../../../../../utils/severity";
 import { formatChange, formatMeasure, GRADE_DOT, GRADE_PILL } from "../../utils";
 import { measureOf } from "../../utils/signals";
-import { TRANS_COL_W, TY_COL_W } from "../utils";
+import { TY_COL_W } from "../utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
@@ -20,7 +20,7 @@ interface StoreRowProps {
   onClick: (row: Signal) => void;
 }
 
-/** One store in the list: its grade, name, usual week and leading type, this week, the change against usual and its transactions. */
+/** One store in the list: its grade, name, usual week and leading type, this week and the change against usual. */
 const StoreRow = ({ row, leadType, metric, isSelected, onClick }: StoreRowProps) => (
   <button
     onClick={() => onClick(row)}
@@ -48,9 +48,6 @@ const StoreRow = ({ row, leadType, metric, isSelected, onClick }: StoreRowProps)
         style={{ minWidth: PCT_COL_W }}
       >
         {row.pct === null ? "—" : formatChange(row.pct)}
-      </span>
-      <span className="text-[13px] text-content text-center flex-shrink-0" style={{ width: TRANS_COL_W }}>
-        {row.totals.trans}
       </span>
     </div>
   </button>

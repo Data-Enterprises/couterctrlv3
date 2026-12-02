@@ -23,12 +23,11 @@ describe("the store list's helpers", () => {
     expect(formatMeasure(41, "qty")).toBe("41");
   });
 
-  it("sorts on this week, the change or transactions", () => {
+  it("sorts on this week or the change", () => {
     const r = signal({ pct: 12 });
     expect(sortValueOf(r, "ty", "amount")).toBe(400);
     expect(sortValueOf(r, "ty", "qty")).toBe(5);
     expect(sortValueOf(r, "pct", "amount")).toBe(12);
-    expect(sortValueOf(r, "trans", "amount")).toBe(4);
   });
 
   it("keeps the rows the chip and the store filter allow", () => {
