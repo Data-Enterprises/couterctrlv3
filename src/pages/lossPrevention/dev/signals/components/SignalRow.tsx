@@ -35,7 +35,7 @@ const SignalRow = ({ row, metric, selected, onPick }: SignalRowProps) => (
     <span className="w-14 text-right text-[12px] font-semibold text-content flex-shrink-0">
       {formatMeasure(measureOf(row.totals, metric), metric)}
     </span>
-    <span className={`w-[84px] text-center text-[12px] font-semibold px-1 py-0.5 rounded flex-shrink-0 whitespace-nowrap ${GRADE_PILL[row.grade]}`}>
+    <span className={`w-[84px] text-center text-[12px] font-semibold px-1 py-1 rounded flex-shrink-0 whitespace-nowrap ${GRADE_PILL[row.grade]}`}>
       {row.pct === null ? "—" : formatChange(row.pct)}
     </span>
   </button>
