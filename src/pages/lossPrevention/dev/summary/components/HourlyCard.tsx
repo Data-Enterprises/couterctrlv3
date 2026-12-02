@@ -1,5 +1,7 @@
+// Hooks
+import { useCursorTip } from "../../../../../components-dev/tooltip/useCursorTip";
+
 // Utils
-import { formatMeasure } from "../../utils";
 import { SUMMARY_CARD } from "../utils";
 
 // Interfaces
@@ -7,16 +9,22 @@ import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlic
 import type { HourBar } from "../../interfaces";
 import type { HourFact } from "../interfaces";
 
+// Components
+import HourTip from "./HourTip";
+
 interface HourlyCardProps {
   bars: HourBar[];
   facts: HourFact[];
   metric: LpMetric;
 }
 
-/** Summary's When it happened: the facts on the left, and a bar per hour against that hour's usual week. */
+/** Summary's When it happened: the facts on the left, and a bar per hour against that hour's usual week, each with Sales' hour tooltip. */
 const HourlyCard = ({ bars, facts, metric }: HourlyCardProps) => {
+  const { tip, track, clear } = useCursorTip<number>();
   const max = Math.max(1, ...bars.flatMap((b) => [b.now, b.usual]));
   const peak = Math.max(0, ...bars.map((b) => b.now));
+  const weekNow = bars.reduce((s, b) => s + b.now, 0);
+  const tipBar = tip ? bars.find((b) => b.hour === tip.key) : undefined;
   return (
     <div className={`${SUMMARY_CARD} col-span-3 flex min-h-[220px]`}>
       <aside className="w-[250px] flex-shrink-0 border-r-2 border-brand_navy/85 p-3.5 flex flex-col gap-3">
@@ -29,9 +37,9 @@ const HourlyCard = ({ bars, facts, metric }: HourlyCardProps) => {
         ))}
       </aside>
       <div className="flex-1 min-w-0 p-3.5 flex flex-col gap-1.5">
-        <div className="flex-1 flex items-end gap-1.5 border-b border-brand_line">
+        <div className="flex-1 flex items-end gap-1.5 border-b border-brand_line" onMouseLeave={clear}>
           {bars.map((b) => (
-            <div key={b.hour} className="flex-1 h-full relative flex items-end" title={`${formatMeasure(b.now, metric)} | usual ${formatMeasure(b.usual, metric)}`}>
+            <div key={b.hour} onMouseMove={track(b.hour)} className="flex-1 h-full relative flex items-end cursor-default">
               <div
                 className={`w-full rounded-t ${b.now === peak && peak > 0 ? "bg-brand_navy" : "bg-brand_navy/30"}`}
                 style={{ height: `${(b.now / max) * 100}%` }}
@@ -58,6 +66,7 @@ const HourlyCard = ({ bars, facts, metric }: HourlyCardProps) => {
           </span>
         </div>
       </div>
+      {tip && tipBar && <HourTip bar={tipBar} weekNow={weekNow} metric={metric} x={tip.x} y={tip.y} />}
     </div>
   );
 };

@@ -13,7 +13,7 @@ import StorePanel from "@/pages/lossPrevention/dev/store/StorePanel";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import { groupShareOf, storeDayCards, storeKpis } from "@/pages/lossPrevention/dev/store/utils";
 import { hourBars } from "@/pages/lossPrevention/dev/utils/hours";
-import { hourFacts } from "@/pages/lossPrevention/dev/summary/utils";
+import { hourFacts, hourTipRows } from "@/pages/lossPrevention/dev/summary/utils";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { CashierDetails } from "@/interfaces";
 import type { Signal } from "@/pages/lossPrevention/dev/interfaces";
@@ -108,6 +108,18 @@ describe("the store panel's figures", () => {
       { label: "Busiest hour", value: "4 pm – 5 pm" },
       { label: "Outside its usual hours", value: "1 transaction" },
       { label: "Biggest single", value: "$186 refunded" },
+    ]);
+  });
+
+  it("reads an hour's tooltip the way Sales' does", () => {
+    const bar = { hour: 17, label: "5p", now: 947, usual: 82, trans: 6, qty: 9 };
+    expect(hourTipRows(bar, 1894, "amount")).toEqual([
+      ["Exceptions", "$947.00"],
+      ["Usual", "$82.00"],
+      ["vs usual", "▲ 1054.88%"],
+      ["Share of the week", "50.0%"],
+      ["Transactions", "6"],
+      ["Qty", "9"],
     ]);
   });
 });

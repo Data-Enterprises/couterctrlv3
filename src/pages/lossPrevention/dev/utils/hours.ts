@@ -15,10 +15,18 @@ const shortHour = (h: number) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? "a" : 
 export const hourBars = (week: ExceptionLine[], usual: ExceptionLine[], metric: LpMetric): HourBar[] => {
   const hours = [...week, ...usual].map(hourOfLine).filter((h): h is number => h !== null);
   if (!hours.length) return [];
-  const fig = (rows: ExceptionLine[], h: number) => measureOf(totalsOf(rows.filter((l) => hourOfLine(l) === h)), metric);
+  const inHour = (rows: ExceptionLine[], h: number) => totalsOf(rows.filter((l) => hourOfLine(l) === h));
   const out: HourBar[] = [];
   for (let h = Math.min(...hours); h <= Math.max(...hours); h++) {
-    out.push({ hour: h, label: shortHour(h), now: fig(week, h), usual: fig(usual, h) / USUAL_WEEKS });
+    const now = inHour(week, h);
+    out.push({
+      hour: h,
+      label: shortHour(h),
+      now: measureOf(now, metric),
+      usual: measureOf(inHour(usual, h), metric) / USUAL_WEEKS,
+      trans: now.trans,
+      qty: now.qty,
+    });
   }
   return out;
 };

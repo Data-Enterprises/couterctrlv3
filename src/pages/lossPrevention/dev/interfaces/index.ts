@@ -116,4 +116,7 @@ export interface HourBar {
   label: string;
   now: number;
   usual: number;
+  /** This week's transactions and units in the hour, for its tooltip. */
+  trans: number;
+  qty: number;
 }
