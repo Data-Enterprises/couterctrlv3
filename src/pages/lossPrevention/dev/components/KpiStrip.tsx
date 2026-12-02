@@ -14,11 +14,9 @@ const KpiStrip = ({ cells }: KpiStripProps) => (
     {cells.map((c) => (
       <div key={c.label} className="px-3 pt-2.5 pb-2 text-center min-w-0">
         <div className="text-[11px] cc-caps-strong">{c.label}</div>
-        {/* Centred on the "vs": this week to its left, the usual to its right. */}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-baseline gap-x-1.5 mt-0.5 whitespace-nowrap">
-          <span className="text-right text-[15px] font-bold text-content">{c.value}</span>
-          <span className="text-[12px] font-bold text-content">{c.usual === null ? "|" : "vs"}</span>
-          <span className="text-left text-[12px] font-bold text-content">{c.usual ?? "no usual week"}</span>
+        <div className="flex items-baseline justify-center flex-wrap gap-x-1.5 mt-0.5">
+          <span className="text-[15px] font-bold text-content">{c.value}</span>
+          <span className="text-[12px] font-bold text-content">{c.usual === null ? "no usual week" : `vs ${c.usual}`}</span>
         </div>
         <div className="mt-1">
           <span className={`text-[12px] cc-tag ${GRADE_PILL[c.grade]}`}>{c.tag}</span>
