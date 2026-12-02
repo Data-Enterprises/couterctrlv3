@@ -49,7 +49,7 @@ const StoreLedger = ({ onStoreSelect, onOpenSearch }: StoreLedgerProps) => {
   const selectedKey = ctx.selectedStoreId ? storeKeyOf({ storeid: ctx.selectedStoreId, store_number: ctx.selectedStoreNumber }) : "";
 
   return (
-    <div className="flex flex-col min-w-0 shadow-lg" style={{ flexBasis: "33%", flexShrink: 0 }}>
+    <div className="flex flex-col min-w-0 shadow-lg" style={{ flexBasis: "28%", flexShrink: 0 }}>
       <LedgerHeader
         weekLabel={weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd)}
         total={total}
