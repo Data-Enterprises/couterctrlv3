@@ -70,7 +70,6 @@ const HoursCompare = () => {
       mineName={signal?.label ?? "This store"}
       theirsName={cp.storeName}
       words={words}
-      modeLabels={{ totals: "Totals", share: "Share" }}
       filter={<TypePicker />}
       info={<PageInfoButton page="loss-prevention" variant="light" title="How two stores are compared" className="flex-shrink-0 -my-1" />}
       breakdownOf={(hour) => hourTypeBreakdown(week, theirWeek, hour, metric)}

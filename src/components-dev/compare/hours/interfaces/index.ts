@@ -20,7 +20,7 @@ export interface HourValues {
   theirsUsual: number | null;
 }
 
-/** What the hour list measures: each store's totals, or each hour as a share of that store's day. */
+/** An hour's figures as rung, or as a share of each store's day (the report's share check). */
 export type HourCompareMode = "totals" | "share";
 
 /** How bad an hour's gap is, on the page's own sense of bad; none where neither store rang. */

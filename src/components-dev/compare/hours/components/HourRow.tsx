@@ -11,9 +11,9 @@ import type { HourCompareRow, HourTone, HourWords } from "../interfaces";
 interface HourRowProps {
   row: HourCompareRow;
   tone: HourTone;
-  /** The gap in the list's mode: whole units, or points of each store's day. */
+  /** The gap in whole units. */
   gapText: string;
-  /** The gap's sign in that mode, for its colour. */
+  /** The gap's sign, for its colour. */
   gap: number;
   words: HourWords;
   selected: boolean;

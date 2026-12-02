@@ -44,7 +44,7 @@ interface HourlySideBySideProps {
 
 /**
  * Two stores' trading day, hour by hour, on the shared Hours compare: net sales (or units) each against its last
- * week, Money or Mix. It answers WHEN two stores diverge; there is no way into the item investigation from here,
+ * week. It answers WHEN two stores diverge; there is no way into the item investigation from here,
  * because an hour does not name a department.
  */
 const HourlySideBySide = ({
@@ -113,7 +113,6 @@ const HourlySideBySide = ({
           mineName={openStoreName}
           theirsName={compareStoreName}
           words={words}
-          modeLabels={{ totals: "Money", share: "Mix" }}
           info={<PageInfoButton page="sales" variant="light" title="How two stores are compared" className="flex-shrink-0 -my-1" />}
           footNote="Hours say when the two stores diverge. For what, use Sub depts: the item investigation is scoped to a department."
           onBack={onBack}

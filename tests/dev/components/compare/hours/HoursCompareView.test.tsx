@@ -22,7 +22,6 @@ const view = (onBack = vi.fn()) =>
       mineName="104 Oakdale"
       theirsName="117 Riverside"
       words={WORDS}
-      modeLabels={{ totals: "Totals", share: "Share" }}
       action={<button disabled>Investigate this hour</button>}
       breakdownOf={() => ({ title: "By type", lines: [{ name: "Voided", mine: 250, theirs: 60 }] })}
       footNote="Hours say when the two stores diverge."
@@ -44,14 +43,11 @@ describe("the shared Hours compare", () => {
     expect((screen.getByText("Investigate this hour") as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("switches the list to each hour's share of the day, and a click picks the hour", () => {
+  it("lists each hour with its gap, and a click picks the hour", () => {
     view();
     expect(screen.getAllByText("+$200").length).toBeGreaterThan(0);
     // Each row reads as the Types list's: each store against its usual under the hour.
     expect(screen.getByText("Up 500% on its usual · 117 up 0%")).toBeTruthy();
-    fireEvent.click(screen.getByText("Share"));
-    expect(screen.getByText("+25.0 pts")).toBeTruthy();
-    expect(screen.getByText("−25.0 pts")).toBeTruthy();
     fireEvent.click(screen.getByText("4p"));
     expect(screen.getByText("4 pm – 5 pm")).toBeTruthy();
   });

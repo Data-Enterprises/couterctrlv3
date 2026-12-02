@@ -5,12 +5,11 @@ import { useMemo, useState, type ReactNode } from "react";
 import { hourValues, hoursSummary, worstHour } from "./utils";
 
 // Interfaces
-import type { HourBreakdown, HourCompareMode, HourCompareRow, HourWords } from "./interfaces";
+import type { HourBreakdown, HourCompareRow, HourWords } from "./interfaces";
 
 // Components
 import CompareHead from "../CompareHead";
 import HourList from "./components/HourList";
-import HourModeSwitch from "./components/HourModeSwitch";
 import HourReport from "./components/HourReport";
 import HoursSummaryStrip from "./components/HoursSummaryStrip";
 
@@ -19,8 +18,6 @@ interface HoursCompareViewProps {
   mineName: string;
   theirsName: string;
   words: HourWords;
-  /** The page's words for the two modes. */
-  modeLabels: Record<HourCompareMode, string>;
   /** The page's ? button. */
   info?: ReactNode;
   /** A filter the page narrows the hours with (LP's exception type), beside Back. */
@@ -43,7 +40,6 @@ const HoursCompareView = ({
   mineName,
   theirsName,
   words,
-  modeLabels,
   info,
   filter,
   action,
@@ -51,10 +47,8 @@ const HoursCompareView = ({
   footNote,
   onBack,
 }: HoursCompareViewProps) => {
-  const [mode, setMode] = useState<HourCompareMode>("totals");
   const [picked, setPicked] = useState<number | null>(null);
 
-  const values = useMemo(() => hourValues(rows, mode), [rows, mode]);
   const shares = useMemo(() => hourValues(rows, "share"), [rows]);
   const totals = useMemo(() => hourValues(rows, "totals"), [rows]);
   const summary = useMemo(() => hoursSummary(rows, words), [rows, words]);
@@ -67,12 +61,7 @@ const HoursCompareView = ({
         onBack={onBack}
         headline={filter ?? null}
         vsName={theirsName}
-        right={
-          <>
-            <HourModeSwitch labels={modeLabels} mode={mode} onMode={setMode} />
-            {info}
-          </>
-        }
+        right={info}
       />
       <HoursSummaryStrip cells={summary} />
 
@@ -82,7 +71,7 @@ const HoursCompareView = ({
         </div>
       ) : (
         <div className="flex-1 min-h-0 flex">
-          <HourList rows={rows} values={values} mode={mode} words={words} picked={focusHour} onPick={setPicked} />
+          <HourList rows={rows} values={totals} words={words} picked={focusHour} onPick={setPicked} />
           {focusAt >= 0 && (
             <HourReport
               row={rows[focusAt]}

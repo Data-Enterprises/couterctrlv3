@@ -64,7 +64,6 @@ describe("Loss Prevention's Hours compare", () => {
     expect(screen.getByText("All exceptions")).toBeTruthy();
     // Types is the only way into investigating; the hour has no Investigate.
     expect(screen.queryByText("Investigate this hour")).toBeNull();
-    fireEvent.click(screen.getByText("Share"));
     fireEvent.click(screen.getByTitle("Back to all stores"));
     expect(store.getState().dev.lossPrevention.counterpart).toBeNull();
   });

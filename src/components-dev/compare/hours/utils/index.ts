@@ -80,11 +80,8 @@ export const hourRange = (h: number): string => {
   return `${at(h)} – ${at((h + 1) % 24)}`;
 };
 
-/** A row's gap on the list: whole units in Totals, points of each store's day in Share. */
-export const hourGapText = (v: HourValues, mode: HourCompareMode, unit: HourUnit): string =>
-  mode === "share"
-    ? `${v.mine - v.theirs >= 0 ? "+" : "−"}${Math.abs(v.mine - v.theirs).toFixed(1)} pts`
-    : signedFigure(v.mine - v.theirs, (n) => wholeFigure(n, unit));
+/** A row's gap on the list, in whole units: "+$727". */
+export const hourGapText = (v: HourValues, unit: HourUnit): string => signedFigure(v.mine - v.theirs, (n) => wholeFigure(n, unit));
 
 /** The strip over the list, on the whole day: the gap, the hours on the wrong side, the widest hour, each store against its usual. */
 export const hoursSummary = (rows: HourCompareRow[], words: HourWords): HourSummaryCell[] => {
