@@ -16,6 +16,9 @@ import reducer, {
   setCounterpart,
   setCounterpartLines,
   setStoreSales,
+  setInvestigation,
+  setHistoryLines,
+  setPaidOuts,
 } from "@/features/dev/devLossPreventionSlice";
 import { setupStore } from "@/store";
 import { resetAppSlice } from "@/features/appSlice";
@@ -68,6 +71,19 @@ describe("Loss Prevention's page state", () => {
     expect(s.counterpart).toBeNull();
   });
 
+  it("closes an open investigation when a different store opens", () => {
+    let s = reducer(fresh(), setInvestigation({ kind: "store", type: "Voided" }));
+    expect(s.investigation).toEqual({ kind: "store", type: "Voided" });
+    s = reducer(s, resetStorePicks());
+    expect(s.investigation).toBeNull();
+  });
+
+  it("keeps each store's paid outs apart", () => {
+    let s = reducer(fresh(), setPaidOuts({ key: "104|104|2026-11-16", rows: [] }));
+    s = reducer(s, setPaidOuts({ key: "117|117|2026-11-16", rows: [] }));
+    expect(Object.keys(s.paidOuts)).toEqual(["104|104|2026-11-16", "117|117|2026-11-16"]);
+  });
+
   it("is cleared on sign-out", () => {
     const store = setupStore();
     store.dispatch(setTypeFilter("Voided"));
@@ -81,6 +97,9 @@ describe("Loss Prevention's page state", () => {
     store.dispatch(setCounterpart({ storeid: 117, storeNumber: "117", storeName: "IGA 10" }));
     store.dispatch(setStoreSales({ key: "1|700|2026-11-23", byStore: {} }));
     store.dispatch(setCounterpartLines({ key: "117|117|2026-11-23", week: [], usual: [] }));
+    store.dispatch(setInvestigation({ kind: "cashier", type: "Voided", cashier: "12", cashierName: "Dana R." }));
+    store.dispatch(setHistoryLines({ key: "104|104|2026-11-23", lines: [] }));
+    store.dispatch(setPaidOuts({ key: "104|104|2026-11-23", rows: [] }));
     store.dispatch(resetAppSlice());
     const s = store.getState().dev.lossPrevention;
     expect(s.typeFilter).toBe("all");
@@ -94,5 +113,8 @@ describe("Loss Prevention's page state", () => {
     expect(s.counterpart).toBeNull();
     expect(s.storeSales).toBeNull();
     expect(s.counterpartLines).toBeNull();
+    expect(s.investigation).toBeNull();
+    expect(s.historyLines).toBeNull();
+    expect(s.paidOuts).toEqual({});
   });
 });

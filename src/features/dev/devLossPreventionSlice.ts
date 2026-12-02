@@ -68,6 +68,28 @@ export interface LpStoreSales {
   byStore: Record<string, Record<string, { net: number; qty: number }>>;
 }
 
+/** An open investigation: the open store against the counterpart on one type, or one of the open store's cashiers on the picked type. */
+export type LpInvestigation =
+  | { kind: "store"; type: string }
+  | { kind: "cashier"; type: string; cashier: string; cashierName: string };
+
+/** One store's exception lines for the six weeks before its usual weeks, so a cashier's last eight weeks can be shown. */
+export interface LpHistoryLines {
+  /** storeid|store_number|week start, as the store's lines. */
+  key: string;
+  lines: ExceptionLine[];
+}
+
+/** A paid out: a one-line receipt reading "Paid out", money handed out of the drawer. */
+export interface LpPaidOut {
+  sale_id: string;
+  sale_date: string;
+  terminal: number | string;
+  cashier_number: number | string | null;
+  cashier_name: string | null;
+  amount: number;
+}
+
 /** The Transactions tab as it opens: every type, cashier and lane, flagged transactions only. */
 export const LP_TX_FILTERS_DEFAULT: LpTxFilters = { type: "all", cashier: null, lane: null, flaggedOnly: true };
 
@@ -120,6 +142,13 @@ export interface LossPreventionState {
   counterpartLines: LpStoreLines | null;
   loadingCounterpartLines: boolean;
   counterpartLinesError: string | null;
+  /** The open investigation; null shows the page. */
+  investigation: LpInvestigation | null;
+  historyLines: LpHistoryLines | null;
+  loadingHistory: boolean;
+  historyError: string | null;
+  /** Each store's week of paid outs, by storeid|store_number|week start. */
+  paidOuts: Record<string, LpPaidOut[]>;
 }
 
 const initialState: LossPreventionState = {
@@ -154,6 +183,11 @@ const initialState: LossPreventionState = {
   counterpartLines: null,
   loadingCounterpartLines: false,
   counterpartLinesError: null,
+  investigation: null,
+  historyLines: null,
+  loadingHistory: false,
+  historyError: null,
+  paidOuts: {},
 };
 
 export const lossPreventionSlice = createSlice({
@@ -252,9 +286,25 @@ export const lossPreventionSlice = createSlice({
     setCounterpartLinesError: (state, action: PayloadAction<string | null>) => {
       state.counterpartLinesError = action.payload;
     },
+    setInvestigation: (state, action: PayloadAction<LpInvestigation | null>) => {
+      state.investigation = action.payload;
+    },
+    setHistoryLines: (state, action: PayloadAction<LpHistoryLines | null>) => {
+      state.historyLines = action.payload;
+    },
+    setLoadingHistory: (state, action: PayloadAction<boolean>) => {
+      state.loadingHistory = action.payload;
+    },
+    setHistoryError: (state, action: PayloadAction<string | null>) => {
+      state.historyError = action.payload;
+    },
+    setPaidOuts: (state, action: PayloadAction<{ key: string; rows: LpPaidOut[] }>) => {
+      state.paidOuts[action.payload.key] = action.payload.rows;
+    },
     /** A different store opens fresh: its Summary, the whole week, nothing picked, no counterpart, the Transactions filters as they open. */
     resetStorePicks: (state) => {
       state.counterpart = null;
+      state.investigation = null;
       state.storeTab = "summary";
       state.pickedDay = null;
       state.pickedCashier = null;
@@ -298,6 +348,11 @@ export const {
   setCounterpartLines,
   setLoadingCounterpartLines,
   setCounterpartLinesError,
+  setInvestigation,
+  setHistoryLines,
+  setLoadingHistory,
+  setHistoryError,
+  setPaidOuts,
   resetStorePicks,
   resetCashierSlice,
 } = lossPreventionSlice.actions;
