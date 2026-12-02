@@ -50,6 +50,7 @@ const sideOf = (
     pct,
     grade: gradeOf(pct, threshold),
     rate: totals ? rateOf(totals, sales.week, metric) : null,
+    usualRate: was ? rateOf(was, sales.usual, metric) : null,
   };
 };
 

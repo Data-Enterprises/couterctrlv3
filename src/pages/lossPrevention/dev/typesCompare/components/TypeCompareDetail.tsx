@@ -1,7 +1,6 @@
 // Utils
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
-import { formatRate, RATE_LABEL } from "../../utils/rates";
-import { ONLY_ONE_TONE, splitShare, typeFindings } from "../utils";
+import { ONLY_ONE_TONE, typeFindings } from "../utils";
 
 // Interfaces
 import type { BarRow } from "../../interfaces";
@@ -9,7 +8,6 @@ import type { TopCashier, TypeCompareRow } from "../interfaces";
 
 // Components
 import CtaStrip from "../../../../../components-dev/CtaStrip";
-import SplitBarRow from "./SplitBarRow";
 import TypeScorecard from "./TypeScorecard";
 
 interface TypeCompareDetailProps {
@@ -27,9 +25,8 @@ interface TypeCompareDetailProps {
 }
 
 /**
- * The picked type, the two stores side by side: the finding as bullets in the strip with Investigate beside it, a
- * scorecard of each store's week, what it is worth over its usual and its seven days, then the rate, transactions and
- * top cashier as bars split between the two stores, under the same labels.
+ * The picked type, the two stores side by side: the finding as bullets in the strip with Investigate beside it, then
+ * a scorecard with a row per measure and a column per store.
  */
 const TypeCompareDetail = ({
   row,
@@ -42,11 +39,7 @@ const TypeCompareDetail = ({
   theirsDays,
   threshold,
 }: TypeCompareDetailProps) => {
-  const { here, theirs, metric } = row;
-  const tone = here.grade === "ungraded" ? ONLY_ONE_TONE : CTA_SEVERITY_CLASSES[here.grade];
-  const hereTrans = here.totals?.trans ?? 0;
-  const theirsTrans = theirs.totals?.trans ?? 0;
-  const topText = (t: TopCashier | null) => (t ? `${t.label} ${Math.round(t.share * 100)}%` : "—");
+  const tone = row.here.grade === "ungraded" ? ONLY_ONE_TONE : CTA_SEVERITY_CLASSES[row.here.grade];
 
   return (
     <div className="flex-1 min-w-0 flex flex-col min-h-0">
@@ -70,33 +63,20 @@ const TypeCompareDetail = ({
           </button>
         }
       />
-      {/* One table: the stores head the columns, a row per measure, then the split bars under the same labels. */}
       <div className="cc-scroll flex flex-col">
         <TypeScorecard
           hereName={hereName}
           theirsName={theirsName}
-          here={here}
-          theirs={theirs}
-          metric={metric}
+          here={row.here}
+          theirs={row.theirs}
+          metric={row.metric}
           hereDays={hereDays}
           theirsDays={theirsDays}
           threshold={threshold}
+          hereTop={hereTop}
+          theirsTop={theirsTop}
+          theirsLoading={theirsLoading}
         />
-        <div className="flex flex-col gap-2.5 pr-4 py-3">
-          <SplitBarRow
-            label={RATE_LABEL[metric]}
-            share={splitShare(here.rate, theirs.rate)}
-            hereText={formatRate(here.rate, metric)}
-            theirsText={formatRate(theirs.rate, metric)}
-          />
-          <SplitBarRow label="Trans" share={splitShare(hereTrans, theirsTrans)} hereText={String(hereTrans)} theirsText={String(theirsTrans)} />
-          <SplitBarRow
-            label="Top cashier"
-            share={splitShare(hereTop?.share ?? 0, theirsTop?.share ?? 0)}
-            hereText={topText(hereTop)}
-            theirsText={theirsLoading ? "…" : topText(theirsTop)}
-          />
-        </div>
       </div>
     </div>
   );

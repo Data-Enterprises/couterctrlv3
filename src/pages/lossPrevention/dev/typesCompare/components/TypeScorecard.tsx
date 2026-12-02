@@ -1,11 +1,12 @@
 // Utils
 import { formatChange, formatWhole, GRADE_PILL } from "../../utils";
+import { formatRate, RATE_LABEL } from "../../utils/rates";
 
 // Interfaces
 import type { ReactNode } from "react";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
 import type { BarRow } from "../../interfaces";
-import type { TypeSide } from "../interfaces";
+import type { TopCashier, TypeSide } from "../interfaces";
 
 // Components
 import TypeWeekChart from "./TypeWeekChart";
@@ -19,35 +20,78 @@ interface TypeScorecardProps {
   hereDays: BarRow[];
   theirsDays: BarRow[];
   threshold: number;
+  hereTop: TopCashier | null;
+  theirsTop: TopCashier | null;
+  /** The counterpart's lines are still on their way. */
+  theirsLoading: boolean;
 }
 
 /**
  * The picked type as a scorecard: a column per store (the counterpart's lightly shaded), a row per measure: this
- * week with its change, this week against its baseline, and its seven days filling the height that is left.
+ * week with its change and baseline, its rate and transactions against theirs, its top cashier, and its seven days
+ * filling the height that is left.
  */
-const TypeScorecard = ({ hereName, theirsName, here, theirs, metric, hereDays, theirsDays, threshold }: TypeScorecardProps) => {
-  const week = (s: TypeSide) => (
+const TypeScorecard = ({
+  hereName,
+  theirsName,
+  here,
+  theirs,
+  metric,
+  hereDays,
+  theirsDays,
+  threshold,
+  hereTop,
+  theirsTop,
+  theirsLoading,
+}: TypeScorecardProps) => {
+  const vs = (now: ReactNode, was: string | null) => (
     <>
-      <span className="text-[22px] font-bold leading-none text-content tabular-nums">{s.totals ? formatWhole(s.now, metric) : "None"}</span>
-      <span className={`text-[12px] cc-tag ${GRADE_PILL[s.grade]}`}>{s.pct === null ? "no usual" : formatChange(s.pct)}</span>
+      <span className="text-[15px] font-bold text-content tabular-nums">{now}</span>
+      {was !== null && <span className="text-[12px] text-content tabular-nums">vs {was}</span>}
     </>
   );
-  const baseline = (s: TypeSide) =>
-    s.usualNow === null ? (
-      <span className="text-[12px] text-content">no baseline yet</span>
-    ) : (
-      <span className="text-[13px] font-semibold text-content tabular-nums">
-        {s.totals ? formatWhole(s.now, metric) : "None"} <span className="font-normal">vs</span> {formatWhole(s.usualNow, metric)}
+  const week = (s: TypeSide) => (
+    <span className="flex flex-col gap-1 py-2">
+      <span className="flex items-baseline gap-2">
+        <span className="text-[22px] font-bold leading-none text-content tabular-nums">{s.totals ? formatWhole(s.now, metric) : "None"}</span>
+        <span className={`text-[12px] cc-tag ${GRADE_PILL[s.grade]}`}>{s.pct === null ? "no usual" : formatChange(s.pct)}</span>
       </span>
+      <span className="text-[12px] text-content tabular-nums">
+        {s.usualNow === null ? "no baseline yet" : `vs baseline ${formatWhole(s.usualNow, metric)}`}
+      </span>
+    </span>
+  );
+  const rate = (s: TypeSide) => vs(formatRate(s.rate, metric), s.usualRate === null ? null : formatRate(s.usualRate, metric));
+  const trans = (s: TypeSide) => vs(s.totals?.trans ?? 0, s.usual ? String(Math.round(s.usual.trans)) : null);
+  const top = (t: TopCashier | null, loading = false) =>
+    loading ? (
+      <span className="text-[12px] text-content">…</span>
+    ) : t ? (
+      vs(t.label, null)
+    ) : (
+      <span className="text-[12px] text-content">—</span>
     );
+  const share = (t: TopCashier | null) => (t ? <span className="text-[12px] text-content tabular-nums">{Math.round(t.share * 100)}%</span> : null);
   const rows: [string, ReactNode, ReactNode][] = [
     ["This week", week(here), week(theirs)],
-    ["vs baseline", baseline(here), baseline(theirs)],
+    [RATE_LABEL[metric], rate(here), rate(theirs)],
+    ["Trans", trans(here), trans(theirs)],
+    [
+      "Top cashier",
+      <>
+        {top(hereTop)}
+        {share(hereTop)}
+      </>,
+      <>
+        {top(theirsTop, theirsLoading)}
+        {!theirsLoading && share(theirsTop)}
+      </>,
+    ],
   ];
-  const cell = "flex items-center gap-2 px-3 min-h-[38px] border-t border-brand_navy/15 min-w-0";
+  const cell = "flex items-center gap-2 px-3 min-h-[42px] border-t border-brand_navy/15 min-w-0";
 
   return (
-    <div className="flex-1 min-h-[230px] grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_auto_auto_minmax(64px,1fr)] border-b border-brand_navy/15">
+    <div className="flex-1 min-h-[300px] grid grid-cols-[104px_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_auto_auto_auto_auto_minmax(64px,1fr)]">
       <span />
       <span className="px-3 pt-2.5 pb-1.5 min-w-0">
         <span className="block text-[11px] cc-caps-strong truncate">{hereName}</span>

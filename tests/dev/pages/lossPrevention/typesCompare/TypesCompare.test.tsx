@@ -78,12 +78,12 @@ describe("Loss Prevention's Types compare", () => {
     expect(screen.getByText("Only here")).toBeTruthy();
     expect(screen.getByText("$50 vs none")).toBeTruthy();
     expect((screen.getByText(/Investigate Refunded/) as HTMLButtonElement).disabled).toBe(true);
-    // The picked type as a scorecard: its findings in the strip, this week, this week against its baseline, the split bars.
+    // The picked type as a scorecard: its findings in the strip, this week with its baseline, then trans against theirs.
     expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
     expect(screen.getByText("$900")).toBeTruthy();
-    expect(screen.getByText("vs baseline")).toBeTruthy();
-    const baselines = screen.getAllByText((_, el) => el?.tagName === "SPAN" && /^\$\d+ vs \$200$/.test(el.textContent ?? ""));
-    expect([...new Set(baselines.map((el) => el.textContent))]).toEqual(["$900 vs $200", "$210 vs $200"]);
+    expect(screen.getAllByText("vs baseline $200")).toHaveLength(2);
+    expect(screen.getByText("Trans")).toBeTruthy();
+    expect(screen.getAllByText("vs 1")).toHaveLength(2);
     // What each store's drift is worth over its usual, in the list and the headline.
     expect(screen.getByText("+$700 over usual")).toBeTruthy();
     expect(screen.getByText("(+$850 over)")).toBeTruthy();

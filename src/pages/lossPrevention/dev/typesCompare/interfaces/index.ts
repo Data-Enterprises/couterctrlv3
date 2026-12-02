@@ -11,6 +11,8 @@ export interface TypeSide {
   pct: number | null;
   grade: Grade;
   rate: number | null;
+  /** The usual week's rate, against its usual sales. */
+  usualRate: number | null;
 }
 
 /** Who rang most of a type at a store, and their share of its dollars. */
