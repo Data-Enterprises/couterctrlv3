@@ -16,7 +16,7 @@ const KpiStrip = ({ cells }: KpiStripProps) => (
         <div className="text-[11px] cc-caps-strong">{c.label}</div>
         <div className="flex items-baseline justify-center flex-wrap gap-x-1.5 mt-0.5">
           <span className="text-[15px] font-bold text-content">{c.value}</span>
-          <span className="text-[15px] font-bold text-content">{c.usual === null ? "no usual week" : `vs ${c.usual}`}</span>
+          <span className="text-[12px] font-bold text-content">{c.usual === null ? "no usual week" : `vs ${c.usual}`}</span>
         </div>
         <div className="mt-1">
           <span className={`text-[12px] cc-tag ${GRADE_PILL[c.grade]}`}>{c.tag}</span>
