@@ -62,7 +62,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
     {
       id: "drill",
       title: "Get from a store to a receipt",
-      desc: "Summary, Types, Cashiers, Lanes, Hours, Transactions",
+      desc: "Summary, Types, Cashiers, Lanes, Hourly, Transactions",
       steps: [
         {
           title: "Open the store",
@@ -72,7 +72,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Look at a type, cashier, lane or hour",
-          pre: "On Types, Cashiers, Lanes or Hours, pick one from the list. The finding says whether it stands out, with three checks under it: more often, bigger, and in one place or one cashier. A type also shows its exception rate against the store's sales.",
+          pre: "On Types, Cashiers, Lanes or Hourly, pick one from the list. The finding says whether it stands out, with three checks under it: more often, bigger, and in one place or one cashier. A type also shows its exception rate against the store's sales.",
         },
         {
           title: "Read the carousel",
@@ -87,7 +87,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
     {
       id: "compare",
       title: "Compare two stores",
-      desc: "Compare, then Types and Hours side by side, on a group search",
+      desc: "Compare, then Types and Hourly side by side, on a group search",
       steps: [
         {
           title: "Pick a store to compare with",
@@ -96,17 +96,17 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Read the types side by side",
-          pre: "Each type's change at both stores and the gap between them, in points. Pick a type to set the two stores side by side, down to who rang most of it.",
+          pre: "Each type's exception gap to the other store and its transactions, with each store's change on its usual under it. Pick a type for its report: where it breaks down, with Investigate beside it, then this week against the other store.",
         },
         {
           title: "Read the hours side by side",
-          pre: "Hours shows both stores in one chart, each bar graded on its own store's usual. Share sets each hour as a part of that store's week, so a big store and a small one compare fairly.",
+          pre: "Hourly lists every hour with its gap to the other store, under a strip of what the day adds up to. Pick an hour for its report: its checks, this hour against the other store, and the hour by type. The exception picker narrows it to one type.",
         },
         {
           title: "Go back to the one store",
           pre: "Click",
           chip: "Back",
-          post: "at the top of Types or Hours. While two stores are compared, only the tabs that compare are shown; Summary, Cashiers, Lanes and Transactions come back with the one store.",
+          post: "at the top of Types or Hourly. While two stores are compared, only the tabs that compare are shown; Summary, Cashiers, Lanes and Transactions come back with the one store.",
         },
       ],
     },
@@ -182,7 +182,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
     },
     {
       term: "Gap",
-      def: "On Compare, Types and Hours: the open store's change on its usual minus the other store's, in points. Red means the open store rose further; the colour shows direction, not a grade.",
+      def: "On Compare: the open store's change on its usual minus the other store's, in points. On Types and Hourly: the open store's exceptions minus the other store's. Red means the open store is worse; the colour shows direction, not a grade.",
     },
     {
       term: "The three checks",

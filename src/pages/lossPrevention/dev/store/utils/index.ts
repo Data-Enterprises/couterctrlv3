@@ -25,7 +25,7 @@ export const TAB_LABEL: Record<LpStoreTab, string> = {
   compare: "Compare",
   cashiers: "Cashiers",
   lanes: "Lanes",
-  hours: "Hours",
+  hours: "Hourly",
   transactions: "Transactions",
 };
 

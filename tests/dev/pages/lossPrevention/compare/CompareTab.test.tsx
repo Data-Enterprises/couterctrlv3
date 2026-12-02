@@ -108,6 +108,6 @@ describe("Loss Prevention's Compare tab", () => {
         <StoreTabs hasGroup />
       </Provider>,
     );
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Types", "Compare", "Hours"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Types", "Compare", "Hourly"]);
   });
 });
