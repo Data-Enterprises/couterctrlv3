@@ -1,16 +1,16 @@
 // Hooks
 import { useMemo } from "react";
-import { useAppDispatch } from "../../../../../hooks";
-import { useLossPreventionCtx } from "../../hooks";
+import { useAppDispatch } from "../../../../hooks";
+import { useLossPreventionCtx } from "../hooks";
 
 // Redux
-import { setTypeFilter } from "../../../../../features/dev/devLossPreventionSlice";
+import { setTypeFilter } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
-import { exceptionTypesOf, ALL_TYPES } from "../../utils/lines";
+import { exceptionTypesOf, ALL_TYPES } from "../utils/lines";
 
 // Components
-import SelectFilter from "../../../../../components-dev/filters/SelectFilter";
+import SelectFilter from "../../../../components-dev/filters/SelectFilter";
 
 /** The store list header's exception type picker: every type together, or one. Every figure on the page follows it. */
 const TypePicker = () => {

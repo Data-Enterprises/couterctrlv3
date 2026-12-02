@@ -22,7 +22,7 @@ import SortHeader from "../../../../components-dev/SortHeader";
 import StoreColFilter from "../../../../components-dev/StoreColFilter";
 import LedgerHeader from "./components/LedgerHeader";
 import StoreRow from "./components/StoreRow";
-import TypePicker from "./components/TypePicker";
+import TypePicker from "../components/TypePicker";
 
 interface StoreLedgerProps {
   onStoreSelect: (row: Signal) => void;
