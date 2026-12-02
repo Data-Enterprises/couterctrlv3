@@ -19,7 +19,7 @@ import type { TxRow as TxRowData } from "./interfaces";
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import TxRow from "./components/TxRow";
 import TxToolbar from "./components/TxToolbar";
-import ReceiptRail from "./receipt/ReceiptRail";
+import ReceiptRail from "../receipt/ReceiptRail";
 
 /** The Transactions tab: every exception transaction this week, flagged ones first, filtered by type, cashier, lane or flag; a row opens its receipt. */
 const TransactionsTab = () => {

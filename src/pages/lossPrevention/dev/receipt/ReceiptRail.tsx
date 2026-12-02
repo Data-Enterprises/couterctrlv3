@@ -1,23 +1,23 @@
 // Hooks
-import { useToast } from "../../../../../components/toasts/hooks/useToast";
-import { useLossPreventionCtx, useSlideRail } from "../../hooks";
-import { useReceipt } from "../hooks";
+import { useToast } from "../../../../components/toasts/hooks/useToast";
+import { useLossPreventionCtx, useSlideRail } from "../hooks";
+import { useReceipt } from "./hooks";
 
 // API
-import { emailTransaction } from "../../../../../api/lossPrevention";
+import { emailTransaction } from "../../../../api/lossPrevention";
 
 // Utils
-import { formatDateSimple } from "../../../../../utils";
-import { exportData } from "../../../../../utils/export";
-import { reasonOf } from "../../../../../utils/serverError";
-import { weekdayOf } from "../../utils/days";
-import { RAIL_ICON_BUTTON } from "../utils";
+import { formatDateSimple } from "../../../../utils";
+import { exportData } from "../../../../utils/export";
+import { reasonOf } from "../../../../utils/serverError";
+import { weekdayOf } from "../utils/days";
+import { RAIL_ICON_BUTTON } from "./utils";
 
 // Interfaces
-import type { ReceiptRef } from "../../interfaces";
+import type { ReceiptRef } from "../interfaces";
 
 // Components
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import ReceiptPaper from "./components/ReceiptPaper";
 import { ArrowDownTrayIcon, EnvelopeIcon, XMarkIcon } from "@heroicons/react/20/solid";
 

@@ -1,11 +1,11 @@
 // Utils
-import { formatCurrency2 } from "../../../../../../utils";
-import { clockOfLine } from "../../../../../../utils/exceptionLines";
-import { isExceptionReceiptLine, receiptTotals } from "../../utils";
+import { formatCurrency2 } from "../../../../../utils";
+import { clockOfLine } from "../../../../../utils/exceptionLines";
+import { isExceptionReceiptLine, receiptTotals } from "../utils";
 
 // Interfaces
 import type { ReactNode } from "react";
-import type { TransactionListItem } from "../../../../../../interfaces";
+import type { TransactionListItem } from "../../../../../interfaces";
 
 // Components
 import ReceiptLine from "./ReceiptLine";
