@@ -10,7 +10,7 @@ import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { CashierDetails } from "../../../../../interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
 import type { LineTotals, SalesTotals } from "../../interfaces";
-import type { ButterflySide, TopCashier, TypeCompareRow, TypeSide } from "../interfaces";
+import type { TopCashier, TypeCompareRow, TypeSide } from "../interfaces";
 
 /** The type list's columns: type, here against its usual, the counterpart against its usual, the gap. */
 export const TYPE_COMPARE_COLS = "minmax(0,1fr) 100px 110px 100px";
@@ -106,19 +106,18 @@ export const topCashierOf = (lines: ExceptionLine[], type: string): TopCashier |
   return { label: top.label, share: top.totals.amount / total };
 };
 
-/** A butterfly row's two sides, each bar measured against the pair's larger value. */
-export const butterflyPair = (
-  here: number | null,
-  theirs: number | null,
-  hereText: string,
-  theirsText: string,
-  tone: string,
-): { here: ButterflySide; theirs: ButterflySide } => {
-  const max = Math.max(here ?? 0, theirs ?? 0) || 1;
-  return {
-    here: { share: (here ?? 0) / max, text: hereText, tone },
-    theirs: { share: (theirs ?? 0) / max, text: theirsText, tone },
-  };
+/** The narrowest a side of a split bar draws, so its figure still fits; 15% to 85%. */
+export const SPLIT_MIN = 0.15;
+
+/**
+ * The open store's part of a split bar: its share of the pair, even (half) when neither has any.
+ * Kept between SPLIT_MIN and 1 − SPLIT_MIN so both figures stay readable.
+ */
+export const splitShare = (here: number | null, theirs: number | null): number => {
+  const h = Math.max(0, here ?? 0);
+  const t = Math.max(0, theirs ?? 0);
+  const share = h + t > 0 ? h / (h + t) : 0.5;
+  return Math.min(1 - SPLIT_MIN, Math.max(SPLIT_MIN, share));
 };
 
 /**
