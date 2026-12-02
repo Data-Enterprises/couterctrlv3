@@ -104,8 +104,9 @@ export interface ShareRow {
 /** One cell of a KPI strip: its label, the usual beneath it, this week's value and its change. */
 export interface KpiCell {
   label: string;
-  sub: string;
   value: string;
+  /** The usual week's figure, shown after "vs"; null with no usual week. */
+  usual: string | null;
   tag: string;
   grade: Grade;
 }

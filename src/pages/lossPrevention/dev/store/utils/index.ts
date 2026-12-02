@@ -42,8 +42,8 @@ export const storeKpis = (
   const shareCell: KpiCell = share
     ? {
         label: "Share of group",
-        sub: `usual ${share.usual.toFixed(1)}%`,
         value: `${share.now.toFixed(1)}%`,
+        usual: `${share.usual.toFixed(1)}%`,
         tag: arrowTag(share.now - share.usual, " pts", 1),
         grade: gradeOf(share.usual > 0 ? ((share.now - share.usual) / share.usual) * 100 : null, threshold),
       }

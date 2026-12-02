@@ -129,8 +129,8 @@ export const kpiCell = (label: string, now: number, usual: number | null, show: 
   const pct = usual === null ? null : pctChange(now, usual);
   return {
     label,
-    sub: usual === null ? "no usual week" : `usual ${show(usual)}`,
     value: show(now),
+    usual: usual === null ? null : show(usual),
     tag: pct === null ? "—" : arrowTag(pct, "%", 2),
     grade: gradeOf(pct, threshold),
   };
