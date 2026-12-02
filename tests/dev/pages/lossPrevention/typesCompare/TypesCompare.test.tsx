@@ -12,7 +12,7 @@ import {
 } from "@/features/dev/devLossPreventionSlice";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import TypesCompare from "@/pages/lossPrevention/dev/typesCompare/TypesCompare";
-import { topCashierOf, typeCompareRows, typeFindings, typePiles } from "@/pages/lossPrevention/dev/typesCompare/utils";
+import { topCashierOf, typeCompareRows, typeFindings, typeGates, typeHead } from "@/pages/lossPrevention/dev/typesCompare/utils";
 import type { CashierDetails } from "@/interfaces";
 import type { ExceptionLine } from "@/api/exceptionLines";
 
@@ -60,35 +60,38 @@ describe("Loss Prevention's Types compare", () => {
     Element.prototype.scrollTo = vi.fn();
   });
 
-  it("heads with the two stores' drift, the piles and the types only one store had", () => {
+  it("heads with the net in exceptions, the piles, and the types only one store rang", () => {
     render(
       <Provider store={opened()}>
         <TypesCompare />
       </Provider>,
     );
-    expect(screen.getByText(/on its usual, against 117 Riverside/)).toBeTruthy();
     expect(screen.getByText("vs 117 Riverside")).toBeTruthy();
-    expect(screen.getByText("1 up more here")).toBeTruthy();
-    expect(screen.getByText("1 up more at 117 Riverside")).toBeTruthy();
-    expect(screen.getByText("1 only at one store")).toBeTruthy();
-    // Refunds lead: the type the open store drifted furthest on against the counterpart.
-    expect(screen.getAllByText("Refunded").length).toBeGreaterThan(0);
-    expect(screen.getByText("+345.00 pts")).toBeTruthy();
-    // A type only one store had reads as a grey pill, under its two weeks.
-    expect(screen.getByText("Only here")).toBeTruthy();
-    expect(screen.getByText("$50 vs none")).toBeTruthy();
-    expect((screen.getByText(/Investigate Refunded/) as HTMLButtonElement).disabled).toBe(true);
-    // The picked type as a scorecard: its findings in the strip, this week with its baseline, then trans against theirs.
+    // $690 ahead on refunds, $100 behind on voids, $50 of backups only here: $640 ahead.
+    expect(screen.getByText("$640.00")).toBeTruthy();
+    expect(screen.getByText("$690.00 ahead")).toBeTruthy();
+    expect(screen.getByText("$100.00 behind")).toBeTruthy();
+    expect(screen.getByText(/rung at only one of the two stores/)).toBeTruthy();
+    // The list: the gap and each store's drift on its usual.
+    expect(screen.getAllByText("+$690.00").length).toBeGreaterThan(0);
+    expect(screen.getByText("−$100.00")).toBeTruthy();
+    expect(screen.getByText("Up 350% on its usual · 117 up 5%")).toBeTruthy();
+    expect(screen.getByText("Only here · not compared")).toBeTruthy();
+  });
+
+  it("reports the picked type: its checks beside Investigate, and this week against the counterpart", () => {
+    render(
+      <Provider store={opened()}>
+        <TypesCompare />
+      </Provider>,
+    );
     expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
-    expect(screen.getByText("$900")).toBeTruthy();
-    expect(screen.getAllByText("vs baseline $200")).toHaveLength(2);
-    expect(screen.getByText("Trans")).toBeTruthy();
-    expect(screen.getAllByText("vs 1")).toHaveLength(2);
-    // What each store's drift is worth over its usual, in the list and the headline.
-    expect(screen.getByText("+$700 over usual")).toBeTruthy();
-    expect(screen.getByText("(+$850 over)")).toBeTruthy();
-    expect(screen.getByText("(+$210 over)")).toBeTruthy();
-    expect(screen.getByText("Top cashier")).toBeTruthy();
+    expect(screen.getByText("Where it breaks down")).toBeTruthy();
+    expect((screen.getByText("Investigate") as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("+350% vs +5% at 117")).toBeTruthy();
+    expect(screen.getByText("$900.00 vs $210.00")).toBeTruthy();
+    expect(screen.getByText("This week against 117 Riverside")).toBeTruthy();
+    expect(screen.getByText("329% more than 117 Riverside")).toBeTruthy();
   });
 
   it("picks a type for the side-by-side, and Back clears the counterpart", () => {
@@ -100,21 +103,31 @@ describe("Loss Prevention's Types compare", () => {
     );
     fireEvent.click(screen.getAllByText("Voided")[0]);
     expect(store.getState().dev.lossPrevention.pickedType).toBe("Voided");
-    expect(screen.getByText(/Investigate Voided/)).toBeTruthy();
+    expect(screen.getAllByText("Voided").length).toBeGreaterThan(1);
     fireEvent.click(screen.getByTitle("Back to all stores"));
     expect(store.getState().dev.lossPrevention.counterpart).toBeNull();
   });
 });
 
 describe("the type comparison", () => {
-  it("lines up each type, gap first, the one-store types last", () => {
+  it("lines up each type, most ahead first, the one-store types last", () => {
     const rows = typeCompareRows(WEEK, USUAL, "104|104", "117|117", "all", "amount", 5, NO_SALES, NO_SALES);
     expect(rows.map((r) => [r.type, r.gap, r.only])).toEqual([
-      ["Refunded", 345, null],
-      ["Voided", -50, null],
+      ["Refunded", 690, null],
+      ["Voided", -100, null],
       ["Backup", null, "here"],
     ]);
-    expect(typePiles(rows)).toEqual({ here: 1, theirs: 1, only: 1 });
+    expect(typeHead(rows, "amount")).toEqual({ net: 640, ahead: 690, behind: 100, onlyHereWorth: 50, onlyTheirsWorth: 0 });
+  });
+
+  it("fails each check where this store is worse", () => {
+    const [refunds, voids] = typeCompareRows(WEEK, USUAL, "104|104", "117|117", "all", "amount", 5, NO_SALES, NO_SALES);
+    expect(typeGates(refunds, "117").map((g) => g.state)).toEqual(["fail", "fail", "fail"]);
+    expect(typeGates(voids, "117").map((g) => [g.value, g.state])).toEqual([
+      ["−$100.00", "pass"],
+      ["+50% vs +100% at 117", "pass"],
+      ["$300.00 vs $400.00", "pass"],
+    ]);
   });
 
   it("names who rang most of a type, by its dollars", () => {

@@ -28,8 +28,10 @@ export interface TypeCompareRow {
   metric: LpMetric;
   here: TypeSide;
   theirs: TypeSide;
-  /** The open store's change minus the counterpart's, in points; positive means it drifted further here. */
+  /** This week here minus the counterpart's, on the type's measure; positive means more here. Null for a one-store type. */
   gap: number | null;
+  /** Its transactions here minus the counterpart's. Null for a one-store type. */
+  transGap: number | null;
   /** Set when only one of the two stores had the type this week. */
   only: "here" | "theirs" | null;
 }

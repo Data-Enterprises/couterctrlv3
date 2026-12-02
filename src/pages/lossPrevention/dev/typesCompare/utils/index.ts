@@ -1,17 +1,22 @@
 // Utils
-import { formatMeasure, signedMeasure } from "../../utils";
+import { formatBigNumber } from "../../../../../utils";
+import { formatMeasure, kpiMeasure, signedMeasure } from "../../utils";
 import { dayBars } from "../../utils/days";
 import { ALL_TYPES, groupBySubject, usualOf } from "../../utils/lines";
 import { rateOf } from "../../utils/rates";
-import { gradeOf, measureOf, metricFor, pctChange, storeKeyOf, storeTotalsOf, USUAL_WEEKS } from "../../utils/signals";
+import { gradeOf, measureOf, metricFor, pctChange, QTY_TYPES, storeKeyOf, storeTotalsOf, USUAL_WEEKS } from "../../utils/signals";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
+import type { CompareGate } from "../../../../../components-dev/compare/interfaces";
 import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { CashierDetails } from "../../../../../interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
 import type { BarRow, LineTotals, SalesTotals } from "../../interfaces";
 import type { TopCashier, TypeCompareRow, TypeSide } from "../interfaces";
+
+/** The type list's columns, as Sales' Sub dept list: grade dot, type, exception gap, trans. */
+export const TYPE_LIST_COLS = "10px minmax(0,1fr) 92px 64px";
 
 /** The type list's columns: type, here against its usual, the counterpart against its usual, the gap. */
 export const TYPE_COMPARE_COLS = "minmax(0,1fr) 100px 110px 100px";
@@ -56,8 +61,8 @@ const sideOf = (
 
 /**
  * Every exception type either store had this week, the open store against the counterpart, each on its own
- * measure (No Sale on qty). The type the open store drifted furthest on, against the counterpart, first; the types
- * only one store had last.
+ * measure (No Sale on qty). Most ahead of the counterpart first, the types on another measure after them, and the
+ * types only one store had last.
  */
 export const typeCompareRows = (
   week: CashierDetails[],
@@ -81,11 +86,17 @@ export const typeCompareRows = (
       const here = sideOf(week, usual, hereKey, type, m, threshold, hereSales);
       const theirs = sideOf(week, usual, theirsKey, type, m, threshold, theirsSales);
       const only = here.totals && !theirs.totals ? "here" : !here.totals && theirs.totals ? "theirs" : null;
-      const gap = only || here.pct === null || theirs.pct === null ? null : here.pct - theirs.pct;
-      return { type, metric: m, here, theirs, gap, only } as TypeCompareRow;
+      const gap = only ? null : here.now - theirs.now;
+      const transGap = only ? null : (here.totals?.trans ?? 0) - (theirs.totals?.trans ?? 0);
+      return { type, metric: m, here, theirs, gap, transGap, only } as TypeCompareRow;
     })
     .filter((r) => r.here.totals || r.theirs.totals)
-    .sort((a, b) => Number(!!a.only) - Number(!!b.only) || (b.gap ?? -Infinity) - (a.gap ?? -Infinity));
+    .sort(
+      (a, b) =>
+        Number(!!a.only) - Number(!!b.only) ||
+        Number(a.metric !== metric) - Number(b.metric !== metric) ||
+        (b.gap ?? -Infinity) - (a.gap ?? -Infinity),
+    );
 };
 
 /** The pile bar's three counts: types up more here, up more at the counterpart, and had by only one store. */
@@ -142,3 +153,70 @@ export const typeFindings = (row: TypeCompareRow, theirsName: string): string[] 
   const rate = row.here.rate && row.theirs.rate ? [`Runs at ${(row.here.rate / row.theirs.rate).toFixed(1)}× ${theirsName}'s ${measure}.`] : [];
   return [here, theirs, ...rate];
 };
+
+/** A figure with its sign, in full: "+$2,692.00", "−$40.00", "+10". */
+export const signedKpi = (n: number, metric: LpMetric): string =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${kpiMeasure(Math.abs(n), metric)}`;
+
+/** A type's gap in the list: dollars to the cent, or rings for a type counted by its rings ("+10 rings"). */
+export const gapText = (row: TypeCompareRow): string =>
+  row.gap === null ? "—" : `${signedKpi(row.gap, row.metric)}${QTY_TYPES.has(row.type) ? " rings" : ""}`;
+
+/**
+ * The comparison's head, on the page's own measure (No Sale left out of the dollars): the net difference, the
+ * piles ahead and behind on the types both stores ring, and what only one store rang.
+ */
+export const typeHead = (rows: TypeCompareRow[], metric: LpMetric) => {
+  const same = rows.filter((r) => r.metric === metric);
+  const sum = (list: TypeCompareRow[], f: (r: TypeCompareRow) => number) => list.reduce((t, r) => t + f(r), 0);
+  return {
+    net: sum(same, (r) => r.here.now - r.theirs.now),
+    ahead: sum(same, (r) => Math.max(0, r.gap ?? 0)),
+    behind: sum(same, (r) => Math.max(0, -(r.gap ?? 0))),
+    onlyHereWorth: sum(same.filter((r) => r.only === "here"), (r) => r.here.now),
+    onlyTheirsWorth: sum(same.filter((r) => r.only === "theirs"), (r) => r.theirs.now),
+  };
+};
+
+/** A change in whole percent with its sign: "+234%", "−5%". */
+const pctText = (pct: number): string => `${pct >= 0 ? "+" : "−"}${formatBigNumber(Math.abs(Math.round(pct)), 0)}%`;
+
+/** The line under a type's name: "Up 234% on its usual · 015 up 16%", or that only one store rang it. */
+export const typeLineSays = (row: TypeCompareRow, theirsShort: string): string => {
+  if (row.only === "here") return "Only here · not compared";
+  if (row.only === "theirs") return `Only at ${theirsShort} · not compared`;
+  const move = (pct: number | null) =>
+    pct === null ? "no usual" : `${pct >= 0 ? "up" : "down"} ${formatBigNumber(Math.abs(Math.round(pct)), 0)}%`;
+  const here = row.here.pct === null ? "No usual here" : `${move(row.here.pct).replace(/^./, (c) => c.toUpperCase())} on its usual`;
+  return `${here} · ${theirsShort} ${move(row.theirs.pct)}`;
+};
+
+/** A side's exceptions per transaction; null with no transactions. */
+const perTrans = (side: TypeSide): number | null => (side.totals && side.totals.trans > 0 ? side.now / side.totals.trans : null);
+
+/**
+ * The three checks that make the case for investigating the type, each failed where this store is worse: the gap,
+ * the drift on each store's usual, and how much each transaction carries.
+ */
+export const typeGates = (row: TypeCompareRow, theirsShort: string): CompareGate[] => {
+  const diff = row.here.now - row.theirs.now;
+  const herePct = row.here.pct;
+  const theirsPct = row.theirs.pct;
+  const herePer = perTrans(row.here);
+  const theirsPer = perTrans(row.theirs);
+  const per = (n: number) => (row.metric === "qty" ? n.toFixed(1) : kpiMeasure(n, "amount"));
+  return [
+    { label: "Exception gap", value: signedKpi(diff, row.metric), state: diff > 0 ? "fail" : "pass" },
+    herePct === null || theirsPct === null
+      ? { label: "Against usual", value: "No usual week", state: "skipped" }
+      : {
+          label: "Against usual",
+          value: `${pctText(herePct)} vs ${pctText(theirsPct)} at ${theirsShort}`,
+          state: herePct > theirsPct ? "fail" : "pass",
+        },
+    herePer === null || theirsPer === null
+      ? { label: "Per transaction", value: "Rung at one store", state: "skipped" }
+      : { label: "Per transaction", value: `${per(herePer)} vs ${per(theirsPer)}`, state: herePer > theirsPer ? "fail" : "pass" },
+  ];
+};
+

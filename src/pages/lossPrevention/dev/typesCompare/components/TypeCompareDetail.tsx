@@ -1,51 +1,46 @@
 // Utils
+import { COMPARE_NOTE_TONE } from "../../../../../components-dev/compare/utils";
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
-import { ONLY_ONE_TONE, typeFindings } from "../utils";
+import { kpiMeasure } from "../../utils";
+import { formatRate, RATE_LABEL } from "../../utils/rates";
+import { typeFindings, typeGates } from "../utils";
 
 // Interfaces
-import type { BarRow } from "../../interfaces";
-import type { TopCashier, TypeCompareRow } from "../interfaces";
+import type { TypeCompareRow } from "../interfaces";
 
 // Components
+import { CheckCircleIcon, ExclamationCircleIcon, ExclamationTriangleIcon } from "@heroicons/react/20/solid";
+import Block from "../../../../../components-dev/compare/Block";
+import Measure from "../../../../../components-dev/compare/Measure";
+import Tile from "../../../../../components-dev/compare/Tile";
 import CtaStrip from "../../../../../components-dev/CtaStrip";
-import TypeScorecard from "./TypeScorecard";
 
 interface TypeCompareDetailProps {
   row: TypeCompareRow;
   hereName: string;
   theirsName: string;
-  /** Who rang most of the type at each store, read from their lines; the counterpart's arrives after. */
-  hereTop: TopCashier | null;
-  theirsTop: TopCashier | null;
-  theirsLoading: boolean;
-  /** The type's seven days at each store, against each weekday's usual. */
-  hereDays: BarRow[];
-  theirsDays: BarRow[];
-  threshold: number;
+  /** The counterpart's number, for the checks. */
+  theirsShort: string;
 }
 
 /**
- * The picked type, the two stores side by side: the finding as bullets in the strip with Investigate beside it, then
- * a scorecard with a row per measure and a column per store.
+ * The picked type as a report, as Sales' Sub dept compare: the strip with the finding behind it, the three checks
+ * with Investigate beside them, and this week against the counterpart.
  */
-const TypeCompareDetail = ({
-  row,
-  hereName,
-  theirsName,
-  hereTop,
-  theirsTop,
-  theirsLoading,
-  hereDays,
-  theirsDays,
-  threshold,
-}: TypeCompareDetailProps) => {
-  const tone = row.here.grade === "ungraded" ? ONLY_ONE_TONE : CTA_SEVERITY_CLASSES[row.here.grade];
+const TypeCompareDetail = ({ row, hereName, theirsName, theirsShort }: TypeCompareDetailProps) => {
+  const sev = row.here.grade;
+  const tone = sev === "ungraded" ? COMPARE_NOTE_TONE : CTA_SEVERITY_CLASSES[sev];
+  const Icon = sev === "critical" ? ExclamationTriangleIcon : sev === "watch" ? ExclamationCircleIcon : sev === "healthy" ? CheckCircleIcon : null;
+  const fmt = (v: number) => kpiMeasure(v, row.metric);
+  const whole = (v: number) => kpiMeasure(v, "qty");
+  const showRate = row.here.rate !== null && row.theirs.rate !== null;
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col min-h-0">
+    <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
       <CtaStrip
         tone={tone}
-        label={`${row.type}: here against ${theirsName}`}
+        icon={Icon ? <Icon className={`w-4 h-4 flex-shrink-0 ${tone.text}`} /> : null}
+        label={<span className="text-[14px]">{row.type}</span>}
         detail={
           <ul className="list-disc pl-4 flex flex-col gap-0.5">
             {typeFindings(row, theirsName).map((f) => (
@@ -53,30 +48,53 @@ const TypeCompareDetail = ({
             ))}
           </ul>
         }
-        action={
-          <button
-            disabled
-            title="LP Investigate is built next"
-            className="cc-btn-primary text-[11.5px] leading-none px-2.5 py-[5px] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Investigate {row.type} &rsaquo;
-          </button>
-        }
       />
-      <div className="cc-scroll flex flex-col">
-        <TypeScorecard
-          hereName={hereName}
-          theirsName={theirsName}
-          here={row.here}
-          theirs={row.theirs}
-          metric={row.metric}
-          hereDays={hereDays}
-          theirsDays={theirsDays}
-          threshold={threshold}
-          hereTop={hereTop}
-          theirsTop={theirsTop}
-          theirsLoading={theirsLoading}
-        />
+
+      <div className="flex-1 min-h-0 overflow-auto thin-scrollbar px-4 py-3 flex flex-col">
+        <Block
+          title="Where it breaks down"
+          action={
+            <button
+              disabled
+              title="LP Investigate is built next"
+              className="cc-btn-primary text-[12px] font-bold whitespace-nowrap disabled:cursor-not-allowed"
+            >
+              Investigate
+            </button>
+          }
+        >
+          <div className="grid grid-cols-3 gap-2.5">
+            {typeGates(row, theirsShort).map((g) => (
+              <Tile key={g.label} gate={g} />
+            ))}
+          </div>
+        </Block>
+
+        <Block title={`This week against ${theirsName}`}>
+          <div className="flex flex-col gap-2.5">
+            <Measure title="Exceptions" mine={row.here.now} theirs={row.theirs.now} us={hereName} them={theirsName} fmt={fmt} better="less" />
+            <Measure
+              title="Transactions"
+              mine={row.here.totals?.trans ?? 0}
+              theirs={row.theirs.totals?.trans ?? 0}
+              us={hereName}
+              them={theirsName}
+              fmt={whole}
+              better="less"
+            />
+            {showRate && (
+              <Measure
+                title={RATE_LABEL[row.metric]}
+                mine={row.here.rate ?? 0}
+                theirs={row.theirs.rate ?? 0}
+                us={hereName}
+                them={theirsName}
+                fmt={(v) => formatRate(v, row.metric)}
+                better="less"
+              />
+            )}
+          </div>
+        </Block>
       </div>
     </div>
   );
