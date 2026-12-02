@@ -70,7 +70,7 @@ const HourReport = ({ row, share, words, mineName, theirsName, action, breakdown
 
         <Block title={`This hour against ${theirsName}`}>
           <div className="flex flex-col gap-2.5">
-            <Measure title={words.metricName} mine={row.mine} theirs={row.theirs} us={mineName} them={theirsName} fmt={full} better={words.better} />
+            <Measure title={words.measureName ?? words.metricName} mine={row.mine} theirs={row.theirs} us={mineName} them={theirsName} fmt={full} better={words.better} />
             <Measure
               title="Transactions"
               mine={row.mineTrans}

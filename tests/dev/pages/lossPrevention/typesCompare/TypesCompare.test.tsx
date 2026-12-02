@@ -90,6 +90,7 @@ describe("Loss Prevention's Types compare", () => {
     expect(screen.getByText("+350% vs +5% at 117")).toBeTruthy();
     expect(screen.getByText("$900.00 vs $210.00")).toBeTruthy();
     expect(screen.getByText("This week against 117 Riverside")).toBeTruthy();
+    expect(screen.getByText("Amount")).toBeTruthy();
     expect(screen.getByText("329% more than 117 Riverside")).toBeTruthy();
   });
 

@@ -53,6 +53,8 @@ export interface HourSummaryCell {
 export interface HourWords {
   /** "Exceptions", "Net sales". */
   metricName: string;
+  /** The picked hour's figure card title, where the page names it apart from the metric ("Amount"); else the metric. */
+  measureName?: string;
   /** "usual", "last week". */
   usualWord: string;
   /** More is good (sales) or bad (exceptions). */

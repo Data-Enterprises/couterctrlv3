@@ -42,6 +42,7 @@ const HoursCompare = () => {
   const words = useMemo<HourWords>(
     () => ({
       metricName: "Exceptions",
+      measureName: metric === "qty" ? "Qty" : "Amount",
       usualWord: "usual",
       better: "less",
       unit: metric === "qty" ? "count" : "money",

@@ -59,6 +59,7 @@ describe("Loss Prevention's Hours compare", () => {
     expect(screen.getByText("4p")).toBeTruthy();
     expect(screen.getByText("+500% vs +0% at 117")).toBeTruthy();
     expect(screen.getByText("By type")).toBeTruthy();
+    expect(screen.getByText("Amount")).toBeTruthy();
     // The page's exception type picker sits in the head.
     expect(screen.getByText("All exceptions")).toBeTruthy();
     // Types is the only way into investigating; the hour has no Investigate.

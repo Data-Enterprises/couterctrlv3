@@ -72,7 +72,7 @@ const TypeCompareDetail = ({ row, hereName, theirsName, theirsShort }: TypeCompa
 
         <Block title={`This week against ${theirsName}`}>
           <div className="flex flex-col gap-2.5">
-            <Measure title="Exceptions" mine={row.here.now} theirs={row.theirs.now} us={hereName} them={theirsName} fmt={fmt} better="less" />
+            <Measure title={row.metric === "qty" ? "Qty" : "Amount"} mine={row.here.now} theirs={row.theirs.now} us={hereName} them={theirsName} fmt={fmt} better="less" />
             <Measure
               title="Transactions"
               mine={row.here.totals?.trans ?? 0}
