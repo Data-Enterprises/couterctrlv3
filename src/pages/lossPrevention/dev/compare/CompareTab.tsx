@@ -12,14 +12,15 @@ import { setCounterpart, setStoreTab } from "../../../../features/dev/devLossPre
 import { formatChange, formatMeasure } from "../utils";
 import { formatRate, RATE_LABEL } from "../utils/rates";
 import { storeOfKey } from "../utils/signals";
-import { COMPARE_COLS, COMPARE_MIN, compareRows, compareSortValue, pctGapText, rateGapText } from "./utils";
+import { pctGapText, rateGapText } from "../utils/compare";
+import { COMPARE_COLS, COMPARE_MIN, compareRows, compareSortValue } from "./utils";
 
 // Interfaces
 import type { CompareCol, CompareRow } from "./interfaces";
 
 // Components
 import ComparePicker from "../../../../components-dev/compare/ComparePicker";
-import GapPill from "./components/GapPill";
+import GapPill from "../components/GapPill";
 import TrendSpark from "./components/TrendSpark";
 
 /**

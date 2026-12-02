@@ -13,7 +13,6 @@ import {
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import CompareTab from "@/pages/lossPrevention/dev/compare/CompareTab";
 import StoreTabs from "@/pages/lossPrevention/dev/store/components/StoreTabs";
-import { pctGapText, rateGapText } from "@/pages/lossPrevention/dev/compare/utils";
 import type { CashierDetails } from "@/interfaces";
 
 /*
@@ -98,15 +97,5 @@ describe("Loss Prevention's Compare tab", () => {
       </Provider>,
     );
     expect(screen.queryByText("Compare")).toBeNull();
-  });
-});
-
-describe("the Compare gaps", () => {
-  it("print points on vs usual, and points of sales or per 1k on the rate", () => {
-    expect(pctGapText(216.99)).toBe("+216.99 pts");
-    expect(pctGapText(-29.84)).toBe("−29.84 pts");
-    expect(pctGapText(null)).toBe("—");
-    expect(rateGapText(0.87, "amount")).toBe("+0.87 pts");
-    expect(rateGapText(-1.25, "qty")).toBe("−1.3 per 1k");
   });
 });

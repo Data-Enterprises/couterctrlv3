@@ -1,5 +1,5 @@
 // Utils
-import { gapTone } from "../utils";
+import { gapTone } from "../utils/compare";
 
 interface GapPillProps {
   gap: number | null;
