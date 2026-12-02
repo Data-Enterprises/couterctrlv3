@@ -172,7 +172,7 @@ const DeptCompareHeader = ({
             /* Capped and scrollable: naming every department means this can run
                long on a pair of stores that share little, and the overlay must
                not reach past the panel it is laid over. */
-            <span className="flex flex-col gap-2 text-[13px] leading-snug max-h-[45vh] overflow-y-auto">
+            <span className="flex flex-col gap-2 text-[14px] leading-snug max-h-[45vh] overflow-y-auto">
               {concentrated && (
                 <ConcentratedNote
                   shown={shown}

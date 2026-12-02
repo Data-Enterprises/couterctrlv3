@@ -107,7 +107,7 @@ const CtaStrip = ({
       >
         <div className="overflow-hidden min-h-0">
           <div className={`px-3 py-2 border-b ${tone.bg} ${tone.border}`}>
-            <span className={`text-[12.5px] leading-relaxed ${tone.text}`}>
+            <span className={`text-[13.5px] leading-relaxed ${tone.text}`}>
               {detail}
             </span>
           </div>

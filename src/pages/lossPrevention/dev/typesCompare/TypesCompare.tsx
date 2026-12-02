@@ -132,7 +132,7 @@ const TypesCompare = () => {
             }
             trailing="Not compared"
             detail={
-              <span className="flex flex-col gap-2 text-[13px] leading-snug">
+              <span className="flex flex-col gap-2 text-[14px] leading-snug">
                 <OnlyOneStoreNote
                   what="exception types only one store rang"
                   onlyMine={onlyHere.map((r) => r.type)}

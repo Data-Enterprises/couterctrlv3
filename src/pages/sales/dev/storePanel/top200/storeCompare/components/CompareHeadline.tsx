@@ -95,7 +95,7 @@ const CompareHeadline = ({
             }
             trailing={`${differ} items`}
             detail={
-              <span className="flex flex-col gap-2 text-[13px] leading-snug max-h-[45vh] overflow-y-auto">
+              <span className="flex flex-col gap-2 text-[14px] leading-snug max-h-[45vh] overflow-y-auto">
                 <span>
                   Of the {differ} items in one list and not the other, by
                   department:

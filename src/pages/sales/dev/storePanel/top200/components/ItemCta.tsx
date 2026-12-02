@@ -54,7 +54,7 @@ const ItemCta = ({ insight, selected, folded, fold }: ItemCtaProps) => (
         className={`absolute top-full left-0 right-0 z-20 px-3 py-2 border-b shadow-lg ${ctaClasses(insight.tone).bg} ${ctaClasses(insight.tone).border}`}
       >
         <span
-          className={`text-[11px] leading-relaxed ${ctaClasses(insight.tone).text}`}
+          className={`text-[12px] leading-relaxed ${ctaClasses(insight.tone).text}`}
         >
           {insight.detail}
         </span>
