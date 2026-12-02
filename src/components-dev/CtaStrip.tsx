@@ -93,15 +93,22 @@ const CtaStrip = ({
           <ChevronDownIcon className={`w-3 h-3 flex-shrink-0 ${tone.text}`} />
         )}
       </button>
-      {open && (
-        <div
-          className={`absolute top-full left-0 right-0 z-20 px-3 py-2 border-b shadow-lg ${tone.bg} ${tone.border}`}
-        >
-          <span className={`text-[12.5px] leading-relaxed ${tone.text}`}>
-            {detail}
-          </span>
+      {/* Stays mounted and grows open from under the strip, as the rails slide,
+          instead of popping in and out. */}
+      <div
+        aria-hidden={!open}
+        className={`absolute top-full left-0 right-0 z-20 grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr] shadow-lg" : "grid-rows-[0fr] pointer-events-none"
+        }`}
+      >
+        <div className="overflow-hidden min-h-0">
+          <div className={`px-3 py-2 border-b ${tone.bg} ${tone.border}`}>
+            <span className={`text-[12.5px] leading-relaxed ${tone.text}`}>
+              {detail}
+            </span>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -54,7 +54,7 @@ describe("Loss Prevention's group view", () => {
     expect(screen.getByText("Share of group exceptions")).toBeTruthy();
     expect(screen.getByText("Larger share (1)")).toBeTruthy();
     expect(screen.getByText("Smaller share (1)")).toBeTruthy();
-    expect(screen.getByText("75.0%")).toBeTruthy();
+    expect(screen.getAllByText("75.0%").length).toBeGreaterThan(0);
     expect(screen.getByText("+25.0 pts")).toBeTruthy();
     expect(screen.getByText("Stores counted")).toBeTruthy();
     // The rail opens on the store whose share grew, and answers once its lines are read.
