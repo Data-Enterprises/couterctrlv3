@@ -82,7 +82,7 @@ describe("Loss Prevention's Types compare", () => {
     expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
     expect(screen.getByText("$900")).toBeTruthy();
     // What each store's refunds are worth over their usual, beside the usual, and in the list and the headline.
-    expect(screen.getAllByText("usual $200")).toHaveLength(2);
+    expect(screen.getAllByText("of a usual $200")).toHaveLength(2);
     expect(screen.getByText("+$700 over")).toBeTruthy();
     expect(screen.getByText("+$10 over")).toBeTruthy();
     expect(screen.getByText("+$700 over usual")).toBeTruthy();
