@@ -4,8 +4,7 @@ import { useLossPreventionCtx } from "../../hooks";
 import { useStoreSignals } from "../../hooks/totals";
 
 // Utils
-import { formatPct } from "../../../../../utils/severity";
-import { formatMeasure, signedMeasure } from "../../utils";
+import { formatChange, formatMeasure, signedMeasure } from "../../utils";
 import { groupDayCards, storeRowsForDay } from "../../utils/days";
 import { gradeCounts, gradeRows, measureOf, nameStores, pctChange, shareRows } from "../../utils/signals";
 
@@ -55,7 +54,7 @@ export const useGroupShare = () => {
     const riseBy = rise ? measureOf(rise.totals, metric) - measureOf(rise.usual!, metric) : 0;
     const counts = gradeCounts(graded);
     return [
-      { label: "Group exceptions", value: formatMeasure(ty, metric), sub: vs === null ? "no usual week" : `${formatPct(vs)} vs usual week` },
+      { label: "Group exceptions", value: formatMeasure(ty, metric), sub: vs === null ? "no usual week" : `${formatChange(vs)} vs usual week` },
       {
         label: "Stores counted",
         value: String(counted.length),

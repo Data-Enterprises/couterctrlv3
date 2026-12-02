@@ -2,8 +2,7 @@
 import { memo } from "react";
 
 // Utils
-import { formatPct } from "../../../../../utils/severity";
-import { formatMeasure, GRADE_DOT, GRADE_PILL } from "../../utils";
+import { formatChange, formatMeasure, GRADE_DOT, GRADE_PILL } from "../../utils";
 import { measureOf } from "../../utils/signals";
 
 // Interfaces
@@ -37,7 +36,7 @@ const SignalRow = ({ row, metric, selected, onPick }: SignalRowProps) => (
       {formatMeasure(measureOf(row.totals, metric), metric)}
     </span>
     <span className={`w-[62px] text-center text-[12px] font-semibold py-0.5 rounded flex-shrink-0 ${GRADE_PILL[row.grade]}`}>
-      {row.pct === null ? "—" : formatPct(row.pct)}
+      {row.pct === null ? "—" : formatChange(row.pct)}
     </span>
   </button>
 );

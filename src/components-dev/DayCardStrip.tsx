@@ -19,6 +19,8 @@ interface DayCardStripProps {
   /** Basis for the all-week card's delta, same contract as DayCardEntry. */
   weekDeltaBasis?: string;
   higherIsWorse?: boolean;
+  /** How a change prints after its arrow; Sales-style "+12.34%" when left out. */
+  formatDelta?: (pct: number) => string;
   /** Three rows instead of four: the short day and the date on one line ("Mon 11/16"), and the week card shows its range alone. */
   dayOnDateLine?: boolean;
 }
@@ -46,6 +48,7 @@ const DayCardStrip = ({
   weekDeltaBasis,
   higherIsWorse = true,
   dayOnDateLine = false,
+  formatDelta = formatPct,
 }: DayCardStripProps) => {
   if (days.length === 0) return null;
 
@@ -58,7 +61,7 @@ const DayCardStrip = ({
   const deltaText = (delta: number | null, basis?: string) =>
     delta === null
       ? "—"
-      : `${delta > 0 ? "▲" : "▼"} ${formatPct(delta)}${basis ? ` ${basis}` : ""}`;
+      : `${delta > 0 ? "▲" : "▼"} ${formatDelta(delta)}${basis ? ` ${basis}` : ""}`;
 
   const md = (iso: string) => {
     const d = new Date(iso + "T12:00:00");

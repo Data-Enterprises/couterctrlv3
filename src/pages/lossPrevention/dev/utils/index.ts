@@ -1,6 +1,7 @@
 // Utils
 import { isGroupSearch } from "../../../../features/searchSlice";
 import { formatBigNumber, formatCurrency2, formatCurrencyCompact } from "../../../../utils";
+import { formatPct, type Severity } from "../../../../utils/severity";
 import { gradeOf, pctChange } from "./signals";
 
 // Interfaces
@@ -8,7 +9,6 @@ import type {
   TransactionListItem,
   TransactionOverview,
 } from "../../../../interfaces";
-import type { Severity } from "../../../../utils/severity";
 import type { Grade, KpiCell } from "../interfaces";
 import type { LpMetric, LpSearchScope } from "../../../../features/dev/devLossPreventionSlice";
 
@@ -120,9 +120,24 @@ export const signedMeasure = (n: number, metric: LpMetric): string =>
 export const kpiMeasure = (n: number, metric: LpMetric): string =>
   metric === "qty" ? formatBigNumber(n, 0) : formatCurrency2(n);
 
-/** A KPI change with its direction as an arrow: "▲ 123.53%", "▼ 4.10 pts". */
-export const arrowTag = (change: number, unit: "%" | " pts", places: number): string =>
-  `${change > 0 ? "▲ " : change < 0 ? "▼ " : ""}${Math.abs(change).toFixed(places)}${unit}`;
+/** Over this a rise reads as a multiple ("×520") rather than a percentage nobody can picture: a usual of $1.75 makes any real week tens of thousands of percent. */
+export const MULTIPLE_OVER_PCT = 1000;
+
+/** A rise as a multiple of its usual: "×11.5" under a hundred times, "×520" over. */
+export const multipleOf = (pct: number): string => {
+  const times = 1 + pct / 100;
+  return `×${times >= 100 ? Math.round(times).toLocaleString("en-US") : times.toFixed(1)}`;
+};
+
+/** A change against the usual for a list or a card: "+208.99%", or "×520" over 1,000%. */
+export const formatChange = (pct: number): string => (pct > MULTIPLE_OVER_PCT ? multipleOf(pct) : formatPct(pct));
+
+/** A KPI change with its direction as an arrow: "▲ 123.53%", "▼ 4.10 pts", or "▲ ×520" over 1,000%. */
+export const arrowTag = (change: number, unit: "%" | " pts", places: number): string => {
+  const arrow = change > 0 ? "▲ " : change < 0 ? "▼ " : "";
+  if (unit === "%" && change > MULTIPLE_OVER_PCT) return `${arrow}${multipleOf(change)}`;
+  return `${arrow}${Math.abs(change).toFixed(places)}${unit}`;
+};
 
 /** One KPI cell: a value against its usual, graded on the threshold. */
 export const kpiCell = (label: string, now: number, usual: number | null, show: (n: number) => string, threshold: number): KpiCell => {

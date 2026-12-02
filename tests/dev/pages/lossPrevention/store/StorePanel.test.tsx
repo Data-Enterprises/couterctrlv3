@@ -14,6 +14,7 @@ import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import { groupShareOf, storeDayCards, storeKpis } from "@/pages/lossPrevention/dev/store/utils";
 import { hourBars } from "@/pages/lossPrevention/dev/utils/hours";
 import { hourFacts, hourTipRows } from "@/pages/lossPrevention/dev/summary/utils";
+import { arrowTag, formatChange } from "@/pages/lossPrevention/dev/utils";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { CashierDetails } from "@/interfaces";
 import type { Signal } from "@/pages/lossPrevention/dev/interfaces";
@@ -116,10 +117,19 @@ describe("the store panel's figures", () => {
     expect(hourTipRows(bar, 1894, "amount")).toEqual([
       ["Exceptions", "$947.00"],
       ["Usual", "$82.00"],
-      ["vs usual", "▲ 1054.88%"],
+      ["vs usual", "▲ ×11.5"],
       ["Share of the week", "50.0%"],
       ["Transactions", "6"],
       ["Qty", "9"],
     ]);
+  });
+
+  it("shows a rise over 1,000% as a multiple of its usual", () => {
+    // Cam: $907.82 against a usual $1.75.
+    expect(formatChange(51924.07)).toBe("×520");
+    expect(arrowTag(51924.07, "%", 2)).toBe("▲ ×520");
+    expect(formatChange(1054.88)).toBe("×11.5");
+    expect(formatChange(208.99)).toBe("+208.99%");
+    expect(formatChange(-34.41)).toBe("-34.41%");
   });
 });

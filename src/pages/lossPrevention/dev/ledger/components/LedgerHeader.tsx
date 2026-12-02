@@ -6,8 +6,8 @@ import { useLossPreventionCtx } from "../../hooks";
 import { setThreshold } from "../../../../../features/dev/devLossPreventionSlice";
 
 // Utils
-import { formatPct, headerDeltaPill } from "../../../../../utils/severity";
-import { formatMeasure } from "../../utils";
+import { headerDeltaPill } from "../../../../../utils/severity";
+import { formatChange, formatMeasure } from "../../utils";
 
 // Components
 import BackButton from "../../../../../components-dev/BackButton";
@@ -42,7 +42,7 @@ const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch }: LedgerHead
             title="Against the usual week: the average of the two weeks before"
             className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${pill.cls}`}
           >
-            vs usual {formatPct(vsUsualPct)}
+            vs usual {formatChange(vsUsualPct)}
           </span>
         )}
       </div>

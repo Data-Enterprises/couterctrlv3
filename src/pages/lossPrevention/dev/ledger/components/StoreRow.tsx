@@ -2,8 +2,8 @@
 import { memo } from "react";
 
 // Utils
-import { formatPct, PCT_COL_W } from "../../../../../utils/severity";
-import { formatMeasure, GRADE_DOT, GRADE_PILL } from "../../utils";
+import { PCT_COL_W } from "../../../../../utils/severity";
+import { formatChange, formatMeasure, GRADE_DOT, GRADE_PILL } from "../../utils";
 import { measureOf } from "../../utils/signals";
 import { TRANS_COL_W, TY_COL_W } from "../utils";
 
@@ -47,7 +47,7 @@ const StoreRow = ({ row, leadType, metric, isSelected, onClick }: StoreRowProps)
         className={`text-[13px] font-semibold px-1.5 py-1 rounded text-center flex-shrink-0 whitespace-nowrap ${GRADE_PILL[row.grade]}`}
         style={{ minWidth: PCT_COL_W }}
       >
-        {row.pct === null ? "—" : formatPct(row.pct)}
+        {row.pct === null ? "—" : formatChange(row.pct)}
       </span>
       <span className="text-[13px] text-content text-center flex-shrink-0" style={{ width: TRANS_COL_W }}>
         {row.totals.trans}

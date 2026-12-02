@@ -1,6 +1,5 @@
 // Utils
-import { formatPct } from "../../../../../utils/severity";
-import { formatMeasure, GRADE_PILL } from "../../utils";
+import { formatChange, formatMeasure, GRADE_PILL } from "../../utils";
 import { measureOf } from "../../utils/signals";
 import { SUMMARY_CARD } from "../utils";
 
@@ -27,7 +26,7 @@ const TypeCard = ({ totals, types, metric }: TypeCardProps) => (
         <div key={t.key} className="flex items-center gap-2 py-[7px] border-b border-line_hair text-[14px] text-content">
           <span className="flex-1 min-w-0 truncate">{t.label}</span>
           <span className="font-semibold">{formatMeasure(measureOf(t.totals, metric), metric)}</span>
-          <span className={`text-[11px] cc-tag ${GRADE_PILL[t.grade]}`}>{t.pct === null ? "new" : formatPct(t.pct)}</span>
+          <span className={`text-[11px] cc-tag ${GRADE_PILL[t.grade]}`}>{t.pct === null ? "new" : formatChange(t.pct)}</span>
         </div>
       ))}
     </div>

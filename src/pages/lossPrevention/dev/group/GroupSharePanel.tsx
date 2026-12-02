@@ -7,6 +7,9 @@ import { useGroupShare } from "./hooks";
 // Redux
 import { setPickedDay } from "../../../../features/dev/devLossPreventionSlice";
 
+// Utils
+import { formatChange } from "../utils";
+
 // Interfaces
 import type { Signal } from "../interfaces";
 
@@ -46,6 +49,7 @@ const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
             weekDeltaBasis="usual"
             higherIsWorse
             dayOnDateLine
+            formatDelta={formatChange}
           />
         ) : (
           <div className="px-4 py-2 text-[12px] text-content/95 border-b border-line_hair">Reading the days&hellip;</div>

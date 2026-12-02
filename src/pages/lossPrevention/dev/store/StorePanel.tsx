@@ -8,6 +8,7 @@ import { useOpenStore } from "../hooks/store";
 import { setPickedDay } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
+import { formatChange } from "../utils";
 import { USUAL_WEEKS } from "../utils/signals";
 import { groupShareOf, storeDayCards, storeKpis } from "./utils";
 
@@ -53,6 +54,7 @@ const StorePanel = () => {
             weekDeltaBasis="usual"
             higherIsWorse
             dayOnDateLine
+            formatDelta={formatChange}
           />
         </div>
         <StoreTabs />
