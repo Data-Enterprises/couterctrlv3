@@ -10,7 +10,7 @@ import {
   setSelectedStoreNumber,
 } from "@/features/dev/devLossPreventionSlice";
 import HoursCompare from "@/pages/lossPrevention/dev/hoursCompare/HoursCompare";
-import { hourCompareRows, hourGroups, hourPairs, hourTypeBreakdown, widestGapHour } from "@/pages/lossPrevention/dev/hoursCompare/utils";
+import { hourCompareRows, hourPairs, hourTypeBreakdown } from "@/pages/lossPrevention/dev/hoursCompare/utils";
 import type { ExceptionLine } from "@/api/exceptionLines";
 
 /*
@@ -73,10 +73,6 @@ describe("the hour pairs", () => {
     const five = pairs[1];
     expect(five.here).toMatchObject({ now: 300, usual: 50, pct: 500, grade: "critical", share: 100 });
     expect(five.theirs).toMatchObject({ now: 100, usual: 100, pct: 0, grade: "healthy", share: 50 });
-    expect(widestGapHour(pairs)?.hour).toBe(17);
-    const shares = hourGroups(pairs, "share");
-    expect(shares[1].mine).toMatchObject({ value: 100, tone: "bg-red-500" });
-    expect(shares[1].theirs).toMatchObject({ value: 50, usual: 100, tone: "bg-brand_navy/30" });
   });
 });
 

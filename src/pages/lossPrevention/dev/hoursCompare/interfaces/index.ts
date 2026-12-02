@@ -21,6 +21,3 @@ export interface HourPair {
   here: HourSide;
   theirs: HourSide;
 }
-
-/** What the chart's bars measure: each store's totals, or each hour as a share of that store's week. */
-export type HourMode = "totals" | "share";

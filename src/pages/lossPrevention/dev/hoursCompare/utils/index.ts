@@ -1,22 +1,14 @@
 // Utils
 import { hourOfLine } from "../../../../../utils/exceptionLines";
-import { COLUMN_FILL } from "../../utils";
 import { shortHour } from "../../utils/hours";
 import { totalsOf } from "../../utils/lines";
 import { gradeOf, measureOf, pctChange, USUAL_WEEKS } from "../../utils/signals";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
-import type { GroupedBarGroup } from "../../../../../components-dev/compare/interfaces";
 import type { HourBreakdown, HourCompareRow } from "../../../../../components-dev/compare/hours/interfaces";
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
-import type { HourMode, HourPair, HourSide } from "../interfaces";
-
-/** The chart's switch: Totals or Share, as Sales' Hourly compare has Money or Mix. */
-export const HOUR_MODES: { mode: HourMode; label: string }[] = [
-  { mode: "totals", label: "Totals" },
-  { mode: "share", label: "Share" },
-];
+import type { HourPair, HourSide } from "../interfaces";
 
 /** One store's side of one hour. */
 const sideOf = (week: ExceptionLine[], usual: ExceptionLine[], hour: number, metric: LpMetric, threshold: number): HourSide => {
@@ -60,21 +52,6 @@ export const hourPairs = (
   }
   return out;
 };
-
-/** The hours as the shared chart's groups: totals or shares, each bar coloured by its own store's grade. */
-export const hourGroups = (pairs: HourPair[], mode: HourMode): GroupedBarGroup[] =>
-  pairs.map((p) => {
-    const bar = (s: HourSide) => ({
-      value: mode === "share" ? s.share : s.now,
-      usual: mode === "share" ? s.usualShare : s.usual,
-      tone: COLUMN_FILL[s.grade],
-    });
-    return { key: String(p.hour), label: p.label, mine: bar(p.here), theirs: bar(p.theirs) };
-  });
-
-/** The hour the open store most outran the counterpart, where the readout opens. */
-export const widestGapHour = (pairs: HourPair[]): HourPair | null =>
-  [...pairs].sort((a, b) => b.here.now - b.theirs.now - (a.here.now - a.theirs.now))[0] ?? null;
 
 /** The hour pairs as the shared Hours compare's rows: each store's exceptions, usual and transactions. */
 export const hourCompareRows = (pairs: HourPair[]): HourCompareRow[] =>
