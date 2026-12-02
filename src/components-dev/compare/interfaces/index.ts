@@ -22,3 +22,19 @@ export interface PileSegment {
   /** Takes the rest of the bar instead of its share. */
   grow?: boolean;
 }
+
+/** One bar of a compare chart: its height, where its usual sits, and its fill class, written out whole. */
+export interface GroupedBar {
+  value: number;
+  /** Null draws no usual mark. */
+  usual: number | null;
+  tone: string;
+}
+
+/** One group of a compare chart (an hour): the open store's bar and the counterpart's, side by side. */
+export interface GroupedBarGroup {
+  key: string;
+  label: string;
+  mine: GroupedBar;
+  theirs: GroupedBar;
+}
