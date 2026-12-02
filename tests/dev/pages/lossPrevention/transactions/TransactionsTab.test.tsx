@@ -88,6 +88,7 @@ describe("Loss Prevention's Transactions tab", () => {
     expect(screen.getByText(/Claw hammer 16 oz/)).toBeTruthy();
     expect(screen.getByText("11/28/2026 Sat")).toBeTruthy();
     expect(screen.getByText("Time")).toBeTruthy();
+    expect(screen.getByText("Dana R. on Lane 4")).toBeTruthy();
     expect(screen.getByText("1 of 2 lines are exceptions | $129.00")).toBeTruthy();
     // Close slides the rail out, then it goes.
     fireEvent.click(screen.getByLabelText("Close receipt"));

@@ -24,7 +24,7 @@ interface ReceiptPaperProps {
 }
 
 /** The whole transaction, read like a printed receipt across the rail: the store at the top left beside the buttons, the trans
- *  number, date, time, lane and cashier as labelled lines, then every line with the exceptions highlighted. */
+ *  number, date, time and who rang it on which lane as labelled lines, then every line with the exceptions highlighted. */
 const ReceiptPaper = ({ lines, storeName, number, date, day, actions }: ReceiptPaperProps) => {
   const first = lines[0];
   const t = receiptTotals(lines);
@@ -54,10 +54,10 @@ const ReceiptPaper = ({ lines, storeName, number, date, day, actions }: ReceiptP
           {start || "—"}
           {start && end ? ` – ${end}` : ""}
         </dd>
-        <dt className="font-medium">Lane</dt>
-        <dd>{String(first?.terminal ?? "").trim() || "—"}</dd>
-        <dt className="font-medium">Cashier</dt>
-        <dd>{first?.cashier_name || "—"}</dd>
+        <dt className="font-medium">Rung by</dt>
+        <dd>
+          {first?.cashier_name || "—"} on Lane {String(first?.terminal ?? "").trim() || "—"}
+        </dd>
       </dl>
       <div className="border-t border-dashed border-row_selected_border" />
       <div className="flex flex-col gap-1.5">
