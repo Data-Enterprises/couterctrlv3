@@ -232,6 +232,9 @@ export const buildHeaderTotals = (
 /** The header strip's pills grade on the store-row threshold. */
 export const THRESHOLD = 9;
 
+/** The tabs that compare two stores; while a counterpart is chosen they are the only tabs shown. */
+export const COMPARE_TABS: PopupTab[] = ["subdept", "comparison", "hourly", "topitems"];
+
 /** Each store panel tab's name. */
 export const LABELS: Record<PopupTab, string> = {
   dailyrecap: "Summary",
