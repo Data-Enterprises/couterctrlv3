@@ -41,7 +41,7 @@ export const storeKpis = (
   const was: LineTotals | null = usual.length ? usualOf(totalsOf(usual), usualWeeks) : null;
   const shareCell: KpiCell = share
     ? {
-        label: "Share of group",
+        label: "Group share",
         value: `${share.now.toFixed(1)}%`,
         usual: `${share.usual.toFixed(1)}%`,
         tag: arrowTag(share.now - share.usual, " pts", 1),

@@ -71,7 +71,7 @@ describe("Loss Prevention's store panel", () => {
     );
     expect(screen.getByText("Weekly LP Report")).toBeTruthy();
     await waitFor(() => expect(screen.getByText("By exception type")).toBeTruthy());
-    expect(screen.getByText("Share of group")).toBeTruthy();
+    expect(screen.getByText("Group share")).toBeTruthy();
     expect(screen.getByText("Cashiers to look at")).toBeTruthy();
     expect(screen.getByText("When it happened")).toBeTruthy();
     fireEvent.click(screen.getByText("All cashiers ›"));
