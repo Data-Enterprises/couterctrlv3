@@ -77,6 +77,15 @@ describe("Loss Prevention's store list", () => {
     expect(screen.queryByText(/mostly/)).toBeNull();
   });
 
+  it("switches between amount and qty", () => {
+    const store = loaded();
+    renderLedger(store);
+    fireEvent.click(screen.getByText("Qty"));
+    expect(store.getState().dev.lossPrevention.metric).toBe("qty");
+    fireEvent.click(screen.getByText("Amount"));
+    expect(store.getState().dev.lossPrevention.metric).toBe("amount");
+  });
+
   it("narrows to one grade with its chip", () => {
     renderLedger(loaded());
     fireEvent.click(screen.getByText("Crit (1)"));

@@ -26,8 +26,8 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
           anchor: "type-picker",
         },
         {
-          title: "Set the threshold",
-          pre: "Grades are on exception dollars. Set how far over its usual week counts as Critical; it starts at 5%.",
+          title: "Amount or qty, and the threshold",
+          pre: "Grade on exception dollars or on units (No Sale has no dollars, so it is always qty), and set how far over its usual week counts as Critical. It starts at 5%.",
           anchor: "threshold",
         },
         {

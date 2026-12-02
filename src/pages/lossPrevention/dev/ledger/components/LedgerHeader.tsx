@@ -3,11 +3,13 @@ import { useAppDispatch } from "../../../../../hooks";
 import { useLossPreventionCtx } from "../../hooks";
 
 // Redux
-import { setThreshold } from "../../../../../features/dev/devLossPreventionSlice";
+import { setMetric, setThreshold } from "../../../../../features/dev/devLossPreventionSlice";
 
 // Utils
 import { headerDeltaPill } from "../../../../../utils/severity";
 import { formatChange, formatMeasure } from "../../utils";
+import { QTY_TYPES } from "../../utils/signals";
+import { METRIC_CHOICES, METRIC_LABEL } from "../utils";
 
 // Components
 import BackButton from "../../../../../components-dev/BackButton";
@@ -24,10 +26,12 @@ interface LedgerHeaderProps {
 }
 
 /** The store list's navy header: the week, its exception total against the usual week, and a row with
- *  the search, the threshold and the help button. */
+ *  the search, the Amount / Qty switch, the threshold and the help button. */
 const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch }: LedgerHeaderProps) => {
   const dispatch = useAppDispatch();
-  const { metric, threshold } = useLossPreventionCtx();
+  const { metric, threshold, typeFilter } = useLossPreventionCtx();
+  // A type with no dollars (No Sale) is always counted in qty.
+  const qtyOnly = QTY_TYPES.has(typeFilter);
   // Up is the bad direction here, so the pill takes the colour of the opposite move.
   const pill = vsUsualPct === null ? null : headerDeltaPill(-vsUsualPct, 7, 7, "last week", true);
 
@@ -49,6 +53,23 @@ const LedgerHeader = ({ weekLabel, total, vsUsualPct, onOpenSearch }: LedgerHead
 
       <div className="flex items-center gap-2 cc-navy-header-row">
         <BackButton onClick={onOpenSearch} helpAnchor="search" />
+
+        <div className="w-px h-4 bg-custom-white/15 flex-shrink-0" />
+
+        <div data-help="metric" className="flex items-center flex-shrink-0 rounded overflow-hidden" style={{ height: 22 }}>
+          {METRIC_CHOICES.map((m) => (
+            <button
+              key={m}
+              onClick={() => dispatch(setMetric(m))}
+              disabled={qtyOnly && m === "amount"}
+              title={qtyOnly && m === "amount" ? "No Sale has no dollars; it is counted in qty" : undefined}
+              className="px-2.5 text-[10px] text-custom-white font-medium transition-colors h-full disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ background: metric === m ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.07)" }}
+            >
+              {METRIC_LABEL[m]}
+            </button>
+          ))}
+        </div>
 
         <div className="flex-1" />
 
