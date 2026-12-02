@@ -61,7 +61,7 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
           <TypeStoreCard name={hereName} side={here} metric={metric} />
           <TypeStoreCard name={theirsName} side={theirs} metric={metric} theirs />
         </div>
-        <div className="flex flex-col gap-2.5 rounded-lg bg-fill_muted px-3 py-3">
+        <div className="flex flex-col gap-2.5 rounded-lg bg-fill_muted shadow-card px-3 py-3">
           <div className="grid grid-cols-[minmax(0,1fr)_112px_minmax(0,1fr)] gap-2.5 text-[12px] font-bold text-content">
             <span className="text-right truncate">{hereName}</span>
             <span />
