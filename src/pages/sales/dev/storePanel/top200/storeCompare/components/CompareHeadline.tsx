@@ -5,6 +5,7 @@ import { money, OUTLINE_TONE } from "../../utils";
 import type { CompareTotals, divergenceByDept } from "../utils/topItemsCompare";
 
 // Components
+import CompareHead from "../../../../../../../components-dev/compare/CompareHead";
 import CtaStrip from "../../../../../../../components-dev/CtaStrip";
 
 interface CompareHeadlineProps {
@@ -31,28 +32,9 @@ const CompareHeadline = ({
   const pileTotal = Math.max(1, itemCount);
 
   return (
-    /* Headline — the shape DeptReport uses, so the two comparisons read as
-       one feature rather than two. */
-    <div className="flex-shrink-0 px-4 pt-2.5 pb-3 border-b-2 border-brand_navy/20">
-      {/*
-        Back and the bar on one row, and no headline sentence.
-        It read "202 of 301 differ", where 301 was the UNION of the two
-        lists -- a number nobody asked for, and one that cannot be "of 200"
-        because the list holds items from both stores. The bar's own three
-        labels say it exactly: 99 in both, 101 only at one, 101 only at the
-        other, and 99 + 101 is each store's 200. The counterpart is named
-        inside its own segment, so the "vs store" line went with it.
-      */}
-      <div className="flex items-stretch gap-2.5">
-        <button
-          onClick={onBack}
-          title="Back to all stores"
-          className="flex-shrink-0 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-brand_navy/25 text-[12px] font-bold text-content hover:bg-bkg transition-colors"
-        >
-          <span className="text-[14px] leading-none">{"‹"}</span>
-          Back
-        </button>
-
+    <CompareHead
+      onBack={onBack}
+      headline={
         <span
           data-help="top200-piles"
           className="flex-1 flex h-[30px] rounded-md overflow-hidden bg-bkg text-[12px] font-semibold"
@@ -91,7 +73,8 @@ const CompareHeadline = ({
             </span>
           )}
         </span>
-      </div>
+      }
+    >
 
       {/* The anchor lives on a wrapper: CtaStrip takes no `data-help` and
           would drop it, leaving the help panel pointing at nothing. */}
@@ -138,7 +121,7 @@ const CompareHeadline = ({
           />
         </div>
       )}
-    </div>
+    </CompareHead>
   );
 };
 

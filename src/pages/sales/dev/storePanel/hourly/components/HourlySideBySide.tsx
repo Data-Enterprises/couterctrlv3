@@ -8,6 +8,7 @@ import { metricFormat } from "../../../utils";
 import { compareHourRows, hourBars, hourLabel, HOUR_COLS } from "../utils";
 
 // Components
+import CompareHead from "../../../../../../components-dev/compare/CompareHead";
 import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
 import CompareHourRow from "./CompareHourRow";
 import HourStat from "./HourStat";
@@ -128,37 +129,35 @@ const HourlySideBySide = ({
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-brand_navy/15 flex-shrink-0 bg-fill_soft">
-        <button
-          onClick={onBack}
-          className="text-[12px] font-semibold text-content hover:underline flex-shrink-0"
-        >
-          &lsaquo; All stores
-        </button>
-        <span className="text-[12px] text-content/95 truncate">
-          How{" "}
-          <span className="font-semibold text-content">{openStoreName}</span>{" "}
-          trades against{" "}
-          <span className="font-semibold text-content">{compareStoreName}</span>
-          , hour by hour
-        </span>
-
-        <span className="ml-auto inline-flex rounded-full border border-brand_line overflow-hidden flex-shrink-0">
-          {(["money", "mix"] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => setMode(m)}
-              className={`text-[11.5px] font-semibold px-2.5 py-1 transition-colors ${
-                mode === m
-                  ? "bg-brand_navy text-custom-white"
-                  : "bg-custom-white text-content hover:bg-fill_soft"
-              }`}
-            >
-              {m === "money" ? "Money" : "Mix"}
-            </button>
-          ))}
-        </span>
-      </div>
+      <CompareHead
+        onBack={onBack}
+        headline={
+          <span className="block text-[12px] text-content/95 truncate">
+            How{" "}
+            <span className="font-semibold text-content">{openStoreName}</span>{" "}
+            trades against{" "}
+            <span className="font-semibold text-content">{compareStoreName}</span>
+            , hour by hour
+          </span>
+        }
+        right={
+          <span className="inline-flex rounded-full border border-brand_line overflow-hidden flex-shrink-0">
+            {(["money", "mix"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setMode(m)}
+                className={`text-[11.5px] font-semibold px-2.5 py-1 transition-colors ${
+                  mode === m
+                    ? "bg-brand_navy text-custom-white"
+                    : "bg-custom-white text-content hover:bg-fill_soft"
+                }`}
+              >
+                {m === "money" ? "Money" : "Mix"}
+              </button>
+            ))}
+          </span>
+        }
+      />
 
       {failed ? (
         <div className="flex-1 flex items-center justify-center px-4 text-center text-[12.5px] text-content/95">
