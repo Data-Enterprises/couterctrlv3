@@ -12,7 +12,7 @@ import {
 } from "@/features/dev/devLossPreventionSlice";
 import { searchKeyOf } from "@/pages/lossPrevention/dev/hooks/totals";
 import TypesCompare from "@/pages/lossPrevention/dev/typesCompare/TypesCompare";
-import { butterflyPair, topCashierOf, typeCompareRows, typePiles, typeSentence } from "@/pages/lossPrevention/dev/typesCompare/utils";
+import { butterflyPair, topCashierOf, typeCompareRows, typeFindings, typePiles } from "@/pages/lossPrevention/dev/typesCompare/utils";
 import type { CashierDetails } from "@/interfaces";
 import type { ExceptionLine } from "@/api/exceptionLines";
 
@@ -78,8 +78,8 @@ describe("Loss Prevention's Types compare", () => {
     expect(screen.getByText("Only here")).toBeTruthy();
     expect(screen.getByText("$50 vs none")).toBeTruthy();
     expect((screen.getByText(/Investigate Refunded/) as HTMLButtonElement).disabled).toBe(true);
-    // The picked type side by side: its sentence, a card per store, and the mirrored rows.
-    expect(screen.getByText("Refunded is up 350% here and up 5% at 117 Riverside.")).toBeTruthy();
+    // The picked type side by side: its findings in the strip, a card per store, and the mirrored rows.
+    expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
     expect(screen.getByText("$900")).toBeTruthy();
     expect(screen.getAllByText("usual $200 (the mark)")).toHaveLength(2);
     expect(screen.getByText("Top cashier")).toBeTruthy();
@@ -118,13 +118,11 @@ describe("the type comparison", () => {
     expect(topCashierOf([], "Refunded")).toBeNull();
   });
 
-  it("states the picked type's finding in a sentence, with the rate when both stores have sales", () => {
+  it("states the picked type's finding as bullets, with the rate when both stores have sales", () => {
     const [refunds] = typeCompareRows(WEEK, USUAL, "104|104", "117|117", "all", "amount", 5, NO_SALES, NO_SALES);
-    expect(typeSentence(refunds, "117 Riverside")).toBe("Refunded is up 350% here and up 5% at 117 Riverside.");
+    expect(typeFindings(refunds, "117 Riverside")).toEqual(["Refunded is up 350% here.", "Up 5% at 117 Riverside."]);
     const withRates = { ...refunds, here: { ...refunds.here, rate: 3.59 }, theirs: { ...refunds.theirs, rate: 1.15 } };
-    expect(typeSentence(withRates, "117 Riverside")).toBe(
-      "Refunded is up 350% here and up 5% at 117 Riverside, and runs at 3.1× 117 Riverside's share of sales.",
-    );
+    expect(typeFindings(withRates, "117 Riverside")[2]).toBe("Runs at 3.1× 117 Riverside's share of sales.");
   });
 
   it("measures each side of a butterfly row against the pair's larger value", () => {

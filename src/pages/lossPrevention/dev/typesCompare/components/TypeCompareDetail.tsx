@@ -1,7 +1,7 @@
 // Utils
 import { CTA_SEVERITY_CLASSES } from "../../../../../utils/severity";
 import { formatRate, RATE_LABEL } from "../../utils/rates";
-import { butterflyPair, ONLY_ONE_TONE, typeSentence } from "../utils";
+import { butterflyPair, ONLY_ONE_TONE, typeFindings } from "../utils";
 
 // Interfaces
 import type { TopCashier, TypeCompareRow } from "../interfaces";
@@ -22,7 +22,7 @@ interface TypeCompareDetailProps {
 }
 
 /**
- * The picked type, the two stores side by side: the finding in a sentence, a card per store with its week against
+ * The picked type, the two stores side by side: the finding as bullets in the strip, a card per store with its week against
  * its usual, the rate, transactions and top cashier as mirrored bars, and the way into LP Investigate once it is built.
  */
 const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, theirsLoading }: TypeCompareDetailProps) => {
@@ -48,12 +48,15 @@ const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, thei
       <CtaStrip
         tone={tone}
         label={`${row.type}: here against ${theirsName}`}
-        detail={<>Each store is set against its own usual week; the bars below set the two stores against each other, each pair on its own scale.</>}
+        detail={
+          <ul className="list-disc pl-4 flex flex-col gap-0.5">
+            {typeFindings(row, theirsName).map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        }
       />
       <div className="cc-scroll px-4 py-3.5 flex flex-col gap-3.5">
-        <p className="rounded-lg border border-brand_line bg-brand_paper px-3 py-2.5 text-[15px] font-semibold leading-snug text-content">
-          {typeSentence(row, theirsName)}
-        </p>
         <div className="grid grid-cols-2 gap-3">
           <TypeStoreCard name={hereName} side={here} metric={metric} />
           <TypeStoreCard name={theirsName} side={theirs} metric={metric} theirs />

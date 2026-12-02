@@ -122,14 +122,18 @@ export const butterflyPair = (
 };
 
 /**
- * The type's finding in a sentence: how far it rose at each store, and how its rate compares.
- * "Voided is up 234% here and 16% at IGA 15, and runs at 3.1× IGA 15's share of sales."
+ * The type's finding as the strip's bullets: how far it rose here, how far at the counterpart, and how its rate
+ * compares. ["Voided is up 234% here.", "Up 16% at IGA 15.", "Runs at 3.1× IGA 15's share of sales."]
  */
-export const typeSentence = (row: TypeCompareRow, theirsName: string): string => {
-  const move = (pct: number | null) => (pct === null ? "with no usual week" : `${pct >= 0 ? "up" : "down"} ${Math.round(Math.abs(pct))}%`);
-  const here = row.here.pct === null ? "has no usual week here" : `is ${move(row.here.pct)} here`;
-  const theirs = row.theirs.totals ? `${move(row.theirs.pct)} at ${theirsName}` : `none at ${theirsName}`;
+export const typeFindings = (row: TypeCompareRow, theirsName: string): string[] => {
+  const move = (pct: number) => `${pct >= 0 ? "up" : "down"} ${Math.round(Math.abs(pct))}%`;
+  const here = row.here.pct === null ? `${row.type} has no usual week here.` : `${row.type} is ${move(row.here.pct)} here.`;
+  const theirs = !row.theirs.totals
+    ? `None at ${theirsName} this week.`
+    : row.theirs.pct === null
+      ? `No usual week at ${theirsName}.`
+      : `${move(row.theirs.pct).replace(/^./, (c) => c.toUpperCase())} at ${theirsName}.`;
   const measure = row.metric === "amount" ? "share of sales" : "rate per 1,000 sold";
-  const rate = row.here.rate && row.theirs.rate ? `, and runs at ${(row.here.rate / row.theirs.rate).toFixed(1)}× ${theirsName}'s ${measure}` : "";
-  return `${row.type} ${here} and ${theirs}${rate}.`;
+  const rate = row.here.rate && row.theirs.rate ? [`Runs at ${(row.here.rate / row.theirs.rate).toFixed(1)}× ${theirsName}'s ${measure}.`] : [];
+  return [here, theirs, ...rate];
 };
