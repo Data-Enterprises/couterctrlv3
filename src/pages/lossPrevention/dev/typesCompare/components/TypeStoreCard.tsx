@@ -18,7 +18,7 @@ const TypeStoreCard = ({ name, side, metric, theirs = false }: TypeStoreCardProp
   const top = Math.max(side.now, side.usualNow ?? 0) || 1;
   return (
     <div
-      className={`rounded-lg border p-3 flex flex-col gap-2 min-w-0 ${
+      className={`rounded-lg border shadow-card p-3 flex flex-col gap-2 min-w-0 ${
         theirs ? "bg-store_compare_tint/45 border-brand_navy/20" : "bg-brand_paper border-brand_line"
       }`}
     >

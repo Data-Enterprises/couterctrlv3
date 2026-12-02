@@ -28,13 +28,13 @@ interface TypeCompareDetailProps {
 const TypeCompareDetail = ({ row, hereName, theirsName, hereTop, theirsTop, theirsLoading }: TypeCompareDetailProps) => {
   const { here, theirs, metric } = row;
   const tone = here.grade === "ungraded" ? ONLY_ONE_TONE : CTA_SEVERITY_CLASSES[here.grade];
-  const rate = butterflyPair(here.rate, theirs.rate, formatRate(here.rate, metric), formatRate(theirs.rate, metric), "bg-brand_navy/30");
+  const rate = butterflyPair(here.rate, theirs.rate, formatRate(here.rate, metric), formatRate(theirs.rate, metric), "bg-brand_navy/50");
   const trans = butterflyPair(
     here.totals?.trans ?? 0,
     theirs.totals?.trans ?? 0,
     String(here.totals?.trans ?? 0),
     String(theirs.totals?.trans ?? 0),
-    "bg-brand_navy/30",
+    "bg-brand_navy/50",
   );
   const topText = (t: TopCashier | null) => (t ? `${t.label} ${Math.round(t.share * 100)}%` : "—");
   // A cashier's share is already out of 100, so both bars are measured against the whole, not each other.
