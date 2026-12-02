@@ -6,7 +6,7 @@ import { BANDS, bandLabel, bandOf } from "../../utils/shares";
 import { count, dayText, fileSafe, hoursText, noun } from "../../utils";
 
 // Interfaces
-import type { Board, BoardAction, LpEvent, Slide } from "../../interfaces";
+import type { Board, BoardAction, Check, LpEvent, Slide } from "../../interfaces";
 import type { CashierFacts } from "./facts";
 
 /** An item on at least this many of their events goes to pricing. */
@@ -17,7 +17,7 @@ const PRICING_MIN = 3;
  * the windows to pull, an item to price-check, the lane to check, when to look again), each with its own export, and
  * the receipts that fit their usual pattern on no list. Nothing here says what they did or why.
  */
-export const cashierHandoff = (f: CashierFacts, week: string): Board => {
+export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): Board => {
   const { metric, type, name, windows } = f;
   const n = noun(type);
   const base = `${f.S.short}_${fileSafe(name)}_${fileSafe(type)}_${week}`;
@@ -68,7 +68,7 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
       key: "coaching",
       label: "Coaching",
       claim: points.length ? `${count(points.length)} ${points.length === 1 ? "point" : "points"} to talk through` : "Nothing to talk through",
-      sub: "Patterns to talk about, each with its receipts. Nothing here says what they did or why.",
+      sub: "",
       blocks: points.length
         ? [
             {
@@ -79,7 +79,6 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
               head: ["", "Receipts", figureHead(metric)],
               right: [1, 2],
               rows: [...points.map((p) => ({ cells: [{ t: p.point, b: true }, count(p.events.length), figure(sumOf(p.events, metric), metric)] })), totalRow(`${count(points.length)} points`, count(coaching.length), figure(sumOf(coaching, metric), metric))],
-              note: "Export list is a CSV of these points and their receipts, for the manager to take into the conversation.",
             },
           ]
         : [],
@@ -88,7 +87,7 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
       key: "footage",
       label: "Footage",
       claim: windows.length ? `${count(windows.length)} windows to review before the conversation` : "No window to pull",
-      sub: "Each is the lane, the day and the hours to pull.",
+      sub: "",
       blocks: windows.length
         ? [
             {
@@ -106,7 +105,6 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
                 }),
                 totalRow(`${count(windows.length)} windows`, "", "", count(footage.length), figure(sumOf(footage, metric), metric)),
               ],
-              note: "Copy the windows gives the lane, day and times as plain text for whoever pulls the tape.",
             },
           ]
         : [],
@@ -134,7 +132,7 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
       key: "equipment",
       label: "Equipment",
       claim: laneStands ? `${lane.label}, where their ${n} sit` : "No lane stands out",
-      sub: laneStands ? "High on one lane only. Worth ruling out the lane before the conversation." : "",
+      sub: "",
       blocks: laneStands
         ? [
             {
@@ -153,23 +151,14 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
       key: "followup",
       label: "Follow-up",
       claim: "Open this again in two weeks",
-      sub: "Their weeks on the Summary will show the weeks since the conversation. Nothing is saved; the weeks simply appear.",
-      blocks: [
-        {
-          kind: "facts",
-          rows: [
-            { k: "When", v: "after two full weeks have passed" },
-            { k: "Look at", v: `their weeks on the Summary, and whether the patterns above stopped` },
-            { k: "If it continues", v: "the next step is the manager’s and LP’s call, with this investigation and the new weeks" },
-          ],
-        },
-      ],
+      sub: "Their weeks show on the Summary.",
+      blocks: [],
     },
     {
       key: "noone",
       label: "No one",
       claim: `${count(noOne.length)} receipts fit their usual pattern`,
-      sub: "Outside the windows and the points, with nothing after them. Left off every list, and shown here so nothing quietly drops out.",
+      sub: "",
       blocks: [
         {
           kind: "table",
@@ -198,24 +187,7 @@ export const cashierHandoff = (f: CashierFacts, week: string): Board => {
     rowsTitle: "Who gets a list",
     rows,
     lower: [
-      {
-        key: "could",
-        label: "Could be any of these",
-        claim: "",
-        sub: "",
-        blocks: [
-          {
-            kind: "facts",
-            intro: "The data fits more than one reading. The conversation and the tape decide which.",
-            rows: [
-              { k: "Training gap", v: "not knowing the steps for a void or a refund looks like this" },
-              { k: "Pricing", v: "an item ringing at the wrong price gets taken off and rung again" },
-              { k: "Equipment", v: "high on one lane only could be its scanner or drawer" },
-              { k: "Deliberate", v: "the data cannot rule it out or in; only the tape can" },
-            ],
-          },
-        ],
-      },
+      { key: "found", label: "What it found", claim: "", sub: "", blocks: [{ kind: "facts", rows: found.map((c) => ({ k: c.q.replace(/\?$/, ""), v: c.a })) }] },
     ],
     slides,
     defaultPick: rows.find((r) => r.mark !== "grey")?.key ?? "followup",

@@ -35,8 +35,8 @@ export const storeReceipts = (f: StoreFacts): Board => {
       key: "all",
       label: `Every ${noun(type, 1)}`,
       claim: `Every ${noun(type, 1)} this week`,
-      sub: `${count(f.nA)} receipts, ${figure(f.sizeA, metric)}. Filter it to a cashier, a lane, an hour or an item.`,
-      blocks: [grid(gridRows(A.week, f.aroundA), true, "A receipt opens in the slide-over.")],
+      sub: `${count(f.nA)} receipts, ${figure(f.sizeA, metric)}`,
+      blocks: [grid(gridRows(A.week, f.aroundA), true)],
     },
     ...windows.map((w) => {
       const l = windowLabel(w);
@@ -79,7 +79,6 @@ export const storeReceipts = (f: StoreFacts): Board => {
             head: ["Time", "Lane", "Cashier", "Item", "Around it", metric === "qty" ? "Count" : "Rung"],
             right: [5],
             rows: windowRows(w, f.aroundA, metric, true),
-            note: "A receipt opens in the slide-over.",
           },
         ],
       };
@@ -88,10 +87,10 @@ export const storeReceipts = (f: StoreFacts): Board => {
 
   return {
     claim: windows.length
-      ? `${count(windows.length)} ${windows.length === 1 ? "window holds" : "windows hold"} the receipts worth reviewing first.`
+      ? `${count(windows.length)} ${windows.length === 1 ? "window holds" : "windows hold"} ${pct(inWindows, f.nA)} of the week’s ${n}.`
       : `No stretch of ${n} stands out; every receipt is in the grid.`,
     fig: windows.length ? figure(windowsSize, metric) : `${count(f.nA)} receipts`,
-    figSub: windows.length ? `${verb} in ${count(windows.length)} windows | ${count(inWindows)} receipts | ${pct(inWindows, f.nA)} of the week’s ${n}` : "this week",
+    figSub: windows.length ? `${verb} in ${count(windows.length)} windows | ${count(inWindows)} receipts` : "this week",
     figHot: windows.length > 0,
     rowsTitle: "Windows to look at",
     rows,
@@ -111,7 +110,6 @@ export const storeReceipts = (f: StoreFacts): Board => {
             ],
             firstHead: "What came with them",
             rows: [rate("Refund followed", ra.refund, rb.refund), rate("No Sale beside it", ra.noSale, rb.noSale), rate("Same item again", ra.sameItem, rb.sameItem), rate("Paid out soon after", ra.paidOut, rb.paidOut)],
-            note: "On their own each is ordinary; more of them together is what makes a window worth a look.",
           },
         ],
       },

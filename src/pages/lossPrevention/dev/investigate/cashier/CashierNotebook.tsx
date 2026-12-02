@@ -60,7 +60,7 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
   const summary = useMemo(() => cashierSummary(facts), [facts]);
   const when = useMemo(() => cashierWhen(facts), [facts]);
   const what = useMemo(() => cashierWhat(facts), [facts]);
-  const handoff = useMemo(() => cashierHandoff(facts, ctx.params.lpEnd), [facts, ctx.params.lpEnd]);
+  const handoff = useMemo(() => cashierHandoff(facts, summary.checks ?? [], ctx.params.lpEnd), [facts, summary, ctx.params.lpEnd]);
   const board = tab === "summary" ? summary : tab === "when" ? when : tab === "what" ? what : handoff;
   const lists = handoff.rows.filter((r) => r.mark !== "grey").length;
 

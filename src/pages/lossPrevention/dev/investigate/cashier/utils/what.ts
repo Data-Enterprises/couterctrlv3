@@ -87,7 +87,6 @@ export const cashierWhat = (f: CashierFacts): Board => {
             const theirs = f.othersLanes.find((o) => o.key === l.key)?.share ?? 0;
             return { label: l.label, a: l.share, b: theirs, aText: `${Math.round(l.share)}%`, bText: `${Math.round(theirs)}%`, hot: i === 0 && l.share - theirs >= 10 };
           }),
-          note: "High on one lane only could also point at the lane: its scanner or drawer.",
         },
       ],
     },
@@ -105,7 +104,6 @@ export const cashierWhat = (f: CashierFacts): Board => {
           head: ["Item", "UPC", "Theirs", "Others’"],
           right: [2, 3],
           rows: items.slice(0, 8).map((it, i) => ({ cells: [{ t: it.label, b: true }, it.events[0]?.items[0]?.code ?? "", { t: count(it.events.length), hot: i === 0 }, count(othersItems.find((o) => o.key === it.key)?.events.length ?? 0)] })),
-          note: "Worth checking the top item rings at the right price before anything else.",
         },
       ],
     },
@@ -124,7 +122,6 @@ export const cashierWhat = (f: CashierFacts): Board => {
               head: ["When", "What was refunded", "Why it stands out", "Paid back"],
               right: [3],
               rows: refundRows,
-              note: "Could be a customer return or a correction; a refund does not name the sale it undoes. The tape shows which.",
             },
           ]
         : [],
@@ -133,7 +130,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
       key: "discounts",
       label: "Discounts and coupons",
       claim: disc + coup ? `${count(disc + coup)} of their ${n} carry a discount or a coupon` : `None of their ${n} carry a discount or a coupon`,
-      sub: "Read from the lines’ discount and coupon flags.",
+      sub: "",
       blocks: [
         {
           kind: "table",
@@ -153,7 +150,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
       key: "again",
       label: "Rung again for less",
       claim: cheaper.length ? `${count(cheaper.length)} ${cheaper.length === 1 ? "item was" : "items were"} voided, then rung again cheaper on the same receipt` : "Nothing was rung again cheaper on the same receipt",
-      sub: "A void, then the same item as a price override on the same receipt. A price override can be a real markdown; the receipt and the shelf price show which.",
+      sub: "",
       blocks: [
         ...(cheaper.length
           ? [
@@ -173,11 +170,8 @@ export const cashierWhat = (f: CashierFacts): Board => {
           : []),
         {
           kind: "facts" as const,
-          intro: "On another receipt it needs the item sales lines, which the backend has not confirmed.",
-          rows: [
-            { k: "Would show", v: "the item, the price taken off, the price it sold at, how soon, and the lane" },
-            { k: "Never claims", v: "that the two sales are linked; only that they sat close together" },
-          ],
+          intro: "On another receipt: waiting on item sales lines.",
+          rows: [],
         },
       ],
     },

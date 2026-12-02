@@ -25,7 +25,6 @@ const SlideBody = ({ slide, onReceipt, onGo }: SlideBodyProps) => (
         <EvidenceBlock block={b} onReceipt={onReceipt} onGo={onGo} />
       </div>
     ))}
-    {slide.blocks.length === 0 && <p className="text-[13px] text-content/95">Nothing to show here this week.</p>}
   </div>
 );
 

@@ -57,12 +57,12 @@ describe("LP Investigate's cashier steps", () => {
   });
 
   it("never calls the cashier he or she", () => {
-    const text = JSON.stringify([cashierSummary(f), cashierHandoff(f, "2026-11-22")]);
+    const text = JSON.stringify([cashierSummary(f), cashierHandoff(f, [], "2026-11-22")]);
     expect(text).not.toMatch(/\b(her|hers|she|him|his|he)\b/i);
   });
 
   it("starts the hand-off with a coaching point for the evening stretch, its receipts in the export", () => {
-    const h = cashierHandoff(f, "2026-11-22");
+    const h = cashierHandoff(f, [], "2026-11-22");
     expect(h.claim).toBe("A coaching conversation is the place to start.");
     const coaching = h.slides.find((s) => s.key === "coaching")!.blocks[0];
     const csv = coaching.kind === "table" ? coaching.actions?.[0].csv : undefined;

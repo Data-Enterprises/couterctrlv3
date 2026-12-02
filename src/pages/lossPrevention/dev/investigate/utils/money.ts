@@ -24,8 +24,6 @@ interface MoneySlide {
   out: { n: number; amount: number };
 }
 
-const SEQUENCE_NOTE = "A sequence worth a look, not a link: a refund does not name the sale it undoes.";
-
 /**
  * Refunds split by what the receipt's payment did: paid back (keyed to a department, with no item code to check, or
  * rung on an item), an exchange that took money in, or nothing paid (cancelled, or no payment).
@@ -71,7 +69,7 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
     const backN = a.dept.n + a.item.n;
     return {
       claim: `${mine.short} paid back ${money(amount)} on ${count(backN)} of ${count(mine.events.length)} refund receipts`,
-      sub: "The receipt\u2019s payment decides it: paid back when it is negative, an exchange when the customer bought more than they returned. Those keyed to a department carry no item code to check.",
+      sub: `${count(a.exchange.n)} exchanges took money in | ${count(a.nothing.n)} paid nothing`,
       out: { n: backN, amount },
       blocks: [
         {
@@ -86,7 +84,7 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
             { cells: ["Exchanges: money came in", count(a.exchange.n), money(a.exchange.amount), ...(b ? [count(b.exchange.n), money(b.exchange.amount)] : [])] },
             { cells: ["Nothing paid: cancelled, or no payment", count(a.nothing.n), money(a.nothing.amount), ...(b ? [count(b.nothing.n), money(b.nothing.amount)] : [])] },
           ],
-          note: "Could be customer returns or corrections; the receipts and the tape show which. A payment keyed and voided reads as money in until the backend marks voided lines.",
+          note: "A payment keyed and voided can read as an exchange.",
         },
       ],
     };
@@ -95,8 +93,8 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
     const items = mine.events.reduce((s, e) => s + e.amount, 0);
     const bItems = theirs ? theirs.events.reduce((s, e) => s + e.amount, 0) : 0;
     return {
-      claim: "A Backup re-opens a suspended sale, so it says nothing about money",
-      sub: "The sale is usually finished at another register or later. The data shows which sales were re-opened, not which were suspended, where, or by whom, or whether each was paid.",
+      claim: `${count(mine.events.length)} ${mine.events.length === 1 ? "sale" : "sales"} backed up, ${money(items)} of items`,
+      sub: "",
       out: { n: 0, amount: 0 },
       blocks: [
         {
@@ -105,7 +103,6 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
           head: two ? ["", "Receipts", mine.short, "Receipts", theirs!.short] : ["", "Receipts", "Items on them"],
           right: two ? [1, 2, 3, 4] : [1, 2],
           rows: [{ cells: ["Sales re-opened, and the items on them", count(mine.events.length), money(items), ...(theirs ? [count(theirs.events.length), money(bItems)] : [])] }],
-          note: "Where and when it was re-opened is all the data holds; the suspended sale itself is not in it.",
         },
       ],
     };
@@ -114,8 +111,8 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
     const a = drawerOf(mine.events, mine.side);
     const b = theirs ? drawerOf(theirs.events, theirs.side) : null;
     return {
-      claim: "A No Sale rings no money",
-      sub: "It opens the drawer. What stands out is a No Sale beside a void, or several back to back.",
+      claim: `${count(a.beside)} beside a void | ${count(a.backToBack)} back to back`,
+      sub: "",
       out: { n: 0, amount: 0 },
       blocks: [
         {
@@ -137,10 +134,8 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
   const b = theirs ? moneyAfter(theirs.events, theirs.around) : null;
   const n = noun(type);
   return {
-    claim: `${n[0].toUpperCase()}${n.slice(1)} on their own moved no money`,
-    sub: a.n
-      ? `Money went out right after them ${count(a.n)} ${a.n === 1 ? "time" : "times"}: ${money(a.amount)} in refunds and paid outs.`
-      : "Nothing went out right after them in refunds or paid outs.",
+    claim: a.n ? `${money(a.amount)} went out right after the ${n}` : `Nothing went out right after the ${n}`,
+    sub: a.n ? `${count(a.n)} refunds and paid outs` : "",
     out: { n: a.n, amount: a.amount },
     blocks: [
       {
@@ -187,7 +182,6 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
           },
           totalRow("Money out right after", count(a.n), money(a.amount), ...(b ? [count(b.n), money(b.amount)] : [])),
         ],
-        note: SEQUENCE_NOTE,
       },
     ],
   };

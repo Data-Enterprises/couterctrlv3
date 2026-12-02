@@ -169,7 +169,6 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         {
           title: "Take it to a conversation",
           pre: "Hand-off lists the coaching points with their receipts, the windows to pull, items to check, the lane to check, and when to look again. Every list has its own CSV.",
-          see: "Nothing here says what the person did or why. Every hand-off lists what else it could be.",
         },
       ],
     },

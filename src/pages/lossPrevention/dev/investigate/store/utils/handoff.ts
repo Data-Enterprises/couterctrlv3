@@ -12,14 +12,6 @@ import type { StoreFacts } from "./facts";
 /** An item voided on at least this many receipts, and at least twice as often as at the other store, goes to pricing. */
 const PRICING_MIN = 4;
 
-/** The four things the data could also be, on every hand-off. */
-const COULD_ALSO_BE = [
-  { k: "Training", v: "a new or unsure cashier rings more corrections" },
-  { k: "Pricing", v: "an item ringing at the wrong price gets voided and rung again" },
-  { k: "Equipment", v: "a scanner or drawer that misbehaves on one lane" },
-  { k: "Busy shifts", v: "more customers at once means more mistakes put right" },
-];
-
 /**
  * Store Hand-off: every trend has someone who can look into it. A list per owner (footage, the cashier
  * investigations to open, pricing, equipment, the store manager), each with its own export, and the receipts that fit
@@ -96,7 +88,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
       key: "footage",
       label: "Footage",
       claim: footage.length ? `${count(windows.length)} windows and ${count(sequences.length)} sequences to pull on tape` : "Nothing to pull on tape",
-      sub: "Each window is a lane, a day and the hours to watch. A sequence is money going out right after one of the events.",
+      sub: "",
       blocks: [
         {
           kind: "table",
@@ -105,7 +97,6 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
           head: ["When", "Lane", "Why", "Receipts", metric === "qty" ? "Count" : "Rung"],
           right: [3, 4],
           rows: footageRows,
-          note: "Copy the windows gives the lane, day and times as plain text for whoever pulls the tape.",
         },
       ],
     },
@@ -113,9 +104,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
       key: "cashiers",
       label: "Cashiers",
       claim: two.length ? `${count(two.length)} cashier ${two.length === 1 ? "investigation" : "investigations"} to open` : "No cashier investigation to open",
-      sub: two.length
-        ? `Their shifts hold most of the store’s ${n}. This list says where the store’s ${n} sit; what each cashier’s pattern means is for their own investigation.`
-        : `The store’s ${n} are spread across its cashiers.`,
+      sub: "",
       blocks: two.length
         ? [
             {
@@ -139,7 +128,6 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
                 }),
                 totalRow(`${A.short} overall`, count(f.nA), "100%", "100%", ""),
               ],
-              note: "Export list: one line per cashier with these figures and the week. No receipts or notes about the person; those come from their own investigation.",
             },
             { kind: "links", title: "Open", links: two.map((c) => ({ cashier: c.key, name: c.label, what: `${count(c.events.length)} ${n}` })) },
           ]
@@ -149,7 +137,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
       key: "pricing",
       label: "Pricing",
       claim: pricing.length ? `${count(pricing.length)} ${pricing.length === 1 ? "item" : "items"} rung again and again` : "No item repeats",
-      sub: pricing.length ? "Worth checking each rings at the right price before anything else." : `No item turns up on ${PRICING_MIN} or more receipts.`,
+      sub: pricing.length ? "" : `No item on ${PRICING_MIN} or more receipts.`,
       blocks: pricing.length
         ? [
             {
@@ -167,7 +155,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
       key: "equipment",
       label: "Equipment",
       claim: lane ? `${lane.label} holds ${Math.round(lane.share)}% of the ${n}` : "No lane stands out",
-      sub: lane ? "Worth checking its scanner and drawer." : `${A.short}’s lanes carry their ${n} much as ${B.short}’s do.`,
+      sub: "",
       blocks: lane
         ? [
             {
@@ -188,9 +176,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
       key: "manager",
       label: "Store manager",
       claim: storeWide ? "A store-wide rise to talk through" : "Nothing store-wide this week",
-      sub: storeWide
-        ? `The ${n} are up across the hours, lanes and staff rather than in one place, so it is a store practice to talk through.`
-        : "The excess sits in particular places rather than across the staff. The list stays so it is clear it was checked.",
+      sub: "",
       blocks: [
         {
           kind: "facts",
@@ -206,7 +192,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
       key: "noone",
       label: "No one",
       claim: `${count(noOne.length)} receipts fit the store’s usual pattern`,
-      sub: "Outside the windows, not on a repeated item or the lane that stands out, with nothing after them. Left off every list, and shown here so nothing quietly drops out.",
+      sub: "",
       blocks: [
         {
           kind: "table",
@@ -235,7 +221,6 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
     rows,
     lower: [
       { key: "found", label: "What it found", claim: "", sub: "", blocks: [{ kind: "facts", rows: found.map((c) => ({ k: c.q.replace(/\?$/, ""), v: c.a })) }] },
-      { key: "could", label: "Could also be", claim: "", sub: "", blocks: [{ kind: "facts", intro: "The data fits more than one reading. The receipts and the tape decide which.", rows: COULD_ALSO_BE }] },
     ],
     slides,
     defaultPick: rows.find((r) => r.mark !== "grey")?.key ?? "noone",

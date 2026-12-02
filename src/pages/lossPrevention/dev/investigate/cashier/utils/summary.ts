@@ -121,14 +121,14 @@ export const cashierSummary = (f: CashierFacts): Board => {
       key: "days",
       label: "Days",
       claim: `${dayLead.map((x) => dayText(x.slot)).join(" and ")} hold ${pct(daysSize, f.size)} of their ${n}`,
-      sub: "Each day this week, with their usual for that weekday.",
+      sub: "",
       blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, (i) => dayLead.some((x) => x.slot === days.days[i]), days.subs)],
     },
     {
       key: "hours",
       label: "Hours",
       claim: bandLead ? `${bandLabel(BANDS[bandLead.slot])} holds ${pct(bandLead.size, f.size)} of their ${n}` : `Their ${n} carry no times`,
-      sub: "Each time of day this week, with their usual for it.",
+      sub: "",
       blocks: [ownBars(f, `Their ${n} by time of day`, "Time of day", bands.labels, bands.now, bands.usual, (i) => !!bandLead && i === bandLead.slot)],
     },
     {
@@ -149,7 +149,6 @@ export const cashierSummary = (f: CashierFacts): Board => {
             const theirs = f.othersLanes.find((o) => o.key === l.key)?.share ?? 0;
             return { label: l.label, a: l.share, b: theirs, aText: `${Math.round(l.share)}%`, bText: `${Math.round(theirs)}%`, hot: i === 0 && l.share - theirs >= 10 };
           }),
-          note: "High on one lane only could also point at the lane: its scanner or drawer.",
         },
       ],
     },
@@ -157,7 +156,7 @@ export const cashierSummary = (f: CashierFacts): Board => {
       key: "items",
       label: "Items",
       claim: items[0] ? `${items[0].label} is on ${count(items[0].events.length)} of their ${n}` : `No items on their ${n}`,
-      sub: "Worth checking the top item rings at the right price.",
+      sub: "",
       blocks: [
         {
           kind: "table",
@@ -200,7 +199,6 @@ export const cashierSummary = (f: CashierFacts): Board => {
             rows: f.weeks
               .map((w, i) => ({ ...figureRow(weekLabel(f.starts[i]), sumOf(w, metric), undefined, metric, i === f.weeks.length - 1), tick: f.usualSize }))
               .slice(f.haveHistory ? 0 : f.weeks.length - 3),
-            note: "Opened again after a conversation, the weeks since show here.",
           },
         ],
       },

@@ -148,7 +148,7 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
               key: "bigger",
               label: "Sizes",
               claim: `${A.short}’s ${n} average ${money(f.avgA)}, against ${money(f.avgB)} at ${B.short}`,
-              sub: `Each store’s ${n} by size, as a share of its own.`,
+              sub: "",
               blocks: [
                 {
                   kind: "bars" as const,
@@ -172,7 +172,7 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
         key: "more",
         label: "Counts",
         claim: `${count(f.nA)} ${noun(type, f.nA)} at ${A.short}, ${count(f.nB)} at ${B.short}`,
-        sub: "Each store’s count each day this week.",
+        sub: "",
         blocks: [
           {
             kind: "bars",

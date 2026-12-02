@@ -35,8 +35,8 @@ export const cashierWhen = (f: CashierFacts): Board => {
       key: "all",
       label: `Every ${noun(type, 1)}`,
       claim: `Every ${noun(type, 1)} of theirs this week`,
-      sub: `${count(f.own.length)} receipts, ${figure(f.size, metric)}. Filter it to a lane, an hour or an item.`,
-      blocks: [grid(gridRows(f.own, f.around), false, "A receipt opens in the slide-over.")],
+      sub: `${count(f.own.length)} receipts, ${figure(f.size, metric)}`,
+      blocks: [grid(gridRows(f.own, f.around), false)],
     },
     ...windows.map((w) => {
       const l = windowLabel(w);
@@ -52,7 +52,7 @@ export const cashierWhen = (f: CashierFacts): Board => {
         key: w.key,
         label: l.label,
         claim: `${l.label}, ${l.detail.replace(" | ", " on ")}`,
-        sub: "Set against the store’s other cashiers on the same lane in the same hours.",
+        sub: "",
         blocks: [
           {
             kind: "pair" as const,
@@ -87,7 +87,6 @@ export const cashierWhen = (f: CashierFacts): Board => {
             head: ["Time", "Item", "Around it", metric === "qty" ? "Count" : "Rung"],
             right: [3],
             rows: windowRows(w, f.around, metric, false),
-            note: "A receipt opens in the slide-over.",
           },
         ],
       };

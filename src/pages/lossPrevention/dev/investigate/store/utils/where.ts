@@ -131,7 +131,7 @@ export const storeWhere = (f: StoreFacts): Board => {
       sub: hr ? `At ${B.short} the same hours hold ${Math.round(hr.theirs)}%.` : `Its ${n} sit across the day much as ${B.short}’s do.`,
       blocks: [
         nowBlock(f, `This week: share of ${n} by time of day`, "Time of day", bandLabels, f.bandsA, f.bandsB, (i) => !!hr && i >= hr.from && i < hr.to),
-        ...(hr ? [weeksBlock(f, `Before this week: ${runLabel(hr.from, hr.to)}’s share`, inHours, (e) => bandOf(e) >= hr.from && bandOf(e) < hr.to, "The same hours at each store, week by week.")] : []),
+        ...(hr ? [weeksBlock(f, `Before this week: ${runLabel(hr.from, hr.to)}’s share`, inHours, (e) => bandOf(e) >= hr.from && bandOf(e) < hr.to, "")] : []),
       ],
     },
     {
@@ -163,14 +163,14 @@ export const storeWhere = (f: StoreFacts): Board => {
       sub: dr ? `At ${B.short} the same ${runDays.length === 1 ? "day holds" : "days hold"} ${Math.round(dr.theirs)}%.` : "",
       blocks: [
         nowBlock(f, `This week: share of ${n} by day`, "Day", dayNames, f.daysA, f.daysB, (i) => !!dr && i >= dr.from && i < dr.to),
-        ...(dr ? [weeksBlock(f, `Before this week: ${daysLabel(runDays)}’s share`, inDays, inDays, "The same days at each store, week by week.")] : []),
+        ...(dr ? [weeksBlock(f, `Before this week: ${daysLabel(runDays)}’s share`, inDays, inDays, "")] : []),
       ],
     },
     {
       key: "cashiers",
       label: "Cashiers",
       claim: f.concentrated ? `Two cashiers ring ${Math.round(f.topA.both)}% of ${A.short}’s ${n}` : `${A.short}’s ${n} are spread across its cashiers`,
-      sub: `At ${B.short} the top two ring ${Math.round(f.topB.both)}%. Where the ${n} concentrate, not a finding about anyone.`,
+      sub: `At ${B.short} the top two ring ${Math.round(f.topB.both)}%.`,
       blocks: [
         {
           kind: "share",
@@ -189,7 +189,6 @@ export const storeWhere = (f: StoreFacts): Board => {
                 links: two
                   .filter((c) => c.events.length >= MIN_CASHIER_EVENTS)
                   .map((c) => ({ cashier: c.key, name: c.label, what: `${count(c.events.length)} ${n} | ${Math.round(c.share)}% of the store’s` })),
-                note: "Where the store’s events concentrate, not a finding about anyone.",
               },
             ]
           : []),

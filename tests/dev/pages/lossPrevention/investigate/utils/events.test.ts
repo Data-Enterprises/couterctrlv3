@@ -120,10 +120,10 @@ describe("LP Investigate's events", () => {
     expect(slide.out).toEqual({ n: 1, amount: 30 });
   });
 
-  it("says a Backup re-opens a suspended sale and claims nothing about money", () => {
+  it("counts the sales backed up and claims nothing about money", () => {
     const side = sideOf(484, "484 - PLF BOWLING GREEN KY", [line({ storeid: 484, sale_type: "Backup", cashier_name: "SCO 3" })], [], [], "Backup");
     const slide = moneySlide("Backup", { name: side.name, short: side.short, events: side.week, around: new Map(), side }, null);
-    expect(slide.claim).toBe("A Backup re-opens a suspended sale, so it says nothing about money");
+    expect(slide.claim).toBe("1 sale backed up, $10.00 of items");
     expect(slide.out).toEqual({ n: 0, amount: 0 });
   });
 
