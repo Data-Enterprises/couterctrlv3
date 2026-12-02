@@ -13,6 +13,9 @@ import reducer, {
   setTypeFilter,
   setTypeTotals,
   setGroupDays,
+  setCounterpart,
+  setCounterpartLines,
+  setStoreSales,
 } from "@/features/dev/devLossPreventionSlice";
 import { setupStore } from "@/store";
 import { resetAppSlice } from "@/features/appSlice";
@@ -58,6 +61,13 @@ describe("Loss Prevention's page state", () => {
     expect(s.typeFilter).toBe("Refunded");
   });
 
+  it("drops the counterpart when a different store opens", () => {
+    let s = reducer(fresh(), setCounterpart({ storeid: 117, storeNumber: "117", storeName: "IGA 10" }));
+    expect(s.counterpart?.storeName).toBe("IGA 10");
+    s = reducer(s, resetStorePicks());
+    expect(s.counterpart).toBeNull();
+  });
+
   it("is cleared on sign-out", () => {
     const store = setupStore();
     store.dispatch(setTypeFilter("Voided"));
@@ -68,6 +78,9 @@ describe("Loss Prevention's page state", () => {
     store.dispatch(setTxFilters({ cashier: "12" }));
     store.dispatch(setTypeTotals({ key: "0|104|2026-11-23", week: [], usual: [] }));
     store.dispatch(setGroupDays({ key: "0|104|2026-11-23", byDay: {} }));
+    store.dispatch(setCounterpart({ storeid: 117, storeNumber: "117", storeName: "IGA 10" }));
+    store.dispatch(setStoreSales({ key: "1|700|2026-11-23", byStore: {} }));
+    store.dispatch(setCounterpartLines({ key: "117|117|2026-11-23", week: [], usual: [] }));
     store.dispatch(resetAppSlice());
     const s = store.getState().dev.lossPrevention;
     expect(s.typeFilter).toBe("all");
@@ -78,5 +91,8 @@ describe("Loss Prevention's page state", () => {
     expect(s.txFilters).toEqual(LP_TX_FILTERS_DEFAULT);
     expect(s.typeTotals).toBeNull();
     expect(s.groupDays).toBeNull();
+    expect(s.counterpart).toBeNull();
+    expect(s.storeSales).toBeNull();
+    expect(s.counterpartLines).toBeNull();
   });
 });

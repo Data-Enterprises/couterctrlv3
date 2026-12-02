@@ -5,6 +5,9 @@ import { useLossPreventionCtx } from ".";
 
 // Redux
 import {
+  setCounterpartLines,
+  setCounterpartLinesError,
+  setLoadingCounterpartLines,
   setLoadingStoreLines,
   setStoreLines,
   setStoreLinesError,
@@ -65,5 +68,48 @@ export const useStoreLines = (storeId: number, storeNumber: string) => {
     usual: ready ? ctx.storeLines!.usual : NONE,
     loading: ctx.loadingStoreLines,
     error: ctx.storeLinesError,
+  };
+};
+
+/**
+ * The counterpart's exception lines, this week and the two weeks before, read once per counterpart and week and
+ * kept beside the open store's, for the Types and Hours comparisons. Nothing is read without a counterpart.
+ */
+export const useCounterpartLines = () => {
+  const ctx = useLossPreventionCtx();
+  const dispatch = useAppDispatch();
+  const { url, token, lpStart, lpEnd, lpBaseStart, lpBaseEnd } = ctx.params;
+  const cp = ctx.counterpart;
+  const key = cp ? storeLinesKey(cp.storeid, cp.storeNumber, lpStart) : "";
+  const cachedKey = ctx.counterpartLines?.key ?? "";
+  // The read already sent for this key, so a second effect run (StrictMode) does not send it again.
+  const sent = useRef("");
+
+  useEffect(() => {
+    if (!cp || !key || cachedKey === key || sent.current === key) return;
+    sent.current = key;
+    dispatch(setLoadingCounterpartLines(true));
+    dispatch(setCounterpartLinesError(null));
+    Promise.all([
+      loadWeekExceptions(url, token, cp.storeid, cp.storeNumber, lpStart, lpEnd),
+      loadWeekExceptions(url, token, cp.storeid, cp.storeNumber, lpBaseStart, lpBaseEnd),
+    ])
+      .then(([week, usual]) => {
+        if (sent.current === key) dispatch(setCounterpartLines({ key, week, usual }));
+      })
+      .catch((err: Error) => {
+        if (sent.current === key) dispatch(setCounterpartLinesError(err.message || "Exceptions could not be read"));
+      })
+      .finally(() => {
+        if (sent.current === key) dispatch(setLoadingCounterpartLines(false));
+      });
+  }, [key, cachedKey, cp, url, token, lpStart, lpEnd, lpBaseStart, lpBaseEnd, dispatch]);
+
+  const ready = !!key && ctx.counterpartLines?.key === key;
+  return {
+    week: ready ? ctx.counterpartLines!.week : NONE,
+    usual: ready ? ctx.counterpartLines!.usual : NONE,
+    loading: ctx.loadingCounterpartLines,
+    error: ctx.counterpartLinesError,
   };
 };

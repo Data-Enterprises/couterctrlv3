@@ -121,3 +121,9 @@ export interface HourBar {
   trans: number;
   qty: number;
 }
+
+/** A store's sales over some days: net dollars and units sold. */
+export interface SalesTotals {
+  net: number;
+  qty: number;
+}

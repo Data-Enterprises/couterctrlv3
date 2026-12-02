@@ -3,8 +3,8 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
-import { setSearchedScope } from "@/features/dev/devLossPreventionSlice";
-import { storeLinesKey, useStoreLines } from "@/pages/lossPrevention/dev/hooks/lines";
+import { setCounterpart, setSearchedScope } from "@/features/dev/devLossPreventionSlice";
+import { storeLinesKey, useCounterpartLines, useStoreLines } from "@/pages/lossPrevention/dev/hooks/lines";
 
 const load = vi.fn();
 vi.mock("@/utils/exceptionLinesLoad", () => ({
@@ -72,5 +72,34 @@ describe("the open store's exception lines", () => {
     const { result } = hookFor(store, 104, "104");
     await waitFor(() => expect(result.current.error).toBe("Exceptions could not be read"));
     expect(result.current.loading).toBe(false);
+  });
+});
+
+describe("the counterpart's exception lines", () => {
+  beforeEach(() => load.mockReset());
+
+  const counterpartHook = (store: ReturnType<typeof setupStore>) =>
+    renderHook(() => useCounterpartLines(), {
+      wrapper: ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>,
+    });
+
+  it("reads nothing without a counterpart", () => {
+    const { result } = counterpartHook(searched());
+    expect(load).not.toHaveBeenCalled();
+    expect(result.current.week).toEqual([]);
+  });
+
+  it("reads the counterpart's week and two weeks before, beside the open store's", async () => {
+    load.mockImplementation((_u, _t, _id, _n, start: string) => Promise.resolve(start === "2026-11-23" ? [{ sale_id: "w" }] : []));
+    const store = searched();
+    store.dispatch(setCounterpart({ storeid: 117, storeNumber: "117", storeName: "IGA 10" }));
+    const { result } = counterpartHook(store);
+    await waitFor(() => expect(result.current.week).toHaveLength(1));
+    expect(load.mock.calls.map((c) => c.slice(2, 4))).toEqual([
+      [117, "117"],
+      [117, "117"],
+    ]);
+    expect(store.getState().dev.lossPrevention.counterpartLines?.key).toBe(storeLinesKey(117, "117", "2026-11-23"));
+    expect(store.getState().dev.lossPrevention.storeLines).toBeNull();
   });
 });

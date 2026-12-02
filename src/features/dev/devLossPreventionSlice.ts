@@ -11,6 +11,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { CashierDetails, SaleType } from "../../interfaces";
 import type { SEARCH_TYPE } from "../searchSlice";
 import type { ExceptionLine } from "../../api/exceptionLines";
+import type { Counterpart } from "../../interfaces/compare";
 
 /** What a Loss Prevention result was searched for: the week's end date and the store or group. */
 export interface LpSearchScope {
@@ -27,7 +28,7 @@ export type LpSubject = "cashier" | "lane" | "hour";
 export type LpMetric = "amount" | "qty";
 
 /** A store panel tab. */
-export type LpStoreTab = "summary" | "cashiers" | "lanes" | "hours" | "transactions";
+export type LpStoreTab = "summary" | "types" | "compare" | "cashiers" | "lanes" | "hours" | "transactions";
 
 /** The open store's exception lines: this week and the two weeks before, and the store and week they belong to. */
 export interface LpStoreLines {
@@ -57,6 +58,14 @@ export interface LpTypeTotals {
 export interface LpGroupDays {
   key: string;
   byDay: Record<string, CashierDetails[]>;
+}
+
+/** Every store's sales by day for the search and the two weeks before: net dollars and units sold, for the rates. */
+export interface LpStoreSales {
+  /** The search they belong to, so a new search reads again. */
+  key: string;
+  /** By store key (storeid|store_number), then yyyy-mm-dd. */
+  byStore: Record<string, Record<string, { net: number; qty: number }>>;
 }
 
 /** The Transactions tab as it opens: every type, cashier and lane, flagged transactions only. */
@@ -102,6 +111,14 @@ export interface LossPreventionState {
   loadingTypeTotals: boolean;
   groupDays: LpGroupDays | null;
   loadingGroupDays: boolean;
+  /** The store the open one is compared with; null is the single-store view. */
+  counterpart: Counterpart | null;
+  storeSales: LpStoreSales | null;
+  loadingStoreSales: boolean;
+  /** The counterpart's exception lines, this week and the two before. */
+  counterpartLines: LpStoreLines | null;
+  loadingCounterpartLines: boolean;
+  counterpartLinesError: string | null;
 }
 
 const initialState: LossPreventionState = {
@@ -129,6 +146,12 @@ const initialState: LossPreventionState = {
   loadingTypeTotals: false,
   groupDays: null,
   loadingGroupDays: false,
+  counterpart: null,
+  storeSales: null,
+  loadingStoreSales: false,
+  counterpartLines: null,
+  loadingCounterpartLines: false,
+  counterpartLinesError: null,
 };
 
 export const lossPreventionSlice = createSlice({
@@ -206,8 +229,27 @@ export const lossPreventionSlice = createSlice({
     setLoadingGroupDays: (state, action: PayloadAction<boolean>) => {
       state.loadingGroupDays = action.payload;
     },
-    /** A different store opens fresh: its Summary, the whole week, nothing picked, the Transactions filters as they open. */
+    setCounterpart: (state, action: PayloadAction<Counterpart | null>) => {
+      state.counterpart = action.payload;
+    },
+    setStoreSales: (state, action: PayloadAction<LpStoreSales | null>) => {
+      state.storeSales = action.payload;
+    },
+    setLoadingStoreSales: (state, action: PayloadAction<boolean>) => {
+      state.loadingStoreSales = action.payload;
+    },
+    setCounterpartLines: (state, action: PayloadAction<LpStoreLines | null>) => {
+      state.counterpartLines = action.payload;
+    },
+    setLoadingCounterpartLines: (state, action: PayloadAction<boolean>) => {
+      state.loadingCounterpartLines = action.payload;
+    },
+    setCounterpartLinesError: (state, action: PayloadAction<string | null>) => {
+      state.counterpartLinesError = action.payload;
+    },
+    /** A different store opens fresh: its Summary, the whole week, nothing picked, no counterpart, the Transactions filters as they open. */
     resetStorePicks: (state) => {
+      state.counterpart = null;
       state.storeTab = "summary";
       state.pickedDay = null;
       state.pickedCashier = null;
@@ -243,6 +285,12 @@ export const {
   setLoadingTypeTotals,
   setGroupDays,
   setLoadingGroupDays,
+  setCounterpart,
+  setStoreSales,
+  setLoadingStoreSales,
+  setCounterpartLines,
+  setLoadingCounterpartLines,
+  setCounterpartLinesError,
   resetStorePicks,
   resetCashierSlice,
 } = lossPreventionSlice.actions;

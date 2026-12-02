@@ -18,6 +18,8 @@ export const TAB_ORDER: LpStoreTab[] = ["summary", "cashiers", "lanes", "hours",
 /** Each tab's name. */
 export const TAB_LABEL: Record<LpStoreTab, string> = {
   summary: "Summary",
+  types: "Types",
+  compare: "Compare",
   cashiers: "Cashiers",
   lanes: "Lanes",
   hours: "Hours",
