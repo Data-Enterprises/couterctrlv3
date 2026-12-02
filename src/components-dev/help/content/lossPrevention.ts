@@ -62,25 +62,51 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
     {
       id: "drill",
       title: "Get from a store to a receipt",
-      desc: "Summary, Cashiers, Lanes, Hours, Transactions",
+      desc: "Summary, Types, Cashiers, Lanes, Hours, Transactions",
       steps: [
         {
           title: "Open the store",
           pre: "Click it in the list, or Open Store Comparison in the group view, which opens it on Compare.",
-          see: "Its KPIs against its usual week, its day cards, and five tabs. Summary shows its types, the cashiers and lanes to look at, and when it happened.",
+          see: "Its KPIs against its usual week, its day cards and its tabs. Summary shows its types, the cashiers and lanes to look at, and when it happened.",
           anchor: "list",
         },
         {
-          title: "Look at a cashier, lane or hour",
-          pre: "On Cashiers, Lanes or Hours, pick one from the list. The finding says whether it stands out, with three checks under it: more often, bigger, and in one place or one cashier.",
+          title: "Look at a type, cashier, lane or hour",
+          pre: "On Types, Cashiers, Lanes or Hours, pick one from the list. The finding says whether it stands out, with three checks under it: more often, bigger, and in one place or one cashier. A type also shows its exception rate against the store's sales.",
         },
         {
           title: "Read the carousel",
-          pre: "Types, By day, By hour, the lanes or cashiers, and the items. Show all items opens every item on the exceptions.",
+          pre: "Types, By day, By hour, the lanes or cashiers, and the items. Show all items, beside the Items tab, opens every item on the exceptions.",
         },
         {
           title: "Open the receipt",
           pre: "See these transactions, or the Transactions tab, lists every exception transaction with its flag. Click one for the whole receipt, the exception lines highlighted.",
+        },
+      ],
+    },
+    {
+      id: "compare",
+      title: "Compare two stores",
+      desc: "Compare, then Types and Hours side by side, on a group search",
+      steps: [
+        {
+          title: "Pick a store to compare with",
+          pre: "On Compare, every other store is set against its own usual week and its exception rate. The store furthest from the open store's rise comes first. Click one.",
+          see: "Types, now comparing the two stores type by type.",
+        },
+        {
+          title: "Read the types side by side",
+          pre: "Each type's change at both stores and the gap between them, in points. Pick a type to set the two stores side by side, down to who rang most of it.",
+        },
+        {
+          title: "Read the hours side by side",
+          pre: "Hours shows both stores in one chart, each bar graded on its own store's usual. Share sets each hour as a part of that store's week, so a big store and a small one compare fairly.",
+        },
+        {
+          title: "Go back to the one store",
+          pre: "Click",
+          chip: "Back",
+          post: "at the top of Types or Hours. Summary, Cashiers, Lanes and Transactions always show the open store on its own.",
         },
       ],
     },
@@ -151,8 +177,16 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
       anchor: "share-balance",
     },
     {
+      term: "Exception rate",
+      def: "Exception dollars as a percent of the store's net sales on Amount, or exception units per 1,000 units sold on Qty. It lets a big store and a small one be compared fairly.",
+    },
+    {
+      term: "Gap",
+      def: "On Compare, Types and Hours: the open store's change on its usual minus the other store's, in points. Red means the open store rose further; the colour shows direction, not a grade.",
+    },
+    {
       term: "The three checks",
-      def: "Three checks on a cashier, lane or hour: more often than usual, bigger than usual, and mostly in one place (one lane, or one cashier).",
+      def: "Three checks on a type, cashier, lane or hour: more often than usual, bigger than usual, and mostly in one place (one lane, or one cashier).",
     },
     {
       term: "Flags",
