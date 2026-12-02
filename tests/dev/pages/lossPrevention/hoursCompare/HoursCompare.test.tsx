@@ -61,7 +61,8 @@ describe("Loss Prevention's Hours compare", () => {
     expect(screen.getByText("By type")).toBeTruthy();
     // The page's exception type picker sits in the head.
     expect(screen.getByText("All exceptions")).toBeTruthy();
-    expect((screen.getByText("Investigate this hour") as HTMLButtonElement).disabled).toBe(true);
+    // Types is the only way into investigating; the hour has no Investigate.
+    expect(screen.queryByText("Investigate this hour")).toBeNull();
     fireEvent.click(screen.getByText("Share"));
     fireEvent.click(screen.getByTitle("Back to all stores"));
     expect(store.getState().dev.lossPrevention.counterpart).toBeNull();

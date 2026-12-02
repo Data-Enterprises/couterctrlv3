@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 
 // Utils
-import { fullFigure, hourValues, hoursSummary, worstHour } from "./utils";
+import { hourValues, hoursSummary, worstHour } from "./utils";
 
 // Interfaces
 import type { HourBreakdown, HourCompareMode, HourCompareRow, HourWords } from "./interfaces";
@@ -13,20 +13,17 @@ import HourList from "./components/HourList";
 import HourModeSwitch from "./components/HourModeSwitch";
 import HourReport from "./components/HourReport";
 import HoursSummaryStrip from "./components/HoursSummaryStrip";
-import StoreKeys from "./components/StoreKeys";
 
 interface HoursCompareViewProps {
   rows: HourCompareRow[];
   mineName: string;
   theirsName: string;
   words: HourWords;
-  /** What the gap is in, after the figure: "in exceptions". */
-  headTail: string;
   /** The page's words for the two modes. */
   modeLabels: Record<HourCompareMode, string>;
   /** The page's ? button. */
   info?: ReactNode;
-  /** A filter the page narrows the hours with (LP's exception type), at the head's right. */
+  /** A filter the page narrows the hours with (LP's exception type), beside Back. */
   filter?: ReactNode;
   /** The page's way in from the picked hour, beside its checks. */
   action?: ReactNode;
@@ -37,8 +34,8 @@ interface HoursCompareViewProps {
 }
 
 /**
- * The Hours tab in compare mode, one view for every page that has one: the gap as the finding with the two stores'
- * keys, what the hours add up to in a KPI strip, an hour a row on the left, and the picked hour as a report on the right. Opens on
+ * The Hours tab in compare mode, one view for every page that has one: Back with the page's filter and who the store
+ * is measured against, what the hours add up to in a KPI strip, an hour a row on the left, and the picked hour as a report on the right. Opens on
  * the hour the open store is furthest on the wrong side.
  */
 const HoursCompareView = ({
@@ -46,7 +43,6 @@ const HoursCompareView = ({
   mineName,
   theirsName,
   words,
-  headTail,
   modeLabels,
   info,
   filter,
@@ -64,30 +60,15 @@ const HoursCompareView = ({
   const summary = useMemo(() => hoursSummary(rows, words), [rows, words]);
   const focusHour = rows.some((r) => r.hour === picked) ? picked : worstHour(rows, totals, words.better);
   const focusAt = rows.findIndex((r) => r.hour === focusHour);
-  const gap = rows.reduce((t, r) => t + r.mine - r.theirs, 0);
-  const bad = words.better === "less" ? gap > 0 : gap < 0;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <CompareHead
         onBack={onBack}
-        headline={
-          <p className="text-[16.5px] font-bold leading-snug text-content truncate">
-            {gap === 0 ? (
-              <>Level with {theirsName}, hour by hour</>
-            ) : (
-              <>
-                {gap > 0 ? "Ahead by" : "Behind by"}{" "}
-                <span className={bad ? "text-delta_negative_text" : "text-delta_positive_text"}>{fullFigure(Math.abs(gap), words.unit)}</span> {headTail},
-                hour by hour
-              </>
-            )}
-          </p>
-        }
+        headline={filter ?? null}
+        vsName={theirsName}
         right={
           <>
-            {filter}
-            <StoreKeys mineName={mineName} theirsName={theirsName} />
             <HourModeSwitch labels={modeLabels} mode={mode} onMode={setMode} />
             {info}
           </>

@@ -113,7 +113,6 @@ const HourlySideBySide = ({
           mineName={openStoreName}
           theirsName={compareStoreName}
           words={words}
-          headTail={isQty ? "in units" : "in net sales"}
           modeLabels={{ totals: "Money", share: "Mix" }}
           info={<PageInfoButton page="sales" variant="light" title="How two stores are compared" className="flex-shrink-0 -my-1" />}
           footNote="Hours say when the two stores diverge. For what, use Sub depts: the item investigation is scoped to a department."

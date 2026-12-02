@@ -69,19 +69,9 @@ const HoursCompare = () => {
       mineName={signal?.label ?? "This store"}
       theirsName={cp.storeName}
       words={words}
-      headTail="in exceptions"
       modeLabels={{ totals: "Totals", share: "Share" }}
       filter={<TypePicker />}
       info={<PageInfoButton page="loss-prevention" variant="light" title="How two stores are compared" className="flex-shrink-0 -my-1" />}
-      action={
-        <button
-          disabled
-          title="LP Investigate is built next"
-          className="cc-btn-primary text-[12px] font-bold whitespace-nowrap disabled:cursor-not-allowed"
-        >
-          Investigate this hour
-        </button>
-      }
       breakdownOf={(hour) => hourTypeBreakdown(week, theirWeek, hour, metric)}
       footNote="Hours say when the two stores diverge. For what, open Types."
       onBack={() => dispatch(setCounterpart(null))}

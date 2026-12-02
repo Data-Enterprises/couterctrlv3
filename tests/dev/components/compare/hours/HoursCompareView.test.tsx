@@ -22,7 +22,6 @@ const view = (onBack = vi.fn()) =>
       mineName="104 Oakdale"
       theirsName="117 Riverside"
       words={WORDS}
-      headTail="in exceptions"
       modeLabels={{ totals: "Totals", share: "Share" }}
       action={<button disabled>Investigate this hour</button>}
       breakdownOf={() => ({ title: "By type", lines: [{ name: "Voided", mine: 250, theirs: 60 }] })}
@@ -32,9 +31,10 @@ const view = (onBack = vi.fn()) =>
   );
 
 describe("the shared Hours compare", () => {
-  it("heads with the day's gap and opens the report on the worst hour", () => {
+  it("heads with who the store is against, adds the day up, and opens the report on the worst hour", () => {
     view();
-    expect(screen.getByText("$200.00")).toBeTruthy();
+    expect(screen.getByText("vs 117 Riverside")).toBeTruthy();
+    expect(screen.getAllByText("+$200.00").length).toBeGreaterThan(0);
     expect(screen.getByText("1 of 2")).toBeTruthy();
     expect(screen.getByText("5 pm – 6 pm")).toBeTruthy();
     expect(screen.getByText("+500% vs +0% at 117")).toBeTruthy();
