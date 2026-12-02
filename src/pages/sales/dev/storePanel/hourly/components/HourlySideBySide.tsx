@@ -1,17 +1,18 @@
 // Hooks
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useSalesCtx, useSalesState } from "../../../hooks";
 import { useCounterpartHours } from "../hooks";
 
 // Utils
-import { metricFormat } from "../../../utils";
-import { compareHourRows, hourBars, hourLabel, HOUR_COLS } from "../utils";
+import { sideBySideRows } from "../utils";
+
+// Interfaces
+import type { HourWords } from "../../../../../../components-dev/compare/hours/interfaces";
 
 // Components
-import CompareHead from "../../../../../../components-dev/compare/CompareHead";
+import HoursCompareView from "../../../../../../components-dev/compare/hours/HoursCompareView";
 import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
-import CompareHourRow from "./CompareHourRow";
-import HourStat from "./HourStat";
+import PageInfoButton from "../../../../../../components-dev/PageInfoButton";
 
 interface HourlySideBySideProps {
   openStoreName: string;
@@ -42,17 +43,9 @@ interface HourlySideBySideProps {
 }
 
 /**
- * Two stores' trading day, hour by hour.
- *
- * The same shape as the department comparison, pointed at time instead of
- * product: a list you look at on the left, one focused hour on the right.
- * It answers WHEN two stores diverge — a store that is level all morning and
- * loses the evening has a staffing or a closing problem, not a buying one.
- *
- * There is deliberately no way into the item investigation from here. That
- * view is scoped to a department, and an hour does not name one; offering a
- * button that quietly picked a department for you would be worse than not
- * offering it.
+ * Two stores' trading day, hour by hour, on the shared Hours compare: net sales (or units) each against its last
+ * week, Money or Mix. It answers WHEN two stores diverge; there is no way into the item investigation from here,
+ * because an hour does not name a department.
  */
 const HourlySideBySide = ({
   openStoreName,
@@ -71,10 +64,9 @@ const HourlySideBySide = ({
   onBack,
 }: HourlySideBySideProps) => {
   const { gradingMetric } = useSalesCtx();
-  // The open store's three weeks are already here — the panel fetched them
-  // for its own Hourly tab, which is why only the counterpart is asked for.
-  const { hourlySales, hourlySalesLastWeek, hourlySalesLastYear } =
-    useSalesState();
+  // The open store's weeks are already here — the panel fetched them for its
+  // own Hourly tab, which is why only the counterpart is asked for.
+  const { hourlySales, hourlySalesLastWeek } = useSalesState();
   const { theirs, failed } = useCounterpartHours({
     compareStoreId,
     compareStoreNumber,
@@ -87,78 +79,26 @@ const HourlySideBySide = ({
     lwWeekDates,
     lyWeekDates,
   });
-
-  const [mode, setMode] = useState<"money" | "mix">("money");
-  const [picked, setPicked] = useState<number | null>(null);
-  // A new counterpart or window starts on the first hour again.
-  useEffect(() => {
-    if (theirs === null) setPicked(null);
-  }, [theirs]);
-
-  const fmt = metricFormat(gradingMetric === "qty");
+  const isQty = gradingMetric === "qty";
 
   const rows = useMemo(
-    () =>
-      theirs
-        ? compareHourRows(
-            {
-              tw: hourlySales,
-              lw: hourlySalesLastWeek,
-              ly: hourlySalesLastYear,
-            },
-            theirs,
-            gradingMetric,
-          )
-        : [],
-    [
-      theirs,
-      hourlySales,
-      hourlySalesLastWeek,
-      hourlySalesLastYear,
-      gradingMetric,
-    ],
+    () => (theirs ? sideBySideRows({ tw: hourlySales, lw: hourlySalesLastWeek }, theirs, gradingMetric) : []),
+    [theirs, hourlySales, hourlySalesLastWeek, gradingMetric],
   );
-
-  const { shareMine, shareTheirs, widthOf, gapOf, gapText } = hourBars(
-    rows,
-    mode,
-    fmt,
+  const words = useMemo<HourWords>(
+    () => ({
+      metricName: isQty ? "Units" : "Net sales",
+      usualWord: "last week",
+      better: "more",
+      unit: isQty ? "count" : "money",
+      mineShort: openStoreNumber,
+      theirsShort: compareStoreNumber,
+    }),
+    [isQty, openStoreNumber, compareStoreNumber],
   );
-
-  const focus = rows.find((r) => r.hour === picked) ?? rows[0] ?? null;
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <CompareHead
-        onBack={onBack}
-        headline={
-          <span className="block text-[12px] text-content/95 truncate">
-            How{" "}
-            <span className="font-semibold text-content">{openStoreName}</span>{" "}
-            trades against{" "}
-            <span className="font-semibold text-content">{compareStoreName}</span>
-            , hour by hour
-          </span>
-        }
-        right={
-          <span className="inline-flex rounded-full border border-brand_line overflow-hidden flex-shrink-0">
-            {(["money", "mix"] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`text-[11.5px] font-semibold px-2.5 py-1 transition-colors ${
-                  mode === m
-                    ? "bg-brand_navy text-custom-white"
-                    : "bg-custom-white text-content hover:bg-fill_soft"
-                }`}
-              >
-                {m === "money" ? "Money" : "Mix"}
-              </button>
-            ))}
-          </span>
-        }
-      />
-
       {failed ? (
         <div className="flex-1 flex items-center justify-center px-4 text-center text-[12.5px] text-content/95">
           That store&rsquo;s hours could not be loaded.
@@ -168,130 +108,17 @@ const HourlySideBySide = ({
           <LoadingIndicator message="Loading hours" />
         </div>
       ) : (
-        <div className="flex-1 min-h-0 flex overflow-hidden">
-          <div className="flex-1 min-w-0 flex flex-col border-r border-brand_navy/15">
-            <div
-              className="flex-shrink-0 grid gap-2.5 items-center px-3 py-1.5 border-b border-brand_navy/15 text-[11px] cc-caps"
-              style={{ gridTemplateColumns: HOUR_COLS }}
-            >
-              <span>Hour</span>
-              <span>
-                {openStoreNumber} against {compareStoreNumber}
-              </span>
-              <span className="text-right">
-                {mode === "money" ? "vs TY" : "Share"}
-              </span>
-            </div>
-
-            <div className="flex-1 min-h-0 overflow-auto thin-scrollbar">
-              {rows.map((r) => (
-                <CompareHourRow
-                  key={r.hour}
-                  row={r}
-                  on={focus?.hour === r.hour}
-                  mineWidth={widthOf(mode === "money" ? r.a : shareMine(r))}
-                  theirsWidth={widthOf(mode === "money" ? r.b : shareTheirs(r))}
-                  gap={gapOf(r)}
-                  gapText={gapText(r)}
-                  onPick={() => setPicked(r.hour)}
-                />
-              ))}
-
-              {rows.length === 0 && (
-                <div className="px-3 py-6 text-center text-[12.5px] text-content/95">
-                  Neither store recorded hours in this window.
-                </div>
-              )}
-            </div>
-          </div>
-
-          {focus && (
-            <div className="w-[320px] flex-shrink-0 flex flex-col p-3 gap-3 overflow-auto thin-scrollbar">
-              <div>
-                <div className="text-[15px] font-bold text-content leading-snug">
-                  {focus.label}
-                  <span className="text-[12px] font-medium text-content/95">
-                    {" "}
-                    &ndash; {hourLabel((focus.hour + 1) % 24)}
-                  </span>
-                </div>
-                {focus.b === 0 && (
-                  <span className="inline-block mt-1.5 text-[10px] cc-tag uppercase tracking-wide bg-severity_watch_bg text-severity_watch_text">
-                    {compareStoreNumber} rang nothing
-                  </span>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-md px-2.5 py-2 bg-store_open_tint">
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-content/95">
-                    {openStoreNumber}
-                  </div>
-                  <div className="text-[15px] font-bold tabular-nums text-content mt-0.5">
-                    {fmt(focus.a)}
-                  </div>
-                </div>
-                <div className="rounded-md px-2.5 py-2 bg-store_compare_tint">
-                  <div className="text-[10px] font-bold uppercase tracking-wide text-content/95">
-                    {compareStoreNumber}
-                  </div>
-                  <div className="text-[15px] font-bold tabular-nums text-content mt-0.5">
-                    {fmt(focus.b)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-px bg-brand_navy/15 rounded-md overflow-hidden">
-                <HourStat label="vs TY" value={focus.tyDiff} fmt={fmt} />
-                <HourStat label="vs LW" value={focus.lwDiff} fmt={fmt} />
-                <HourStat label="vs LY" value={focus.lyDiff} fmt={fmt} />
-              </div>
-
-              <p className="text-[11.5px] text-content/95 leading-relaxed">
-                This hour is{" "}
-                <span className="font-semibold text-content">
-                  {shareMine(focus).toFixed(1)}%
-                </span>{" "}
-                of {openStoreNumber}&rsquo;s takings and{" "}
-                <span className="font-semibold text-content">
-                  {shareTheirs(focus).toFixed(1)}%
-                </span>{" "}
-                of {compareStoreNumber}&rsquo;s
-                {Math.abs(shareMine(focus) - shareTheirs(focus)) < 0.5 ? (
-                  <> &mdash; near enough the same day.</>
-                ) : (
-                  <>
-                    {" "}
-                    &mdash;{" "}
-                    <span className="font-semibold text-content">
-                      {Math.abs(shareMine(focus) - shareTheirs(focus)).toFixed(
-                        1,
-                      )}{" "}
-                      points
-                    </span>{" "}
-                    busier at{" "}
-                    {shareMine(focus) > shareTheirs(focus)
-                      ? openStoreNumber
-                      : compareStoreNumber}
-                    .
-                  </>
-                )}
-              </p>
-
-              {/* No way into the items from here, and saying so beats leaving
-                  a reader hunting for one. An hour does not name a department,
-                  and the investigation needs one. */}
-              <p className="mt-auto text-[10.5px] text-content/95 leading-snug border-t border-brand_navy/15 pt-2.5">
-                Hours say{" "}
-                <span className="font-semibold text-content">when</span> the two
-                diverge. For{" "}
-                <span className="font-semibold text-content">what</span>, use
-                Sub depts &mdash; the item investigation is scoped to a
-                department.
-              </p>
-            </div>
-          )}
-        </div>
+        <HoursCompareView
+          rows={rows}
+          mineName={openStoreName}
+          theirsName={compareStoreName}
+          words={words}
+          headTail={isQty ? "in units" : "in net sales"}
+          modeLabels={{ totals: "Money", share: "Mix" }}
+          info={<PageInfoButton page="sales" variant="light" title="How two stores are compared" className="flex-shrink-0 -my-1" />}
+          footNote="Hours say when the two stores diverge. For what, use Sub depts: the item investigation is scoped to a department."
+          onBack={onBack}
+        />
       )}
     </div>
   );

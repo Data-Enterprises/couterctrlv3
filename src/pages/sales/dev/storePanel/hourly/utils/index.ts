@@ -13,6 +13,7 @@ import {
 
 // Interfaces
 import type { GradingMetric } from "../../../../../../features/dev/devSalesLedgerSlice";
+import type { HourCompareRow } from "../../../../../../components-dev/compare/hours/interfaces";
 import type { HourlySale } from "../../../../../../interfaces";
 import type { Severity } from "../../../../../../utils/severity";
 import type {
@@ -382,6 +383,39 @@ export const compareHourRows = (
       lyDiff: (mineLy[h] ?? 0) - (theirLy[h] ?? 0),
     };
   });
+};
+
+/** Both stores' weeks as the shared Hours compare's rows: this week, last week as the baseline, and transactions. */
+export const sideBySideRows = (
+  mine: Pick<HourWeeks, "tw" | "lw">,
+  theirs: Pick<HourWeeks, "tw" | "lw">,
+  metric: GradingMetric,
+): HourCompareRow[] => {
+  const mineTw = byHour(mine.tw, metric);
+  const mineLw = byHour(mine.lw, metric);
+  const theirTw = byHour(theirs.tw, metric);
+  const theirLw = byHour(theirs.lw, metric);
+  const trans = (rows: HourlySale[]) =>
+    rows.reduce<Record<number, number>>((acc, h) => {
+      acc[h.hour] = (acc[h.hour] ?? 0) + (h.transactions ?? 0);
+      return acc;
+    }, {});
+  const mineTrans = trans(mine.tw);
+  const theirTrans = trans(theirs.tw);
+  const hours = [
+    ...new Set([mineTw, mineLw, theirTw, theirLw].flatMap((m) => Object.keys(m)).map(Number)),
+  ].sort((x, y) => x - y);
+  return hours.map((h) => ({
+    hour: h,
+    label: hourLabel(h),
+    mine: mineTw[h] ?? 0,
+    theirs: theirTw[h] ?? 0,
+    // A store with no last week at all has nothing to tick, not a zero.
+    mineUsual: mine.lw.length ? (mineLw[h] ?? 0) : null,
+    theirsUsual: theirs.lw.length ? (theirLw[h] ?? 0) : null,
+    mineTrans: mineTrans[h] ?? 0,
+    theirsTrans: theirTrans[h] ?? 0,
+  }));
 };
 
 /** The hour list's bars and gaps. In money each store's figure is drawn as
