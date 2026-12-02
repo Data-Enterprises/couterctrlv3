@@ -5,9 +5,10 @@ import {
   eventsOf,
   moneyAfter,
   overlapsOf,
+  overridesOf,
   paymentsOf,
   refundOutcome,
-  rerungCheaper,
+  shiftNoSales,
   trainingReceipts,
 } from "@/pages/lossPrevention/dev/investigate/utils/events";
 import { moneySlide } from "@/pages/lossPrevention/dev/investigate/utils/money";
@@ -115,26 +116,43 @@ describe("LP Investigate's events", () => {
       line({ sale_id: "r2", sale_type: "Tender", total_sales: 20 }),
     ];
     const side = sideOf(27, "027 - IGA GLASGOW KY", lines, [], [], "Refunded");
-    const slide = moneySlide("Refunded", { name: side.name, short: side.short, events: side.week, around: new Map(), side }, null);
+    const slide = moneySlide("Refunded", { name: side.name, short: side.short, events: side.week, around: new Map(), side, shift: 0 }, null);
     expect(slide.claim).toBe("027 paid back $30.00 on 1 of 2 refund receipts");
     expect(slide.out).toEqual({ n: 1, amount: 30 });
   });
 
   it("counts the sales backed up and claims nothing about money", () => {
     const side = sideOf(484, "484 - PLF BOWLING GREEN KY", [line({ storeid: 484, sale_type: "Backup", cashier_name: "SCO 3" })], [], [], "Backup");
-    const slide = moneySlide("Backup", { name: side.name, short: side.short, events: side.week, around: new Map(), side }, null);
+    const slide = moneySlide("Backup", { name: side.name, short: side.short, events: side.week, around: new Map(), side, shift: 0 }, null);
     expect(slide.claim).toBe("1 sale backed up, $10.00 of items");
     expect(slide.out).toEqual({ n: 0, amount: 0 });
   });
 
-  it("finds an item voided and rung again cheaper on the same receipt as a price override", () => {
+  it("counts each item's price overrides, one cashier's when asked", () => {
     const lines = [
-      line({ total_sales: 3.14, product_code: "0011", product_description: "CHICKEN BROTH" }),
       line({ sale_type: "Modified", total_sales: 1.1, product_code: "0011", product_description: "CHICKEN BROTH" }),
+      line({ sale_id: "27-101-3-11-20-2026", sale_type: "Modified", total_sales: 1.1, product_code: "0011", product_description: "CHICKEN BROTH" }),
+      line({ sale_id: "27-102-3-11-20-2026", sale_type: "Modified", total_sales: 2, product_code: "0022", cashier_number: 20 }),
     ];
-    const found = rerungCheaper(eventsOf(lines, "Voided", new Set()), lines);
-    expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ label: "CHICKEN BROTH", voided: 3.14, rung: 1.1 });
+    expect(overridesOf(lines, new Set())).toEqual([
+      { code: "0011", label: "CHICKEN BROTH", lines: 2, receipts: 2 },
+      { code: "0022", label: "CIG CARTON KING", lines: 1, receipts: 1 },
+    ]);
+    expect(overridesOf(lines, new Set(), "20").map((o) => o.code)).toEqual(["0022"]);
+  });
+
+  it("finds the No Sales that open or close a cashier's day, and leaves them out of the figures", () => {
+    const lines = [
+      line({ sale_id: "n1", sale_type: "No Sale", total_sales: 0, sale_start_time: "070000" }),
+      line({ sale_id: "s1", sale_type: "Tender", total_sales: 12, sale_start_time: "080000" }),
+      line({ sale_id: "n2", sale_type: "No Sale", total_sales: 0, sale_start_time: "120000" }),
+      line({ sale_id: "s2", sale_type: "Tender", total_sales: 9, sale_start_time: "150000" }),
+      line({ sale_id: "n3", sale_type: "No Sale", total_sales: 0, sale_start_time: "160000" }),
+    ];
+    expect([...shiftNoSales(lines)].sort()).toEqual(["n1", "n3"]);
+    const side = sideOf(27, "027 - IGA GLASGOW KY", lines, [], [], "No Sale");
+    expect(side.week.map((ev) => ev.saleId)).toEqual(["n2"]);
+    expect(side.shiftNoSales.size).toBe(2);
   });
 
   it("counts one cashier ringing on two lanes a minute apart as an overlapping login", () => {

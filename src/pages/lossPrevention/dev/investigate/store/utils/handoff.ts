@@ -1,7 +1,7 @@
 // Utils
 import { boardRow, figure, totalRow, windowLabel } from "../../utils/board";
 import { DISCLAIMER, RECEIPT_HEAD, receiptCsvRows } from "../../utils/csv";
-import { sumOf } from "../../utils/events";
+import { overridesOf, sumOf, trainingReceipts } from "../../utils/events";
 import { BANDS, bandLabel, bandOf } from "../../utils/shares";
 import { count, dayText, fileSafe, hoursText, MIN_CASHIER_EVENTS, noun, pct } from "../../utils";
 
@@ -47,6 +47,12 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
     .sort((a, b) => b[1].events.length - a[1].events.length)
     .slice(0, 8);
   const pricingEvents = [...new Map(pricing.flatMap(([, v]) => v.events).map((e) => [e.saleId, e])).values()];
+  // Price overrides, the week's at this store: normally a wrong shelf price or an out-of-date tag.
+  const overrides = overridesOf(A.allWeek, trainingReceipts(A.allWeek)).slice(0, 10);
+  const priceRows = [
+    ...pricing.map(([code, v]) => ({ code, label: v.label, voided: v.events.length, atB: codesB.get(code)?.events.length ?? 0, overridden: overrides.find((o) => o.code === code)?.lines ?? 0 })),
+    ...overrides.filter((o) => !pricing.some(([code]) => code === o.code)).map((o) => ({ code: o.code, label: o.label, voided: 0, atB: codesB.get(o.code)?.events.length ?? 0, overridden: o.lines })),
+  ];
 
   // Equipment: the lane that stands out.
   const lane = f.laneStands ? f.lanesA[0] : null;
@@ -59,7 +65,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
   const rows = [
     boardRow("footage", "Footage", windows.length ? `${count(windows.length)} windows and ${count(sequences.length)} sequences to pull` : `${count(sequences.length)} sequences to pull`, "LP", `${count(footage.length)} rec.`, footage.length ? "red" : "grey", false),
     boardRow("cashiers", "Cashiers", two.length ? `${count(two.length)} cashier ${two.length === 1 ? "investigation" : "investigations"} to open` : "no concentration on anyone", "LP / Security", two.length ? `${count(cashierEvents.length)} rec.` : "", two.length ? "red" : "grey", false),
-    boardRow("pricing", "Pricing", pricing.length ? `${count(pricing.length)} ${pricing.length === 1 ? "item" : "items"} rung again and again` : "nothing repeats", "Pricing", pricing.length ? `${count(pricingEvents.length)} rec.` : "", pricing.length ? "amber" : "grey", false),
+    boardRow("pricing", "Pricing", priceRows.length ? `${count(priceRows.length)} ${priceRows.length === 1 ? "item" : "items"}: ${count(pricing.length)} voided again and again, ${count(overrides.length)} overridden` : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${count(priceRows.length)} items` : "", priceRows.length ? "amber" : "grey", false),
     boardRow("equipment", "Equipment", lane ? `${lane.label.toLowerCase()}: scanner and drawer` : "no lane stands out", "Equipment", lane ? `${count(laneEvents.length)} rec.` : "", lane ? "amber" : "grey", false),
     boardRow("manager", "Store manager", storeWide ? "a store-wide rise to talk through" : "nothing store-wide this week", "", "", storeWide ? "amber" : "grey", false),
     boardRow("noone", "No one", "receipts that fit the usual pattern", "", `${count(noOne.length)} rec.`, "grey", false),
@@ -136,17 +142,26 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
     {
       key: "pricing",
       label: "Pricing",
-      claim: pricing.length ? `${count(pricing.length)} ${pricing.length === 1 ? "item" : "items"} rung again and again` : "No item repeats",
-      sub: pricing.length ? "" : `No item on ${PRICING_MIN} or more receipts.`,
-      blocks: pricing.length
+      claim: priceRows.length ? `${count(priceRows.length)} ${priceRows.length === 1 ? "item" : "items"} to price-check` : "Nothing repeats or is overridden",
+      sub: priceRows.length ? `${count(pricing.length)} voided again and again | ${count(overrides.length)} with price overrides` : "",
+      blocks: priceRows.length
         ? [
             {
               kind: "table",
-              actions: [action("Copy UPCs", { copy: pricing.map(([code]) => code).join("\n") }), action("Export list", { csv: csv("pricing", pricingEvents) })],
-              cols: "items",
-              head: ["Item", "UPC", "Receipts", `At ${B.short}`],
-              right: [2, 3],
-              rows: pricing.map(([code, v]) => ({ cells: [{ t: v.label, b: true }, code, { t: count(v.events.length), hot: true }, count(codesB.get(code)?.events.length ?? 0)] })),
+              actions: [
+                action("Copy UPCs", { copy: priceRows.map((r) => r.code).join("\n") }),
+                action("Export list", {
+                  csv: {
+                    name: `${base}_pricing.csv`,
+                    head: ["Item", "UPC", "Voided", `Voided at ${B.short}`, "Price overrides"],
+                    rows: [...priceRows.map((r) => [r.label, r.code, r.voided, r.atB, r.overridden]), [DISCLAIMER]],
+                  },
+                }),
+              ],
+              cols: "pricingStore",
+              head: ["Item", "UPC", "Voided", `At ${B.short}`, "Overrides"],
+              right: [2, 3, 4],
+              rows: priceRows.map((r) => ({ cells: [{ t: r.label, b: true }, r.code, r.voided ? { t: count(r.voided), hot: true } : "\u2014", count(r.atB), r.overridden ? { t: count(r.overridden), hot: true } : "\u2014"] })),
             },
           ]
         : [],
@@ -213,7 +228,7 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
   ];
 
   return {
-    claim: footage.length || two.length || pricing.length || lane ? "Every trend has someone who can look into it." : "Nothing here needs handing to anyone.",
+    claim: footage.length || two.length || priceRows.length || lane ? "Every trend has someone who can look into it." : "Nothing here needs handing to anyone.",
     fig: `${count(onList.size)} receipts`,
     figSub: `of ${count(f.nA)} are on someone’s list | ${count(noOne.length)} fit the store’s usual pattern`,
     figHot: onList.size > 0,

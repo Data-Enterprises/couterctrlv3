@@ -59,8 +59,8 @@ export const storeFacts = (d: InvestigationData) => {
   const overlaps = [...overlapsOf(A.allWeek).values()].reduce((s, n) => s + n, 0);
   const money = moneySlide(
     type,
-    { name: A.name, short: A.short, events: A.week, around: aroundA, side: A },
-    { name: B.name, short: B.short, events: B.week, around: aroundB, side: B },
+    { name: A.name, short: A.short, events: A.week, around: aroundA, side: A, shift: A.shiftNoSales.size },
+    { name: B.name, short: B.short, events: B.week, around: aroundB, side: B, shift: B.shiftNoSales.size },
   );
 
   return {

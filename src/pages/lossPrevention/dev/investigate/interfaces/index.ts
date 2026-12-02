@@ -213,4 +213,6 @@ export interface StoreSide {
   paidOuts: LpPaidOut[];
   /** Training receipts left out this week. */
   training: number;
+  /** No Sales that opened or closed a cashier's day this week, counted apart from the figures. */
+  shiftNoSales: Set<string>;
 }

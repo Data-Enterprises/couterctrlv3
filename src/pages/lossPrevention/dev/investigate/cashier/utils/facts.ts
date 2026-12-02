@@ -57,7 +57,8 @@ export const cashierFacts = (d: InvestigationData, cashier: string, name: string
   const windows = windowsOf(own, metric);
   const overlaps = overlapsOf(S.allWeek).get(cashier) ?? 0;
   const training = new Set(S.allWeek.filter((l) => l.sale_type === "TRAIN" && String(l.cashier_number ?? "").trim() === cashier).map((l) => l.sale_id)).size;
-  const money = moneySlide(type, { name, short: name, events: own, around, side: S }, null);
+  const shift = new Set(S.allWeek.filter((l) => S.shiftNoSales.has(l.sale_id) && String(l.cashier_number ?? "").trim() === cashier).map((l) => l.sale_id)).size;
+  const money = moneySlide(type, { name, short: name, events: own, around, side: S, shift }, null);
 
   return {
     d,

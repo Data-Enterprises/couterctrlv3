@@ -12,6 +12,8 @@ export const TABLE_COLS = {
   footage: "grid-cols-[150px_48px_minmax(0,1fr)_66px_84px]",
   cashiers: "grid-cols-[minmax(0,1fr)_56px_76px_76px_140px]",
   items: "grid-cols-[minmax(0,1fr)_120px_60px_84px]",
+  pricingStore: "grid-cols-[minmax(0,1fr)_120px_64px_64px_76px]",
+  pricingCashier: "grid-cols-[minmax(0,1fr)_120px_70px_76px]",
   lanes: "grid-cols-[minmax(0,1fr)_70px_90px_90px]",
   leftOff: "grid-cols-[minmax(0,1fr)_80px_96px]",
   coaching: "grid-cols-[minmax(0,1fr)_70px_150px]",

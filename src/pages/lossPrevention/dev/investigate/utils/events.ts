@@ -104,33 +104,47 @@ export const refundOutcome = (p: { tender: number; hasTender: boolean; cancelled
   return p.tender > 0.005 ? "exchange" : "nothing";
 };
 
-/** A void put right on the same receipt at a lower price: the item voided, then rung again as a price override. */
-export interface RerungCheaper {
-  event: LpEvent;
-  label: string;
+/** An item's price overrides (Modified lines) in a week: how many, on how many receipts. */
+export interface Override {
   code: string;
-  /** Each, as voided and as rung again. */
-  voided: number;
-  rung: number;
+  label: string;
+  lines: number;
+  receipts: number;
 }
 
+/** Price overrides by item, most first, training left out; only one cashier's when a cashier is given. */
+export const overridesOf = (lines: ExceptionLine[], training: Set<string>, cashier?: string): Override[] => {
+  const by = new Map<string, { label: string; lines: number; receipts: Set<string> }>();
+  lines
+    .filter((l) => l.sale_type === "Modified" && !training.has(l.sale_id) && (cashier === undefined || cashierKeyOf(l) === cashier))
+    .forEach((l) => {
+      const code = l.product_code?.trim() || l.product_description?.trim() || "";
+      const was = by.get(code) ?? { label: l.product_description?.trim() || code, lines: 0, receipts: new Set<string>() };
+      was.lines += 1;
+      was.receipts.add(l.sale_id);
+      by.set(code, was);
+    });
+  return [...by.entries()].map(([code, v]) => ({ code, label: v.label, lines: v.lines, receipts: v.receipts.size })).sort((a, b) => b.lines - a.lines);
+};
+
 /**
- * Items voided and then rung again cheaper on the same receipt, as a Modified line (a price override). Both lines are
- * in the exception read, so this needs no sales lines; an item rung again on another receipt still does.
+ * No Sales that open or close a cashier's day: their first or last receipt of the day, which opens the drawer at log-in
+ * or log-out when there is no customer sale to open it. Read from every line the exception read carries (tenders
+ * included), so a cashier's day is all of their receipts, not only their exceptions.
  */
-export const rerungCheaper = (events: LpEvent[], allWeek: ExceptionLine[]): RerungCheaper[] => {
-  const modified = new Map<string, ExceptionLine[]>();
-  allWeek.filter((l) => l.sale_type === "Modified").forEach((l) => modified.set(l.sale_id, [...(modified.get(l.sale_id) ?? []), l]));
-  const each = (l: ExceptionLine) => Math.abs(l.total_sales ?? 0) / Math.max(1, Math.abs(l.qty ?? 1));
-  const out: RerungCheaper[] = [];
-  events.forEach((ev) => {
-    const mods = modified.get(ev.saleId) ?? [];
-    ev.lines
-      .filter((l) => l.sale_type === "Voided" && l.product_code)
-      .forEach((v) => {
-        const m = mods.find((x) => x.product_code === v.product_code && each(x) < each(v) - 0.005);
-        if (m) out.push({ event: ev, label: v.product_description?.trim() || v.product_code || "", code: v.product_code ?? "", voided: each(v), rung: each(m) });
-      });
+export const shiftNoSales = (lines: ExceptionLine[]): Set<string> => {
+  const byDay = new Map<string, { saleId: string; minute: number }[]>();
+  const noSale = new Set(lines.filter((l) => l.sale_type === "No Sale").map((l) => l.sale_id));
+  lines.forEach((l) => {
+    const minute = minuteOfLine(l);
+    const k = `${cashierKeyOf(l)}|${dayOfLine(l)}`;
+    if (minute === null || !cashierKeyOf(l)) return;
+    byDay.set(k, [...(byDay.get(k) ?? []), { saleId: l.sale_id, minute }]);
+  });
+  const out = new Set<string>();
+  byDay.forEach((rows) => {
+    rows.sort((a, b) => a.minute - b.minute);
+    [rows[0], rows[rows.length - 1]].forEach((r) => r && noSale.has(r.saleId) && out.add(r.saleId));
   });
   return out;
 };

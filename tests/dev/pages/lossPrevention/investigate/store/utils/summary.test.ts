@@ -88,6 +88,16 @@ describe("LP Investigate's store steps", () => {
     expect(text).toContain("Top cashier");
   });
 
+  it("puts every price override on the Pricing list", () => {
+    const withOverride = sideOf(27, "027 - IGA GLASGOW KY", [...mineWeek, line(27, 999, { sale_type: "Modified", product_code: "0011", product_description: "CHICKEN BROTH", total_sales: 1.1 })], [], [], "Voided");
+    const h = storeHandoff(storeFacts({ ...data, mine: withOverride }), [], "2026-11-22");
+    const table = h.slides.find((s) => s.key === "pricing")!.blocks[0];
+    const rows = table.kind === "table" ? table.rows.map((r) => r.cells.map((c) => (typeof c === "string" ? c : c.t))) : [];
+    expect(rows).toContainEqual(["CHICKEN BROTH", "0011", "—", "0", "1"]);
+    // The carton is voided here 30 times against 20 at 015: not twice as often, so not on the list.
+    expect(rows.map((r) => r[0])).not.toContain("CIG CARTON KING");
+  });
+
   it("hands two cashier investigations to LP, with a CSV of the figures only", () => {
     const h = storeHandoff(f, [], "2026-11-22");
     expect(h.rows.find((r) => r.key === "cashiers")?.detail).toBe("2 cashier investigations to open");

@@ -13,6 +13,8 @@ interface MoneySide {
   events: LpEvent[];
   around: Map<string, Around>;
   side: StoreSide;
+  /** No Sales that opened or closed a day, counted apart: the store's, or the cashier's own. */
+  shift: number;
 }
 
 /** The money slide: what it says and its evidence. */
@@ -125,6 +127,7 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
           rows: [
             { cells: [`Within ${NO_SALE_NEAR_MIN} min of a void, same lane`, { t: count(a.beside), hot: a.beside > 0 }, "", ...(b ? [count(b.beside), ""] : [])] },
             { cells: ["Back to back on one lane", { t: count(a.backToBack), hot: a.backToBack > 0 }, "", ...(b ? [count(b.backToBack), ""] : [])] },
+            { cells: ["Opening or closing a day, not counted above", count(mine.shift), "", ...(theirs ? [count(theirs.shift), ""] : [])] },
           ],
         },
       ],
