@@ -141,9 +141,9 @@ export const useStoreInputs = () => {
 
 /**
  * Leaving a notebook takes as long as it looks like it takes: it plays its exit, then closes. Escape leaves too, from
- * anywhere on the page.
+ * anywhere on the page, unless `escapeFirst` handles it (an open receipt closes before the notebook does).
  */
-export const useNotebookExit = (onClose: () => void) => {
+export const useNotebookExit = (onClose: () => void, escapeFirst?: () => boolean) => {
   const [leaving, setLeaving] = useState<boolean>(false);
   const close = () => {
     if (leaving) return;
@@ -152,7 +152,9 @@ export const useNotebookExit = (onClose: () => void) => {
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key !== "Escape") return;
+      if (escapeFirst?.()) return;
+      close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

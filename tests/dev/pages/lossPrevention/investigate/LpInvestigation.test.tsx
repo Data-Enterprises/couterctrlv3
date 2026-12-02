@@ -24,6 +24,10 @@ import type { ExceptionLine } from "@/api/exceptionLines";
 vi.mock("@/utils/exceptionLinesLoad", () => ({ loadWeekExceptions: () => Promise.resolve([]) }));
 vi.mock("@/pages/lossPrevention/dev/investigate/utils/paidOuts", () => ({ loadPaidOuts: () => Promise.resolve([]) }));
 vi.mock("@/components-dev/PageInfoButton", () => ({ default: () => null }));
+vi.mock("@/api/lossPrevention", async (orig) => ({
+  ...(await orig<typeof import("@/api/lossPrevention")>()),
+  getCashierTransaction: () => Promise.resolve({ data: { error: 0, transaction: [] } }),
+}));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), warn: vi.fn() }),
 }));
@@ -83,6 +87,24 @@ describe("LP Investigate", () => {
     fireEvent.click(screen.getByText("‹ Back"));
     await waitFor(() => expect(store.getState().dev.lossPrevention.investigation).toBeNull());
     expect(store.getState().dev.lossPrevention.storeTab).toBe("types");
+  });
+
+  it("closes an open receipt on Escape before it leaves the notebook", async () => {
+    const store = opened("store");
+    render(
+      <Provider store={store}>
+        <LpInvestigation />
+      </Provider>,
+    );
+    fireEvent.click((await screen.findAllByText("Receipts"))[0]);
+    fireEvent.click(screen.getAllByText("Every void")[0]);
+    fireEvent.click(screen.getAllByTitle("Open the receipt")[0]);
+    expect(await screen.findByLabelText("Close receipt")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByLabelText("Close receipt")).toBeNull());
+    expect(store.getState().dev.lossPrevention.investigation).not.toBeNull();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(store.getState().dev.lossPrevention.investigation).toBeNull());
   });
 
   it("opens a cashier's investigation with the innocent checks first", async () => {

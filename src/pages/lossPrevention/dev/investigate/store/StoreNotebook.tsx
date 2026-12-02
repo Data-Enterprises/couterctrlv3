@@ -45,7 +45,13 @@ const StoreNotebook = ({ data, waiting }: StoreNotebookProps) => {
   const inputs = useStoreInputs();
   const [tab, setTab] = useState<"summary" | "where" | "receipts" | "handoff">("summary");
   const [receipt, setReceipt] = useState<ReceiptRef | null>(null);
-  const { leaving, close } = useNotebookExit(() => dispatch(setInvestigation(null)));
+  // Escape closes an open receipt first.
+  const closeReceipt = () => {
+    if (!receipt) return false;
+    setReceipt(null);
+    return true;
+  };
+  const { leaving, close } = useNotebookExit(() => dispatch(setInvestigation(null)), closeReceipt);
 
   const facts = useMemo(() => storeFacts(data), [data]);
   const summary = useMemo(() => storeSummary(facts, inputs), [facts, inputs]);

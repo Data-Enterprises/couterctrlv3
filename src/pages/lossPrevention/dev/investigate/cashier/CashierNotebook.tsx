@@ -48,7 +48,13 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
   const ctx = useLossPreventionCtx();
   const [tab, setTab] = useState<"summary" | "when" | "what" | "handoff">("summary");
   const [receipt, setReceipt] = useState<ReceiptRef | null>(null);
-  const { leaving, close } = useNotebookExit(() => dispatch(setInvestigation(fromStore ? { kind: "store", type: data.type } : null)));
+  // Escape closes an open receipt first.
+  const closeReceipt = () => {
+    if (!receipt) return false;
+    setReceipt(null);
+    return true;
+  };
+  const { leaving, close } = useNotebookExit(() => dispatch(setInvestigation(fromStore ? { kind: "store", type: data.type } : null)), closeReceipt);
 
   const facts = useMemo(() => cashierFacts(data, cashier, name, history), [data, cashier, name, history]);
   const summary = useMemo(() => cashierSummary(facts), [facts]);
