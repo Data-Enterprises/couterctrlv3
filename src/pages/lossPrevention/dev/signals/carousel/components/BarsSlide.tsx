@@ -1,7 +1,6 @@
 // Utils
-import { formatMeasure } from "../../../utils";
+import { COLUMN_FILL, formatMeasure } from "../../../utils";
 import { gradeOf, pctChange } from "../../../utils/signals";
-import { COLUMN_FILL } from "../../utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../../features/dev/devLossPreventionSlice";

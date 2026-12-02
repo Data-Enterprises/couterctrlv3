@@ -98,6 +98,14 @@ export const GRADE_DOT: Record<Grade, string> = {
   ungraded: "bg-ungraded",
 };
 
+/** A By day or By hour column's fill by its grade: red over the threshold, amber for any rise, pale navy otherwise. */
+export const COLUMN_FILL: Record<Grade, string> = {
+  critical: "bg-red-500",
+  watch: "bg-amber-400",
+  healthy: "bg-brand_navy/30",
+  ungraded: "bg-brand_navy/30",
+};
+
 /** A grade's change pill. */
 export const GRADE_PILL: Record<Grade, string> = {
   critical: "bg-severity_critical_bg text-severity_critical_text",
