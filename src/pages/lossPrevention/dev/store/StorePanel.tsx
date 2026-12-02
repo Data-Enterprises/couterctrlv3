@@ -20,6 +20,7 @@ import KpiStrip from "../components/KpiStrip";
 import SignalTab from "../signals/SignalTab";
 import SummaryTab from "../summary/SummaryTab";
 import TransactionsTab from "../transactions/TransactionsTab";
+import TypesCompare from "../typesCompare/TypesCompare";
 import StoreHeader from "./components/StoreHeader";
 import StoreTabs from "./components/StoreTabs";
 
@@ -70,7 +71,11 @@ const StorePanel = () => {
         ) : ctx.storeTab === "summary" ? (
           <SummaryTab />
         ) : ctx.storeTab === "types" ? (
-          <SignalTab subject="type" />
+          ctx.counterpart ? (
+            <TypesCompare />
+          ) : (
+            <SignalTab subject="type" />
+          )
         ) : ctx.storeTab === "compare" ? (
           <CompareTab />
         ) : ctx.storeTab === "cashiers" ? (

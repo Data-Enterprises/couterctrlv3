@@ -1,5 +1,6 @@
 // Utils
 import { kpiCell } from ".";
+import { groupDayList, weekDaysOf } from "./days";
 import { USUAL_WEEKS } from "./signals";
 
 // Interfaces
@@ -56,3 +57,9 @@ export const rateKpiCell = (now: number | null, usual: number | null, metric: Lp
   now === null
     ? { label: RATE_LABEL[metric], value: "—", usual: null, tag: "—", grade: "ungraded" }
     : kpiCell(RATE_LABEL[metric], now, usual, (n) => formatRate(n, metric), threshold);
+
+/** One store's sales for the searched week and its usual week, what its week's rates are measured against. */
+export const weekSalesOf = (sales: LpStoreSales | null, storeKey: string, lpStart: string) => ({
+  week: salesOver(sales, storeKey, weekDaysOf(lpStart)),
+  usual: usualSales(salesOver(sales, storeKey, groupDayList(lpStart).slice(0, 14))),
+});
