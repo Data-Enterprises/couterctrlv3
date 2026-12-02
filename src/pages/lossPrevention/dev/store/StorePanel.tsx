@@ -17,6 +17,7 @@ import DayCardStrip from "../../../../components-dev/DayCardStrip";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import CompareTab from "../compare/CompareTab";
 import KpiStrip from "../components/KpiStrip";
+import HoursCompare from "../hoursCompare/HoursCompare";
 import SignalTab from "../signals/SignalTab";
 import SummaryTab from "../summary/SummaryTab";
 import TransactionsTab from "../transactions/TransactionsTab";
@@ -83,7 +84,11 @@ const StorePanel = () => {
         ) : ctx.storeTab === "lanes" ? (
           <SignalTab subject="lane" />
         ) : ctx.storeTab === "hours" ? (
-          <SignalTab subject="hour" />
+          ctx.counterpart ? (
+            <HoursCompare />
+          ) : (
+            <SignalTab subject="hour" />
+          )
         ) : (
           <TransactionsTab />
         )}

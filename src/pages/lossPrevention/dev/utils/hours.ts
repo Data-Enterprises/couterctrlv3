@@ -9,7 +9,7 @@ import type { LpMetric } from "../../../../features/dev/devLossPreventionSlice";
 import type { HourBar } from "../interfaces";
 
 /** An hour as the short label under its bar: "5p". */
-const shortHour = (h: number) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? "a" : "p"}`;
+export const shortHour = (h: number) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? "a" : "p"}`;
 
 /** The hourly card's bars: each trading hour this week against the same hour's usual week. */
 export const hourBars = (week: ExceptionLine[], usual: ExceptionLine[], metric: LpMetric): HourBar[] => {
