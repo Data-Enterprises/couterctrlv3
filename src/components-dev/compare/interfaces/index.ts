@@ -23,6 +23,14 @@ export interface PileSegment {
   grow?: boolean;
 }
 
+/** One check in a compare panel's "where it breaks down" row: what was checked, what it found, and whether it
+ *  failed, passed or was never reached. */
+export interface CompareGate {
+  label: string;
+  value: string;
+  state: "pass" | "fail" | "skipped";
+}
+
 /** One bar of a compare chart: its height, where its usual sits, and its fill class, written out whole. */
 export interface GroupedBar {
   value: number;

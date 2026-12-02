@@ -1,11 +1,11 @@
 // Interfaces
-import type { Gate } from "../../../utils/deptReport";
+import type { CompareGate } from "../../../../../../components-dev/compare/interfaces";
 
 // Components
 import Mark from "./Mark";
 
 interface TileProps {
-  gate: Gate;
+  gate: CompareGate;
 }
 
 /**

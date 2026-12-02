@@ -8,7 +8,8 @@ interface GroupedBarsProps {
   groups: GroupedBarGroup[];
   /** The group whose readout is open; outlined. */
   picked: string | null;
-  onPick: (key: string) => void;
+  /** Left out where a group has nothing to open. */
+  onPick?: (key: string) => void;
   mineName: string;
   theirsName: string;
 }
@@ -28,7 +29,8 @@ const GroupedBars = ({ groups, picked, onPick, mineName, theirsName }: GroupedBa
         {groups.map((g) => (
           <button
             key={g.key}
-            onClick={() => onPick(g.key)}
+            onClick={() => onPick?.(g.key)}
+            disabled={!onPick}
             title={g.label}
             className={`flex-1 h-full flex items-end gap-0.5 rounded-sm ${picked === g.key ? "outline outline-2 outline-offset-2 outline-brand_navy" : ""}`}
           >

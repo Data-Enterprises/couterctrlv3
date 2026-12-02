@@ -1,8 +1,8 @@
 // Interfaces
-import type { Gate } from "../../../utils/deptReport";
+import type { CompareGate } from "../../../../../../components-dev/compare/interfaces";
 
 interface MarkProps {
-  state: Gate["state"];
+  state: CompareGate["state"];
 }
 
 /** Pass, fail, or never reached. A tick, a cross, or an empty ring. */
