@@ -78,13 +78,13 @@ describe("Loss Prevention's Types compare", () => {
     expect(screen.getByText("Only here")).toBeTruthy();
     expect(screen.getByText("$50 vs none")).toBeTruthy();
     expect((screen.getByText(/Investigate Refunded/) as HTMLButtonElement).disabled).toBe(true);
-    // The picked type side by side: its findings in the strip, a card per store, and the mirrored rows.
+    // The picked type as a scorecard: its findings in the strip, this week, this week against its baseline, the split bars.
     expect(screen.getByText("Refunded is up 350% here.")).toBeTruthy();
     expect(screen.getByText("$900")).toBeTruthy();
-    // What each store's refunds are worth over their usual, beside the usual, and in the list and the headline.
-    expect(screen.getAllByText("of a usual $200")).toHaveLength(2);
-    expect(screen.getByText("+$700 over")).toBeTruthy();
-    expect(screen.getByText("+$10 over")).toBeTruthy();
+    expect(screen.getByText("vs baseline")).toBeTruthy();
+    const baselines = screen.getAllByText((_, el) => el?.tagName === "SPAN" && /^\$\d+ vs \$200$/.test(el.textContent ?? ""));
+    expect([...new Set(baselines.map((el) => el.textContent))]).toEqual(["$900 vs $200", "$210 vs $200"]);
+    // What each store's drift is worth over its usual, in the list and the headline.
     expect(screen.getByText("+$700 over usual")).toBeTruthy();
     expect(screen.getByText("(+$850 over)")).toBeTruthy();
     expect(screen.getByText("(+$210 over)")).toBeTruthy();

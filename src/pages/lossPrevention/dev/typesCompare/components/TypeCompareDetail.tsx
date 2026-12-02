@@ -64,7 +64,7 @@ const TypeCompareDetail = ({
           <button
             disabled
             title="LP Investigate is built next"
-            className="cc-btn-primary text-[12px] px-2.5 py-1 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cc-btn-primary text-[11.5px] leading-none px-2.5 py-[5px] whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
           >
             Investigate {row.type} &rsaquo;
           </button>
