@@ -74,6 +74,9 @@ describe("Loss Prevention's Types compare", () => {
     // Refunds lead: the type the open store drifted furthest on against the counterpart.
     expect(screen.getAllByText("Refunded").length).toBeGreaterThan(0);
     expect(screen.getByText("+345.00 pts")).toBeTruthy();
+    // A type only one store had reads as a grey pill, under its two weeks.
+    expect(screen.getByText("Only here")).toBeTruthy();
+    expect(screen.getByText("$50 vs none")).toBeTruthy();
     expect((screen.getByText(/Investigate Refunded/) as HTMLButtonElement).disabled).toBe(true);
   });
 

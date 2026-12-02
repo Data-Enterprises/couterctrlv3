@@ -1,5 +1,5 @@
 // Utils
-import { formatChange, formatMeasure } from "../../utils";
+import { formatMeasure } from "../../utils";
 import { ALL_TYPES, groupBySubject, usualOf } from "../../utils/lines";
 import { rateOf } from "../../utils/rates";
 import { gradeOf, measureOf, metricFor, pctChange, storeKeyOf, storeTotalsOf, USUAL_WEEKS } from "../../utils/signals";
@@ -13,7 +13,7 @@ import type { LineTotals, SalesTotals } from "../../interfaces";
 import type { TypeCompareRow, TypeSide } from "../interfaces";
 
 /** The type list's columns: type, here against its usual, the counterpart against its usual, the gap. */
-export const TYPE_COMPARE_COLS = "minmax(0,1fr) 110px 120px 124px";
+export const TYPE_COMPARE_COLS = "minmax(0,1fr) 100px 110px 100px";
 
 /** The strip holding what only one store had. */
 export const ONLY_ONE_TONE: CtaTone = { border: "border-line_field", bg: "bg-fill_soft", hoverBg: "hover:bg-fill_muted", text: "text-content" };
@@ -93,9 +93,9 @@ export const typePiles = (rows: TypeCompareRow[]) => ({
   only: rows.filter((r) => r.only).length,
 });
 
-/** A side's figure and change for a list cell: "$2,224 | +263.40%". */
-export const sideText = (side: TypeSide, metric: LpMetric): string =>
-  side.totals ? `${formatMeasure(side.now, metric)} | ${side.pct === null ? "no usual" : formatChange(side.pct)}` : "none this week";
+/** A type's two weeks under its name: "$4.2K vs $1.5K", here then the counterpart. */
+export const weeksText = (here: TypeSide, theirs: TypeSide, metric: LpMetric): string =>
+  `${here.totals ? formatMeasure(here.now, metric) : "none"} vs ${theirs.totals ? formatMeasure(theirs.now, metric) : "none"}`;
 
 /** Who rang most of a type at a store, by its dollars, and their share: "SCO Lane 2, 71%". */
 export const topCashierOf = (lines: ExceptionLine[], type: string): string => {
