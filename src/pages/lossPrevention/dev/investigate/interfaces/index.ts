@@ -30,6 +30,8 @@ export interface LpEvent {
 /** What came around one event: a refund on the same receipt or soon after, a paid out, a No Sale, the same item again. */
 export interface Around {
   refundSame: LpEvent | null;
+  /** The same item voided and refunded on this receipt, the refund paying money back. */
+  voidedRefunded: boolean;
   refundSoon: LpEvent | null;
   paidOut: LpPaidOut | null;
   noSaleNear: boolean;

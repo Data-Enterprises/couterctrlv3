@@ -5,6 +5,7 @@ import { moneySlide } from "../../utils/money";
 import { slicesOf, usualWeeks } from "../../utils/shares";
 import { windowsOf } from "../../utils/windows";
 import { daysFrom, pctOf } from "../../utils";
+import { isSelfCheckout } from "../../../utils";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../../api/exceptionLines";
@@ -51,6 +52,17 @@ export const cashierFacts = (d: InvestigationData, cashier: string, name: string
   const share = pctOf(size, storeSize);
   const usualShare = pctOf(sumOf(ownUsual, metric), sumOf(S.usual, metric));
   const colleagues = new Set(others.map((e) => e.cashier)).size;
+  // The store's middle cashier: of everyone who rang this week (a self-checkout station is a lane, not a person), the
+  // middle count of the type, a cashier with none counting as none.
+  const people = new Map<string, number>();
+  S.allWeek.forEach((l) => {
+    const k = String(l.cashier_number ?? "").trim();
+    if (k && k !== cashier && !isSelfCheckout(l.cashier_name ?? "")) people.set(k, 0);
+  });
+  others.forEach((e) => people.has(e.cashier) && people.set(e.cashier, (people.get(e.cashier) ?? 0) + 1));
+  const counts = [...people.values()].sort((a, b) => a - b);
+  const middle = counts.length ? (counts.length % 2 ? counts[(counts.length - 1) / 2] : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2) : 0;
+  const rank = counts.filter((c) => c > own.length).length + 1;
 
   const lanes = slicesOf(own, (e) => e.lane, (_e, k) => laneLabel(k), metric);
   const othersLanes = slicesOf(others, (e) => e.lane, (_e, k) => laneLabel(k), metric);
@@ -81,6 +93,9 @@ export const cashierFacts = (d: InvestigationData, cashier: string, name: string
     share,
     usualShare,
     colleagues,
+    middle,
+    rank,
+    cashiers: counts.length + 1,
     lanes,
     othersLanes,
     windows,

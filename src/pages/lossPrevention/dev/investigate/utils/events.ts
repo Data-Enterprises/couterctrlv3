@@ -163,6 +163,15 @@ export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: 
   const payments = paymentsOf(allWeek);
   const refunds = eventsOf(allWeek, "Refunded", training).filter((r) => refundOutcome(payments.get(r.saleId)) === "paidBack");
   const noSales = eventsOf(allWeek, "No Sale", training);
+  // Each receipt's voided and refunded item codes, for the same item voided and refunded on one receipt.
+  const codes = new Map<string, { voided: Set<string>; refunded: Set<string> }>();
+  allWeek.forEach((l) => {
+    const code = l.product_code?.trim();
+    if (!code || (l.sale_type !== "Voided" && l.sale_type !== "Refunded")) return;
+    const c = codes.get(l.sale_id) ?? { voided: new Set<string>(), refunded: new Set<string>() };
+    (l.sale_type === "Voided" ? c.voided : c.refunded).add(code);
+    codes.set(l.sale_id, c);
+  });
   const itemDays = new Map<string, number>();
   events.forEach((e) => e.items.forEach((i) => i.code && itemDays.set(`${e.day}|${i.code}`, (itemDays.get(`${e.day}|${i.code}`) ?? 0) + 1)));
   const out = new Map<string, Around>();
@@ -190,7 +199,9 @@ export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: 
       (n) => n.day === e.day && n.lane === e.lane && n.minute !== null && e.minute !== null && Math.abs(n.minute - e.minute) <= NO_SALE_NEAR_MIN,
     );
     const sameItem = e.items.some((i) => i.code && (itemDays.get(`${e.day}|${i.code}`) ?? 0) > 1);
-    out.set(e.saleId, { refundSame, refundSoon, paidOut, noSaleNear, sameItem });
+    const c = codes.get(e.saleId);
+    const voidedRefunded = !!refundSame && !!c && [...c.voided].some((code) => c.refunded.has(code));
+    out.set(e.saleId, { refundSame, voidedRefunded, refundSoon, paidOut, noSaleNear, sameItem });
   });
   return out;
 };
@@ -198,6 +209,7 @@ export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: 
 /** What came after an event, as a few words and a tag colour for the receipts tables; null when nothing did. */
 export const aroundText = (a: Around | undefined): { t: string; tag: "red" | "amber" } | null => {
   if (!a) return null;
+  if (a.voidedRefunded) return { t: "voided and refunded", tag: "red" };
   if (a.refundSame) return { t: "refund on the receipt", tag: "red" };
   if (a.refundSoon) return { t: "refund soon after", tag: "red" };
   if (a.paidOut) return { t: "paid out soon after", tag: "red" };
@@ -209,9 +221,11 @@ export const aroundText = (a: Around | undefined): { t: string; tag: "red" | "am
 /** Money that went out right after the events: refunds and paid outs, each counted once. */
 export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
   const sameIds = new Set<string>();
+  const bothIds = new Set<string>();
   const soonIds = new Set<string>();
   const paidIds = new Set<string>();
   let same = 0;
+  let both = 0;
   let soon = 0;
   let paid = 0;
   events.forEach((e) => {
@@ -220,6 +234,10 @@ export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
     if (a.refundSame && !sameIds.has(a.refundSame.saleId)) {
       sameIds.add(a.refundSame.saleId);
       same += a.refundSame.amount;
+      if (a.voidedRefunded) {
+        bothIds.add(a.refundSame.saleId);
+        both += a.refundSame.amount;
+      }
     }
     if (a.refundSoon && !soonIds.has(a.refundSoon.saleId)) {
       soonIds.add(a.refundSoon.saleId);
@@ -232,6 +250,8 @@ export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
   });
   return {
     same: { n: sameIds.size, amount: same },
+    /** Of those on the same receipt, the ones where the same item was voided and refunded. */
+    voidedRefunded: { n: bothIds.size, amount: both },
     soon: { n: soonIds.size, amount: soon },
     paid: { n: paidIds.size, amount: paid },
     n: sameIds.size + soonIds.size + paidIds.size,

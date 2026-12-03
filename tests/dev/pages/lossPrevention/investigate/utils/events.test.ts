@@ -95,6 +95,23 @@ describe("LP Investigate's events", () => {
     expect(["r1", "r2", "r3", "r4"].map((id) => refundOutcome(p.get(id)))).toEqual(["paidBack", "exchange", "nothing", "nothing"]);
   });
 
+  it("marks the same item voided and refunded on one receipt, apart from another refund on it", () => {
+    const lines = [
+      line({ product_code: "0011", product_description: "BOLOGNA" }),
+      line({ sale_type: "Refunded", total_sales: -9.99, product_code: "0011", product_description: "BOLOGNA" }),
+      line({ sale_type: "Tender", total_sales: -10 }),
+      line({ sale_id: "27-200-3-11-20-2026", sale_start_time: "190000" }),
+      line({ sale_id: "27-200-3-11-20-2026", sale_type: "Refunded", total_sales: -5, product_code: "0099", sale_start_time: "190000" }),
+      line({ sale_id: "27-200-3-11-20-2026", sale_type: "Tender", total_sales: -5, sale_start_time: "190000" }),
+    ];
+    const events = eventsOf(lines, "Voided", new Set());
+    const around = aroundOf(events, lines, [], new Set());
+    expect(around.get("27-100-3-11-20-2026")?.voidedRefunded).toBe(true);
+    expect(around.get("27-200-3-11-20-2026")?.voidedRefunded).toBe(false);
+    expect(aroundText(around.get("27-100-3-11-20-2026"))).toEqual({ t: "voided and refunded", tag: "red" });
+    expect(moneyAfter(events, around)).toMatchObject({ same: { n: 2, amount: 14.99 }, voidedRefunded: { n: 1, amount: 9.99 } });
+  });
+
   it("does not count an exchange, or a refund on a cancelled receipt, as money out after a void", () => {
     const lines = [
       line({}),
@@ -119,6 +136,9 @@ describe("LP Investigate's events", () => {
     const slide = moneySlide("Refunded", { name: side.name, short: side.short, events: side.week, around: new Map(), side, shift: 0 }, null);
     expect(slide.claim).toBe("027 paid back $30.00 on 1 of 2 refund receipts");
     expect(slide.out).toEqual({ n: 1, amount: 30 });
+    // The largest refunds that paid back, biggest first, each opening its receipt.
+    const largest = slide.blocks.find((b) => b.kind === "table" && b.title === "Largest refunds");
+    expect(largest?.kind === "table" && largest.rows.map((r) => r.receipt?.saleId)).toEqual(["r1"]);
   });
 
   it("counts the sales backed up and claims nothing about money", () => {

@@ -48,12 +48,23 @@ describe("LP Investigate's cashier steps", () => {
       "New or in training?",
       "Enough to go on?",
       "Normal for them?",
-      "Like their colleagues?",
+      "Against their colleagues?",
       "Money out near them?",
     ]);
     const normal = s.checks!.find((c) => c.q === "Normal for them?")!;
     expect(normal).toMatchObject({ a: "No | $300.00 vs $20.00 their usual", state: "look" });
-    expect(s.claim).toBe("Dana R.’s voids are well above their own usual and their share of the store’s.");
+    expect(s.claim).toBe("Dana R.’s voids are above their own usual this week.");
+    // Kim P. rang 10, the only other cashier: Dana's 15 is the most, but not three times the middle.
+    expect(s.checks!.find((q) => q.q === "Against their colleagues?")).toMatchObject({ a: "Most | 15 vs 10 the middle cashier", state: "clear" });
+  });
+
+  it("sets them against the store's middle cashier, a cashier with none counting as none", () => {
+    const quiet = [...week, ...["30", "31", "32"].map((k, i) => line(400 + i, { cashier_number: Number(k), cashier_name: `Quiet ${i}`, sale_type: "Tender", total_sales: 5 }))];
+    const g = cashierFacts({ ...data, mine: sideOf(27, "027 - IGA GLASGOW KY", quiet, usual, [], "Voided") }, "12", "Dana R.", []);
+    // Others: Kim 10 and three with none, so the middle is 0.
+    expect(g.middle).toBe(0);
+    const check = cashierSummary(g).checks!.find((q) => q.q === "Against their colleagues?");
+    expect(check).toMatchObject({ a: "Most | 15 vs 0 the middle cashier", state: "look" });
   });
 
   it("never calls the cashier he or she", () => {

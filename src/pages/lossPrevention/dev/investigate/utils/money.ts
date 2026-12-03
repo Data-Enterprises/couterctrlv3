@@ -1,7 +1,7 @@
 // Utils
 import { eventsOf, isDeptKeyed, moneyAfter, paymentsOf, refundOutcome, trainingReceipts } from "./events";
-import { totalRow } from "./board";
-import { count, money, NO_SALE_NEAR_MIN, noun, PAID_OUT_NEAR_RECEIPTS, REFUND_SOON_MIN } from ".";
+import { itemsText, receiptOf, totalRow } from "./board";
+import { count, dayText, money, NO_SALE_NEAR_MIN, noun, PAID_OUT_NEAR_RECEIPTS, REFUND_SOON_MIN } from ".";
 
 // Interfaces
 import type { Around, Evidence, LpEvent, StoreSide } from "../interfaces";
@@ -36,10 +36,19 @@ const refundKinds = (refunds: LpEvent[], side: StoreSide) => {
   const back = by("paidBack");
   const dept = back.filter((r) => r.lines.some(isDeptKeyed));
   const item = back.filter((r) => !r.lines.some(isDeptKeyed));
+  // The same item voided and refunded on the receipt.
+  const voidedCodes = (saleId: string) => new Set(side.allWeek.filter((l) => l.sale_id === saleId && l.sale_type === "Voided" && l.product_code).map((l) => l.product_code!.trim()));
+  const voided = back.filter((r) => {
+    const v = voidedCodes(r.saleId);
+    return r.items.some((i) => i.code && v.has(i.code));
+  });
   const sum = (l: LpEvent[]) => l.reduce((s, e) => s + e.amount, 0);
   const pair = (l: LpEvent[]) => ({ n: l.length, amount: sum(l) });
-  return { dept: pair(dept), item: pair(item), exchange: pair(by("exchange")), nothing: pair(by("nothing")) };
+  return { dept: pair(dept), item: pair(item), voided: pair(voided), exchange: pair(by("exchange")), nothing: pair(by("nothing")), back };
 };
+
+/** The most refunds listed by size. */
+const LARGEST_REFUNDS = 6;
 
 /** No Sales beside a void on the same lane, and No Sales rung back to back. */
 const drawerOf = (events: LpEvent[], side: StoreSide) => {
@@ -83,10 +92,26 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
             { cells: ["Keyed to a department", count(a.dept.n), { t: money(a.dept.amount), hot: a.dept.n > 0 }, ...(b ? [count(b.dept.n), money(b.dept.amount)] : [])] },
             { cells: ["Rung on an item", count(a.item.n), money(a.item.amount), ...(b ? [count(b.item.n), money(b.item.amount)] : [])] },
             totalRow("Paid back", count(backN), money(amount), ...(b ? [count(b.dept.n + b.item.n), money(b.dept.amount + b.item.amount)] : [])),
+            { cells: ["Of these, the same item voided on the receipt", count(a.voided.n), { t: money(a.voided.amount), hot: a.voided.n > 0 }, ...(b ? [count(b.voided.n), money(b.voided.amount)] : [])] },
             { cells: ["Exchanges: money came in", count(a.exchange.n), money(a.exchange.amount), ...(b ? [count(b.exchange.n), money(b.exchange.amount)] : [])] },
             { cells: ["Nothing paid: cancelled, or no payment", count(a.nothing.n), money(a.nothing.amount), ...(b ? [count(b.nothing.n), money(b.nothing.amount)] : [])] },
           ],
           note: "A payment keyed and voided can read as an exchange.",
+        },
+        {
+          kind: "table",
+          title: "Largest refunds",
+          boxed: true,
+          cols: "refunds",
+          head: ["When", "What was refunded", "Cashier", "Paid back"],
+          right: [3],
+          rows: [...a.back]
+            .sort((x, y) => y.amount - x.amount)
+            .slice(0, LARGEST_REFUNDS)
+            .map((r, k) => ({
+              cells: [{ t: `${dayText(r.day).split(" ")[0]} ${r.clock}`, b: true }, itemsText(r), r.cashierName, { t: money(r.amount), hot: k < 3 }],
+              receipt: receiptOf(r),
+            })),
         },
       ],
     };
@@ -176,7 +201,22 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
         head: two ? [`What came after`, "Count", mine.short, "Count", theirs!.short] : ["", "Times", "Money out"],
         right: two ? [1, 2, 3, 4] : [1, 2],
         rows: [
-          { cells: ["A refund on the same receipt", count(a.same.n), { t: money(a.same.amount), hot: a.same.n > 0 }, ...(b ? [count(b.same.n), money(b.same.amount)] : [])] },
+          {
+            cells: [
+              "Voided and refunded on the same receipt",
+              count(a.voidedRefunded.n),
+              { t: money(a.voidedRefunded.amount), hot: a.voidedRefunded.n > 0 },
+              ...(b ? [count(b.voidedRefunded.n), money(b.voidedRefunded.amount)] : []),
+            ],
+          },
+          {
+            cells: [
+              "Another refund on the same receipt",
+              count(a.same.n - a.voidedRefunded.n),
+              { t: money(a.same.amount - a.voidedRefunded.amount), hot: a.same.n > a.voidedRefunded.n },
+              ...(b ? [count(b.same.n - b.voidedRefunded.n), money(b.same.amount - b.voidedRefunded.amount)] : []),
+            ],
+          },
           {
             cells: [`A refund within ${REFUND_SOON_MIN} min, same lane and cashier`, count(a.soon.n), { t: money(a.soon.amount), hot: a.soon.n > 0 }, ...(b ? [count(b.soon.n), money(b.soon.amount)] : [])],
           },

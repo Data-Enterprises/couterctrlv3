@@ -11,8 +11,9 @@ import type { CashierFacts } from "./facts";
 /** Their figure against their usual has to be this much higher, and by this many events, to read as not normal for them. */
 const NOT_NORMAL_PCT = 50;
 const NOT_NORMAL_MIN = 5;
-/** Points their share of the store's events has to have grown to read as unlike their colleagues. */
-const SHARE_PTS = 10;
+/** Times the store's middle cashier's count, and events over it, that read as far above their colleagues. */
+const ABOVE_MIDDLE_TIMES = 3;
+const ABOVE_MIDDLE_MIN = 5;
 
 /** A week's label from its first day: "11/16". */
 const weekLabel = (start: string) => {
@@ -65,7 +66,8 @@ export const cashierSummary = (f: CashierFacts): Board => {
   const nOwn = f.own.length;
   const change = f.usualSize > 0 ? ((f.size - f.usualSize) / f.usualSize) * 100 : null;
   const notNormal = nOwn - f.usualCount >= NOT_NORMAL_MIN && (change === null || change >= NOT_NORMAL_PCT);
-  const shareGrew = f.share - f.usualShare >= SHARE_PTS;
+  const aboveMiddle = nOwn - f.middle >= ABOVE_MIDDLE_MIN && nOwn >= ABOVE_MIDDLE_TIMES * f.middle;
+  const middleText = Number.isInteger(f.middle) ? count(f.middle) : f.middle.toFixed(1);
   const enough = nOwn >= MIN_CASHIER_EVENTS;
   const weeksWith = f.weeks.slice(0, -1).filter((w) => w.length > 0).length;
 
@@ -85,9 +87,9 @@ export const cashierSummary = (f: CashierFacts): Board => {
       state: notNormal ? "look" : "clear",
     },
     {
-      q: "Like their colleagues?",
-      a: shareGrew ? `No | ${Math.round(f.share)}% of the store’s, usually ${Math.round(f.usualShare)}%` : `Yes | ${Math.round(f.share)}% of the store’s, as usual`,
-      state: shareGrew ? "look" : "clear",
+      q: "Against their colleagues?",
+      a: `${f.rank === 1 ? "Most" : `${f.rank} of ${f.cashiers}`} | ${count(nOwn)} vs ${middleText} the middle cashier`,
+      state: aboveMiddle ? "look" : "clear",
     },
     type === "Backup"
       ? { q: "Money?", a: "Can’t tell | no payment on a Backup", state: "clear" }
@@ -171,12 +173,12 @@ export const cashierSummary = (f: CashierFacts): Board => {
 
   return {
     claim: notNormal
-      ? shareGrew
-        ? `${name}’s ${n} are well above their own usual and their share of the store’s.`
+      ? aboveMiddle
+        ? `${name}’s ${n} are well above their own usual and the store’s middle cashier.`
         : `${name}’s ${n} are above their own usual this week.`
       : `${name}’s ${n} are near their own usual this week.`,
     fig: figure(f.size, metric),
-    figSub: `this week | their usual ${figure(f.usualSize, metric)} | ${Math.round(f.share)}% of the store’s ${n}`,
+    figSub: `this week | their usual ${figure(f.usualSize, metric)} | ${Math.round(f.share)}% of the store’s ${n} | the middle cashier rang ${middleText}`,
     figHot: notNormal,
     checks,
     rowsTitle: "Where it shows",
