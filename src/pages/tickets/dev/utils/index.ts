@@ -42,7 +42,6 @@ export const SCOPE_TEXT: Record<TicketScope, string> = {
   own: "Tickets you opened.",
   stores:
     "Tickets you opened, tickets about your stores, and tickets your stores' staff filed without a store.",
-  company: "Tickets you opened, and every ticket for your companies.",
   all: "Every ticket.",
 };
 
@@ -50,7 +49,6 @@ export const SCOPE_TEXT: Record<TicketScope, string> = {
 export const SCOPE_HEADING: Record<TicketScope, string> = {
   own: "Your tickets",
   stores: "Your stores' tickets",
-  company: "Your companies' tickets",
   all: "Queue",
 };
 

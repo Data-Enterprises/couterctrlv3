@@ -30,17 +30,20 @@ export interface TicketStore {
   storeid: number;
   store_number: string;
   store_name: string;
+  /** The store's own company, which is what the page shows as a ticket's
+   *  company. Absent from an API older than 3 Dec 2026. */
+  company?: number | null;
+  company_name?: string | null;
 }
 
 /**
  * Which tickets the server is showing this reader, by tier.
  *
- * `own` (below Manager): what they opened. `stores` (Manager): also tickets
- * naming one of their stores, and store-less tickets their stores' staff
- * filed. `company` (Owner): also every ticket for their companies. `all`: a
- * tech on the roster, or level 9.
+ * `own` (below Manager): what they opened. `stores` (Manager and Owner): also
+ * tickets naming one of their stores, and store-less tickets their stores'
+ * staff filed. `all`: a tech on the roster, level 9, or a DCR employee.
  */
-export type TicketScope = "own" | "stores" | "company" | "all";
+export type TicketScope = "own" | "stores" | "all";
 
 export interface Ticket {
   id: number;
@@ -57,8 +60,9 @@ export interface Ticket {
   opened_by: number;
   opened_by_username: string;
   opened_by_name: string;
-  /** Derived from the opener's company_link at query time — the ticket
-   *  itself has no company column. */
+  /** What the ticket is filed under: its stores' company (or their family's
+   *  parent), else DCR or the opener's own. The page shows the stores'
+   *  companies instead (`companyText`). */
   company: number | null;
   company_name: string | null;
   category_id: number | null;
@@ -81,6 +85,9 @@ export interface Ticket {
    * through `storesOf`.
    */
   stores?: TicketStore[];
+  /** DCR's own work, hidden from every client. Only the desk sets it.
+   *  Absent from an API older than 3 Dec 2026. */
+  is_internal?: boolean;
 }
 
 export interface TicketComment {
@@ -236,8 +243,9 @@ export const getTicketAssignees = (url: string, token: string) =>
  * No `opened_by` — that is the token. No assignee: it lands in the queue
  * unassigned and a tech takes it. The description is written as the first
  * message in the thread, so the tech reads the problem where the conversation
- * is. `company` must be the opener's own; anything else is a 400 rather than a
- * silent misfiling.
+ * is. The server files it under the company its stores belong to.
+ *
+ * `is_internal` is for the desk only; anyone else sending `true` gets a 403.
  *
  * `storeids` are the stores it is about; `[]` is "Not about a store". A store
  * the opener does not have is a 400 whose `detail` names it (`#27`).
@@ -249,11 +257,11 @@ export const createTicket = (
     title: string;
     description: string;
     priority?: TicketPriority;
-    company?: number;
     category_id?: number | null;
     due_at?: string | null;
     label_ids?: number[];
     storeids?: number[];
+    is_internal?: boolean;
   },
 ) =>
   axios({
@@ -328,7 +336,15 @@ export const patchTicket = (
   token: string,
   id: number,
   body: Partial<
-    Pick<Ticket, "title" | "description" | "priority" | "category_id" | "due_at">
+    Pick<
+      Ticket,
+      | "title"
+      | "description"
+      | "priority"
+      | "category_id"
+      | "due_at"
+      | "is_internal"
+    >
   >,
 ) =>
   axios({
