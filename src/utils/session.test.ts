@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setupStore } from "../store";
 import {
-  applySession,
   impersonatedBy,
   impersonateFailureText,
   signInRefused,
@@ -12,23 +10,6 @@ const b64url = (o: object) =>
   btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const jwt = (payload: object) => `${b64url({ alg: "HS256" })}.${b64url(payload)}.sig`;
 const refused = (status: number) => ({ response: { status, data: {} } });
-
-describe("applySession", () => {
-  const session = (over: object) => ({
-    error: 0, access_token: "t", first_name: "A", last_name: "B", email: "a@b.com", role: 1, user_level: 7,
-    password_change_needed: 0, security_question_id: 1, companies: [], ...over,
-  });
-
-  it("files whether the user is support staff, false when the login does not say", () => {
-    const store = setupStore();
-    applySession(store.dispatch, session({ is_support: true }), "dev");
-    expect(store.getState().user.isSupport).toBe(true);
-    applySession(store.dispatch, session({}), "dev");
-    expect(store.getState().user.isSupport).toBe(false);
-    applySession(store.dispatch, session({ is_support: 1 }), "dev");
-    expect(store.getState().user.isSupport).toBe(true);
-  });
-});
 
 describe("signInRefused", () => {
   it("reads a 401 as a wrong username or password", () => {

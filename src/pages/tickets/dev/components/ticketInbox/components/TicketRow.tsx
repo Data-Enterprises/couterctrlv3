@@ -1,5 +1,5 @@
 // Utils
-import { storeChipText, storesOf } from "../../../utils";
+import { companyText, storeChipText, storesOf } from "../../../utils";
 import {
   initialsOf,
   PRIORITY_CLASS,
@@ -22,7 +22,7 @@ interface TicketRowProps {
   snippet: string | null;
 }
 
-/** One ticket in the list: unread dot, opener's initials, number and title, last update, who to answer, a snippet, and status, priority, store, company and label chips. */
+/** One ticket in the list: unread dot, opener's initials, number and title, last update, who to answer, a snippet, and Internal, status, priority, store, company and label chips. */
 const TicketRow = ({
   ticket,
   open,
@@ -85,6 +85,11 @@ const TicketRow = ({
         )}
 
         <span className="mt-1.5 flex flex-wrap items-center gap-1">
+          {ticket.is_internal && (
+            <span className="rounded px-1.5 py-[1px] text-[10px] font-semibold bg-severity_watch_bg text-severity_watch_text">
+              Internal
+            </span>
+          )}
           <span
             className={`rounded px-1.5 py-[1px] text-[10px] font-semibold ${STATUS_CLASS[ticket.status]}`}
           >
@@ -107,9 +112,9 @@ const TicketRow = ({
               {storeChipText(storesOf(ticket))}
             </span>
           )}
-          {isTech && ticket.company_name && (
+          {isTech && companyText(ticket) && (
             <span className="max-w-[120px] truncate rounded bg-bkg px-1.5 py-[1px] text-[10px] text-content/95">
-              {ticket.company_name}
+              {companyText(ticket)}
             </span>
           )}
           {visibleLabels(ticket).map((l) => (

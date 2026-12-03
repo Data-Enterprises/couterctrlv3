@@ -30,7 +30,7 @@ interface NewTicketModalProps {
 
 /**
  * Filing: two fields are required and the queue works out the rest. No
- * company picker: the server takes the filer's company and refuses any other.
+ * company picker: the server files it under its stores' company.
  */
 const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
   const {
@@ -71,6 +71,8 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
     setCategory,
     files,
     setFiles,
+    internal,
+    setInternal,
     fileError,
     sendError,
     setSendError,
@@ -85,7 +87,20 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
       modalClassName="bg-card_bg w-[620px] max-w-[94vw] max-h-[88vh] flex flex-col"
     >
       <div className="flex-shrink-0 px-4 pt-4 pb-2.5">
-        <h2 className="text-[17px] font-semibold">New ticket</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[17px] font-semibold">New ticket</h2>
+          {ctx.canFileInternal && (
+            <Checkbox
+              checked={internal}
+              onChange={setInternal}
+              label={
+                <span className="text-[12.5px] font-medium text-content">
+                  Internal: DCR only
+                </span>
+              }
+            />
+          )}
+        </div>
         <p className="text-[12.5px] text-content/95 mt-1">
           {origin?.page
             ? `About ${origin.page}. Two fields are needed; the rest is filled in.`
@@ -263,7 +278,9 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
         />
 
         <p className="text-[11.5px] text-content/95 bg-custom-white border border-brand_line rounded-lg px-3 py-2 m-0">
-          It files under your own company and lands in the queue unassigned.
+          {internal
+            ? "Only DCR sees it, never a client. It lands in the queue unassigned."
+            : "It files under its stores' company and lands in the queue unassigned."}
         </p>
       </div>
 
@@ -302,6 +319,7 @@ ${scopeLine(search, origin, narrowedTo)}`
                 category_id: category ? Number(category) : null,
                 // The stores are on the ticket as data now
                 storeids: notAbout ? [] : picked,
+                ...(ctx.canFileInternal && internal ? { is_internal: true } : {}),
               },
               origin
                 ? [
