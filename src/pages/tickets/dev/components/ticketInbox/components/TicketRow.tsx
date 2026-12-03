@@ -1,5 +1,5 @@
 // Utils
-import { storeChipText, storesOf } from "../../../utils";
+import { companyText, storeChipText, storesOf } from "../../../utils";
 import {
   initialsOf,
   PRIORITY_CLASS,
@@ -107,9 +107,9 @@ const TicketRow = ({
               {storeChipText(storesOf(ticket))}
             </span>
           )}
-          {isTech && ticket.company_name && (
+          {isTech && companyText(ticket) && (
             <span className="max-w-[120px] truncate rounded bg-bkg px-1.5 py-[1px] text-[10px] text-content/95">
-              {ticket.company_name}
+              {companyText(ticket)}
             </span>
           )}
           {visibleLabels(ticket).map((l) => (

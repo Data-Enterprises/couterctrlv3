@@ -7,6 +7,7 @@ import reducer, {
 import {
   assignedAsOptions,
   cleanStoreOptions,
+  companyText,
   groupByCompany,
   initialStorePicks,
   matchesStoreQuery,
@@ -36,6 +37,25 @@ const option = (
 
 const ticket = (id: number, stores?: ReturnType<typeof store>[]) =>
   ({ id, stores }) as Ticket;
+
+describe("a ticket's company", () => {
+  it("is its stores' companies, each once, in store order", () => {
+    const t = {
+      company_name: "Houchens",
+      stores: [
+        { ...store("5"), company: 1, company_name: "Houchens" },
+        { ...store("6"), company: 20, company_name: "B and T" },
+        { ...store("7"), company: 1, company_name: "Houchens" },
+      ],
+    } as Ticket;
+    expect(companyText(t)).toBe("Houchens, B and T");
+  });
+
+  it("is nothing for a store-less ticket, whatever it is filed under", () => {
+    expect(companyText({ company_name: "Houchens", stores: [] } as unknown as Ticket)).toBe("");
+    expect(companyText({ company_name: "Houchens" } as Ticket)).toBe("");
+  });
+});
 
 describe("how a ticket's stores read", () => {
   it("names the first store, then counts the rest", () => {

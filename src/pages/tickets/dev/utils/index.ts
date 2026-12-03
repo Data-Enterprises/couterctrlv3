@@ -17,6 +17,20 @@ import type { StoreCompanyGroup } from "../interfaces";
 export const storesOf = (ticket: Ticket): TicketStore[] => ticket.stores ?? [];
 
 /**
+ * The companies a ticket is about, from its stores, in store order: "B and T"
+ * or "Houchens, Food Giant". Empty for a store-less ticket. Never the ticket's
+ * own `company`, which was the opener's until 3 Dec 2026.
+ */
+export const companyText = (ticket: Ticket): string =>
+  [
+    ...new Set(
+      storesOf(ticket)
+        .map((s) => s.company_name?.trim() ?? "")
+        .filter(Boolean),
+    ),
+  ].join(", ");
+
+/**
  * The compact form for a queue row: `S&C Foods 54 · +3`. One store name then
  * a count, so a ticket about a whole group does not wrap. The name already
  * carries the store's number.

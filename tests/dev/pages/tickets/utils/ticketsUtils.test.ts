@@ -90,7 +90,7 @@ describe("what each tab shows", () => {
 
   it("searches the fields the row already carries, so no call is needed", () => {
     expect(visibleTickets(rows, "all", "TCK-19", 517)).toHaveLength(3);
-    expect(visibleTickets(rows, "all", "houchens", 517)).toHaveLength(3);
+    expect(visibleTickets(rows, "all", "stephen nelson", 517)).toHaveLength(3);
     expect(visibleTickets(rows, "all", "nothing here", 517)).toHaveLength(0);
   });
 });
@@ -134,7 +134,15 @@ describe("the column filters", () => {
     ticket({
       id: 1,
       status: "open",
-      company_name: "Houchens",
+      stores: [
+        {
+          storeid: 100,
+          store_number: "1",
+          store_name: "Houchens 1",
+          company: 1,
+          company_name: "Houchens",
+        },
+      ],
       priority: "high",
       assigned_tech: null,
       opened_by_name: "Mike Bedingfield",
@@ -142,7 +150,15 @@ describe("the column filters", () => {
     ticket({
       id: 2,
       status: "in_progress",
-      company_name: "Grocery Basket",
+      stores: [
+        {
+          storeid: 200,
+          store_number: "2",
+          store_name: "Grocery Basket 2",
+          company: 2,
+          company_name: "Grocery Basket",
+        },
+      ],
       priority: "normal",
       assigned_tech: "Mike Tech",
       opened_by_name: "Admin Chick",
@@ -150,7 +166,15 @@ describe("the column filters", () => {
     ticket({
       id: 3,
       status: "waiting",
-      company_name: "Food Giant",
+      stores: [
+        {
+          storeid: 400,
+          store_number: "4",
+          store_name: "Food Giant 4",
+          company: 4,
+          company_name: "Food Giant",
+        },
+      ],
       priority: "urgent",
       assigned_tech: "Stephen Tech",
       opened_by_name: "Manager Chick",
@@ -181,6 +205,28 @@ describe("the column filters", () => {
       matchesFilters(t, filters({ assignee: "unassigned" })),
     );
     expect(found.map((t) => t.id)).toEqual([1]);
+  });
+
+  it("filters on the stores' company, never the ticket's own", () => {
+    // Filed under Houchens by its opener before 3 Dec, about a B and T store.
+    const filed = ticket({
+      company_name: "Houchens",
+      stores: [
+        {
+          storeid: 2006,
+          store_number: "006",
+          store_name: "BT Food Fresh Athens",
+          company: 20,
+          company_name: "B and T",
+        },
+      ],
+    });
+    expect(matchesFilters(filed, filters({ company: "b and t" }))).toBe(true);
+    expect(matchesFilters(filed, filters({ company: "houchens" }))).toBe(false);
+    // The search box reads the same company.
+    expect(matchesSearch(filed, "b and t")).toBe(true);
+    expect(matchesSearch(filed, "houchens")).toBe(false);
+    expect(matchesFilters(ticket({ stores: [] }), filters({ company: "houchens" }))).toBe(false);
   });
 
   it("ands the columns together", () => {

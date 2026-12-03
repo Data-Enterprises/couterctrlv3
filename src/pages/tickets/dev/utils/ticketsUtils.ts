@@ -1,5 +1,5 @@
 // Utils
-import { storesOf } from ".";
+import { companyText, storesOf } from ".";
 
 // Interfaces
 import type { Ticket, TicketStatus } from "../../../../api/tickets";
@@ -55,7 +55,7 @@ const haystack = (ticket: Ticket) =>
     ticket.title,
     ticket.description,
     ticket.opened_by_name,
-    ticket.company_name,
+    companyText(ticket),
     ticket.assigned_tech,
     // "#54" and "S&C Foods 54" both find it.
     ...storesOf(ticket).flatMap((s) => [`#${s.store_number}`, s.store_name]),
@@ -97,7 +97,7 @@ export const matchesFilters = (ticket: Ticket, filters: TicketFilters) => {
     return false;
   }
   if (!holds(ticket.title, filters.title)) return false;
-  if (!holds(ticket.company_name, filters.company)) return false;
+  if (!holds(companyText(ticket), filters.company)) return false;
   if (!holds(ticket.opened_by_name, filters.openedBy)) return false;
   // An unassigned ticket answers to the word, since that is what the column
   // says and what someone would type looking for one.
