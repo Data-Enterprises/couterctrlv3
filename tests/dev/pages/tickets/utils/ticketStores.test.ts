@@ -6,6 +6,7 @@ import reducer, {
 } from "@/features/dev/devTicketsSlice";
 import {
   assignedAsOptions,
+  canSeeTicket,
   cleanStoreOptions,
   companyText,
   groupByCompany,
@@ -37,6 +38,50 @@ const option = (
 
 const ticket = (id: number, stores?: ReturnType<typeof store>[]) =>
   ({ id, stores }) as Ticket;
+
+describe("who may see a ticket, checked again on the page", () => {
+  const reader = (over = {}) => ({
+    canViewAll: false,
+    scope: "stores" as const,
+    userid: 600,
+    storeIds: new Set([50, 60]),
+    ...over,
+  });
+  const about = (over: Partial<Ticket> = {}) =>
+    ({ opened_by: 517, stores: [store("5")], ...over }) as Ticket;
+
+  it("shows a Manager or Owner tickets naming their stores and hides the rest", () => {
+    expect(canSeeTicket(about(), reader())).toBe(true);
+    expect(canSeeTicket(about({ stores: [store("9")] }), reader())).toBe(false);
+  });
+
+  it("hides another company's ticket however it was filed", () => {
+    // TCK-99: filed under Houchens by its opener, about a B and T store.
+    const tck99 = about({
+      company: 1,
+      company_name: "Houchens",
+      stores: [{ ...store("6", 2006), company: 20, company_name: "B and T" }],
+    });
+    expect(canSeeTicket(tck99, reader())).toBe(false);
+  });
+
+  it("always shows what they opened, and lets a store-less ticket through for the roll-up", () => {
+    expect(canSeeTicket(about({ opened_by: 600, stores: [store("9")] }), reader())).toBe(true);
+    expect(canSeeTicket(about({ stores: [] }), reader())).toBe(true);
+  });
+
+  it("shows someone below Manager only their own", () => {
+    const own = reader({ scope: "own" });
+    expect(canSeeTicket(about(), own)).toBe(false);
+    expect(canSeeTicket(about({ opened_by: 600 }), own)).toBe(true);
+  });
+
+  it("hides an internal ticket from everyone but the desk, even one naming their store", () => {
+    expect(canSeeTicket(about({ is_internal: true }), reader())).toBe(false);
+    expect(canSeeTicket(about({ is_internal: true, opened_by: 600 }), reader())).toBe(false);
+    expect(canSeeTicket(about({ is_internal: true }), reader({ canViewAll: true, scope: "all" }))).toBe(true);
+  });
+});
 
 describe("a ticket's company", () => {
   it("is its stores' companies, each once, in store order", () => {
