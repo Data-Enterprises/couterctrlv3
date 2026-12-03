@@ -31,6 +31,7 @@ import {
 import { colInputStyle } from "./filters/colFilterStyles";
 import { LW_OFFSET, LY_OFFSET, shiftIso, type Coverage } from "../utils/grading";
 import { formatPricedUnitsShort } from "../utils/pricedUnits";
+import { foldDepartmentRings, upcText, upcToCopy } from "../utils/departmentRings";
 import { byDate, REPORT_ROW_LABELS } from "./utils";
 
 // Interfaces
@@ -131,17 +132,27 @@ const ItemMarginsTable = ({
   if (threshold != null) lastValidRef.current = threshold;
   const thresholdAmt = lastValidRef.current;
 
+  // What was rung on the department key is one labelled row, so the list adds up.
+  const folded = useMemo(
+    () => ({
+      tw: foldDepartmentRings(items.tw),
+      lw: foldDepartmentRings(items.lw),
+      ly: foldDepartmentRings(items.ly),
+    }),
+    [items],
+  );
+
   /** When a day is selected in the panel, scope all three periods to that day —
    *  TY to the day itself, LW/LY to the same day shifted by the page's own
    *  offsets, so the items agree with the KPI strip above them. */
   const scoped = useMemo(() => {
-    if (!selectedDay) return items;
+    if (!selectedDay) return folded;
     return {
-      tw: byDate(items.tw, selectedDay),
-      lw: byDate(items.lw, shiftIso(selectedDay, LW_OFFSET)),
-      ly: byDate(items.ly, shiftIso(selectedDay, LY_OFFSET)),
+      tw: byDate(folded.tw, selectedDay),
+      lw: byDate(folded.lw, shiftIso(selectedDay, LW_OFFSET)),
+      ly: byDate(folded.ly, shiftIso(selectedDay, LY_OFFSET)),
     };
-  }, [items, selectedDay]);
+  }, [folded, selectedDay]);
 
   const rawRows = useMemo(
     () =>
@@ -183,12 +194,12 @@ const ItemMarginsTable = ({
     };
     for (const row of rawRows) {
       const sev = getItemSeverity(row, thresholdAmt, gradingMetric);
-      if (sev !== "ungraded") buckets[sev].push(row.productCode);
+      if (sev !== "ungraded" && upcToCopy(row.productCode)) buckets[sev].push(row.productCode);
     }
     return buckets;
   }, [rawRows, thresholdAmt, gradingMetric]);
 
-  const allUpcs = useMemo(() => rawRows.map((r) => r.productCode), [rawRows]);
+  const allUpcs = useMemo(() => rawRows.map((r) => upcToCopy(r.productCode)).filter(Boolean), [rawRows]);
 
   /** What the rows SHOW. Every grading metric has a row metric of the same
    *  name, so the two track each other — grading on margin while displaying
@@ -236,7 +247,7 @@ const ItemMarginsTable = ({
         d.description.toLowerCase().includes(appliedDesc.toLowerCase()),
       );
     if (appliedUpc)
-      data = data.filter((d) => d.productCode.includes(appliedUpc));
+      data = data.filter((d) => upcToCopy(d.productCode).includes(appliedUpc));
     if (sevFilter !== "all")
       data = data.filter(
         (d) => getItemSeverity(d, thresholdAmt, gradingMetric) === sevFilter,
@@ -280,9 +291,9 @@ const ItemMarginsTable = ({
   const selectedDetail = useMemo(
     () =>
       selectedUpc
-        ? buildItemDetail(selectedUpc, items.tw, items.lw, items.ly)
+        ? buildItemDetail(selectedUpc, folded.tw, folded.lw, folded.ly)
         : null,
-    [selectedUpc, items],
+    [selectedUpc, folded],
   );
 
   const selectedInsight = useMemo(
@@ -480,7 +491,7 @@ const ItemMarginsTable = ({
                     }
                     onContextMenu={(e) => {
                       e.stopPropagation();
-                      openCtxMenu(e, item.productCode);
+                      openCtxMenu(e, upcToCopy(item.productCode));
                     }}
                     className={`w-full flex items-center gap-2.5 p-3 text-left transition-colors border-l-2 border-b border-b-brand_navy/15 ${
                       isSel
@@ -494,7 +505,7 @@ const ItemMarginsTable = ({
                         {item.description}
                       </div>
                       <div className="text-[11px] text-content tabular-nums truncate">
-                        {item.productCode}
+                        {upcText(item.productCode)}
                       </div>
                     </div>
                     <div className="flex items-center gap-[10px]">
@@ -568,7 +579,7 @@ const ItemMarginsTable = ({
                     >
                       {selectedItem.description}
                       <span className="ml-2 font-normal text-[11px] tabular-nums">
-                        {selectedItem.productCode}
+                        {upcText(selectedItem.productCode)}
                       </span>
                     </span>
                     <span className="flex-1" />
@@ -605,7 +616,7 @@ const ItemMarginsTable = ({
                     {selectedItem.description}
                   </span>
                   <span className="text-[11px] text-content tabular-nums flex-shrink-0">
-                    {selectedItem.productCode}
+                    {upcText(selectedItem.productCode)}
                   </span>
                 </div>
               )}

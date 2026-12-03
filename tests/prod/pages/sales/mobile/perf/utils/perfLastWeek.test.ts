@@ -5,7 +5,6 @@ import {
   DEPT_RING_KEY,
   DEPT_RING_LABEL,
   foldDepartmentRings,
-  withProductCode,
 } from "@/pages/sales/prod/utils/ledgerUtils";
 import {
   buildItemPairs,
@@ -148,9 +147,5 @@ describe("the department's own sales", () => {
     expect(dept?.label).toBe(DEPT_RING_LABEL);
     expect(dept?.ty).toBeCloseTo(410);
     expect(pairs.reduce((s, p) => s + p.ty, 0)).toBeCloseTo(419.99);
-  });
-
-  it("is still dropped by withProductCode, where a list asks for that", () => {
-    expect(withProductCode(rows).map((r) => r.product_code)).toEqual(["0041000"]);
   });
 });

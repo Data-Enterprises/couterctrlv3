@@ -1,4 +1,5 @@
 // Utils
+import { upcText } from "../../../../../../utils/departmentRings";
 import { CTA_SEVERITY_CLASSES } from "../../../../../../utils/severity";
 
 // Interfaces
@@ -61,7 +62,7 @@ const ItemInsightBar = ({
             >
               {selectedItem.description}
               <span className="ml-2 font-normal text-[11px] tabular-nums">
-                {selectedItem.productCode}
+                {upcText(selectedItem.productCode)}
               </span>
             </span>
             <span className="flex-1" />
@@ -98,7 +99,7 @@ const ItemInsightBar = ({
             {selectedItem.description}
           </span>
           <span className="text-[11px] text-content tabular-nums flex-shrink-0">
-            {selectedItem.productCode}
+            {upcText(selectedItem.productCode)}
           </span>
         </div>
       )}

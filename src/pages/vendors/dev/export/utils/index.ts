@@ -1,6 +1,7 @@
 // Utils
 import { fmtNum, rowsToCsv, type AggFn } from "../../../../../utils/csvExport";
 import { calculateCogs } from "../../../../../utils/cogs";
+import { foldDepartmentRings, upcToCopy } from "../../../../../utils/departmentRings";
 import {
   buildItemRows,
   getItemSeverity,
@@ -223,26 +224,32 @@ export const buildItemsGradedCsv = (
   // the days that matched.
   const dayOf = (r: { sale_date: string }) => r.sale_date.split("T")[0];
   const twDays = new Set(items.tw.map(dayOf));
-  const built = buildItemRows(items.tw, items.lw, items.ly, {
-    lwOf: (d) => shiftIso(d, LW_OFFSET),
-    lyOf: (d) => shiftIso(d, LY_OFFSET),
-    coverage: coverageOf(
-      twDays,
-      {
-        tw: twDays,
-        lw: new Set(items.lw.map(dayOf)),
-        ly: new Set(items.ly.map(dayOf)),
-      },
-      (d) => shiftIso(d, LW_OFFSET),
-      (d) => shiftIso(d, LY_OFFSET),
-    ),
-  });
+  // The department ring is one labelled row here too, as on screen.
+  const built = buildItemRows(
+    foldDepartmentRings(items.tw),
+    foldDepartmentRings(items.lw),
+    foldDepartmentRings(items.ly),
+    {
+      lwOf: (d) => shiftIso(d, LW_OFFSET),
+      lyOf: (d) => shiftIso(d, LY_OFFSET),
+      coverage: coverageOf(
+        twDays,
+        {
+          tw: twDays,
+          lw: new Set(items.lw.map(dayOf)),
+          ly: new Set(items.ly.map(dayOf)),
+        },
+        (d) => shiftIso(d, LW_OFFSET),
+        (d) => shiftIso(d, LY_OFFSET),
+      ),
+    },
+  );
   const out: (string | number)[][] = [];
   for (const r of built) {
     const sev = getItemSeverity(r, threshold, gradingMetric);
     if (sev === "ungraded" || !sevs.has(sev)) continue;
     out.push([
-      r.productCode,
+      upcToCopy(r.productCode),
       r.description,
       SEV_LABEL[sev],
       fmtNum(r.netSales),

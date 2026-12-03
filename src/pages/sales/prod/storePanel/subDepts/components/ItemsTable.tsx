@@ -2,6 +2,7 @@
 import { useSalesCtx } from "../../../hooks";
 
 // Utils
+import { DEPT_RING_KEY, DEPT_RING_NOTE } from "../../../../../../utils/departmentRings";
 import { ITEMS_HEAD } from "../utils";
 
 // Interfaces
@@ -84,7 +85,9 @@ const ItemsTable = ({ items, sort, onSort, onItemMenu }: ItemsTableProps) => {
               <span className="text-[13px] font-medium text-content truncate block">
                 {item.desc}
               </span>
-              <span className="text-[11px] text-content block">{item.upc}</span>
+              <span className="text-[11px] text-content block">
+                {item.productCode === DEPT_RING_KEY ? DEPT_RING_NOTE : item.upc}
+              </span>
             </div>
             <div className="flex items-start gap-[14px]">
               {/* An item that did not sell this week has no TY figure at all. */}

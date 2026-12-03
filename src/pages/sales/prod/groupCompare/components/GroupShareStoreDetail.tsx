@@ -70,7 +70,6 @@ const GroupShareStoreDetail = ({
     );
   }
 
-  const tone = DETAIL_TONE[row.standing];
   const Icon = CTA_ICON[row.standing];
   const name = applyStoreNumberToName(
     row.storeName,
@@ -275,25 +274,6 @@ const GroupShareStoreDetail = ({
               other
                 ? `Almost exactly what ${name} ${fell ? "lost" : "gained"}`
                 : "Every counted store moved the same way"
-            }
-            figure={
-              other && (
-                <span className="flex items-center gap-1 text-[11.5px] font-semibold">
-                  <span
-                    className={`truncate max-w-[110px] ${tone.text}`}
-                    title={name}
-                  >
-                    {name}
-                  </span>
-                  <span className="text-content/95">&rarr;</span>
-                  <span
-                    className={`truncate max-w-[110px] ${DETAIL_TONE[other.standing].text}`}
-                    title={otherName}
-                  >
-                    {otherName}
-                  </span>
-                </span>
-              )
             }
           />
         </div>

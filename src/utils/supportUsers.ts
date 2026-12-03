@@ -15,7 +15,11 @@
  * check. Until then this is the one list to edit, which is why it is here and
  * not buried in a component.
  */
-const SUPPORT_EMAILS = ["jdilleha@dcrpos.com", "wmcdonough@dcrpos.com"];
+const SUPPORT_EMAILS = [
+  "jdilleha@dcrpos.com",
+  "wmcdonough@dcrpos.com",
+  "emendoza@dcrpos.com",
+];
 
 /** Case- and whitespace-insensitive: these arrive from a login form, and
  *  "JDilleha@dcrpos.com " is the same person. */

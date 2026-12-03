@@ -11,7 +11,7 @@ import {
 
 // Utils
 import { itemSeverity } from "../../../../../../utils/itemGrading";
-import { getCta, isNarrowed, listItems, listLabel, nextItemSort, pickItems, sameFilter, sortItems } from "../utils";
+import { getCta, isNarrowed, listItems, listLabel, nextItemSort, pickItems, sameFilter, sortItems, upcsOf } from "../utils";
 
 // Interfaces
 import type { SevFilter } from "../../../utils/index";
@@ -126,12 +126,12 @@ const SubDeptDetailPanel = ({
 
   // Independent of the active chip, so the menu's "copy critical/watch/healthy"
   // always means the same thing.
-  const allUpcs = useMemo(() => itemsWithSev.map((i) => i.upc), [itemsWithSev]);
+  const allUpcs = useMemo(() => upcsOf(itemsWithSev), [itemsWithSev]);
   const severityUpcs = useMemo(
     () => ({
-      critical: itemsWithSev.filter((i) => i.sev === "critical").map((i) => i.upc),
-      watch: itemsWithSev.filter((i) => i.sev === "watch").map((i) => i.upc),
-      healthy: itemsWithSev.filter((i) => i.sev === "healthy").map((i) => i.upc),
+      critical: upcsOf(itemsWithSev.filter((i) => i.sev === "critical")),
+      watch: upcsOf(itemsWithSev.filter((i) => i.sev === "watch")),
+      healthy: upcsOf(itemsWithSev.filter((i) => i.sev === "healthy")),
     }),
     [itemsWithSev],
   );
@@ -140,7 +140,7 @@ const SubDeptDetailPanel = ({
   const textFilteredItems = listItems(gradedActive, gradedInactive, current);
   const sortedItems = sortItems(textFilteredItems, itemSort);
   const narrowed = isNarrowed(itemSevFilter, itemTextFilter, itemActiveFilter);
-  const shownUpcs = sortedItems.map((i) => i.upc);
+  const shownUpcs = upcsOf(sortedItems);
   const pinnedItems = pinned ? listItems(gradedActive, gradedInactive, pinned) : [];
 
   const cta = selected ? getCta(selected, coverage, threshold, gradingMetric) : null;

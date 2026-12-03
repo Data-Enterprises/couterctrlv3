@@ -1,4 +1,5 @@
 // Utils
+import { upcText } from "../../../../../../utils/departmentRings";
 import {
   getRowMetric,
   SEV_PILL_CLASSES,
@@ -49,7 +50,7 @@ const ItemListRow = ({
           {item.description}
         </div>
         <div className="text-[11px] text-content tabular-nums truncate">
-          {item.productCode}
+          {upcText(item.productCode)}
         </div>
       </div>
       <div className="flex items-center gap-[10px]">

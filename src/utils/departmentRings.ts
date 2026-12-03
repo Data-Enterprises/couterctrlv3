@@ -7,8 +7,8 @@
  * department's name as the description, so an item list shows them as an
  * "item" called "Grocery" sitting inside Grocery.
  *
- * Shared by mobile Sales and the mobile margin screen behind Categories,
- * Vendors and Sub Dept Margins, which both label them rather than drop them.
+ * Shared by Sales and the Categories, Vendors and Sub Dept Margins item lists,
+ * desktop and phone, which all label them rather than drop them.
  */
 
 /** Whether a code is the department's own bucket rather than an item: null,
@@ -28,6 +28,12 @@ export const DEPT_RING_LABEL = "Sold directly to the sub department";
 /** What stands where the UPC would be, since there is none. */
 export const DEPT_RING_NOTE = "No item scanned: rung on the department key";
 
+/** The UPC to copy or look up: none for the department's own sales. */
+export const upcToCopy = (code: string) => (code === DEPT_RING_KEY ? "" : code);
+
+/** What a list prints where the UPC goes. */
+export const upcText = (code: string) => (code === DEPT_RING_KEY ? DEPT_RING_NOTE : code);
+
 /**
  * Keep the department's own sales as one labelled row instead of dropping them.
  *
@@ -37,7 +43,7 @@ export const DEPT_RING_NOTE = "No item scanned: rung on the department key";
  * row that says what it is, and the refunds net against the sales.
  *
  * Mobile Sales asked for this (Amanda, 28 Oct), and the margin screens
- * followed. Desktop still drops them.
+ * followed. The desktop item lists did the same on 23 Nov (Jason).
  */
 export const foldDepartmentRings = <
   T extends { product_code: string; product_description: string },
