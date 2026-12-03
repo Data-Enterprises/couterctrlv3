@@ -34,6 +34,8 @@ export interface UserState {
    * membership being the gate.
    */
   ticketTech: TicketTech | null;
+  /** DCR support staff, as the login says (`is_support`). For now the only users who see Tickets in the nav. */
+  isSupport: boolean;
   email: string;
   firstName: string;
   lastName: string;
@@ -55,6 +57,7 @@ export const initialState: UserState = {
   password: "",
   userLevel: 0,
   ticketTech: null,
+  isSupport: false,
   firstName: "",
   lastName: "",
   resetPassword: 0,
@@ -88,6 +91,9 @@ export const userSlice = createSlice({
     },
     setTicketTech: (state, action: PayloadAction<TicketTech | null>) => {
       state.ticketTech = action.payload;
+    },
+    setIsSupport: (state, action: PayloadAction<boolean>) => {
+      state.isSupport = action.payload;
     },
     setUserLevel: (state, action: PayloadAction<number>) => {
       state.userLevel = action.payload;
@@ -139,6 +145,7 @@ export const {
   setResetPassword,
   setUserLevel,
   setTicketTech,
+  setIsSupport,
   setUserId,
   setFirstName,
   setLastName,
