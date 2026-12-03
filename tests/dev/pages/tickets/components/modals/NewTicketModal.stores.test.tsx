@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import type { TicketsCtx } from "@/pages/tickets/dev/hooks";
@@ -21,6 +21,7 @@ vi.mock("@/pages/tickets/dev/hooks", async (importOriginal) => ({
 const ctxFor = (isTech: boolean, store: ReturnType<typeof setupStore>) =>
   ({
     isTech,
+    canManage: isTech,
     userid: 1,
     lookups: null,
     dispatch: store.dispatch,
@@ -79,5 +80,24 @@ describe("the stores a new ticket can be about", () => {
     show(false);
     expect(storeOptions).not.toHaveBeenCalled();
     expect(screen.getByText(/You have no stores of your own/)).toBeTruthy();
+  });
+});
+
+describe("marking a new ticket internal", () => {
+  beforeEach(() => {
+    storeOptions.mockReset();
+    storeOptions.mockResolvedValue({ data: { error: 0, success: true, stores: [] } });
+  });
+
+  it("is offered to the desk, and says who will see it", () => {
+    show(true);
+    expect(screen.getByText(/It files under its stores' company/)).toBeTruthy();
+    fireEvent.click(screen.getByText(/Internal: DCR only/));
+    expect(screen.getByText(/Only the help desk sees it/)).toBeTruthy();
+  });
+
+  it("is not offered to a client", () => {
+    show(false);
+    expect(screen.queryByText(/Internal: DCR only/)).toBeNull();
   });
 });

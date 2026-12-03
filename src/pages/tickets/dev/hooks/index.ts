@@ -38,6 +38,7 @@ import {
   getTicketAssignees,
   getTicketLookups,
   listTickets,
+  patchTicket,
   setTicketStatus,
   setTicketStores,
   ticketFailed,
@@ -297,6 +298,8 @@ export const useTicketsCtx = () => {
       category_id?: number | null;
       /** `[]` is "Not about a store". */
       storeids?: number[];
+      /** The desk only: hidden from every client. */
+      is_internal?: boolean;
     },
     files: File[] = [],
     /**
@@ -483,6 +486,26 @@ export const useTicketsCtx = () => {
     }
   };
 
+  /** Mark the open ticket internal, or show it to clients again (the desk only). */
+  const markInternal = (value: boolean) => {
+    const id = tickets.selectedId;
+    if (!id) return;
+    dispatch(startWork());
+    patchTicket(url, token, id, { is_internal: value })
+      .then((resp) => {
+        if (ticketFailed(resp.data) || !resp.data.ticket) {
+          dispatch(failLoad("That did not save."));
+          dispatch(endWork());
+          return;
+        }
+        dispatch(upsertTicket(resp.data.ticket));
+      })
+      .catch((err: JsonError) => {
+        dispatch(endWork());
+        failed("That did not save")(err);
+      });
+  };
+
   /** Signed on click, and only then — opening a ticket signs nothing. */
   const openAttachment = (attachmentId: number) => {
     const id = tickets.selectedId;
@@ -520,6 +543,7 @@ export const useTicketsCtx = () => {
     attach,
     openAttachment,
     setStores,
+    markInternal,
   };
 };
 

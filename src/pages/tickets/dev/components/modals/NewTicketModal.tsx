@@ -30,7 +30,7 @@ interface NewTicketModalProps {
 
 /**
  * Filing: two fields are required and the queue works out the rest. No
- * company picker: the server takes the filer's company and refuses any other.
+ * company picker: the server files it under its stores' company.
  */
 const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
   const {
@@ -71,6 +71,8 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
     setCategory,
     files,
     setFiles,
+    internal,
+    setInternal,
     fileError,
     sendError,
     setSendError,
@@ -262,8 +264,22 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
           fileError={fileError}
         />
 
+        {ctx.canManage && (
+          <Checkbox
+            checked={internal}
+            onChange={setInternal}
+            label={
+              <span className="text-[12.5px] font-medium text-content">
+                Internal: DCR only, never shown to a client
+              </span>
+            }
+          />
+        )}
+
         <p className="text-[11.5px] text-content/95 bg-custom-white border border-brand_line rounded-lg px-3 py-2 m-0">
-          It files under your own company and lands in the queue unassigned.
+          {internal
+            ? "Only the help desk sees it. It lands in the queue unassigned."
+            : "It files under its stores' company and lands in the queue unassigned."}
         </p>
       </div>
 
@@ -302,6 +318,7 @@ ${scopeLine(search, origin, narrowedTo)}`
                 category_id: category ? Number(category) : null,
                 // The stores are on the ticket as data now
                 storeids: notAbout ? [] : picked,
+                ...(ctx.canManage && internal ? { is_internal: true } : {}),
               },
               origin
                 ? [

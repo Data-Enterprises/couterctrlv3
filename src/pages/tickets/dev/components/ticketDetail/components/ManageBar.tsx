@@ -7,6 +7,7 @@ import type { AppDispatch } from "../../../../../../store";
 
 // Components
 import SelectFilter from "../../../../../../components-dev/filters/SelectFilter";
+import Checkbox from "../../../../../../components-dev/Checkbox";
 
 interface ManageBarProps {
   ticket: Ticket;
@@ -18,6 +19,7 @@ interface ManageBarProps {
   statusOptions: { value: string; label: string }[];
   setStoresOpen: (open: boolean) => void;
   assign: (assigneeId: number | null) => void;
+  markInternal: (value: boolean) => void;
   move: (
     status: TicketStatus,
     resolution?: string,
@@ -25,7 +27,7 @@ interface ManageBarProps {
   ) => void;
 }
 
-/** The tech's controls on a ticket: Take it, assignee and status pickers (Closed opens the closing sheet), and Edit stores. */
+/** The tech's controls on a ticket: Take it, assignee and status pickers (Closed opens the closing sheet), Edit stores and Internal. */
 const ManageBar = ({
   ticket,
   closed,
@@ -34,6 +36,7 @@ const ManageBar = ({
   setStoresOpen,
   userid,
   assign,
+  markInternal,
   working,
   move,
   dispatch,
@@ -83,6 +86,16 @@ const ManageBar = ({
           Edit stores
         </button>
       )}
+      <Checkbox
+        checked={Boolean(ticket.is_internal)}
+        onChange={markInternal}
+        disabled={working}
+        label={
+          <span className="text-[12.5px] font-medium text-content">
+            Internal
+          </span>
+        }
+      />
     </div>
   );
 };
