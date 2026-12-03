@@ -87,7 +87,20 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
       modalClassName="bg-card_bg w-[620px] max-w-[94vw] max-h-[88vh] flex flex-col"
     >
       <div className="flex-shrink-0 px-4 pt-4 pb-2.5">
-        <h2 className="text-[17px] font-semibold">New ticket</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[17px] font-semibold">New ticket</h2>
+          {ctx.canFileInternal && (
+            <Checkbox
+              checked={internal}
+              onChange={setInternal}
+              label={
+                <span className="text-[12.5px] font-medium text-content">
+                  Internal: DCR only
+                </span>
+              }
+            />
+          )}
+        </div>
         <p className="text-[12.5px] text-content/95 mt-1">
           {origin?.page
             ? `About ${origin.page}. Two fields are needed; the rest is filled in.`
@@ -264,21 +277,9 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
           fileError={fileError}
         />
 
-        {ctx.canManage && (
-          <Checkbox
-            checked={internal}
-            onChange={setInternal}
-            label={
-              <span className="text-[12.5px] font-medium text-content">
-                Internal: DCR only, never shown to a client
-              </span>
-            }
-          />
-        )}
-
         <p className="text-[11.5px] text-content/95 bg-custom-white border border-brand_line rounded-lg px-3 py-2 m-0">
           {internal
-            ? "Only the help desk sees it. It lands in the queue unassigned."
+            ? "Only DCR sees it, never a client. It lands in the queue unassigned."
             : "It files under its stores' company and lands in the queue unassigned."}
         </p>
       </div>
@@ -318,7 +319,7 @@ ${scopeLine(search, origin, narrowedTo)}`
                 category_id: category ? Number(category) : null,
                 // The stores are on the ticket as data now
                 storeids: notAbout ? [] : picked,
-                ...(ctx.canManage && internal ? { is_internal: true } : {}),
+                ...(ctx.canFileInternal && internal ? { is_internal: true } : {}),
               },
               origin
                 ? [

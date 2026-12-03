@@ -6,6 +6,7 @@ import reducer, {
 } from "@/features/dev/devTicketsSlice";
 import {
   assignedAsOptions,
+  canMarkInternal,
   canSeeTicket,
   cleanStoreOptions,
   companyText,
@@ -38,6 +39,19 @@ const option = (
 
 const ticket = (id: number, stores?: ReturnType<typeof store>[]) =>
   ({ id, stores }) as Ticket;
+
+describe("who may mark a ticket internal", () => {
+  it("is support, anyone on a DCR address, and programmers, tech or not", () => {
+    expect(canMarkInternal("wmcdonough@dcrpos.com", 7)).toBe(true);
+    expect(canMarkInternal(" JSomeone@DCRPOS.com ", 5)).toBe(true);
+    expect(canMarkInternal("dev@example.com", 9)).toBe(true);
+  });
+
+  it("is never a client, whatever their level", () => {
+    expect(canMarkInternal("owner@houchens.com", 8)).toBe(false);
+    expect(canMarkInternal("someone@dcrpos.com.evil.net", 5)).toBe(false);
+  });
+});
 
 describe("who may see a ticket, checked again on the page", () => {
   const reader = (over = {}) => ({

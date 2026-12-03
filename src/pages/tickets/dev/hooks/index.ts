@@ -56,7 +56,7 @@ import {
   visibleTickets,
   tabCounts,
 } from "../utils/ticketsUtils";
-import { canSeeTicket } from "../utils";
+import { canMarkInternal, canSeeTicket } from "../utils";
 
 // Interfaces
 import type { JsonError } from "../../../../interfaces";
@@ -77,6 +77,8 @@ export const useTicketsCtx = () => {
   const toast = useToast();
   const tickets = useAppSelector((state) => state.dev.tickets);
   const userid = useAppSelector((state) => state.user.userid);
+  const email = useAppSelector((state) => state.user.email);
+  const userLevel = useAppSelector((state) => state.user.userLevel);
   const assignedStores = useAppSelector((state) => state.user.assignedStores);
   const reportIssue = useAppSelector((state) => state.app.reportIssue);
   const storeIds = useMemo(
@@ -103,6 +105,8 @@ export const useTicketsCtx = () => {
   // The roster. Level 9 and nothing less, so that a desk nobody is on is
   // always fixable by somebody.
   const canManageTechs = tickets.caps.canManageTechs;
+  /** Offers the Internal box, on New ticket and on an open ticket. */
+  const canFileInternal = canMarkInternal(email, userLevel);
 
   /**
    * What the server sent, already checked by `canSeeTicket` on the way in. No
@@ -527,6 +531,7 @@ export const useTicketsCtx = () => {
     isTech,
     canManage,
     canManageTechs,
+    canFileInternal,
     rows,
     counts,
     load,

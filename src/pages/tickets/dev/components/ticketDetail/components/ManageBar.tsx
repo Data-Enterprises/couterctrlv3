@@ -20,6 +20,8 @@ interface ManageBarProps {
   setStoresOpen: (open: boolean) => void;
   assign: (assigneeId: number | null) => void;
   markInternal: (value: boolean) => void;
+  /** Support, a DCR address or a programmer: the Internal box shows. */
+  canFileInternal: boolean;
   move: (
     status: TicketStatus,
     resolution?: string,
@@ -37,6 +39,7 @@ const ManageBar = ({
   userid,
   assign,
   markInternal,
+  canFileInternal,
   working,
   move,
   dispatch,
@@ -86,16 +89,18 @@ const ManageBar = ({
           Edit stores
         </button>
       )}
-      <Checkbox
-        checked={Boolean(ticket.is_internal)}
-        onChange={markInternal}
-        disabled={working}
-        label={
-          <span className="text-[12.5px] font-medium text-content">
-            Internal
-          </span>
-        }
-      />
+      {canFileInternal && (
+        <Checkbox
+          checked={Boolean(ticket.is_internal)}
+          onChange={markInternal}
+          disabled={working}
+          label={
+            <span className="text-[12.5px] font-medium text-content">
+              Internal
+            </span>
+          }
+        />
+      )}
     </div>
   );
 };

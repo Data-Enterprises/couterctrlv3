@@ -18,10 +18,15 @@ vi.mock("@/pages/tickets/dev/hooks", async (importOriginal) => ({
   useTicketsCtx: () => ctx,
 }));
 
-const ctxFor = (isTech: boolean, store: ReturnType<typeof setupStore>) =>
+const ctxFor = (
+  isTech: boolean,
+  store: ReturnType<typeof setupStore>,
+  canFileInternal = isTech,
+) =>
   ({
     isTech,
     canManage: isTech,
+    canFileInternal,
     userid: 1,
     lookups: null,
     dispatch: store.dispatch,
@@ -29,9 +34,9 @@ const ctxFor = (isTech: boolean, store: ReturnType<typeof setupStore>) =>
     working: false,
   }) as unknown as TicketsCtx;
 
-const show = (isTech: boolean) => {
+const show = (isTech: boolean, canFileInternal = isTech) => {
   const store = setupStore();
-  ctx = ctxFor(isTech, store);
+  ctx = ctxFor(isTech, store, canFileInternal);
   render(
     <Provider store={store}>
       <NewTicketModal />
@@ -93,7 +98,12 @@ describe("marking a new ticket internal", () => {
     show(true);
     expect(screen.getByText(/It files under its stores' company/)).toBeTruthy();
     fireEvent.click(screen.getByText(/Internal: DCR only/));
-    expect(screen.getByText(/Only the help desk sees it/)).toBeTruthy();
+    expect(screen.getByText(/Only DCR sees it/)).toBeTruthy();
+  });
+
+  it("is offered to DCR staff who do not work the desk", () => {
+    show(false, true);
+    expect(screen.getByText(/Internal: DCR only/)).toBeTruthy();
   });
 
   it("is not offered to a client", () => {
