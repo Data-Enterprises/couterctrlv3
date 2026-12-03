@@ -6,6 +6,7 @@ import {
   setCompanies,
   setEmail,
   setFirstName,
+  setIsSupport,
   setLastName,
   setResetPassword,
   setRole,
@@ -28,6 +29,8 @@ export interface SessionResp {
   role: number;
   user_level: number;
   ticket_tech?: TicketTech | null;
+  /** DCR support staff. */
+  is_support?: boolean | number;
   password_change_needed: number;
   security_question_id: number;
   companies: UserCompany[];
@@ -59,6 +62,7 @@ export const applySession = (
   // Carried from here rather than fetched, so a page nobody opens costs no
   // call.
   dispatch(setTicketTech(j.ticket_tech ?? null));
+  dispatch(setIsSupport(Boolean(j.is_support)));
   dispatch(setResetPassword(j.password_change_needed));
   dispatch(setSecurityQuestionId(j.security_question_id));
   dispatch(setCompanies(j.companies));
