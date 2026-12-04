@@ -101,9 +101,9 @@ describe("marking a new ticket internal", () => {
     expect(screen.getByText(/Only DCR sees it/)).toBeTruthy();
   });
 
-  it("is offered to DCR staff who do not work the desk", () => {
-    show(false, true);
-    expect(screen.getByText(/Internal: DCR only/)).toBeTruthy();
+  it("is not offered to DCR staff who see the queue but are not on the desk", () => {
+    show(true, false);
+    expect(screen.queryByText(/Internal: DCR only/)).toBeNull();
   });
 
   it("is not offered to a client", () => {

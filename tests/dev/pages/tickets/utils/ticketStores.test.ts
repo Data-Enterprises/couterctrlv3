@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Ticket, TicketStoreOption } from "@/api/tickets";
+import type { Ticket, TicketStoreOption, TicketTech } from "@/api/tickets";
 import reducer, {
   initialState,
   lostTicket,
@@ -41,15 +41,18 @@ const ticket = (id: number, stores?: ReturnType<typeof store>[]) =>
   ({ id, stores }) as Ticket;
 
 describe("who may mark a ticket internal", () => {
-  it("is support, anyone on a DCR address, and programmers, tech or not", () => {
-    expect(canMarkInternal("wmcdonough@dcrpos.com", 7)).toBe(true);
-    expect(canMarkInternal(" JSomeone@DCRPOS.com ", 5)).toBe(true);
-    expect(canMarkInternal("dev@example.com", 9)).toBe(true);
+  const tech = (is_active: boolean) =>
+    ({ tech_id: 3, userid: 411, is_active }) as TicketTech;
+
+  it("is an active ticket tech, at any level, or a programmer", () => {
+    expect(canMarkInternal(tech(true), 7)).toBe(true);
+    expect(canMarkInternal(tech(true), 2)).toBe(true);
+    expect(canMarkInternal(null, 9)).toBe(true);
   });
 
-  it("is never a client, whatever their level", () => {
-    expect(canMarkInternal("owner@houchens.com", 8)).toBe(false);
-    expect(canMarkInternal("someone@dcrpos.com.evil.net", 5)).toBe(false);
+  it("is nobody else: not a stood-down tech, not DCR staff off the roster", () => {
+    expect(canMarkInternal(tech(false), 7)).toBe(false);
+    expect(canMarkInternal(null, 8)).toBe(false);
   });
 });
 

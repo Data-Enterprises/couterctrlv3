@@ -1,5 +1,4 @@
 // Utils
-import { isSupportUser } from "../../../../utils/supportUsers";
 import { PROGRAMMER_LEVEL } from "../../../../utils/userLevels";
 
 // Interfaces
@@ -8,19 +7,20 @@ import type {
   TicketScope,
   TicketStore,
   TicketStoreOption,
+  TicketTech,
 } from "../../../../api/tickets";
 import type { Store } from "../../../../interfaces";
 import type { StoreCompanyGroup, TicketReader } from "../interfaces";
 
 /**
- * Who may mark a ticket internal: DCR's support staff, anyone signed in with a
- * DCR address, and programmers. Not tied to the tech roster, so someone who
- * files tickets without working the desk can still keep one off the client.
+ * Who may mark a ticket internal: an active ticket tech, or a programmer. The
+ * server refuses anyone else, so DCR staff who file internal tickets go on the
+ * roster.
  */
-export const canMarkInternal = (email: string, userLevel: number): boolean =>
-  userLevel >= PROGRAMMER_LEVEL ||
-  isSupportUser(email) ||
-  email.trim().toLowerCase().endsWith("@dcrpos.com");
+export const canMarkInternal = (
+  ticketTech: TicketTech | null,
+  userLevel: number,
+): boolean => Boolean(ticketTech?.is_active) || userLevel >= PROGRAMMER_LEVEL;
 
 /**
  * The stores a ticket is about, and who that lets see it. The server scopes by

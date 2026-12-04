@@ -77,7 +77,7 @@ export const useTicketsCtx = () => {
   const toast = useToast();
   const tickets = useAppSelector((state) => state.dev.tickets);
   const userid = useAppSelector((state) => state.user.userid);
-  const email = useAppSelector((state) => state.user.email);
+  const ticketTech = useAppSelector((state) => state.user.ticketTech);
   const userLevel = useAppSelector((state) => state.user.userLevel);
   const assignedStores = useAppSelector((state) => state.user.assignedStores);
   const reportIssue = useAppSelector((state) => state.app.reportIssue);
@@ -106,7 +106,7 @@ export const useTicketsCtx = () => {
   // always fixable by somebody.
   const canManageTechs = tickets.caps.canManageTechs;
   /** Offers the Internal box, on New ticket and on an open ticket. */
-  const canFileInternal = canMarkInternal(email, userLevel);
+  const canFileInternal = canMarkInternal(ticketTech, userLevel);
 
   /**
    * What the server sent, already checked by `canSeeTicket` on the way in. No

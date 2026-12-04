@@ -270,7 +270,7 @@ export const HELP_DESK_HELP: HelpContent = {
     },
     {
       term: "Internal ticket",
-      def: "A whole ticket only DCR can see, such as a missing data report. Anyone at DCR can tick Internal at the top of New ticket, and no client sees it, even one naming their store.",
+      def: "A whole ticket only DCR can see, such as a missing data report. A ticket tech or a programmer can tick Internal at the top of New ticket, and no client sees it, even one naming their store.",
     },
     {
       term: "Unassigned",

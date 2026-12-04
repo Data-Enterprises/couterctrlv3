@@ -20,7 +20,7 @@ interface ManageBarProps {
   setStoresOpen: (open: boolean) => void;
   assign: (assigneeId: number | null) => void;
   markInternal: (value: boolean) => void;
-  /** Support, a DCR address or a programmer: the Internal box shows. */
+  /** A ticket tech or a programmer: the Internal box shows. */
   canFileInternal: boolean;
   move: (
     status: TicketStatus,
