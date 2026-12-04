@@ -1,63 +1,55 @@
 // API
-import {
-  getExceptionLines,
-  type ExceptionLine,
-  type ExceptionLinesResp,
-} from "../../../../../../api/exceptionLines";
+import { getCashierDetails } from "../../../../../../api/lossPrevention";
 
 // Utils
-import { fetchAllPages } from "../../../../../../utils/paging";
-import { scopeToStoreNumber } from "../../../../../../utils/storeIdentity";
+import { EXCEPTION_TYPES, NO_EXCEPTIONS, dayExceptions } from "./recapExceptions";
 
-/** The endpoint's answer for a window with nothing in it. */
-const isEmptyAnswer = (j: ExceptionLinesResp) =>
+// Interfaces
+import type { DayExceptionsResp, RecapExceptions } from "../interfaces/index";
+
+/** The summary's answer for a day with nothing in it. */
+const isEmptyAnswer = (j: DayExceptionsResp) =>
   j.error !== 0 && /no records/i.test(j.msg ?? "");
 
+/** One day's exceptions for one store. A day with none is NO_EXCEPTIONS;
+ *  any other error rejects, so a failed read never passes for a clean day. */
+const loadDay = async (
+  url: string,
+  token: string,
+  storeId: number,
+  date: string,
+): Promise<RecapExceptions> => {
+  const r = await getCashierDetails(
+    url,
+    token,
+    date,
+    date,
+    0,
+    storeId,
+    1,
+    EXCEPTION_TYPES,
+  );
+  const j: DayExceptionsResp = r.data;
+  if (isEmptyAnswer(j)) return NO_EXCEPTIONS;
+  if (j.error !== 0) throw new Error(j.msg || "Exceptions could not be read");
+  return dayExceptions(j.sales ?? [], j.transaction_count ?? 0);
+};
+
 /**
- * A week's exception lines for one store location, every page.
+ * A week's exceptions for one store, by day, from Loss Prevention's summary.
  *
- * One read for the week rather than one per day: the lines are small and the
- * week is what the tab opens on. Page 1 says how many pages there are and the
- * rest go out together. "No records returned" is an empty week; any other
- * error rejects, so a failed read never passes for a clean week.
+ * The summary answers for its whole window, so each day is its own read, all
+ * sent together. It totals by store, so the locations of a store that shares
+ * one storeid read the same figures.
  */
 export const loadWeekExceptions = async (
   url: string,
   token: string,
   storeId: number,
-  storeNumber: string,
-  startDate: string,
-  endDate: string,
-): Promise<ExceptionLine[]> => {
-  const first = await getExceptionLines(
-    url,
-    token,
-    storeId,
-    startDate,
-    endDate,
-    1,
+  dates: string[],
+): Promise<Record<string, RecapExceptions>> => {
+  const days = await Promise.all(
+    dates.map((date) => loadDay(url, token, storeId, date)),
   );
-  const j: ExceptionLinesResp = first.data;
-  if (isEmptyAnswer(j)) return [];
-  if (j.error !== 0) throw new Error(j.msg || "Exceptions could not be read");
-  const lines = await fetchAllPages(
-    j,
-    [...(j.transactions ?? [])],
-    async (page) => {
-      try {
-        const r = await getExceptionLines(
-          url,
-          token,
-          storeId,
-          startDate,
-          endDate,
-          page,
-        );
-        return r.data.error === 0 ? (r.data.transactions ?? []) : [];
-      } catch {
-        return [];
-      }
-    },
-  );
-  return scopeToStoreNumber(lines, storeNumber);
+  return Object.fromEntries(dates.map((date, i) => [date, days[i]]));
 };
