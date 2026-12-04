@@ -26,12 +26,15 @@ export const useNavCtx = () => {
   const currentPage = activeCategory?.pages.find((p) => p.href === currentPath);
 
   /**
-   * Whether a page shows in the nav: by level, with one exception. Tickets shows
-   * to support users only (the login's `is_support`), whatever their level, until
-   * its access is fixed. This grants nothing: the server still checks every call.
+   * Whether a page shows in the nav: by level, with one exception. Tickets
+   * gates on being on the desk (the ticket_techs row), so a support person at
+   * any level can reach the queue. This grants nothing: the server still checks
+   * every call against that row.
    */
   const canSee = (userLevels: string[], href?: string) =>
-    href === "tickets" ? user.isSupport : userLevels.includes(user.userLevel.toString()) || userLevels.includes("*");
+    userLevels.includes(user.userLevel.toString()) ||
+    userLevels.includes("*") ||
+    (href === "tickets" && Boolean(user.ticketTech?.is_active));
 
   // Coming Soon pages only exist on the dev API; on prod (what clients see)
   // the category is not offered at all.

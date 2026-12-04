@@ -4,7 +4,7 @@ import {
   visibleLabels,
   whenText,
 } from "../../../utils/ticketsUtils";
-import { storeFullText, storesOf } from "../../../utils";
+import { companyText, storeFullText, storesOf } from "../../../utils";
 
 // Interfaces
 import type { Ticket } from "../../../../../../api/tickets";
@@ -19,9 +19,9 @@ interface TicketFactsProps {
 const TicketFacts = ({ ticket, isTech, canManage }: TicketFactsProps) => {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-content/95">
-      {isTech && ticket.company_name && (
+      {isTech && companyText(ticket) && (
         <span className="font-semibold text-content">
-          {ticket.company_name}
+          {companyText(ticket)}
         </span>
       )}
       <span>opened by {ticket.opened_by_name}</span>

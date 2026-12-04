@@ -12,7 +12,7 @@ interface DetailHeaderProps {
   ticket: Ticket;
 }
 
-/** The navy bar on top of a ticket: number, title, and status and priority badges. */
+/** The navy bar on top of a ticket: number, title, and Internal, status and priority badges. */
 const DetailHeader = ({ ticket }: DetailHeaderProps) => {
   return (
     <div className="flex-shrink-0 rounded-t-xl bg-brand_navy text-custom-white px-4 py-3 flex items-center gap-2.5 flex-wrap">
@@ -22,6 +22,11 @@ const DetailHeader = ({ ticket }: DetailHeaderProps) => {
       <h2 className="text-[16px] font-semibold flex-1 min-w-0 truncate">
         {ticket.title}
       </h2>
+      {ticket.is_internal && (
+        <span className="text-[11.5px] font-semibold rounded px-2 py-0.5 bg-custom-white text-brand_navy">
+          Internal
+        </span>
+      )}
       <span
         className={`text-[11.5px] font-semibold rounded px-2 py-0.5 ${STATUS_CLASS[ticket.status]}`}
       >

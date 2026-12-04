@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { Ticket, TicketStoreOption } from "@/api/tickets";
+import type { Ticket, TicketStoreOption, TicketTech } from "@/api/tickets";
 import reducer, {
   initialState,
   lostTicket,
 } from "@/features/dev/devTicketsSlice";
 import {
   assignedAsOptions,
+  canMarkInternal,
+  canSeeTicket,
   cleanStoreOptions,
+  companyText,
   groupByCompany,
   initialStorePicks,
   matchesStoreQuery,
@@ -36,6 +39,85 @@ const option = (
 
 const ticket = (id: number, stores?: ReturnType<typeof store>[]) =>
   ({ id, stores }) as Ticket;
+
+describe("who may mark a ticket internal", () => {
+  const tech = (is_active: boolean) =>
+    ({ tech_id: 3, userid: 411, is_active }) as TicketTech;
+
+  it("is an active ticket tech, at any level, or a programmer", () => {
+    expect(canMarkInternal(tech(true), 7)).toBe(true);
+    expect(canMarkInternal(tech(true), 2)).toBe(true);
+    expect(canMarkInternal(null, 9)).toBe(true);
+  });
+
+  it("is nobody else: not a stood-down tech, not DCR staff off the roster", () => {
+    expect(canMarkInternal(tech(false), 7)).toBe(false);
+    expect(canMarkInternal(null, 8)).toBe(false);
+  });
+});
+
+describe("who may see a ticket, checked again on the page", () => {
+  const reader = (over = {}) => ({
+    canViewAll: false,
+    scope: "stores" as const,
+    userid: 600,
+    storeIds: new Set([50, 60]),
+    ...over,
+  });
+  const about = (over: Partial<Ticket> = {}) =>
+    ({ opened_by: 517, stores: [store("5")], ...over }) as Ticket;
+
+  it("shows a Manager or Owner tickets naming their stores and hides the rest", () => {
+    expect(canSeeTicket(about(), reader())).toBe(true);
+    expect(canSeeTicket(about({ stores: [store("9")] }), reader())).toBe(false);
+  });
+
+  it("hides another company's ticket however it was filed", () => {
+    // TCK-99: filed under Houchens by its opener, about a B and T store.
+    const tck99 = about({
+      company: 1,
+      company_name: "Houchens",
+      stores: [{ ...store("6", 2006), company: 20, company_name: "B and T" }],
+    });
+    expect(canSeeTicket(tck99, reader())).toBe(false);
+  });
+
+  it("always shows what they opened, and lets a store-less ticket through for the roll-up", () => {
+    expect(canSeeTicket(about({ opened_by: 600, stores: [store("9")] }), reader())).toBe(true);
+    expect(canSeeTicket(about({ stores: [] }), reader())).toBe(true);
+  });
+
+  it("shows someone below Manager only their own", () => {
+    const own = reader({ scope: "own" });
+    expect(canSeeTicket(about(), own)).toBe(false);
+    expect(canSeeTicket(about({ opened_by: 600 }), own)).toBe(true);
+  });
+
+  it("hides an internal ticket from everyone but the desk, even one naming their store", () => {
+    expect(canSeeTicket(about({ is_internal: true }), reader())).toBe(false);
+    expect(canSeeTicket(about({ is_internal: true, opened_by: 600 }), reader())).toBe(false);
+    expect(canSeeTicket(about({ is_internal: true }), reader({ canViewAll: true, scope: "all" }))).toBe(true);
+  });
+});
+
+describe("a ticket's company", () => {
+  it("is its stores' companies, each once, in store order", () => {
+    const t = {
+      company_name: "Houchens",
+      stores: [
+        { ...store("5"), company: 1, company_name: "Houchens" },
+        { ...store("6"), company: 20, company_name: "B and T" },
+        { ...store("7"), company: 1, company_name: "Houchens" },
+      ],
+    } as Ticket;
+    expect(companyText(t)).toBe("Houchens, B and T");
+  });
+
+  it("is nothing for a store-less ticket, whatever it is filed under", () => {
+    expect(companyText({ company_name: "Houchens", stores: [] } as unknown as Ticket)).toBe("");
+    expect(companyText({ company_name: "Houchens" } as Ticket)).toBe("");
+  });
+});
 
 describe("how a ticket's stores read", () => {
   it("names the first store, then counts the rest", () => {
