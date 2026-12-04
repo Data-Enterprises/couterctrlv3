@@ -16,18 +16,9 @@ vi.mock("@/utils/marginRows", () => ({
 }));
 
 const getExceptions = vi.fn();
-vi.mock("@/api/exceptionLines", () => ({
-  getExceptionLines: (...args: unknown[]) => getExceptions(...args),
+vi.mock("@/api/lossPrevention", () => ({
+  getCashierDetails: (...args: unknown[]) => getExceptions(...args),
 }));
-
-const exceptionLine = (sale_type: string, sale_id: string, net_sales: number, qty = 1) => ({
-  store_number: "942",
-  sale_type,
-  sale_date: "2026-10-30T00:00:00",
-  sale_id,
-  net_sales,
-  qty,
-});
 
 const dates = ["2026-10-29", "2026-10-30"];
 
@@ -95,18 +86,23 @@ const setup = (selectedDate: string | null = null) => {
 describe("Daily recap", () => {
   beforeEach(() => {
     getExceptions.mockReset();
-    getExceptions.mockResolvedValue({
-      data: {
-        error: 0,
-        total_pages: 1,
-        transactions: [
-          exceptionLine("Voided", "a", 10),
-          exceptionLine("Voided", "a", 5.5),
-          exceptionLine("Voided", "b", -2),
-          exceptionLine("No Sale", "c", 0),
-        ],
-      },
-    });
+    // Fri had two voids and a no sale; Thu had none.
+    getExceptions.mockImplementation((...args: unknown[]) =>
+      Promise.resolve(
+        args[2] === "2026-10-30"
+          ? {
+              data: {
+                error: 0,
+                transaction_count: 3,
+                sales: [
+                  { sale_type: "Voided", transaction_count: 2, amount: 17.5, qty: 3 },
+                  { sale_type: "No Sale", transaction_count: 1, amount: 0, qty: 0 },
+                ],
+              },
+            }
+          : { data: { error: 1, msg: "No records returned" } },
+      ),
+    );
     fetchRows.mockReset();
     // Thu sold a and b, Fri b and c: two items each day, three in the week.
     // b came from AWG on Thu and Pepsi on Fri.

@@ -32,6 +32,23 @@ describe("folding a day's item rows for the export", () => {
     expect(soda.name).toBe("Soda 12 oz can");
   });
 
+  it("reads a description or code sent as a number as text, so View items can sort it", () => {
+    const [item] = foldItems([
+      row({
+        product_code: 4011 as unknown as string,
+        product_description: 12345 as unknown as string,
+      }),
+    ]);
+    expect(item).toMatchObject({ code: "4011", name: "12345" });
+  });
+
+  it("reads a missing description as blank rather than null", () => {
+    const [item] = foldItems([
+      row({ product_description: null as unknown as string }),
+    ]);
+    expect(item.name).toBe("");
+  });
+
   it("drops rows from sub depts the store leaves out", () => {
     expect(foldItems([row({ is_hash: true })])).toEqual([]);
   });

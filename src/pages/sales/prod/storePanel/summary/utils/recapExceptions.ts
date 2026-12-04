@@ -1,26 +1,26 @@
 // Interfaces
-import type { ExceptionLine } from "../../../../../../api/exceptionLines";
-import type { RecapExceptions, RecapExceptionType } from "../interfaces/index";
+import type { CashierDetails } from "../../../../../../interfaces";
+import type { RecapExceptions } from "../interfaces/index";
 
-/** The order the card lists types in; anything else follows, by name. */
-const TYPE_ORDER = ["Voided", "Cancelled", "Refunded", "No Sale", "Backup"];
+/** The types the card asks for and lists, in this order. Tender is a
+ *  payment, not an exception, so it is never asked for. */
+export const EXCEPTION_TYPES = [
+  "Voided",
+  "Cancelled",
+  "Refunded",
+  "No Sale",
+  "Backup",
+];
 
 /** How the card names a type. */
 const TYPE_LABEL: Record<string, string> = { "No Sale": "No sale" };
-
-/**
- * Payment lines, not exceptions: left out of the card altogether. Tender's
- * amounts match neither the total nor net sales (it likely carries more than
- * the basket), and LP Actions counts it as a payment, not an exception, too.
- */
-const NOT_EXCEPTIONS = new Set(["Tender"]);
 
 /** A No Sale opens the drawer and rings nothing: no qty, no amount. */
 const RINGS_NOTHING = new Set(["No Sale"]);
 
 const rank = (t: string) => {
-  const i = TYPE_ORDER.indexOf(t);
-  return i === -1 ? TYPE_ORDER.length : i;
+  const i = EXCEPTION_TYPES.indexOf(t);
+  return i === -1 ? EXCEPTION_TYPES.length : i;
 };
 
 /** The card's order for exception types: the usual ones first, the rest by name. */
@@ -28,67 +28,39 @@ export const byTypeOrder = (a: { type: string }, b: { type: string }) =>
   rank(a.type) - rank(b.type) || a.type.localeCompare(b.type);
 
 /**
- * A week's exception lines, rolled up per day and per type.
+ * One day's exceptions from Loss Prevention's summary (`POST /cashiers/`).
  *
- * Transactions are distinct receipts (`sale_id`), so a ten-line void is one,
- * the way LP Actions counts. Qty is the lines' qty summed. Amount is net
- * sales, the basis the rest of the recap uses, each line taken as a positive
- * amount since the endpoint signs refunds and reversals either way. A No Sale
- * has neither, so both are null for it.
+ * Its rows are one per type: distinct receipts, qty and amount. The day's
+ * transactions are its overall receipt count, so a receipt with a void and a
+ * refund counts once. The amount is the one Loss Prevention shows (sales plus
+ * tax, less store coupons), taken as positive because refunds come back
+ * negative. A No Sale rings nothing, so it has neither qty nor amount.
  *
- * Only types with lines that day appear.
+ * Only types with a transaction that day appear.
  */
-export const exceptionsByDay = (
-  lines: ExceptionLine[],
-): Map<string, RecapExceptions> => {
-  const days = new Map<
-    string,
-    {
-      receipts: Set<string>;
-      amount: number;
-      types: Map<string, RecapExceptionType & { ids: Set<string> }>;
-    }
-  >();
-  for (const l of lines) {
-    if (NOT_EXCEPTIONS.has(String(l.sale_type ?? "").trim())) continue;
-    const date = l.sale_date.split("T")[0];
-    const day = days.get(date) ?? {
-      receipts: new Set(),
-      amount: 0,
-      types: new Map(),
-    };
-    const type = String(l.sale_type ?? "").trim() || "Other";
-    const nothing = RINGS_NOTHING.has(type);
-    const t = day.types.get(type) ?? {
-      type,
-      label: TYPE_LABEL[type] ?? type,
-      transactions: 0,
-      qty: nothing ? null : 0,
-      amount: nothing ? null : 0,
-      ids: new Set<string>(),
-    };
-    t.ids.add(l.sale_id);
-    day.receipts.add(l.sale_id);
-    if (!nothing) {
-      const amount = Math.abs(l.net_sales || 0);
-      t.qty = (t.qty ?? 0) + Math.abs(l.qty || 0);
-      t.amount = (t.amount ?? 0) + amount;
-      day.amount += amount;
-    }
-    day.types.set(type, t);
-    days.set(date, day);
-  }
-  const out = new Map<string, RecapExceptions>();
-  for (const [date, d] of days) {
-    out.set(date, {
-      transactions: d.receipts.size,
-      amount: d.amount,
-      types: [...d.types.values()]
-        .map(({ ids, ...t }) => ({ ...t, transactions: ids.size }))
-        .sort(byTypeOrder),
-    });
-  }
-  return out;
+export const dayExceptions = (
+  rows: CashierDetails[],
+  transactionCount: number,
+): RecapExceptions => {
+  const types = rows
+    .filter((r) => (r.transaction_count || 0) > 0)
+    .map((r) => {
+      const type = String(r.sale_type ?? "").trim() || "Other";
+      const nothing = RINGS_NOTHING.has(type);
+      return {
+        type,
+        label: TYPE_LABEL[type] ?? type,
+        transactions: r.transaction_count || 0,
+        qty: nothing ? null : Math.abs(r.qty || 0),
+        amount: nothing ? null : Math.abs(r.amount || 0),
+      };
+    })
+    .sort(byTypeOrder);
+  return {
+    transactions: transactionCount || 0,
+    amount: types.reduce((n, t) => n + (t.amount ?? 0), 0),
+    types,
+  };
 };
 
 /** A day with no exception lines. */

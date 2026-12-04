@@ -1,3 +1,6 @@
+// Interfaces
+import type { CashierDetails } from "../../../../../../interfaces";
+
 /**
  * The shapes the Summary tab passes between its pieces.
  *
@@ -156,7 +159,16 @@ export interface RecapExceptions {
   types: RecapExceptionType[];
 }
 
-/** Where the week's exception lines are. */
+/** Loss Prevention's summary (`POST /cashiers/`) for one day. */
+export interface DayExceptionsResp {
+  error: number;
+  msg?: string;
+  /** Distinct receipts across every type asked for. */
+  transaction_count?: number;
+  sales?: CashierDetails[];
+}
+
+/** Where the week's exceptions are. */
 export type WeekExceptionsState =
   | { status: "idle" }
   | { status: "loading" }

@@ -1,37 +1,42 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadWeekExceptions } from "@/pages/sales/prod/storePanel/summary/utils/recapExceptionsLoad";
 
-const getExceptions = vi.fn();
-vi.mock("@/api/exceptionLines", () => ({
-  getExceptionLines: (...args: unknown[]) => getExceptions(...args),
+const getSummary = vi.fn();
+vi.mock("@/api/lossPrevention", () => ({
+  getCashierDetails: (...args: unknown[]) => getSummary(...args),
 }));
 
-const page = (rows: { store_number: string }[], total_pages = 1) => ({
-  data: { error: 0, total_pages, transactions: rows },
+const voids = (n: number) => ({
+  data: { error: 0, transaction_count: n, sales: [{ sale_type: "Voided", transaction_count: n, amount: -5, qty: 1 }] },
 });
 
-describe("the week's exception lines", () => {
-  beforeEach(() => getExceptions.mockReset());
+describe("the week's exceptions", () => {
+  beforeEach(() => getSummary.mockReset());
 
-  it("reads every page for one store and the week, and keeps this location", async () => {
-    getExceptions
-      .mockResolvedValueOnce(page([{ store_number: "369" }, { store_number: "370" }], 2))
-      .mockResolvedValueOnce(page([{ store_number: "369" }], 2));
-    const lines = await loadWeekExceptions("u/", "t", 685, "369", "2026-10-27", "2026-11-02");
-    expect(lines).toHaveLength(2);
-    expect(getExceptions.mock.calls.map((c) => c.slice(2))).toEqual([
-      [685, "2026-10-27", "2026-11-02", 1],
-      [685, "2026-10-27", "2026-11-02", 2],
+  it("reads each day on its own, for one store and the exception types", async () => {
+    getSummary.mockResolvedValueOnce(voids(1)).mockResolvedValueOnce(voids(3));
+    const byDay = await loadWeekExceptions("u/", "t", 685, ["2026-10-27", "2026-10-28"]);
+    expect(byDay["2026-10-27"].transactions).toBe(1);
+    expect(byDay["2026-10-28"]).toMatchObject({ transactions: 3, amount: 5 });
+    expect(getSummary.mock.calls.map((c) => c.slice(2))).toEqual([
+      ["2026-10-27", "2026-10-27", 0, 685, 1, ["Voided", "Cancelled", "Refunded", "No Sale", "Backup"]],
+      ["2026-10-28", "2026-10-28", 0, 685, 1, ["Voided", "Cancelled", "Refunded", "No Sale", "Backup"]],
     ]);
   });
 
-  it("reads 'No records returned' as a week with no exceptions", async () => {
-    getExceptions.mockResolvedValue({ data: { error: 1, msg: "No records returned" } });
-    await expect(loadWeekExceptions("u/", "t", 1, "1", "a", "b")).resolves.toEqual([]);
+  it("reads 'no records' as a day with no exceptions, in either API's wording", async () => {
+    getSummary
+      .mockResolvedValueOnce({ data: { error: 1, msg: "No records returned" } })
+      .mockResolvedValueOnce({ data: { error: 1, msg: "400: no records were returned" } });
+    const byDay = await loadWeekExceptions("u/", "t", 1, ["a", "b"]);
+    expect(byDay).toEqual({
+      a: { transactions: 0, amount: 0, types: [] },
+      b: { transactions: 0, amount: 0, types: [] },
+    });
   });
 
   it("does not pass any other error off as a clean week", async () => {
-    getExceptions.mockResolvedValue({ data: { error: 1, msg: "relation does not exist" } });
-    await expect(loadWeekExceptions("u/", "t", 1, "1", "a", "b")).rejects.toThrow();
+    getSummary.mockResolvedValue({ data: { error: 1, msg: "relation does not exist" } });
+    await expect(loadWeekExceptions("u/", "t", 1, ["a"])).rejects.toThrow();
   });
 });

@@ -20,10 +20,10 @@ interface RecapExceptionsCardProps {
  * and their amount, then each type with its transactions and amount (board
  * 15, and 16 for the week).
  *
- * Read once for the week from /cashiers/exceptions. Transactions are distinct
- * receipts, so a ten-line void is one; amounts are net sales, like the rest
- * of the recap. A No Sale rings nothing, so it shows only its count. Types
- * with nothing in the period are left out.
+ * Read for every day of the week from Loss Prevention's summary. Transactions
+ * are distinct receipts, so a ten-line void is one; amounts are Loss
+ * Prevention's (with tax), not net sales. A No Sale rings nothing, so it shows
+ * only its count. Types with nothing in the period are left out.
  */
 const RecapExceptionsCard = ({
   dates,
