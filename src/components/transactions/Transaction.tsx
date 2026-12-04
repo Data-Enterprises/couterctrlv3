@@ -8,7 +8,13 @@ import { emailTransaction } from "../../api/lossPrevention";
 // Utils
 import { formatCurrency2 } from "../../utils";
 import { exportData } from "../../utils/export";
-import { fmtTime, renderStamps, typeBadgeClass } from "./utils";
+import {
+  fmtTime,
+  isCancelled,
+  isTender,
+  renderStamps,
+  typeBadgeClass,
+} from "./utils";
 import { serverDetail } from "../../utils/serverError";
 
 // Interfaces
@@ -37,8 +43,8 @@ interface TransactionProps {
 }
 
 /** A receipt for one sale: header with email and CSV download buttons, the line
- *  items (code, description, qty, net, type) and a totals line for net sales,
- *  tax, voids and refunds. */
+ *  items (code, description, qty, net, type) and a totals line for tax, voids,
+ *  refunds and the total. */
 const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
   // Description is the one `1fr` track, so it only grows if the fixed columns
   // give something up — each is 95% of its desktop width here.
@@ -60,9 +66,8 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
   });
   const timeStr = `${fmtTime(first.sale_start_time)}–${fmtTime(first.sale_end_time)}`;
 
-  // ── Totals (unchanged calculation logic) ─────────────────────────────────
+  // ── Totals ────────────────────────────────────────────────────────────────
   let totalSales = 0;
-  let netSales = 0;
   let totalTax = 0;
   let voidAmount = 0;
   let refundAmount = 0;
@@ -70,7 +75,8 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
   if (selectedSaleType.toLowerCase() === "voided") {
     const t = trans.filter(
       (t) =>
-        t.sale_type.toLowerCase() !== "tender" &&
+        !isTender(t) &&
+        !isCancelled(t) &&
         t.product_description.toLowerCase() !== "ewic",
     );
     totalTax = t.reduce(
@@ -94,28 +100,13 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
           : acc,
       0,
     );
-    netSales = t.reduce(
-      (acc, cur) =>
-        !cur.sale_type.toLowerCase().includes("void")
-          ? acc + cur.total_sales - cur.total_rounded_tax
-          : acc,
-      0,
-    );
   } else if (selectedSaleType.toLowerCase() === "refunded") {
-    const t = trans.slice(0, -1);
+    const t = trans.filter((line) => !isTender(line) && !isCancelled(line));
     totalSales = t.reduce(
       (acc, cur) =>
         cur.sale_type.toLowerCase().includes("void")
           ? acc
           : acc + cur.total_sales,
-      0,
-    );
-    netSales = t.reduce(
-      (acc, cur) =>
-        cur.sale_type.toLowerCase().includes("refund") ||
-        cur.sale_type.toLowerCase().includes("sale")
-          ? acc + cur.total_sales - cur.total_rounded_tax
-          : acc,
       0,
     );
     totalTax = t.reduce(
@@ -140,22 +131,12 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
       0,
     );
   } else {
-    const isDesc = selectedSaleType.toLowerCase() === "description";
-    const t = isDesc ? trans.slice(0, -1) : trans;
+    const t = trans.filter((line) => !isTender(line) && !isCancelled(line));
     totalSales = t.reduce((acc, cur) => {
-      if (cur.sale_type === "Tender") return acc;
       if (cur.is_coupon === 1 || cur.coupon_amount > 0)
         return acc - (cur.coupon_amount + Math.abs(cur.total_sales));
       if (!cur.sale_type.toLowerCase().includes("void"))
         return acc + cur.total_sales;
-      return acc;
-    }, 0);
-    netSales = t.reduce((acc, cur) => {
-      if (cur.sale_type === "Tender") return acc;
-      if (cur.is_coupon === 1 || cur.coupon_amount > 0)
-        return acc - (cur.coupon_amount + Math.abs(cur.total_sales));
-      if (!cur.sale_type.toLowerCase().includes("void"))
-        return acc + cur.total_sales - cur.total_rounded_tax;
       return acc;
     }, 0);
     totalTax = t.reduce((acc, cur) => acc + cur.total_rounded_tax, 0);
@@ -301,12 +282,6 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
 
       {/* Totals — single inline line */}
       <div className="flex-shrink-0 flex items-baseline justify-end gap-4 px-4 py-2.5 border-t border-line_hair bg-fill_soft">
-        <span className="text-[11px] text-content/95">
-          Net sales{" "}
-          <span className="font-semibold text-content">
-            {formatCurrency2(netSales)}
-          </span>
-        </span>
         {totalTax > 0 && (
           <span className="text-[11px] text-content/95">
             Tax{" "}

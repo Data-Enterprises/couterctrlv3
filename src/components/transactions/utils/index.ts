@@ -1,11 +1,24 @@
 // Interfaces
 import type { TransactionListItem } from "../../../interfaces";
 
-/** An hhmmss time (leading zero optional) as hh:mm:ss. */
+/** A sale time as hh:mm:ss. The server sends it that way now; older rows came
+ *  as hhmmss, leading zero optional. */
 export const fmtTime = (raw: string) => {
+  if (raw.includes(":")) return raw;
   const s = raw.length === 5 ? "0" + raw : raw;
   return `${s.slice(0, 2)}:${s.slice(2, 4)}:${s.slice(4)}`;
 };
+
+/** A payment line. Tenders come marked by their type or by their code, and
+ *  neither is an item on the receipt. */
+export const isTender = (line: TransactionListItem) =>
+  String(line.sale_type ?? "").toLowerCase() === "tender" ||
+  String(line.product_code ?? "").toLowerCase() === "tender";
+
+/** A cancelled line: taken off before the sale closed, so it is not in the
+ *  total. A refund is money out of the register and is. */
+export const isCancelled = (line: TransactionListItem) =>
+  String(line.sale_type ?? "").toLowerCase().includes("cancel");
 
 /** A line's benefit stamps (FS, FSA, WIC), or null with none. */
 export const renderStamps = (item: TransactionListItem) => {
