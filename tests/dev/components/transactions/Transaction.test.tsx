@@ -46,8 +46,8 @@ const line = (
     wic: 0,
   }) as unknown as TransactionListItem;
 
-/** Bill's Cash Saver 407, receipt 106 on 12/1: 468 lettuce keyed, cancelled
- *  (logged as Cancelled + Refunded), one rung. No tender line; $50.36 paid. */
+/** Bill's Cash Saver 407, receipt 106 on 12/1: 468 lettuce cancelled, 468
+ *  refunded, one rung. No tender line; $50.36 of sales. */
 const RECEIPT_106 = [
   [3.88], [2.56], [2.5], [0.92], [0.9], [1.91], [4.07], [1.91], [0.9], [2.33],
   [4.49, 0], [6.92, 0],
@@ -77,18 +77,18 @@ const figure = (label: string) =>
   )[0]?.textContent ?? null;
 
 describe("Transaction totals", () => {
-  it("adds up receipt 106 as paid: the lettuce cancel is not a refund, the last item stays", () => {
+  it("totals receipt 106 as the register recorded it: the cancelled 468 is out, the refund left the register", () => {
     show(RECEIPT_106, "Refunded");
-    expect(figure("Net sales")).toBe("Net sales $50.36");
-    expect(figure("Total")).toBe("Total $50.36");
-    expect(figure("Refunded")).toBeNull();
+    expect(figure("Net sales")).toBe("Net sales -$1,344.28");
+    expect(figure("Refunded")).toBe("Refunded -$1,394.64");
+    expect(figure("Total")).toBe("Total -$1,344.28");
   });
 
   it("totals the same from any list", () => {
     show(RECEIPT_106, "Cancelled");
-    expect(figure("Net sales")).toBe("Net sales $50.36");
-    expect(figure("Total")).toBe("Total $50.36");
-    expect(figure("Refunded")).toBeNull();
+    expect(figure("Net sales")).toBe("Net sales -$1,344.28");
+    expect(figure("Refunded")).toBe("Refunded -$1,394.64");
+    expect(figure("Total")).toBe("Total -$1,344.28");
   });
 
   it("shows the time as the server sends it", () => {

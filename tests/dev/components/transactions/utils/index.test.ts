@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  cancelReversals,
   fmtTime,
+  isCancelled,
   isTender,
 } from "@/components-dev/transactions/utils";
 import type { TransactionListItem } from "@/interfaces";
@@ -39,28 +39,10 @@ describe("isTender", () => {
   });
 });
 
-describe("cancelReversals", () => {
-  const cancel = line({ sale_type: "Cancelled", product_code: "7315002841", total_sales: 1394.64, qty: 468 });
-  const reversal = line({ sale_type: "Refunded", product_code: "7315002841", total_sales: -1394.64, qty: -468 });
-
-  it("pairs a Refunded line that undoes a Cancelled line", () => {
-    const undone = cancelReversals([line({}), cancel, reversal]);
-    expect([...undone]).toEqual([reversal]);
-  });
-
-  it("keeps a refund with no Cancelled line to undo", () => {
-    const refund = line({ sale_type: "Refunded", total_sales: -5.99, qty: -1 });
-    expect(cancelReversals([line({}), refund]).size).toBe(0);
-  });
-
-  it("keeps a refund of a different item or amount", () => {
-    const other = line({ sale_type: "Refunded", product_code: "999", total_sales: -1394.64, qty: -468 });
-    const partial = line({ sale_type: "Refunded", product_code: "7315002841", total_sales: -2.98, qty: -1 });
-    expect(cancelReversals([cancel, other, partial]).size).toBe(0);
-  });
-
-  it("pairs each Cancelled line only once", () => {
-    const second = { ...reversal } as TransactionListItem;
-    expect([...cancelReversals([cancel, reversal, second])]).toEqual([reversal]);
+describe("isCancelled", () => {
+  it("marks cancelled lines, never refunds", () => {
+    expect(isCancelled(line({ sale_type: "Cancelled" }))).toBe(true);
+    expect(isCancelled(line({ sale_type: "Refunded" }))).toBe(false);
+    expect(isCancelled(line({}))).toBe(false);
   });
 });

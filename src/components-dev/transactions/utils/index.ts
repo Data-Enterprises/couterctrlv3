@@ -15,28 +15,10 @@ export const isTender = (line: TransactionListItem) =>
   String(line.sale_type ?? "").toLowerCase() === "tender" ||
   String(line.product_code ?? "").toLowerCase() === "tender";
 
-/** Refunded lines that only undo a Cancelled line of the same sale (same item,
- *  opposite amount and qty). That is how the register logs a line cancel, so
- *  it is not a refund. Each Cancelled line pairs with one Refunded line. */
-export const cancelReversals = (lines: TransactionListItem[]) => {
-  const cancels = lines.filter((l) =>
-    l.sale_type.toLowerCase().includes("cancel"),
-  );
-  const undone = new Set<TransactionListItem>();
-  for (const line of lines) {
-    if (!line.sale_type.toLowerCase().includes("refund")) continue;
-    const at = cancels.findIndex(
-      (c) =>
-        c.product_code === line.product_code &&
-        Math.abs(c.total_sales + line.total_sales) < 0.005 &&
-        Math.abs((c.qty ?? 0) + (line.qty ?? 0)) < 0.0005,
-    );
-    if (at < 0) continue;
-    undone.add(line);
-    cancels.splice(at, 1);
-  }
-  return undone;
-};
+/** A cancelled line: taken off before the sale closed, so it is not in the
+ *  total. A refund is money out of the register and is. */
+export const isCancelled = (line: TransactionListItem) =>
+  String(line.sale_type ?? "").toLowerCase().includes("cancel");
 
 /** A line's benefit stamps (FS, FSA, WIC), or null with none. */
 export const renderStamps = (item: TransactionListItem) => {
