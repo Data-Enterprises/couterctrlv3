@@ -79,14 +79,13 @@ const figure = (label: string) =>
 describe("Transaction totals", () => {
   it("totals receipt 106 as the register recorded it: the cancelled 468 is out, the refund left the register", () => {
     show(RECEIPT_106, "Refunded");
-    expect(figure("Net sales")).toBe("Net sales -$1,344.28");
     expect(figure("Refunded")).toBe("Refunded -$1,394.64");
     expect(figure("Total")).toBe("Total -$1,344.28");
+    expect(screen.queryByText(/Net sales/)).toBeNull();
   });
 
   it("totals the same from any list", () => {
     show(RECEIPT_106, "Cancelled");
-    expect(figure("Net sales")).toBe("Net sales -$1,344.28");
     expect(figure("Refunded")).toBe("Refunded -$1,394.64");
     expect(figure("Total")).toBe("Total -$1,344.28");
   });
@@ -103,7 +102,7 @@ describe("Transaction totals", () => {
       line(3, "Tender", "Tender", 6.42),
     ];
     show(trans, "Refunded");
-    expect(figure("Net sales")).toBe("Net sales $5.58");
+    expect(figure("Tax")).toBe("Tax $0.42");
     expect(figure("Refunded")).toBe("Refunded -$4.00");
     expect(figure("Total")).toBe("Total $6.00");
   });
@@ -116,7 +115,6 @@ describe("Transaction totals", () => {
       line(4, "Sale", "Tender", 1),
     ];
     show(trans, "Refunded");
-    expect(figure("Net sales")).toBe("Net sales $6.00");
     expect(figure("Total")).toBe("Total $6.00");
   });
 
@@ -127,6 +125,6 @@ describe("Transaction totals", () => {
     ];
     show(trans, "Refunded");
     expect(figure("Refunded")).toBe("Refunded -$5.99");
-    expect(figure("Net sales")).toBe("Net sales $4.01");
+    expect(figure("Total")).toBe("Total $4.01");
   });
 });
