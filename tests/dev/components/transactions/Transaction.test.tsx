@@ -5,10 +5,12 @@ import type { TransactionListItem } from "@/interfaces";
 
 vi.mock("@/hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks")>()),
+  // Both trees, so the prod copy of this test (promote:lib) finds its slice.
   useAppSelector: (pick: (s: unknown) => unknown) =>
     pick({
       app: { url: "", token: "", isMobile: false },
       dev: { lossPrevention: { selectedSaleType: "Sale" } },
+      prod: { lossPrevention: { selectedSaleType: "Sale" } },
     }),
 }));
 
