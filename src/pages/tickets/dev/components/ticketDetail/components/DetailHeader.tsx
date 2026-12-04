@@ -23,7 +23,7 @@ const DetailHeader = ({ ticket }: DetailHeaderProps) => {
         {ticket.title}
       </h2>
       {ticket.is_internal && (
-        <span className="text-[11.5px] font-semibold rounded px-2 py-0.5 bg-severity_watch_bg text-severity_watch_text">
+        <span className="text-[11.5px] font-semibold rounded px-2 py-0.5 bg-custom-white text-brand_navy">
           Internal
         </span>
       )}

@@ -86,7 +86,7 @@ const TicketRow = ({
 
         <span className="mt-1.5 flex flex-wrap items-center gap-1">
           {ticket.is_internal && (
-            <span className="rounded px-1.5 py-[1px] text-[10px] font-semibold bg-severity_watch_bg text-severity_watch_text">
+            <span className="rounded px-1.5 py-[1px] text-[10px] font-semibold bg-brand_navy text-custom-white">
               Internal
             </span>
           )}
