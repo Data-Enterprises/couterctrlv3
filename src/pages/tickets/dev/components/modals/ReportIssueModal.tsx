@@ -32,7 +32,8 @@ const ReportIssueModal = () => {
       return;
     }
     if (ctx.scope !== null) return;
-    ctx.load();
+    // The Tickets page may be asking already: wait on that answer instead.
+    if (!ctx.loading) ctx.load();
     setAsked(true);
   }, [from]);
 

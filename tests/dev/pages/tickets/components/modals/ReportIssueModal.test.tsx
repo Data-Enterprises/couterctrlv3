@@ -61,6 +61,18 @@ describe("Report an issue from another page", () => {
     expect(screen.getByText("the form")).toBeTruthy();
   });
 
+  it("waits on the Tickets page's own ask rather than asking again", () => {
+    const store = setupStore();
+    ctx = ctxWith(null, true);
+    const { rerender } = render(tree(store));
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.queryByText("the form")).toBeNull();
+
+    ctx = ctxWith("all", false);
+    rerender(tree(store));
+    expect(screen.getByText("the form")).toBeTruthy();
+  });
+
   it("opens as a client's form when the queue cannot be read", () => {
     const store = setupStore();
     ctx = ctxWith(null, true);
