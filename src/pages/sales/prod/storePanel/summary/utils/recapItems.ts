@@ -16,6 +16,10 @@ const vendorOf = (r: SubDeptMargin) => {
   return !name || /^0+$/.test(name) ? NO_VENDOR : name;
 };
 
+/** A text field as text. Some feeds send a description or code that is all
+ *  digits as a number, and the item view's sort and search call string methods. */
+const textOf = (value: unknown) => String(value ?? "");
+
 /**
  * One row per item for a day, for the Items Sold export and the item view.
  *
@@ -31,12 +35,13 @@ export const foldItems = (rows: SubDeptMargin[]): RecapItem[] => {
   const byCode = new Map<string, { item: RecapItem; nameNet: number }>();
   for (const r of countedRows(rows)) {
     const net = r.total_sales - r.total_tax;
-    const held = byCode.get(r.product_code) ?? {
+    const code = textOf(r.product_code);
+    const held = byCode.get(code) ?? {
       item: {
-        code: r.product_code,
-        name: r.product_description,
+        code,
+        name: textOf(r.product_description),
         subDeptId: r.sub_department,
-        subDeptName: r.sub_department_description,
+        subDeptName: textOf(r.sub_department_description),
         units: 0,
         pounds: 0,
         net: 0,
@@ -59,12 +64,12 @@ export const foldItems = (rows: SubDeptMargin[]): RecapItem[] => {
     part.pounds += r.weight || 0;
     part.net += net;
     if (net > held.nameNet) {
-      held.item.name = r.product_description;
+      held.item.name = textOf(r.product_description);
       held.item.subDeptId = r.sub_department;
-      held.item.subDeptName = r.sub_department_description;
+      held.item.subDeptName = textOf(r.sub_department_description);
       held.nameNet = net;
     }
-    byCode.set(r.product_code, held);
+    byCode.set(code, held);
   }
   return [...byCode.values()].map((h) => {
     h.item.vendors.sort((a, b) => b.net - a.net);

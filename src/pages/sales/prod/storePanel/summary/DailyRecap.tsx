@@ -47,8 +47,8 @@ interface DailyRecapProps {
  *
  * Everything but a day's item count and price mix, and the week's exceptions,
  * comes from what the popup already loaded for Sub depts and Hourly. The item
- * rows are read a day at a time; the exceptions once for the week, from
- * /cashiers/exceptions.
+ * rows are read a day at a time; the exceptions for every day of the week at
+ * once, from Loss Prevention's summary (/cashiers/).
  *
  * Laid out for the panel's own width and height, which the screen does not
  * decide: browser zoom and the panel's place beside the ledger both change
@@ -72,12 +72,7 @@ const DailyRecap = ({
   );
   const [view, setView] = useState<"cards" | "items">("cards");
   const { ref, narrow, short } = usePanelSize();
-  const exceptions = useWeekExceptions(
-    storeId,
-    storeNumber,
-    dates[0] ?? "",
-    dates[dates.length - 1] ?? "",
-  );
+  const exceptions = useWeekExceptions(storeId, storeNumber, dates);
 
   const recapDays = useMemo(
     () => buildRecapDays(dates, dayDots, rawSubs, rawHourly),
