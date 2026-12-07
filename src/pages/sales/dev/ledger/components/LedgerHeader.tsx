@@ -1,6 +1,7 @@
 // Hooks
 import { useAppDispatch } from "../../../../../hooks";
-import { useLastValidThreshold, useSalesCtx } from "../../hooks";
+import { useLastValidThreshold } from "../../../../../hooks/useLastValidThreshold";
+import { useSalesCtx } from "../../hooks";
 
 // Redux
 import {

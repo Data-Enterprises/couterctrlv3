@@ -21,8 +21,8 @@ import type { DeptRow, DeptSortColumn, DeptSortState } from "../interfaces";
 
 // Components
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
-import SeverityChips from "../../../components/SeverityChips";
-import ThresholdChip from "../../../components/ThresholdChip";
+import SeverityChips from "../../../../../../components-dev/SeverityChips";
+import ThresholdChip from "../../../../../../components-dev/ThresholdChip";
 import SubDeptSignalRow from "./SubDeptSignalRow";
 
 interface SubDeptSignalListProps {

@@ -340,7 +340,8 @@ separates its rows with `cc-navy-header-row` (exactly `pt-1.5 mt-1 border-t bord
   glass as the way back (a client's IT lead: nobody reads the icon as "back"):
   - **From a page's results to its search:** `BackButton` ("‹ Back"; `tone="navy"` in a navy
     panel header, `tone="light"` on a white phone card). It also steps back up a phone drill
-    (`MobilePerfHeader`'s `onBack`).
+    (`MobilePerfHeader`'s `onBack`), and leaves compare mode (`src/components-dev/compare/CompareHead`,
+    hover text "Back to all stores").
   - **Back a level to a named screen:** `MobileBackLink` ("‹ Back to stores", top-left of a white
     header; `MobilePerfDetail` draws it from `backLabel`).
   - **Closing a re-search:** the search card's own `onBack` / `backLabel`, which draws
@@ -370,8 +371,9 @@ class the reference does not use. A reference is a page or a folder under `src/p
 phone screens'), its panel sections divide on `border-brand_navy/15`, and it reaches for
 `text-brand_slate` nowhere. **LP Actions follows Sales Investigate** (`src/pages/sales/dev/investigate`,
 since 25 Nov 2026): its case file copies Investigate's finding cards and carousels, so it is pinned to
-Investigate's type and colours instead. A deliberate departure goes in that entry's `also` with the
-reason it is not drift.
+Investigate's type and colours instead. **Loss Prevention follows Sales** (`src/pages/sales/dev`, since
+1 Dec 2026): it was rebuilt on Sales' ledger, store panel, tabs and carousels, so it is pinned to Sales.
+A deliberate departure goes in that entry's `also` with the reason it is not drift.
 
 ### Tailwind, in short
 

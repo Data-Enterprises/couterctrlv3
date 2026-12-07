@@ -1,4 +1,5 @@
 // Interfaces
+import type { ReactNode } from "react";
 import type { ItemSeverity } from "../../utils/itemMargins";
 import type { SubDeptMargin } from "../../interfaces";
 import type { ItemReportHandoff } from "../../features/dev/devItemReportSlice";
@@ -88,6 +89,12 @@ export interface SeverityUpcs {
 /** An export pop-up's two modes: ready-made datasets, or a grouping of the user's own. */
 export type ExportMode = "presets" | "custom";
 
+/** A field a custom export can group by: its key on the row and its name. */
+export interface DimDef {
+  key: string;
+  label: string;
+}
+
 /** The minimum an item has to carry to be handed over: what it is, and which
  *  department it sells under. Both graded pages already tag their items with a
  *  department — a vendor's items routinely span several, and that set is what
@@ -116,4 +123,15 @@ export interface CriticalHandoffInput {
    *  Without it the same department yields different lists on different days
    *  and nothing on screen explains the change. */
   basisLabel: string;
+}
+
+/** One carousel slide: its tab label, an optional count and its body. */
+export interface Slide {
+  label: string;
+  /** Printed in the tab. A zero is worth saying — an empty deliveries list
+   *  is the finding, not a missing section. */
+  count?: number;
+  body: ReactNode;
+  /** Drawn just after this slide's tab while it is the slide showing: a control only this slide has. */
+  tabAction?: ReactNode;
 }

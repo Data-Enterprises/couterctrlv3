@@ -1,33 +1,34 @@
 // Hooks
 import { useState } from "react";
 import { useLossPreventionCtx } from "../hooks";
-import { useLPDesktop } from "../hooks/desktop";
+import { useStoreSales } from "../hooks/sales";
+import { useStorePicker } from "../hooks/store";
+import { useStoreSignals, useTypeTotals } from "../hooks/totals";
 
 // Components
+import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import SearchCard from "../../../../components-dev/SearchCard";
 import SearchPopup from "../../../../components-dev/SearchPopup";
-import LPTransactionPanel from "../transactions/LPTransactionPanel";
-import LPStorePanel from "./LPStorePanel";
+import GroupSharePanel from "../group/GroupSharePanel";
+import LpInvestigation from "../investigate/LpInvestigation";
+import StoreLedger from "../ledger/StoreLedger";
+import StorePanel from "../store/StorePanel";
 
 interface LPDesktopProps {
   getSaleTypes: () => void;
 }
 
 /** The desktop Loss Prevention page: the search card until exception types load, then the
- *  graded store list on the left and the picked store's cashiers and transactions on the
- *  right. Owns the fetches for an exception type, a single day and a store's transactions. */
+ *  graded store list on the left, and on the right the group's share of exceptions or the
+ *  open store's panel; an open investigation takes the whole page. */
 const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   const cashier = useLossPreventionCtx();
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const {
-    loading,
-    handleSaleTypeSelect,
-    handleDaySelect,
-    handleStoreSelect,
-    handleTransactionClick,
-    handleShowAll,
-  } = useLPDesktop();
+  const openStore = useStorePicker();
+  useTypeTotals();
+  useStoreSales();
+  const { rows } = useStoreSignals();
 
   // Checked before the entry card, matching Sales / Sub Dept Margins / Coupon
   // Sales: the Performance pages drop the card entirely for a full-page
@@ -64,19 +65,35 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
     );
   }
 
+  if (cashier.loadingTypeTotals && !cashier.typeTotals) {
+    return (
+      <div className="w-full h-[calc(100vh-3rem)] relative">
+        <LoadingIndicator message="Loading exception totals..." />
+      </div>
+    );
+  }
+
+  // An open investigation takes the whole page, as Sales Investigate does; the panels keep their picks underneath.
+  if (cashier.investigation) {
+    return (
+      <div className="h-[calc(100vh-3rem)] overflow-hidden p-4">
+        <LpInvestigation />
+      </div>
+    );
+  }
+
   return (
     <div className="h-[calc(100vh-3rem)] overflow-hidden p-4 flex gap-4">
-      <LPStorePanel
-        loading={loading}
-        onDaySelect={handleDaySelect}
-        onSaleTypeSelect={handleSaleTypeSelect}
-        onStoreSelect={handleStoreSelect}
-        onOpenSearch={() => setSearchModalOpen(true)}
-      />
-      <LPTransactionPanel
-        onTransactionClick={handleTransactionClick}
-        onShowAll={handleShowAll}
-      />
+      <StoreLedger onStoreSelect={openStore} onOpenSearch={() => setSearchModalOpen(true)} />
+      <div className="flex-1 min-w-0 shadow-lg" style={{ flexBasis: "52%" }}>
+        {cashier.selectedStoreId ? (
+          <StorePanel />
+        ) : rows.length > 1 ? (
+          <GroupSharePanel onOpenStore={openStore} />
+        ) : (
+          <EmptyPrompt title="No store selected" description="Select a store from the list to view its weekly report" />
+        )}
+      </div>
       {searchModalOpen && (
         <SearchPopup onClose={() => setSearchModalOpen(false)}>
           <SearchCard

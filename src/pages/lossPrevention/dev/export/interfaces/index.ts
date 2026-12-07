@@ -1,21 +1,17 @@
-// Interfaces
-import type { AggFn } from "../../../../../utils/csvExport";
+/** The lists the export's presets offer. */
+export type LpExportList = "transactions" | "cashiers" | "types" | "lanes" | "hours" | "items";
 
-/** The export's mode, its preset datasets and its custom sources. */
-export type ModalMode = "presets" | "custom";
-export type ExportDataset = "transactions" | "cashiers";
-export type CustomSource = "transactions" | "cashiers";
+/** Which transactions the Transactions preset holds: the tab's filters applied, or every one. */
+export type TxScope = "filtered" | "all";
 
-/** A custom export's dimension and metric choices, and whether a metric is on and how it combines. */
-export interface DimDef {
-  key: string;
-  label: string;
-}
-export interface MetricDef {
-  key: string;
-  label: string;
-}
-export interface MetricSelection {
-  fn: AggFn;
-  enabled: boolean;
+/** What a custom export can group by. */
+export type CustomDim = "cashier" | "lane" | "type" | "day" | "hour" | "item";
+
+/** The figures a custom export can show for each group. */
+export type CustomFigure = "trans" | "qty" | "amount" | "avgTicket" | "biggest";
+
+/** A custom export's table: its columns and its rows by column key. */
+export interface CustomTable {
+  columns: { key: string; label: string }[];
+  rows: Record<string, string>[];
 }

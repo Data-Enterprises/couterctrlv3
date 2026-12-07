@@ -6,7 +6,7 @@ import { useSalesCtx } from "../../hooks";
 import { setLedgerTab } from "../../../../../features/dev/devSalesLedgerSlice";
 
 // Utils
-import { LABELS } from "../utils";
+import { COMPARE_TABS, LABELS } from "../utils";
 
 // Interfaces
 import type { PopupTab } from "../interfaces";
@@ -20,13 +20,17 @@ interface StorePopupTabsProps {
  * The store panel's tab bar. Sub depts leads: it answers the question the page
  * was opened with. Compare sits beside it as the place that chooses a
  * counterpart, and shows only when there are other stores to compare with.
+ * While a counterpart is chosen only the tabs that compare are shown, so a tab
+ * shown is a tab that compares; Summary comes back with Back.
  */
 const StorePopupTabs = ({ hasGroup }: StorePopupTabsProps) => {
   const dispatch = useAppDispatch();
-  const { tab } = useSalesCtx();
-  const tabs: PopupTab[] = hasGroup
-    ? ["dailyrecap", "subdept", "comparison", "hourly", "topitems"]
-    : ["dailyrecap", "subdept", "hourly", "topitems"];
+  const { tab, counterpart } = useSalesCtx();
+  const tabs: PopupTab[] = counterpart
+    ? COMPARE_TABS
+    : hasGroup
+      ? ["dailyrecap", "subdept", "comparison", "hourly", "topitems"]
+      : ["dailyrecap", "subdept", "hourly", "topitems"];
 
   return (
     <div

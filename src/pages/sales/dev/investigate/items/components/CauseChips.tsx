@@ -10,7 +10,7 @@ import { CAUSE_ORDER } from "../../utils";
 import type { Cause, CauseTotal } from "../../interfaces";
 
 // Components
-import Bar from "../../components/Bar";
+import Bar from "../../../../../../components-dev/notebook/Bar";
 
 interface CauseChipsProps {
   /** Every item in the department, before any filter. */

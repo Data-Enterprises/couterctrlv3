@@ -15,8 +15,8 @@ import { subDeptKey } from "../../../../../../utils/subDeptKey";
 // Interfaces
 import type { SubSale, HourlySale, DayDot } from "../../../../../../interfaces";
 import type { ExportSubDeptItem } from "../../../../../../features/dev/devSalesLedgerSlice";
+import type { DimDef } from "../../../../../../components-dev/interfaces";
 import type {
-  DimDef,
   ExportDataset,
   ItemSev,
   MetricDef,
@@ -321,8 +321,6 @@ export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
   { value: "max", label: "Max" },
   { value: "count", label: "Count" },
 ];
-
-export const PREVIEW_ROWS = 5;
 
 export const PRESET_DATASETS: {
   id: ExportDataset;

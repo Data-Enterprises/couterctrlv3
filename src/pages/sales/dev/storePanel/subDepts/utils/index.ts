@@ -26,7 +26,6 @@ import type {
   ListFilter,
   Side,
 } from "../interfaces";
-import type { CtaTone } from "../../../../../../components-dev/interfaces";
 import type { Finding } from "../../../utils/deptReport";
 
 export const money = (v: number) => formatCurrency2(v);
@@ -526,16 +525,6 @@ export const word = (n: number) => WORDS[n] ?? String(n);
 
 /** A sale date's yyyy-mm-dd part. */
 export const day = (v: string) => (v ?? "").split("T")[0];
-
-/** Informational, not a grade. The strip under the split bar explains what
- *  the bar leaves out; nothing in it is a verdict on the store, so it takes
- *  the neutral tone rather than borrowing a severity colour. */
-export const COMPARE_NOTE_TONE: CtaTone = {
-  border: "border-brand_navy/25",
-  bg: "bg-bkg",
-  hoverBg: "hover:bg-brand_navy/5",
-  text: "text-content",
-};
 
 /** Whole units, with the measure where the department rings by weight. */
 export const whole = (v: number) => Math.round(v).toLocaleString("en-US");
