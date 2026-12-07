@@ -9,9 +9,9 @@ import type { DealItem, DealPrice } from "../interfaces";
 
 /** A price row: price, type, units, sales, off regular, and profit where there is a cost. */
 export const PRICE_COLS =
-  "grid grid-cols-[minmax(80px,1fr)_minmax(120px,1.4fr)_minmax(60px,1fr)_minmax(90px,1.1fr)_minmax(80px,1fr)_minmax(290px,2fr)] gap-2.5 items-center px-2";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,2fr)] gap-2.5 items-center px-2";
 export const PRICE_COLS_NO_COST =
-  "grid grid-cols-[minmax(80px,1fr)_minmax(120px,1.4fr)_minmax(60px,1fr)_minmax(90px,1.1fr)_minmax(80px,1fr)] gap-2.5 items-center px-2";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-2.5 items-center px-2";
 
 /** Prices this close are one price: a cent or two is rounding on a multi-buy or a weighed pack. */
 const SAME_PRICE = 0.02;

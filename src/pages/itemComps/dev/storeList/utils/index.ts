@@ -6,7 +6,7 @@ import type { CompMetric, CompStoreSort } from "../../../../../interfaces/itemCo
 import type { StoreSums } from "../../interfaces";
 
 /** A store row: its name and lists, the A | B bar, A's share, the total. */
-export const STORE_COLS = "grid grid-cols-[minmax(0,1fr)_minmax(60px,130px)_72px_72px] gap-3 items-center";
+export const STORE_COLS = "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_92px_72px] gap-3 items-center";
 
 /** Stores named like the filter, highest first. One that sold only one of the lists has no share, so those go last. */
 export const sortedStores = (

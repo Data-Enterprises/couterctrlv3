@@ -16,7 +16,7 @@ const PriceTable = ({ item }: PriceTableProps) => {
   const cols = hasCost ? PRICE_COLS : PRICE_COLS_NO_COST;
   return (
     <>
-      <div className={`${cols} h-[26px] mx-4 mt-2.5 rounded-md bg-fill_soft cc-caps text-[10px] whitespace-nowrap flex-shrink-0`}>
+      <div className={`${cols} min-h-[26px] py-1 mx-4 mt-2.5 rounded-md bg-fill_soft cc-caps text-[10px] flex-shrink-0`}>
         <span>Price</span>
         <span>Type</span>
         <span className="text-right">Units</span>
@@ -28,7 +28,7 @@ const PriceTable = ({ item }: PriceTableProps) => {
         {item.prices.map((p) => (
           <div key={p.key} className={`${cols} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-[13px] text-content tabular-nums`}>
             <span className="font-semibold">{formatCurrency2(p.price)}</span>
-            <span>
+            <span className="truncate">
               {p.kind === "deal" ? (
                 <span className="px-2 py-0.5 rounded-full bg-fill_track text-[11px] font-semibold">{p.type}</span>
               ) : (

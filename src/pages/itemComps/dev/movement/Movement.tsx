@@ -32,14 +32,15 @@ const Movement = () => {
   const ready = (b: Bucket) => state.prior === "in" && (b !== "lyOnly" || state.ly === "in");
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
+    <div className="cc-scroll flex flex-col">
       <WeekCards />
       <div className="grid grid-cols-2 divide-x divide-line_hair border-b border-line_hair flex-shrink-0" data-help="bridges">
         {SIDES.map((side) => (
           <Bridge key={side} side={side} name={names[side]} sums={bridges[side]} scale={scale} state={state.prior} picked={bucket} onPick={setBucket} />
         ))}
       </div>
-      <div className="flex-1 min-h-0">
+      {/* Keeps room for the items on a short screen, where the tab scrolls instead. */}
+      <div className="flex-1 min-h-[240px]">
         <Carousel
           bare
           fill

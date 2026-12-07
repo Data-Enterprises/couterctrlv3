@@ -37,7 +37,7 @@ const NameSearch = ({ busy, onSearch, onUpcs }: NameSearchProps) => {
           onChange={(e) => setText(e.target.value)}
           placeholder="Search item names"
           aria-label="Search item names"
-          className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-content placeholder:text-brand_placeholder"
+          className="flex-1 min-w-0 p-0 border-0 bg-transparent outline-none focus:ring-0 text-[13px] text-content placeholder:text-brand_placeholder"
         />
       </label>
       <button type="submit" disabled={!ready} className="cc-btn-primary text-[12px] h-[30px] px-3.5 py-0">
