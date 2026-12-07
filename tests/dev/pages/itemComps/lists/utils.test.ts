@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pairNote, shorterForms } from "@/pages/itemComps/dev/lists/utils";
-import { chosenCodes, codeSpellings, foundItems, matchUpcs, pairCodes, upcsFromCsv } from "@/pages/itemComps/dev/utils/lists";
+import { boxSearch, chosenCodes, codeSpellings, foundItems, matchUpcs, pairCodes, upcsFromCsv } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
 
@@ -66,6 +66,22 @@ describe("pasted UPCs", () => {
   it("reads a CSV's UPC column and leaves its other numbers alone", () => {
     expect(upcsFromCsv('Item,UPC,Qty\r\nCoke,"4900002891",12\r\nPepsi,1200000129,7\r\n')).toEqual(["4900002891", "1200000129"]);
     expect(upcsFromCsv("4900002891,12\n1200000129,7")).toEqual(["4900002891", "1200000129"]);
+  });
+});
+
+describe("a box on the search card", () => {
+  const read = (text: string) => boxSearch({ text, file: null }, 1);
+
+  it("takes numbers as UPCs and anything else as a name", () => {
+    expect(read(" ")).toBeNull();
+    expect(read("Coke  Zero ")).toEqual({ kind: "name", label: "coke zero" });
+    expect(read("7up")).toMatchObject({ kind: "name" });
+    expect(read("365")).toMatchObject({ kind: "name" });
+    expect(read("4011, 4900002891\n4011")).toMatchObject({ kind: "upcs", upcs: ["4011", "4900002891"] });
+  });
+
+  it("reads a copied column with its heading", () => {
+    expect(read("UPC\n4900002891\n1200000129\n")).toMatchObject({ kind: "upcs", upcs: ["4900002891", "1200000129"] });
   });
 });
 

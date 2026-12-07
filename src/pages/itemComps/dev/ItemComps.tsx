@@ -8,15 +8,16 @@ import { startComps } from "../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { SIDES } from "./utils";
-import { MIN_SEARCH } from "./utils/lists";
+import { boxSearch, MIN_SEARCH, plural } from "./utils/lists";
 
 // Interfaces
 import type { Side } from "../../../components-dev/compare/interfaces";
+import type { BoxText } from "./interfaces";
 
 // Components
 import SearchCard from "../../../components-dev/SearchCard";
 import SearchPopup from "../../../components-dev/SearchPopup";
-import ListNames from "./components/ListNames";
+import ListBox from "./components/ListBox";
 import Lists from "./lists/Lists";
 import Report from "./report/Report";
 
@@ -25,32 +26,44 @@ const ItemComps = () => {
   const { dispatch, searched, view } = useItemCompsCtx();
   const cardSearch = useCardSearch();
   const { building, build } = useBuildLists();
-  const [names, setNames] = useState<Record<Side, string>>({ A: "", B: "" });
+  const [boxes, setBoxes] = useState<Record<Side, BoxText>>({ A: { text: "", file: null }, B: { text: "", file: null } });
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
 
-  const typed = SIDES.filter((s) => names[s].trim());
-  const short = typed.filter((s) => names[s].trim().length < MIN_SEARCH);
+  const searches = { A: boxSearch(boxes.A, 1), B: boxSearch(boxes.B, 2) };
+  const asked = SIDES.flatMap((s) => searches[s] ?? []);
+  const short = SIDES.filter((s) => searches[s]?.kind === "name" && searches[s].label.length < MIN_SEARCH);
+  const blocked = !asked.length
+    ? "Type an item name or add UPCs for at least one list"
+    : short.length
+      ? `List ${short.join(" and List ")}: type at least ${MIN_SEARCH} letters`
+      : null;
 
   if (!searched)
     return (
       <SearchCard
         title="Item Comps"
-        description="Select a store/group and week ending date, and name the items to compare."
-        buttonLabel={typed.length ? "Find the items" : "Start with empty lists"}
+        description="Select a store/group and week ending date, and the items to compare: a name, or UPCs."
+        buttonLabel="Find the items"
         singleDate
-        onSearch={() => build(names)}
+        onSearch={() => build(searches)}
         loading={building}
-        loadingMessage={typed.length ? `Finding ${typed.map((s) => `"${names[s].trim()}"`).join(" and ")}` : undefined}
-        blocked={short.length ? `List ${short.join(" and List ")}: type at least ${MIN_SEARCH} letters` : null}
-        extraControls={
-          <ListNames
-            names={names}
-            onChange={setNames}
-            onEnter={() => {
-              if (typed.length && !short.length && !building) void build(names);
-            }}
-          />
-        }
+        loadingMessage={`Finding ${asked.map((s) => (s.kind === "upcs" ? plural(s.upcs.length, "UPC") : `"${s.label}"`)).join(" and ")}`}
+        blocked={blocked}
+        extraControls={SIDES.map((side) => {
+          const search = searches[side];
+          return (
+            <ListBox
+              key={side}
+              side={side}
+              value={boxes[side]}
+              upcs={search?.kind === "upcs" ? search.upcs.length : 0}
+              onChange={(value) => setBoxes((b) => ({ ...b, [side]: value }))}
+              onEnter={() => {
+                if (!blocked && !building) void build(searches);
+              }}
+            />
+          );
+        })}
       />
     );
 

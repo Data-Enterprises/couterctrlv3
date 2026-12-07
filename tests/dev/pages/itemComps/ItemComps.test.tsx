@@ -6,15 +6,18 @@ import { setupStore } from "@/store";
 import { setSelectedGroup, setSingleDate, setType } from "@/features/searchSlice";
 import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
-const api = vi.hoisted(() => ({ lookup: vi.fn(), error: vi.fn() }));
+const api = vi.hoisted(() => ({ lookup: vi.fn(), error: vi.fn(), success: vi.fn() }));
 vi.mock("@/api/lossPrevention", () => ({ getProductLookup: api.lookup }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
-  useToast: () => ({ success: vi.fn(), error: api.error, warn: vi.fn() }),
+  useToast: () => ({ success: api.success, error: api.error, warn: vi.fn() }),
 }));
 
 const found = (name: string) => ({
   data: { error: 0, products: name === "folgers" ? [] : [{ product_code: name, item_descriptions: [`${name.toUpperCase()} 12PK`], units: 5, baskets: 4 }] },
 });
+
+/** jsdom's File has no text(). */
+const csvFile = (name: string, text: string) => Object.assign(new File([text], name), { text: () => Promise.resolve(text) });
 
 const draw = () => {
   const store = setupStore();
@@ -31,11 +34,12 @@ const draw = () => {
   return store;
 };
 
-const type = (list: string, text: string) => fireEvent.change(screen.getByLabelText(new RegExp(`List ${list}$`)), { target: { value: text } });
+const type = (list: string, text: string) => fireEvent.change(screen.getByLabelText(`List ${list}`), { target: { value: text } });
 
 describe("the search card", () => {
   beforeEach(() => {
     api.error.mockReset();
+    api.success.mockReset();
     api.lookup.mockReset().mockImplementation((...args) => Promise.resolve(found(args[7].searchString)));
   });
 
@@ -60,7 +64,7 @@ describe("the search card", () => {
   it("offers shorter forms for a name that found nothing", async () => {
     draw();
     type("A", "folgers");
-    fireEvent.keyDown(screen.getByLabelText(/List A$/), { key: "Enter" });
+    fireEvent.keyDown(screen.getByLabelText("List A"), { key: "Enter" });
     expect(await screen.findByRole("button", { name: '"flgr"' })).toBeInTheDocument();
   });
 
@@ -73,10 +77,45 @@ describe("the search card", () => {
     expect(screen.getByRole("button", { name: "Find the items" })).toBeEnabled();
   });
 
-  it("opens empty lists without searching when no name is typed", async () => {
+  it("won't search until a list has something to find", () => {
     draw();
-    fireEvent.click(screen.getByRole("button", { name: "Start with empty lists" }));
-    expect(await screen.findByText("No items yet")).toBeInTheDocument();
-    expect(api.lookup).not.toHaveBeenCalled();
+    expect(screen.getByText("Type an item name or add UPCs for at least one list")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Find the items" })).toBeDisabled();
+  });
+
+  it("looks up pasted UPCs beside a name, and says which didn't sell", async () => {
+    api.lookup.mockImplementation((...args) =>
+      Promise.resolve(
+        args[7].productCodes
+          ? { data: { error: 0, products: [{ product_code: "4900002891", item_descriptions: ["COKE 12PK"], units: 5, baskets: 4 }] } }
+          : found(args[7].searchString),
+      ),
+    );
+    const store = draw();
+    type("A", "049000028911\n4011");
+    type("B", "pepsi");
+    expect(screen.getByText("2 UPCs")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
+    expect(await screen.findByText("COKE 12PK")).toBeInTheDocument();
+    expect(api.lookup.mock.calls[0][7]).toEqual({ productCodes: ["049000028911", "49000028911", "4900002891", "4011"] });
+    expect(api.success).toHaveBeenCalledWith("List A: 2 UPCs added | 1 didn't sell: kept as No sales");
+    expect(store.getState().dev.itemComps.lists.map((l) => l.name)).toEqual(["UPC list 1", "Pepsi"]);
+    expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled();
+  });
+
+  it("reads a CSV into a list named for the file", async () => {
+    const store = draw();
+    api.lookup.mockResolvedValue({ data: { error: 0, products: [] } });
+    const csv = csvFile("pepsi.csv", "Item,UPC\nPepsi,1200000129\n");
+    fireEvent.change(screen.getByLabelText("CSV file for List B"), { target: { files: [csv] } });
+    expect(await screen.findByText("1 UPC from pepsi.csv")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
+    await waitFor(() => expect(store.getState().dev.itemComps.lists[1].name).toBe("pepsi"));
+  });
+
+  it("says when a CSV has no UPCs", async () => {
+    draw();
+    fireEvent.change(screen.getByLabelText("CSV file for List A"), { target: { files: [csvFile("names.csv", "Item\nPepsi\n")] } });
+    expect(await screen.findByText("No UPCs in names.csv")).toBeInTheDocument();
   });
 });

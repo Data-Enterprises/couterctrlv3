@@ -4,7 +4,7 @@ import { normalizeProductCode, parseUpcs } from "../../../../utils/productCode";
 // Interfaces
 import type { ProductLookupProduct } from "../../../../interfaces";
 import type { CompList, CompPair, FoundItem } from "../../../../interfaces/itemComps";
-import type { PairCodes } from "../interfaces";
+import type { BoxSearch, BoxText, PairCodes } from "../interfaces";
 
 /** The shortest name worth searching every store for. */
 export const MIN_SEARCH = 3;
@@ -70,6 +70,31 @@ export const upcsFromCsv = (text: string): string[] => {
     .map((line) => line.split(/[,;\t]/).map((cell) => cell.trim().replace(/^["'=]+|["']+$/g, "")));
   const at = (rows[0] ?? []).findIndex((h) => /upc|product.?code/i.test(h));
   return [...new Set(parseUpcs(rows.map((r) => r[Math.max(at, 0)] ?? "").join("\n")))];
+};
+
+/**
+ * The UPCs typed or pasted into a box, which also takes names: nothing but numbers of
+ * 4 digits or more, or a copied column with a heading. Empty when it reads as a name.
+ */
+const boxUpcs = (text: string): string[] => {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  if (parts.every((p) => /^\d{4,}$/.test(p))) return [...new Set(parts)];
+  return /\n/.test(text.trim()) ? upcsFromCsv(text) : [];
+};
+
+/** What a box on the search card asks for, or null when it is empty. `n` tells two pasted lists apart. */
+export const boxSearch = ({ text, file }: BoxText, n: number): BoxSearch | null => {
+  if (!text.trim()) return null;
+  const upcs = file ? parseUpcs(text) : boxUpcs(text);
+  if (!upcs.length) return { kind: "name", label: text.trim().replace(/\s+/g, " ").toLowerCase() };
+  return { kind: "upcs", label: file ?? "Pasted UPCs", name: file ? file.replace(/\.\w+$/, "").slice(0, 40) : `UPC list ${n}`, upcs };
+};
+
+/** "12 UPCs added", and how many of them never sold. */
+export const addedNote = (items: FoundItem[]) => {
+  const unsold = items.filter((i) => i.name === NO_SALES).length;
+  const added = `${plural(items.length, "UPC")} added`;
+  return unsold ? `${added} | ${unsold} didn't sell: kept as No sales` : added;
 };
 
 /** The codes ticked in a list, each once however many searches found it. */

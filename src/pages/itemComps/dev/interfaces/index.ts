@@ -118,3 +118,12 @@ export interface ReceiptLoad {
   lostWeek: boolean;
   done: boolean;
 }
+
+/** What one of the search card's two boxes holds. `file` is the CSV its UPCs came from. */
+export interface BoxText {
+  text: string;
+  file: string | null;
+}
+
+/** A box as the search it asks for: a name, or UPCs and the name their list gets. */
+export type BoxSearch = { kind: "name"; label: string } | { kind: "upcs"; label: string; name: string; upcs: string[] };

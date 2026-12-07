@@ -4,7 +4,7 @@ import { useToast } from "../../../../components/toasts/hooks/useToast";
 import { useCardSearch, useItemCompsCtx } from ".";
 
 // Redux
-import { addListSearch, startComps } from "../../../../features/dev/devItemCompsSlice";
+import { addListSearch, renameCompList, startComps } from "../../../../features/dev/devItemCompsSlice";
 
 // API
 import { getProductLookup } from "../../../../api/lossPrevention";
@@ -12,14 +12,14 @@ import { getProductLookup } from "../../../../api/lossPrevention";
 // Utils
 import { reasonOf } from "../../../../utils/serverError";
 import { SIDES } from "../utils";
-import { foundItems } from "../utils/lists";
+import { addedNote, codeSpellings, foundItems, matchUpcs } from "../utils/lists";
 import { compPeriods, searchScope, spanOf } from "../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { ProductLookupProduct, ProductLookupResp } from "../../../../interfaces";
 import type { CompSearch } from "../../../../interfaces/itemComps";
-import type { DayRange } from "../interfaces";
+import type { BoxSearch, DayRange } from "../interfaces";
 
 /**
  * Looks items up over the report's weeks, the weeks before and last year, so an
@@ -55,35 +55,57 @@ export const useLookup = () => {
   };
 };
 
+/** Looks UPCs up the same way. Each comes back in the spelling that sold, or as No sales. */
+export const useUpcLookup = () => {
+  const lookup = useLookup();
+  return async (upcs: string[], at?: CompSearch) => {
+    const found = await lookup({ productCodes: [...new Set(upcs.flatMap(codeSpellings))] }, at);
+    return found && { ...found, items: matchUpcs(upcs, found.items) };
+  };
+};
+
 /**
- * The search card's button: finds each list's items, then opens the lists with
- * them in. A name left empty leaves its list empty. If nothing could be searched
- * the card stays, to try again.
+ * The search card's button: finds each list's items, by name or by UPC, then opens
+ * the lists with them in. A box left empty leaves its list empty. If nothing could
+ * be searched the card stays, to try again.
  */
 export const useBuildLists = () => {
   const { dispatch, pair } = useItemCompsCtx();
   const cardSearch = useCardSearch();
   const lookup = useLookup();
+  const upcLookup = useUpcLookup();
   const toast = useToast();
   const [building, setBuilding] = useState<boolean>(false);
 
-  const build = async (names: Record<Side, string>) => {
+  const build = async (searches: Record<Side, BoxSearch | null>) => {
     const at = cardSearch();
-    if (!at.id) return;
-    const asked = SIDES.map((side) => ({ id: pair[side], label: names[side].trim().toLowerCase() })).filter((a) => a.label);
+    const asked = SIDES.flatMap((side) => {
+      const search = searches[side];
+      return search ? [{ side, id: pair[side], search }] : [];
+    });
+    if (!at.id || !asked.length) return;
     setBuilding(true);
-    const answers = await Promise.allSettled(asked.map((a) => lookup({ searchString: a.label }, at)));
+    const answers = await Promise.allSettled(
+      asked.map(({ search }) => (search.kind === "upcs" ? upcLookup(search.upcs, at) : lookup({ searchString: search.label }, at))),
+    );
     setBuilding(false);
 
     answers.forEach((answer, i) => {
-      if (answer.status === "rejected") toast.error(`"${asked[i].label}" didn't search: ${reasonOf(answer.reason)}`);
+      const { side, search } = asked[i];
+      if (answer.status === "rejected")
+        toast.error(`${search.kind === "upcs" ? `List ${side}'s UPCs` : `"${search.label}"`} didn't search: ${reasonOf(answer.reason)}`);
     });
-    if (asked.length && answers.every((a) => a.status === "rejected")) return;
+    if (answers.every((a) => a.status === "rejected")) return;
 
     dispatch(startComps(at));
     answers.forEach((answer, i) => {
-      const { id, label } = asked[i];
-      if (id && answer.status === "fulfilled" && answer.value) dispatch(addListSearch({ id, search: { label, kind: "name", ...answer.value } }));
+      const { side, id, search } = asked[i];
+      if (!id || answer.status === "rejected" || !answer.value) return;
+      dispatch(addListSearch({ id, search: { label: search.label, kind: search.kind, ...answer.value } }));
+      if (search.kind === "upcs") {
+        dispatch(renameCompList({ id, name: search.name }));
+        toast.success(`List ${side}: ${addedNote(answer.value.items)}`);
+      }
     });
   };
 
