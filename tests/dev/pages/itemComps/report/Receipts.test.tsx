@@ -52,7 +52,7 @@ const draw = (group: boolean, storeCount: number) => {
 /** Waits for all four weeks' receipts. The progress line and its Stop go with the last of them. */
 const allRead = async (store: ReturnType<typeof setupStore>) => {
   await waitFor(() => expect(Object.keys(store.getState().dev.itemComps.receiptParts)).toHaveLength(4));
-  expect(screen.queryByText(/receipts/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/receipts read|^Newest week first|^Finding the receipts/)).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Stop" })).not.toBeInTheDocument();
 };
 
