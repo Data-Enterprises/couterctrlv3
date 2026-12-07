@@ -97,13 +97,6 @@ export interface BasketSums {
   both: number;
 }
 
-/** Something bought alongside a list. */
-export interface AlongItem {
-  code: string;
-  name: string;
-  carts: number;
-}
-
 /** How far the receipts have got. */
 export interface ReceiptLoad {
   /** Every week's receipts have been found, so `total` is all of them. */

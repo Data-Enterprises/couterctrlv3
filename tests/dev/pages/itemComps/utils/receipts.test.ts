@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addLines, basketSums, boughtAlong, planOf, receiptLoad, tallyCarts } from "@/pages/itemComps/dev/utils/receipts";
+import { addLines, basketSums, planOf, receiptLoad, tallyCarts } from "@/pages/itemComps/dev/utils/receipts";
 import type { TransactionListItem } from "@/interfaces";
 import type { Cart } from "@/pages/itemComps/dev/interfaces";
 
@@ -66,7 +66,8 @@ describe("receipts", () => {
     const { parts, names, sums } = tally([[line("r", "1"), line("r", "2"), line("r", "3", { qty: 6 }), line("s", "1"), line("s", "3")]]);
     expect(sums.both).toBe(1);
     // Item 2 is in the other list, so it isn't something bought along with this one.
-    expect(boughtAlong(parts, "A", names, 5)).toEqual([{ code: "3", name: "ITEM 3", carts: 2 }]);
+    expect(parts[0].A).toMatchObject({ codes: ["3"], counts: [2] });
+    expect(names).toMatchObject({ "3": "ITEM 3" });
   });
 
   it("says how many receipts are in, and how many didn't load", () => {

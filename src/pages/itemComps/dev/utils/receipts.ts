@@ -11,7 +11,7 @@ import { storeKey } from "./rows";
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { TransactionListItem } from "../../../../interfaces";
 import type { CartPart, CartSums, ListCarts, ReceiptBatch } from "../../../../interfaces/itemComps";
-import type { AlongItem, BasketSums, Cart, DayRange, PairCodes, ReceiptLoad } from "../interfaces";
+import type { BasketSums, Cart, DayRange, PairCodes, ReceiptLoad } from "../interfaces";
 
 /** Above this many stores, reading every receipt is asked about first. */
 export const MANY_STORES = 50;
@@ -145,16 +145,6 @@ export const basketSums = (parts: CartPart[]): BasketSums => {
       }
   }
   return total;
-};
-
-/** What was in a list's carts most often, both lists' own items aside. */
-export const boughtAlong = (parts: CartPart[], side: Side, names: Record<string, string>, limit: number): AlongItem[] => {
-  const counts = new Map<string, number>();
-  for (const p of parts) p[side].codes.forEach((code, i) => counts.set(code, (counts.get(code) ?? 0) + p[side].counts[i]));
-  return [...counts]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
-    .map(([code, carts]) => ({ code, name: names[code] ?? code, carts }));
 };
 
 /** How far the receipts for these weeks have got. */
