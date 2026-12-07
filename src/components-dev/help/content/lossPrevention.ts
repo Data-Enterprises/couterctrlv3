@@ -80,7 +80,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Open the receipt",
-          pre: "See these transactions, or the Transactions tab, lists every exception transaction with its flag. Click one for the whole receipt, the exception lines highlighted.",
+          pre: "See these transactions, or the Transactions tab, lists the exception transactions, flagged ones first. It opens on Flagged only; untick that for every one. Click one for the whole receipt, the exception lines highlighted.",
         },
       ],
     },
@@ -117,7 +117,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         {
           title: "Pick a store to compare with",
           pre: "On Compare, every other store is set against its own usual week and its exception rate. The store furthest from the open store's rise comes first. Click one.",
-          see: "Types, now comparing the two stores type by type.",
+          see: "Types, now comparing the two stores type by type. Types and Hourly compare the whole week, even with a day card picked.",
         },
         {
           title: "Read the types side by side",
@@ -145,7 +145,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
           pre: "On Types, with a store to compare with, pick a type and click",
           chip: "Investigate",
           post: ". It takes the whole page; the other store stands in for normal.",
-          see: "Four steps across the top, each with its answer under its name: Summary, Where, Receipts and Hand-off.",
+          see: "Four steps across the top, each with its answer under its name: Summary, Where, Receipts and Hand-off. It always reads the whole week.",
           anchor: "tabs",
         },
         {
@@ -179,7 +179,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
           pre: "On Cashiers, pick a cashier and click",
           chip: "Investigate",
           post: ". It reads the type picked at the top of the page.",
-          see: "Summary, When, Where and what, and Hand-off.",
+          see: "Summary, When, Where and what, and Hand-off. It always reads the whole week.",
           anchor: "tabs",
         },
         {
@@ -249,6 +249,18 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
 
   terms: [
     {
+      term: "Exception types",
+      def: "Voided: an item cancelled during the sale. Refunded: money sent back after a sale, so it leaves the register. Cancelled: cancelled at the register, so it is not in the receipt's total. No Sale: the drawer opened without a sale, including at log-in and log-out. Backup: a sale suspended to be opened again later. Modified: a price override, normally because the shelf price is wrong or an old sale tag was left up.",
+    },
+    {
+      term: "Enough to go on",
+      def: "An investigation needs 20 receipts of the type for a store, or 10 for a cashier, before its pattern means much. Under that it still shows the figures and says there are too few.",
+    },
+    {
+      term: "Overlapping login",
+      def: "One cashier's number ringing on two lanes within two minutes, so somebody else may have been using it. Settle that before reading anything into their figures.",
+    },
+    {
       term: "Investigation",
       def: "A full-page look at why one store rings more of a type than another store, or at one cashier's pattern. It shows what, where and when; never why or who is responsible.",
     },
@@ -285,7 +297,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
     },
     {
       term: "The three checks",
-      def: "Three checks on a type, cashier, lane or hour: more often than usual, bigger than usual, and mostly in one place (one lane, or one cashier).",
+      def: "Three checks on a type, cashier, lane or hour: more often than usual, bigger than usual, and mostly in one place (over 60% on one lane, or by one cashier). Two or more flagged reads It stands out; one reads Worth a look.",
     },
     {
       term: "Flags",
