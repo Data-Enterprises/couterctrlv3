@@ -47,7 +47,7 @@ export const measured = (m: CartMeasure, sums: CartSums) => {
 const gapFigure = (side: Side, name: string, { deal, regular }: BasketSums[Side]): Figure => {
   const on = deal.carts ? deal.spend / deal.carts : null;
   const off = regular.carts ? regular.spend / regular.carts : null;
-  const base = { key: `${side}-gap`, label: `${name} deal carts spend`, side };
+  const base = { key: `${side}-gap`, label: `${name} deal carts spend`, side, tip: "A cart with deal and regular items counts as a deal cart" };
   if (on === null || !off) return { ...base, value: "—", sub: on === null ? "No deal carts" : "No regular carts to compare with" };
   const gap = on - off;
   return {

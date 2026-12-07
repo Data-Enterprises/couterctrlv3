@@ -49,6 +49,13 @@ const draw = (group: boolean, storeCount: number) => {
   return store;
 };
 
+/** Waits for all four weeks' receipts. The progress line and its Stop go with the last of them. */
+const allRead = async (store: ReturnType<typeof setupStore>) => {
+  await waitFor(() => expect(Object.keys(store.getState().dev.itemComps.receiptParts)).toHaveLength(4));
+  expect(screen.queryByText(/receipts/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Stop" })).not.toBeInTheDocument();
+};
+
 describe("reading receipts", () => {
   beforeEach(() => {
     api.lookup.mockReset().mockImplementation((_u, _t, start: string) => Promise.resolve({ data: { error: 0, transaction_ids: [`10-${start}`] } }));
@@ -59,7 +66,8 @@ describe("reading receipts", () => {
 
   it("reads each week's receipts, newest first, and keeps them when A and B are swapped", async () => {
     const store = draw(false, 1);
-    expect(await screen.findByText("4 receipts read")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument();
+    await allRead(store);
     expect(api.list.mock.calls[0][2]).toEqual(["10-2026-11-29"]);
     act(() => void store.dispatch(swapCompSides()));
     await waitFor(() => expect(Object.values(store.getState().dev.itemComps.receiptParts)[0][0].B.all.carts).toBe(1));
@@ -67,23 +75,23 @@ describe("reading receipts", () => {
   });
 
   it("asks before reading a group of more than 50 stores", async () => {
-    draw(true, 64);
+    const store = draw(true, 64);
     expect(screen.getByText("This group has 64 stores")).toBeInTheDocument();
     expect(api.lookup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Load baskets" }));
-    expect(await screen.findByText("4 receipts read")).toBeInTheDocument();
+    await allRead(store);
   });
 
   it("tries a failed read once more, then leaves it out and says so", async () => {
     const good = api.list.getMockImplementation()!;
     api.list.mockImplementation((u, t, ids: string[]) => (ids[0] === "10-2026-11-29" ? Promise.reject(new Error("504")) : good(u, t, ids)));
-    draw(false, 1);
+    const store = draw(false, 1);
     expect(await screen.findByText(/^1 receipt didn't load/)).toBeInTheDocument();
     expect(api.list).toHaveBeenCalledTimes(5);
 
     api.list.mockImplementation(good);
     fireEvent.click(screen.getAllByRole("button", { name: "Retry" }).at(-1)!);
-    expect(await screen.findByText("4 receipts read")).toBeInTheDocument();
+    await allRead(store);
     expect(api.list).toHaveBeenCalledTimes(6);
   });
 });
