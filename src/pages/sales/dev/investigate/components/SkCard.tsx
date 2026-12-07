@@ -2,7 +2,7 @@
 import { NAME_W } from "../utils";
 
 // Components
-import Bar from "../../../../../components-dev/notebook/Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
 interface SkCardProps {
   rows?: number;

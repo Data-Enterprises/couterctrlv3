@@ -2,7 +2,7 @@
 import { NAME_W, STORE_COLS } from "../../utils";
 
 // Components
-import Bar from "../../components/Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
 interface StoreListSkeletonProps {
   rows?: number;
