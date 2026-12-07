@@ -1,10 +1,11 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import {
   setCounterpart,
   setCounterpartLines,
+  setCounterpartLinesError,
   setInvestigation,
   setSaleTypes,
   setSearchedScope,
@@ -21,7 +22,9 @@ import type { ExceptionLine } from "@/api/exceptionLines";
  * finding, a step's rows, and Back to where they came from.
  */
 
-vi.mock("@/utils/exceptionLinesLoad", () => ({ loadWeekExceptions: () => Promise.resolve([]) }));
+const { load, download } = vi.hoisted(() => ({ load: vi.fn(), download: vi.fn() }));
+vi.mock("@/utils/exceptionLinesLoad", () => ({ loadWeekExceptions: load }));
+vi.mock("@/utils/csvExport", async (real) => ({ ...(await real<typeof import("@/utils/csvExport")>()), downloadCsv: download }));
 vi.mock("@/pages/lossPrevention/dev/investigate/utils/paidOuts", () => ({ loadPaidOuts: () => Promise.resolve([]) }));
 vi.mock("@/components-dev/PageInfoButton", () => ({ default: () => null }));
 vi.mock("@/api/lossPrevention", async (orig) => ({
@@ -59,6 +62,10 @@ const opened = (kind: "store" | "cashier") => {
 describe("LP Investigate", () => {
   beforeAll(() => {
     Element.prototype.scrollTo = vi.fn();
+  });
+  beforeEach(() => {
+    load.mockReset().mockResolvedValue([]);
+    download.mockReset();
   });
 
   it("opens the store investigation on its Summary, the two stores in the bar", async () => {
@@ -105,6 +112,63 @@ describe("LP Investigate", () => {
     expect(store.getState().dev.lossPrevention.investigation).not.toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(store.getState().dev.lossPrevention.investigation).toBeNull());
+  });
+
+  it("exports the evidence of every step, or the receipts, from either investigation", async () => {
+    const first = render(
+      <Provider store={opened("store")}>
+        <LpInvestigation />
+      </Provider>,
+    );
+    fireEvent.click(await screen.findByLabelText("Export CSV"));
+    fireEvent.click(screen.getByText("The evidence"));
+    const [text, name] = download.mock.calls[0];
+    expect(name).toMatch(/_vs_015_Voided_2026-11-22_evidence\.csv$/);
+    expect(text).toContain("Store vs store | Voided | 11/16 – 11/22/2026");
+    for (const step of ["SUMMARY", "WHERE", "RECEIPTS", "HAND-OFF"]) expect(text).toContain(`\n${step}\n`);
+    expect(screen.queryByText("The evidence")).toBeNull();
+    first.unmount();
+
+    render(
+      <Provider store={opened("cashier")}>
+        <LpInvestigation />
+      </Provider>,
+    );
+    fireEvent.click(await screen.findByLabelText("Export CSV"));
+    fireEvent.click(screen.getByText("The evidence"));
+    expect(download.mock.calls[1][0]).toContain("\nWHERE AND WHAT\n");
+    fireEvent.click(screen.getByLabelText("Export CSV"));
+    fireEvent.click(screen.getByText("The receipts"));
+    expect(download.mock.calls[2][0]).toContain("Date,Time,Lane,Cashier,Receipt");
+  });
+
+  it("closes the export's list on Escape without leaving the notebook", async () => {
+    const store = opened("store");
+    render(
+      <Provider store={store}>
+        <LpInvestigation />
+      </Provider>,
+    );
+    fireEvent.click(await screen.findByLabelText("Export CSV"));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByText("The evidence")).toBeNull();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(store.getState().dev.lossPrevention.investigation).not.toBeNull();
+  });
+
+  it("has a way back when the other store's exceptions can't be read", async () => {
+    load.mockRejectedValue(new Error("Exceptions could not be read"));
+    const store = opened("store");
+    store.dispatch(setCounterpartLines(null));
+    store.dispatch(setCounterpartLinesError(null));
+    render(
+      <Provider store={store}>
+        <LpInvestigation />
+      </Provider>,
+    );
+    expect(await screen.findByText("Exceptions could not be read")).toBeTruthy();
+    fireEvent.click(screen.getByText("Back"));
+    expect(store.getState().dev.lossPrevention.investigation).toBeNull();
   });
 
   it("opens a cashier's investigation with the innocent checks first", async () => {

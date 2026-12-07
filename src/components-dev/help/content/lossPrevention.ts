@@ -164,7 +164,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Hand it off",
-          pre: "Hand-off has a list for each owner: footage, cashier investigations to open, pricing, equipment, the store manager, and what fits the usual pattern. Each list has its own CSV; the export in the navy bar is every receipt in the investigation.",
+          pre: "Hand-off has a list for each owner: footage, cashier investigations to open, pricing, equipment, the store manager, and what fits the usual pattern. Each list has its own CSV. The export in the navy bar has two files: the evidence (every step's finding, checks and figures) and the receipts.",
           anchor: "export",
         },
       ],
@@ -193,7 +193,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Take it to a conversation",
-          pre: "Hand-off lists the coaching points with their receipts, the windows to pull, items to check, the lane to check, and when to look again. Every list has its own CSV.",
+          pre: "Hand-off lists the coaching points with their receipts, the windows to pull, items to check, the lane to check, and when to look again. Every list has its own CSV, and the navy bar exports the evidence or the receipts.",
         },
       ],
     },

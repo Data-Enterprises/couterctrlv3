@@ -14,6 +14,7 @@ import { DISCLAIMER, fileSafe } from "../../utils/csv";
 import { typeLabel } from "../../utils/lines";
 import { count } from "../utils";
 import { RECEIPT_HEAD, receiptCsvRows } from "../utils/csv";
+import { evidenceCsv } from "../utils/evidence";
 import { storeFacts } from "./utils/facts";
 import { storeHandoff } from "./utils/handoff";
 import { storeReceipts } from "./utils/receipts";
@@ -70,25 +71,39 @@ const StoreNotebook = ({ data, waiting }: StoreNotebookProps) => {
       dispatch(setInvestigation({ kind: "cashier", type: data.type, cashier, cashierName: name, from: { kind: "store", type: data.type } }));
     }
   };
-  const exportAll = () =>
+  const week = weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd);
+  const fileBase = `investigation_${data.mine.short}_vs_${data.theirs.short}_${fileSafe(data.type)}_${ctx.params.lpEnd}`;
+  const exportReceipts = () =>
+    downloadCsv(rowsToCsv(RECEIPT_HEAD, [...receiptCsvRows(data.mine.week, facts.aroundA), [DISCLAIMER]]), `${fileBase}.csv`);
+  const exportEvidence = () =>
     downloadCsv(
-      rowsToCsv(RECEIPT_HEAD, [...receiptCsvRows(data.mine.week, facts.aroundA), [DISCLAIMER]]),
-      `investigation_${data.mine.short}_vs_${data.theirs.short}_${fileSafe(data.type)}_${ctx.params.lpEnd}.csv`,
+      evidenceCsv(
+        [`Store vs store | ${typeLabel(data.type)} | ${week}`, `${data.mine.name} vs ${data.theirs.name}`],
+        [
+          { title: "Summary", board: summary },
+          { title: "Where", board: where },
+          { title: "Receipts", board: receipts },
+          { title: "Hand-off", board: handoff },
+        ],
+      ),
+      `${fileBase}_evidence.csv`,
     );
 
   return (
     <div className={`h-full cc-panel shadow-card-sm ${leaving ? "animate-nb-leave" : ""}`}>
       <NotebookHeader
         crumbs={["Store vs store", typeLabel(data.type)]}
-        dates={weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd)}
+        dates={week}
         backTitle="Back to the comparison"
         centre={<NotebookPair mine={data.mine.name} theirs={data.theirs.name} />}
         waiting={waiting ? <span className="hidden lg:inline text-[11.5px] text-custom-white/95">Reading paid outs</span> : undefined}
         exportDisabled={data.mine.week.length === 0}
-        exportTitle="Every receipt in the investigation, as a CSV"
+        exports={[
+          { label: "The evidence", what: "Every step's finding, checks and figures", onPick: exportEvidence },
+          { label: "The receipts", what: "Every receipt in the investigation", onPick: exportReceipts },
+        ]}
         helpPage="loss-prevention"
         onBack={close}
-        onExport={exportAll}
       />
       <NotebookTabs
         tab={tab}

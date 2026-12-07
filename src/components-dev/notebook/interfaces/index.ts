@@ -4,3 +4,10 @@ export interface NotebookStep<K extends string> {
   title: string;
   answer: string | null;
 }
+
+/** One file a notebook can export: its name, what is in it, and the download. */
+export interface NotebookExport {
+  label: string;
+  what: string;
+  onPick: () => void;
+}

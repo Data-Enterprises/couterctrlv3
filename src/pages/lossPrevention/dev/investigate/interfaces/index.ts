@@ -190,6 +190,12 @@ export interface Board {
   defaultSlide?: string;
 }
 
+/** One step of an investigation, as the evidence file takes it. */
+export interface EvidenceStep {
+  title: string;
+  board: Board;
+}
+
 /** Everything a step reads: both stores' events and lines, the paid outs, and names. */
 export interface InvestigationData {
   type: string;

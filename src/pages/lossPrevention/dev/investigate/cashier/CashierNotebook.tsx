@@ -13,6 +13,7 @@ import { weekLabelOf } from "../../utils/days";
 import { DISCLAIMER, fileSafe } from "../../utils/csv";
 import { typeLabel } from "../../utils/lines";
 import { RECEIPT_HEAD, receiptCsvRows } from "../utils/csv";
+import { evidenceCsv } from "../utils/evidence";
 import { cashierFacts } from "./utils/facts";
 import { cashierHandoff } from "./utils/handoff";
 import { cashierSummary } from "./utils/summary";
@@ -68,14 +69,29 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
   const go = (target: string) => {
     if (target === "when") setTab("when");
   };
-  const exportAll = () =>
-    downloadCsv(rowsToCsv(RECEIPT_HEAD, [...receiptCsvRows(facts.own, facts.around), [DISCLAIMER]]), `investigation_${data.mine.short}_${fileSafe(name)}_${fileSafe(data.type)}_${ctx.params.lpEnd}.csv`);
+  const week = weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd);
+  const fileBase = `investigation_${data.mine.short}_${fileSafe(name)}_${fileSafe(data.type)}_${ctx.params.lpEnd}`;
+  const exportReceipts = () =>
+    downloadCsv(rowsToCsv(RECEIPT_HEAD, [...receiptCsvRows(facts.own, facts.around), [DISCLAIMER]]), `${fileBase}.csv`);
+  const exportEvidence = () =>
+    downloadCsv(
+      evidenceCsv(
+        [`Cashier | ${typeLabel(data.type)} | ${week}`, `${name} | ${data.mine.name}`],
+        [
+          { title: "Summary", board: summary },
+          { title: "When", board: when },
+          { title: "Where and what", board: what },
+          { title: "Hand-off", board: handoff },
+        ],
+      ),
+      `${fileBase}_evidence.csv`,
+    );
 
   return (
     <div className={`h-full cc-panel shadow-card-sm ${leaving ? "animate-nb-leave" : ""}`}>
       <NotebookHeader
         crumbs={["Cashier", typeLabel(data.type)]}
-        dates={weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd)}
+        dates={week}
         backTitle={fromStore ? "Back to the store investigation" : "Back to the cashiers"}
         centre={
           <span className="flex items-center gap-2 min-w-0 justify-self-center text-[13px]">
@@ -86,10 +102,12 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
         }
         waiting={waiting ? <span className="hidden lg:inline text-[11.5px] text-custom-white/95">{waiting}</span> : undefined}
         exportDisabled={facts.own.length === 0}
-        exportTitle="Every one of their receipts in the investigation, as a CSV"
+        exports={[
+          { label: "The evidence", what: "Every step's finding, checks and figures", onPick: exportEvidence },
+          { label: "The receipts", what: "Every one of their receipts in the investigation", onPick: exportReceipts },
+        ]}
         helpPage="loss-prevention"
         onBack={close}
-        onExport={exportAll}
       />
       <NotebookTabs
         tab={tab}

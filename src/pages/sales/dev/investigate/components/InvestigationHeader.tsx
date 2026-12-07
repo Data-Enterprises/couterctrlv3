@@ -32,10 +32,9 @@ const InvestigationHeader = ({ target, twStart, twEnd, salesIn, allIn, empty, on
     // Only while something is still coming.
     waiting={!allIn ? <Waves sales={salesIn} all={allIn} /> : undefined}
     exportDisabled={empty}
-    exportTitle="Every filtered row, as a CSV"
+    exports={[{ label: "Rows", what: "Every filtered row, as a CSV", onPick: onExport }]}
     helpPage="sales-investigate"
     onBack={onBack}
-    onExport={onExport}
   />
 );
 
