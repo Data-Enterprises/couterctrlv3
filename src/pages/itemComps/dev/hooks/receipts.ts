@@ -1,0 +1,135 @@
+// Hooks
+import { useEffect, useMemo } from "react";
+import { useItemCompsCtx } from ".";
+import { usePairCodes, usePeriods } from "./report";
+
+// Redux
+import { addReceipts, failReceipts, matchReceipts, planReceipts } from "../../../../features/dev/devItemCompsSlice";
+
+// API
+import { getProductLookup, getTransactionList } from "../../../../api/lossPrevention";
+import { ITEM_ACTIONS_MAX_CODES } from "../../../../api/subMargins";
+
+// Utils
+import { inBatches } from "../../../../utils/paging";
+import { createRequestQueue } from "../../../../utils/requestQueue";
+import { addLines, basketSums, partsOf, planOf, receiptLoad, tallyCarts } from "../utils/receipts";
+
+// Interfaces
+import type { ProductLookupResp, TransactionListItem } from "../../../../interfaces";
+import type { ReceiptBatch } from "../../../../interfaces/itemComps";
+import type { Cart, DayRange } from "../interfaces";
+
+/** Four reads at a time, the most the server was tested with. */
+const queue = createRequestQueue({ concurrency: 4 });
+
+/** Runs a read, and once more if it fails. */
+const twice = async <T,>(read: () => Promise<T>, signal: AbortSignal): Promise<T> => {
+  try {
+    return await read();
+  } catch (err) {
+    if (signal.aborted) throw err;
+    return read();
+  }
+};
+
+/**
+ * Reads every receipt that held either list, for Baskets and Bought with. It finds
+ * them all first, so the total is known, then reads them newest week first, a store
+ * at a time. Each is added up and dropped. Stopping, or leaving the page, keeps what
+ * is in, and it carries on from there.
+ */
+export const useLoadReceipts = () => {
+  const { dispatch, url, token, searched, receiptRun, receiptTry } = useItemCompsCtx();
+  const codes = usePairCodes();
+  const { now } = usePeriods();
+
+  useEffect(() => {
+    dispatch(matchReceipts({ A: [...codes.A].sort().join(), B: [...codes.B].sort().join() }));
+  }, [dispatch, codes]);
+
+  useEffect(() => {
+    // Read fresh: the effect above may just have emptied it.
+    const state = () => dispatch((_, getState) => getState().dev.itemComps);
+    if (!searched || state().receiptRun !== "on") return;
+    const user = dispatch((_, getState) => getState().user);
+    const companyOf = (storeid: number) => user.assignedStores.find((s) => s.storeid === storeid)?.company ?? user.company;
+    const newest = [...now].reverse();
+    let live = true;
+    queue.startRun();
+
+    const find = (days: DayRange) =>
+      queue
+        .enqueue(days.end, (signal) =>
+          twice(async () => {
+            const ids: string[] = [];
+            for (const batch of inBatches([...codes.A, ...codes.B], ITEM_ACTIONS_MAX_CODES)) {
+              const resp: ProductLookupResp = (
+                await getProductLookup(url, token, days.start, days.end, searched.group ? 1 : 0, searched.id, searched.group ? 0 : 1, {
+                  productCodes: batch,
+                })
+              ).data;
+              if (resp.error) throw new Error(resp.msg ?? "The receipts weren't found");
+              ids.push(...(resp.transaction_ids ?? []));
+            }
+            return ids;
+          }, signal),
+        )
+        .then((ids) => {
+          if (ids) dispatch(planReceipts({ end: days.end, batches: planOf(ids, days.end) }));
+        })
+        .catch(() => dispatch(failReceipts(days.end)));
+
+    const read = (batch: ReceiptBatch) =>
+      queue
+        .enqueue(batch.key, (signal) =>
+          twice(async () => {
+            const carts = new Map<string, Cart>();
+            const names: Record<string, string> = {};
+            for (let page = 1, pages = 1; page <= pages && !signal.aborted; page++) {
+              const { data } = await getTransactionList(url, token, batch.ids, page, "Sale", "");
+              if (data.error) throw new Error(data.msg ?? "The receipts didn't load");
+              pages = data.total_pages ?? 1;
+              addLines(carts, names, (data.transactions ?? []) as TransactionListItem[], codes, companyOf);
+            }
+            return { parts: tallyCarts(carts.values(), codes), names };
+          }, signal),
+        )
+        .then((done) => {
+          if (done) dispatch(addReceipts({ key: batch.key, ...done }));
+        })
+        .catch(() => dispatch(failReceipts(batch.key)));
+
+    const run = async () => {
+      const before = state();
+      await Promise.all(newest.filter((d) => !before.receiptPlan[d.end] && !before.failedReceipts.includes(d.end)).map(find));
+      if (!live) return;
+      const { receiptPlan, receiptParts, failedReceipts } = state();
+      for (const batch of newest.flatMap((d) => receiptPlan[d.end] ?? []))
+        if (!receiptParts[batch.key] && !failedReceipts.includes(batch.key)) void read(batch);
+    };
+    void run();
+
+    return () => {
+      live = false;
+      queue.abortAll();
+    };
+  }, [dispatch, url, token, searched, codes, now, receiptRun, receiptTry]);
+};
+
+/** How far the receipts have got. */
+export const useReceiptLoad = () => {
+  const { receiptPlan, receiptParts, failedReceipts } = useItemCompsCtx();
+  const { now } = usePeriods();
+  return useMemo(() => receiptLoad(receiptPlan, receiptParts, failedReceipts, now), [receiptPlan, receiptParts, failedReceipts, now]);
+};
+
+/** The carts read so far, for the store picked or the whole group. */
+export const useCarts = () => {
+  const { receiptPlan, receiptParts, store } = useItemCompsCtx();
+  const { now } = usePeriods();
+  return useMemo(() => {
+    const parts = partsOf(receiptPlan, receiptParts, now, store);
+    return { parts, sums: basketSums(parts) };
+  }, [receiptPlan, receiptParts, now, store]);
+};

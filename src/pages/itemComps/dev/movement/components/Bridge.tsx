@@ -3,8 +3,9 @@ import { useItemCompsCtx } from "../../hooks";
 
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
+import { SIDE_RULE } from "../../utils";
 import { amount, signedAmount } from "../../utils/format";
-import { bridgeBars, SIDE_RULE } from "../utils";
+import { bridgeBars } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";

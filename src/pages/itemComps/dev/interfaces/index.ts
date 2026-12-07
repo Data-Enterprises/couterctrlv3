@@ -1,5 +1,7 @@
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
+import type { CartSums } from "../../../../interfaces/itemComps";
+import type { PriceKind } from "../utils/priceTypes";
 
 /** A run of days, both ends included, as yyyy-mm-dd. */
 export interface DayRange {
@@ -78,4 +80,41 @@ export interface WeekLoad {
   state: ByPeriod<LoadState>;
   held: number;
   total: number;
+}
+
+/** One receipt, gathered from however many pages its lines came on. */
+export interface Cart {
+  store: string;
+  items: number;
+  spend: number;
+  codes: Set<string>;
+  /** Each list's price kinds in the cart; empty when it held none of the list. */
+  kinds: Record<Side, Set<PriceKind>>;
+}
+
+/** Both lists' carts, for the store picked or the whole group. */
+export interface BasketSums {
+  A: Record<"all" | "deal" | "regular", CartSums>;
+  B: Record<"all" | "deal" | "regular", CartSums>;
+  both: number;
+}
+
+/** Something bought alongside a list. */
+export interface AlongItem {
+  code: string;
+  name: string;
+  carts: number;
+}
+
+/** How far the receipts have got. */
+export interface ReceiptLoad {
+  /** Every week's receipts have been found, so `total` is all of them. */
+  planned: boolean;
+  weeks: number;
+  read: number;
+  total: number;
+  /** Receipts left out because they didn't load, and whether a whole week's couldn't be found. */
+  missing: number;
+  lostWeek: boolean;
+  done: boolean;
 }

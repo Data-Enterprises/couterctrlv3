@@ -54,7 +54,7 @@ export type CompView = "lists" | "report";
 export type CompMetric = "sales" | "qty";
 
 /** The report's tabs. */
-export type CompTab = "movement" | "deals" | "vendors";
+export type CompTab = "movement" | "deals" | "baskets" | "boughtWith" | "vendors";
 
 /** How the store list is ordered: List A's share of the two, or the two together. */
 export type CompStoreSort = "share" | "total";
@@ -100,3 +100,41 @@ export interface CompVendorRow {
   sales: number;
   cogs: number;
 }
+
+/** Some carts added up. */
+export interface CartSums {
+  carts: number;
+  items: number;
+  /** Before tax. */
+  spend: number;
+  /** Carts of 1 to 3 items. */
+  small: number;
+}
+
+/** The carts that held a list, and those holding it at a deal price or only at the regular one. */
+export interface ListCarts {
+  all: CartSums;
+  deal: CartSums;
+  regular: CartSums;
+  /** What else was in them: each code beside how many of the carts had it. */
+  codes: string[];
+  counts: number[];
+}
+
+/** A batch of receipts added up for one store. */
+export interface CartPart {
+  store: string;
+  A: ListCarts;
+  B: ListCarts;
+  /** Carts that held both lists. */
+  both: number;
+}
+
+/** The receipts of one store in one week, as one read. */
+export interface ReceiptBatch {
+  key: string;
+  ids: string[];
+}
+
+/** Whether receipts are being read. `idle` hasn't been asked for yet. */
+export type ReceiptRun = "idle" | "on" | "stopped";

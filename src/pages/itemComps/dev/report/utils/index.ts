@@ -11,6 +11,8 @@ import type { Figure, FigureTag } from "../interfaces";
 export const TABS: { key: CompTab; label: string }[] = [
   { key: "movement", label: "Movement" },
   { key: "deals", label: "Deals" },
+  { key: "baskets", label: "Baskets" },
+  { key: "boughtWith", label: "Bought with" },
   { key: "vendors", label: "Vendors" },
 ];
 

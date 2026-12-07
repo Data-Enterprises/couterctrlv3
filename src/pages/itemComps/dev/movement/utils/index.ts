@@ -27,9 +27,6 @@ const STEPS: { key: Step; label: string }[] = [
 /** An item row: its list, name, UPC, these weeks, before, change. */
 export const ITEM_COLS = "grid grid-cols-[18px_minmax(0,1fr)_110px_90px_90px_84px] gap-2.5 items-center px-2";
 
-/** The rule under a list's name, in its colour. */
-export const SIDE_RULE: Record<Side, string> = { A: "border-brand_navy", B: "border-compare_b" };
-
 /** The week cards' columns. */
 export const WEEK_COLS: Record<4 | 6, string> = { 4: "grid-cols-4", 6: "grid-cols-6" };
 

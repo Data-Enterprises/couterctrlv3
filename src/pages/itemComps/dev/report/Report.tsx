@@ -1,8 +1,12 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
+import { useLoadReceipts } from "../hooks/receipts";
 import { useLoadWeeks } from "../hooks/weeks";
 
 // Components
+import Baskets from "../baskets/Baskets";
+import BoughtWith from "../boughtWith/BoughtWith";
+import ReceiptGate from "../components/ReceiptGate";
 import Deals from "../deals/Deals";
 import Movement from "../movement/Movement";
 import StoreList from "../storeList/StoreList";
@@ -22,6 +26,7 @@ interface ReportProps {
 const Report = ({ onOpenSearch }: ReportProps) => {
   const { searched, tab } = useItemCompsCtx();
   useLoadWeeks();
+  useLoadReceipts();
 
   return (
     <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">
@@ -34,6 +39,9 @@ const Report = ({ onOpenSearch }: ReportProps) => {
           <ReportTabs />
           <LoadNotice />
           {(tab === "movement" || tab === "deals") && <WeeksGate>{tab === "movement" ? <Movement /> : <Deals />}</WeeksGate>}
+          {(tab === "baskets" || tab === "boughtWith") && (
+            <ReceiptGate onOpenSearch={onOpenSearch}>{tab === "baskets" ? <Baskets /> : <BoughtWith />}</ReceiptGate>
+          )}
           {tab === "vendors" && <Vendors />}
         </section>
       </div>

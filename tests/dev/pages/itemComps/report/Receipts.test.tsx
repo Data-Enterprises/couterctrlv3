@@ -1,0 +1,85 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Provider } from "react-redux";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { setupStore } from "@/store";
+import { addCompWeek, addListSearch, setCompTab, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
+import Report from "@/pages/itemComps/dev/report/Report";
+
+const api = vi.hoisted(() => ({ lookup: vi.fn(), list: vi.fn() }));
+vi.mock("@/api/lossPrevention", () => ({ getProductLookup: api.lookup, getTransactionList: api.list }));
+vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: () => new Promise(() => {}) }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
+}));
+
+const line = (transaction_id: string, product_code: string) => ({
+  transaction_id,
+  storeid: 10,
+  store_number: "010",
+  product_code,
+  product_description: `ITEM ${product_code}`,
+  price_type: "REG",
+  qty: 1,
+  total_sales: 5,
+  total_rounded_tax: 0,
+});
+
+const draw = (group: boolean, storeCount: number) => {
+  const store = setupStore();
+  store.dispatch(startComps({ group, id: 10, name: "Marketing", weekEnding: "2026-12-05" }));
+  ["1", "2"].forEach((code, i) =>
+    store.dispatch(
+      addListSearch({
+        id: `list-${i + 1}`,
+        search: { label: i ? "pepsi" : "coke", kind: "name", scope: "", missing: [], items: [{ code, name: code, units: 1, carts: 1 }] },
+      }),
+    ),
+  );
+  store.dispatch(addCompWeek({ end: "x", week: { codes: [], rows: [] }, stores: {}, names: {}, storeCount }));
+  store.dispatch(setCompTab("baskets"));
+  render(
+    <Provider store={store}>
+      <Report onOpenSearch={() => {}} />
+    </Provider>,
+  );
+  return store;
+};
+
+describe("reading receipts", () => {
+  beforeEach(() => {
+    api.lookup.mockReset().mockImplementation((_u, _t, start: string) => Promise.resolve({ data: { error: 0, transaction_ids: [`10-${start}`] } }));
+    api.list.mockReset().mockImplementation((_u, _t, ids: string[]) =>
+      Promise.resolve({ data: { error: 0, total_pages: 1, transactions: ids.flatMap((id) => [line(id, "1"), line(id, "3")]) } }),
+    );
+  });
+
+  it("reads each week's receipts, newest first, and keeps them when A and B are swapped", async () => {
+    const store = draw(false, 1);
+    expect(await screen.findByText("4 receipts")).toBeInTheDocument();
+    expect(api.list.mock.calls[0][2]).toEqual(["10-2026-11-29"]);
+    act(() => void store.dispatch(swapCompSides()));
+    await waitFor(() => expect(Object.values(store.getState().dev.itemComps.receiptParts)[0][0].B.all.carts).toBe(1));
+    expect(api.list).toHaveBeenCalledTimes(4);
+  });
+
+  it("asks before reading a group of more than 50 stores", async () => {
+    draw(true, 64);
+    expect(screen.getByText("This group has 64 stores")).toBeInTheDocument();
+    expect(api.lookup).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Load baskets" }));
+    expect(await screen.findByText("4 receipts")).toBeInTheDocument();
+  });
+
+  it("tries a failed read once more, then leaves it out and says so", async () => {
+    const good = api.list.getMockImplementation()!;
+    api.list.mockImplementation((u, t, ids: string[]) => (ids[0] === "10-2026-11-29" ? Promise.reject(new Error("504")) : good(u, t, ids)));
+    draw(false, 1);
+    expect(await screen.findByText(/^1 receipt didn't load/)).toBeInTheDocument();
+    expect(api.list).toHaveBeenCalledTimes(5);
+
+    api.list.mockImplementation(good);
+    fireEvent.click(screen.getAllByRole("button", { name: "Retry" }).at(-1)!);
+    expect(await screen.findByText("4 receipts")).toBeInTheDocument();
+    expect(api.list).toHaveBeenCalledTimes(6);
+  });
+});

@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { addLines, basketSums, boughtAlong, planOf, receiptLoad, tallyCarts } from "@/pages/itemComps/dev/utils/receipts";
+import type { TransactionListItem } from "@/interfaces";
+import type { Cart } from "@/pages/itemComps/dev/interfaces";
+
+const codes = { A: new Set(["1"]), B: new Set(["2"]), shared: 0 };
+const line = (transaction_id: string, product_code: string, over: Partial<TransactionListItem> = {}) =>
+  ({
+    transaction_id,
+    storeid: 10,
+    store_number: "010",
+    product_code,
+    product_description: `ITEM ${product_code}`,
+    price_type: "REG",
+    qty: 1,
+    weight: 0,
+    total_sales: 5.5,
+    total_rounded_tax: 0.5,
+    net_sales: 1,
+    ...over,
+  }) as TransactionListItem;
+
+const tally = (pages: TransactionListItem[][], company = 1) => {
+  const carts = new Map<string, Cart>();
+  const names = {};
+  pages.forEach((p) => addLines(carts, names, p, codes, () => company));
+  const parts = tallyCarts(carts.values(), codes);
+  return { parts, names, sums: basketSums(parts) };
+};
+
+describe("receipts", () => {
+  it("reads a store and a week at a time, each receipt once", () => {
+    const plan = planOf(["10-7-1-12-5-2026", "11-7-1-12-5-2026", "10-7-1-12-5-2026", "10-8-1-12-5-2026"], "2026-12-05");
+    expect(plan.map((b) => [b.key, b.ids.length])).toEqual([["2026-12-05|10|0", 2], ["2026-12-05|11|0", 1]]);
+  });
+
+  it("adds a receipt up across two pages, on sales less tax", () => {
+    const { sums } = tally([[line("r", "1", { qty: 2 })], [line("r", "3")]]);
+    expect(sums.A.all).toEqual({ carts: 1, items: 3, spend: 10, small: 1 });
+  });
+
+  it("drops payments and company 20's money orders, and counts a weighed line as one item", () => {
+    const lines = [line("r", "1"), line("r", " ", { total_sales: -40 }), line("r", "999", { total_sales: 500 }), line("r", "4", { qty: 0, weight: 2.31 })];
+    expect(tally([lines], 20).sums.A.all).toMatchObject({ items: 2, spend: 10 });
+    expect(tally([lines], 1).sums.A.all).toMatchObject({ items: 3 });
+  });
+
+  it("takes a cart with deal and regular items as a deal cart", () => {
+    const { sums } = tally([[line("r", "1"), line("r", "1", { price_type: "TPR" }), line("s", "1"), line("t", "1", { price_type: "COST" })]]);
+    expect([sums.A.all.carts, sums.A.deal.carts, sums.A.regular.carts]).toEqual([3, 1, 1]);
+  });
+
+  it("counts carts holding both lists, and what else was in each list's carts", () => {
+    const { parts, names, sums } = tally([[line("r", "1"), line("r", "2"), line("r", "3", { qty: 6 }), line("s", "1"), line("s", "3")]]);
+    expect(sums.both).toBe(1);
+    expect(boughtAlong(parts, "A", names, 5)).toEqual([
+      { code: "3", name: "ITEM 3", carts: 2 },
+      { code: "2", name: "ITEM 2", carts: 1 },
+    ]);
+  });
+
+  it("says how many receipts are in, and how many didn't load", () => {
+    const now = [{ start: "", end: "w1" }, { start: "", end: "w2" }];
+    const plan = { w1: [{ key: "a", ids: ["1", "2"] }], w2: [{ key: "b", ids: ["3"] }] };
+    expect(receiptLoad(plan, { a: [] }, [], now)).toMatchObject({ weeks: 1, read: 2, total: 3, done: false });
+    expect(receiptLoad(plan, { a: [] }, ["b"], now)).toMatchObject({ missing: 1, done: true });
+    expect(receiptLoad({ w1: plan.w1 }, {}, [], now)).toMatchObject({ planned: false, done: false });
+  });
+});

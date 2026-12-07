@@ -8,6 +8,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 // Interfaces
 import type {
+  CartPart,
   CompList,
   CompMetric,
   CompPair,
@@ -20,6 +21,8 @@ import type {
   CompWeek,
   CompWeeks,
   ListSearch,
+  ReceiptBatch,
+  ReceiptRun,
 } from "../../interfaces/itemComps";
 
 interface DevItemCompsState {
@@ -58,7 +61,28 @@ interface DevItemCompsState {
   noWarehouse: boolean;
   /** The vendors ticked to add together. */
   vendorPicks: string[];
+  receiptRun: ReceiptRun;
+  /** The two lists' codes the receipts were read for. */
+  receiptCodes: { A: string; B: string };
+  /** The receipts to read, by week ending. */
+  receiptPlan: Record<string, ReceiptBatch[]>;
+  /** The receipts read, added up, by batch. The lines themselves aren't kept. */
+  receiptParts: Record<string, CartPart[]>;
+  /** Batches that didn't load, and weeks whose receipts couldn't be found. */
+  failedReceipts: string[];
+  receiptTry: number;
+  receiptNames: Record<string, string>;
 }
+
+/** What belongs to one pair of lists. */
+const emptyReceipts = {
+  receiptRun: "idle" as ReceiptRun,
+  receiptCodes: { A: "", B: "" },
+  receiptPlan: {},
+  receiptParts: {},
+  failedReceipts: [],
+  receiptNames: {},
+};
 
 /** What belongs to one search, emptied when another starts. */
 const emptySales = {
@@ -71,6 +95,7 @@ const emptySales = {
   vendorWeeks: {},
   failedVendorWeeks: [],
   vendorPicks: [],
+  ...emptyReceipts,
 };
 
 const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searches: [], off: [], shown: null });
@@ -89,6 +114,7 @@ const initialState: DevItemCompsState = {
   dealItem: null,
   weekTry: 0,
   vendorTry: 0,
+  receiptTry: 0,
   noWarehouse: false,
   ...emptySales,
 };
@@ -244,6 +270,34 @@ const devItemCompsSlice = createSlice({
     clearVendorPicks: (state) => {
       state.vendorPicks = [];
     },
+    /** The lists showing now. Swapped ones keep their receipts, turned round; different ones start over. */
+    matchReceipts: (state, action: PayloadAction<{ A: string; B: string }>) => {
+      const { A, B } = action.payload;
+      const held = state.receiptCodes;
+      if (held.A === A && held.B === B) return;
+      if (held.A === B && held.B === A)
+        for (const parts of Object.values(state.receiptParts)) for (const p of parts) [p.A, p.B] = [p.B, p.A];
+      else Object.assign(state, emptyReceipts);
+      state.receiptCodes = { A, B };
+    },
+    setReceiptRun: (state, action: PayloadAction<ReceiptRun>) => {
+      state.receiptRun = action.payload;
+    },
+    planReceipts: (state, action: PayloadAction<{ end: string; batches: ReceiptBatch[] }>) => {
+      state.receiptPlan[action.payload.end] = action.payload.batches;
+    },
+    addReceipts: (state, action: PayloadAction<{ key: string; parts: CartPart[]; names: Record<string, string> }>) => {
+      state.receiptParts[action.payload.key] = action.payload.parts;
+      Object.assign(state.receiptNames, action.payload.names);
+    },
+    failReceipts: (state, action: PayloadAction<string>) => {
+      if (!state.failedReceipts.includes(action.payload)) state.failedReceipts.push(action.payload);
+    },
+    retryReceipts: (state) => {
+      state.failedReceipts = [];
+      state.receiptTry += 1;
+      state.receiptRun = "on";
+    },
   },
 });
 
@@ -278,5 +332,11 @@ export const {
   setNoWarehouse,
   toggleVendorPick,
   clearVendorPicks,
+  matchReceipts,
+  setReceiptRun,
+  planReceipts,
+  addReceipts,
+  failReceipts,
+  retryReceipts,
 } = devItemCompsSlice.actions;
 export default devItemCompsSlice.reducer;
