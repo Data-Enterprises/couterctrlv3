@@ -127,6 +127,8 @@ const TicketDetail = () => {
             statusOptions={statusOptions}
             setStoresOpen={setStoresOpen}
             assign={ctx.assign}
+            markInternal={ctx.markInternal}
+            canFileInternal={ctx.canFileInternal}
             move={ctx.move}
           />
         )}

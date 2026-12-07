@@ -7,6 +7,7 @@ import {
   STATUS_LABEL,
   whenText,
 } from "../utils/ticketsUtils";
+import { companyText } from "../utils";
 
 // Interfaces
 import type { Ticket } from "../../../../api/tickets";
@@ -53,12 +54,12 @@ const TicketSidebar = ({ ticket, tickets, onSelect }: TicketSidebarProps) => {
       </div>
 
       <div className="cc-scroll">
-        {ticket.company_name && (
+        {companyText(ticket) && (
           <div className="mt-3 px-3.5">
             <div className="rounded-lg bg-bkg px-2.5 py-2">
               <div className="cc-caps-mono text-[9.5px]">Company</div>
               <div className="mt-0.5 truncate text-[12.5px] font-semibold">
-                {ticket.company_name}
+                {companyText(ticket)}
               </div>
             </div>
           </div>

@@ -56,7 +56,7 @@ export const HELP_DESK_HELP: HelpContent = {
         },
         {
           q: "Who will see my ticket?",
-          a: "You, the support desk, the managers of the stores you ticked, and the owners of your company. A ticket not about a store reaches your own store's manager if you are not a manager yourself, and otherwise the owners.",
+          a: "You, the support desk, and the managers and owners assigned to the stores you ticked. A ticket not about a store reaches the managers and owners of your own stores if you are not a manager yourself; otherwise only the support desk sees it.",
         },
       ],
     },
@@ -269,13 +269,17 @@ export const HELP_DESK_HELP: HelpContent = {
       anchor: "reply",
     },
     {
+      term: "Internal ticket",
+      def: "A whole ticket only DCR can see, such as a missing data report. A ticket tech or a programmer can tick Internal at the top of New ticket, and no client sees it, even one naming their store.",
+    },
+    {
       term: "Unassigned",
       def: "In the queue with nobody's name on it. The pile that needs somebody to take it.",
       anchor: "queue-tabs",
     },
     {
       term: "Not about a store",
-      def: "A ticket about something other than a store, like signing in or setting up a user. Owners see it, and so does the store manager of whoever raised it, if they are not a manager themselves.",
+      def: "A ticket about something other than a store, like signing in or setting up a user. The managers and owners of the stores of whoever raised it see it, if they are not a manager themselves; otherwise only support does.",
     },
     {
       term: "Report an issue",

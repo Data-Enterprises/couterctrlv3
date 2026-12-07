@@ -6,14 +6,13 @@ import { useAppDispatch, useAppSelector } from "../../../../../../hooks";
 import { cacheRecapExceptions } from "../../../../../../features/dev/devSalesLedgerSlice";
 
 // Utils
-import { exceptionsByDay } from "../utils/recapExceptions";
-import { loadWeekExceptions } from "../../../../../../utils/exceptionLinesLoad";
+import { loadWeekExceptions } from "../utils/recapExceptionsLoad";
 
 // Interfaces
 import type { WeekExceptionsState } from "../interfaces/index";
 
 /**
- * Weeks whose exception lines are on the wire right now, so a remount or
+ * Weeks whose exceptions are on the wire right now, so a remount or
  * StrictMode's double mount waits on the read already going rather than
  * sending another. Keys only, emptied as each read lands.
  */
@@ -31,11 +30,12 @@ const inFlight = new Set<string>();
 export const useWeekExceptions = (
   storeId: number,
   storeNumber: string,
-  startDate: string,
-  endDate: string,
+  dates: string[],
 ): WeekExceptionsState => {
   const dispatch = useAppDispatch();
   const { url, token } = useAppSelector((s) => s.app);
+  const startDate = dates[0] ?? "";
+  const endDate = dates[dates.length - 1] ?? "";
   const key = `${storeId}__${storeNumber}__${startDate}__${endDate}`;
   const byDay = useAppSelector((s) => s.dev.salesLedger.recapExceptions[key]);
   const [failedKey, setFailedKey] = useState<string | null>(null);
@@ -45,14 +45,9 @@ export const useWeekExceptions = (
     if (!startDate || !endDate || byDay || inFlight.has(key)) return;
     inFlight.add(key);
     setPending((n) => n + 1);
-    loadWeekExceptions(url, token, storeId, storeNumber, startDate, endDate)
-      .then((lines) => {
-        dispatch(
-          cacheRecapExceptions({
-            key,
-            byDay: Object.fromEntries(exceptionsByDay(lines)),
-          }),
-        );
+    loadWeekExceptions(url, token, storeId, dates)
+      .then((byDay) => {
+        dispatch(cacheRecapExceptions({ key, byDay }));
       })
       .catch(() => setFailedKey(key))
       .finally(() => {
@@ -65,9 +60,7 @@ export const useWeekExceptions = (
     url,
     token,
     storeId,
-    storeNumber,
-    startDate,
-    endDate,
+    dates,
     dispatch,
   ]);
 

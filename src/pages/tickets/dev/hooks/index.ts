@@ -38,6 +38,7 @@ import {
   getTicketAssignees,
   getTicketLookups,
   listTickets,
+  patchTicket,
   setTicketStatus,
   setTicketStores,
   ticketFailed,
@@ -55,9 +56,11 @@ import {
   visibleTickets,
   tabCounts,
 } from "../utils/ticketsUtils";
+import { canMarkInternal, canSeeTicket } from "../utils";
 
 // Interfaces
 import type { JsonError } from "../../../../interfaces";
+import type { TicketReader } from "../interfaces";
 
 /** The HTTP status of a failed call, from axios or from a test double. */
 const statusOf = (err: unknown) =>
@@ -74,7 +77,24 @@ export const useTicketsCtx = () => {
   const toast = useToast();
   const tickets = useAppSelector((state) => state.dev.tickets);
   const userid = useAppSelector((state) => state.user.userid);
+  const ticketTech = useAppSelector((state) => state.user.ticketTech);
+  const userLevel = useAppSelector((state) => state.user.userLevel);
+  const assignedStores = useAppSelector((state) => state.user.assignedStores);
   const reportIssue = useAppSelector((state) => state.app.reportIssue);
+  const storeIds = useMemo(
+    () => new Set(assignedStores.map((s) => s.storeid)),
+    [assignedStores],
+  );
+  /** The reader as a response describes them, for `canSeeTicket`. */
+  const readerOf = (j: {
+    canViewAll?: boolean;
+    scope?: TicketListResp["scope"];
+  }): TicketReader => ({
+    canViewAll: Boolean(j.canViewAll),
+    scope: j.scope ?? null,
+    userid,
+    storeIds,
+  });
 
   /**
    * Which view this is: both flags come back on every response, and there is
@@ -85,10 +105,13 @@ export const useTicketsCtx = () => {
   // The roster. Level 9 and nothing less, so that a desk nobody is on is
   // always fixable by somebody.
   const canManageTechs = tickets.caps.canManageTechs;
+  /** Offers the Internal box, on New ticket and on an open ticket. */
+  const canFileInternal = canMarkInternal(ticketTech, userLevel);
 
   /**
-   * What this reader may see is what the server sent. No company filter here:
-   * a Manager legitimately sees other companies' tickets naming their stores.
+   * What the server sent, already checked by `canSeeTicket` on the way in. No
+   * company filter: a Manager legitimately sees other companies' tickets
+   * naming their stores.
    */
   const scoped = tickets.tickets;
 
@@ -129,9 +152,10 @@ export const useTicketsCtx = () => {
           dispatch(failLoad("Could not read the tickets."));
           return;
         }
+        const reader = readerOf(j);
         dispatch(
           setTickets({
-            tickets: j.tickets ?? [],
+            tickets: (j.tickets ?? []).filter((t) => canSeeTicket(t, reader)),
             caps: {
               canViewAll: j.canViewAll,
               canManage: j.canManage,
@@ -188,6 +212,11 @@ export const useTicketsCtx = () => {
           dispatch(failDetail("Could not open that ticket."));
           return;
         }
+        // Answered as the server answers a ticket out of view.
+        if (j.ticket && !canSeeTicket(j.ticket, readerOf(j))) {
+          dispatch(lostTicket(id));
+          return;
+        }
         dispatch(
           setDetail({
             ticket: j.ticket,
@@ -220,6 +249,11 @@ export const useTicketsCtx = () => {
       .then((resp) => {
         const j = resp.data as TicketDetailResp;
         if (ticketFailed(j)) return;
+        // Marked internal, or its stores changed, while it was open.
+        if (j.ticket && !canSeeTicket(j.ticket, readerOf(j))) {
+          dispatch(lostTicket(id));
+          return;
+        }
         if (j.comments?.length) dispatch(appendComments(j.comments));
         if (j.ticket) dispatch(refreshHeader(j.ticket));
         // Files are replaced, not appended: attaching writes no comment, so
@@ -248,7 +282,8 @@ export const useTicketsCtx = () => {
         if (ticketFailed(j) || !j.tickets) return;
         // Whether anything moved is decided in the reducer: this interval's
         // closure holds the list it started with.
-        dispatch(setPending(j.tickets));
+        const reader = readerOf(j);
+        dispatch(setPending(j.tickets.filter((t) => canSeeTicket(t, reader))));
       })
       .catch(() => {
         /* Same: the next one will ask again. */
@@ -267,6 +302,8 @@ export const useTicketsCtx = () => {
       category_id?: number | null;
       /** `[]` is "Not about a store". */
       storeids?: number[];
+      /** The desk only: hidden from every client. */
+      is_internal?: boolean;
     },
     files: File[] = [],
     /**
@@ -453,6 +490,26 @@ export const useTicketsCtx = () => {
     }
   };
 
+  /** Mark the open ticket internal, or show it to clients again (the desk only). */
+  const markInternal = (value: boolean) => {
+    const id = tickets.selectedId;
+    if (!id) return;
+    dispatch(startWork());
+    patchTicket(url, token, id, { is_internal: value })
+      .then((resp) => {
+        if (ticketFailed(resp.data) || !resp.data.ticket) {
+          dispatch(failLoad("That did not save."));
+          dispatch(endWork());
+          return;
+        }
+        dispatch(upsertTicket(resp.data.ticket));
+      })
+      .catch((err: JsonError) => {
+        dispatch(endWork());
+        failed("That did not save")(err);
+      });
+  };
+
   /** Signed on click, and only then — opening a ticket signs nothing. */
   const openAttachment = (attachmentId: number) => {
     const id = tickets.selectedId;
@@ -474,6 +531,7 @@ export const useTicketsCtx = () => {
     isTech,
     canManage,
     canManageTechs,
+    canFileInternal,
     rows,
     counts,
     load,
@@ -490,6 +548,7 @@ export const useTicketsCtx = () => {
     attach,
     openAttachment,
     setStores,
+    markInternal,
   };
 };
 

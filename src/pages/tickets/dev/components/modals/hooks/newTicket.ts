@@ -218,6 +218,7 @@ export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
     return match ? String(match.id) : "";
   });
   const [files, setFiles] = useState<File[]>([]);
+  const [internal, setInternal] = useState<boolean>(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -296,6 +297,8 @@ export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
     setCategory,
     files,
     setFiles,
+    internal,
+    setInternal,
     fileError,
     sendError,
     setSendError,

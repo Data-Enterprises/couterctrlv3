@@ -34,7 +34,7 @@ const MobileBottomNav = ({
         (() => {
           const cat = visibleCategories.find((c) => c.name === openCategory);
           if (!cat) return null;
-          // No href passed, so no support exception: Tickets is
+          // No href passed, so no desk exception: Tickets is
           // `mobile: false` and this list drops it either way.
           const visiblePages = cat.pages.filter(
             (p) => canSee(p.userLevels) && p.mobile,

@@ -1,12 +1,26 @@
+// Utils
+import { PROGRAMMER_LEVEL } from "../../../../utils/userLevels";
+
 // Interfaces
 import type {
   Ticket,
   TicketScope,
   TicketStore,
   TicketStoreOption,
+  TicketTech,
 } from "../../../../api/tickets";
 import type { Store } from "../../../../interfaces";
-import type { StoreCompanyGroup } from "../interfaces";
+import type { StoreCompanyGroup, TicketReader } from "../interfaces";
+
+/**
+ * Who may mark a ticket internal: an active ticket tech, or a programmer. The
+ * server refuses anyone else, so DCR staff who file internal tickets go on the
+ * roster.
+ */
+export const canMarkInternal = (
+  ticketTech: TicketTech | null,
+  userLevel: number,
+): boolean => Boolean(ticketTech?.is_active) || userLevel >= PROGRAMMER_LEVEL;
 
 /**
  * The stores a ticket is about, and who that lets see it. The server scopes by
@@ -15,6 +29,20 @@ import type { StoreCompanyGroup } from "../interfaces";
 
 /** A ticket's stores, safe before the API sends them. */
 export const storesOf = (ticket: Ticket): TicketStore[] => ticket.stores ?? [];
+
+/**
+ * The companies a ticket is about, from its stores, in store order: "B and T"
+ * or "Houchens, Food Giant". Empty for a store-less ticket. Never the ticket's
+ * own `company`, which was the opener's until 3 Dec 2026.
+ */
+export const companyText = (ticket: Ticket): string =>
+  [
+    ...new Set(
+      storesOf(ticket)
+        .map((s) => s.company_name?.trim() ?? "")
+        .filter(Boolean),
+    ),
+  ].join(", ");
 
 /**
  * The compact form for a queue row: `S&C Foods 54 · +3`. One store name then
@@ -26,6 +54,28 @@ export const storeChipText = (stores: TicketStore[], shown = 1): string => {
   const head = stores.slice(0, shown).map((s) => s.store_name);
   const rest = stores.length - shown;
   return rest > 0 ? [...head, `+${rest}`].join(" · ") : head.join(" · ");
+};
+
+/**
+ * Whether this reader may see a ticket: the server's rule checked again here,
+ * so a server that sends too much still shows nothing it should not.
+ *
+ * - The desk (`canViewAll`) sees every ticket.
+ * - Nobody else sees an internal ticket.
+ * - Below Manager (`own`): only what they opened.
+ * - Manager and Owner: also a ticket naming one of their stores. A store-less
+ *   ticket is let through, since the server's roll-up (staff below Manager who
+ *   share a store) needs who works where, which the page does not hold.
+ */
+export const canSeeTicket = (ticket: Ticket, reader: TicketReader): boolean => {
+  if (reader.canViewAll) return true;
+  if (ticket.is_internal) return false;
+  if (ticket.opened_by === reader.userid) return true;
+  if (reader.scope === "own") return false;
+  const stores = storesOf(ticket);
+  return (
+    stores.length === 0 || stores.some((s) => reader.storeIds.has(s.storeid))
+  );
 };
 
 /** The full form, for the ticket's own header. */
@@ -42,7 +92,6 @@ export const SCOPE_TEXT: Record<TicketScope, string> = {
   own: "Tickets you opened.",
   stores:
     "Tickets you opened, tickets about your stores, and tickets your stores' staff filed without a store.",
-  company: "Tickets you opened, and every ticket for your companies.",
   all: "Every ticket.",
 };
 
@@ -50,7 +99,6 @@ export const SCOPE_TEXT: Record<TicketScope, string> = {
 export const SCOPE_HEADING: Record<TicketScope, string> = {
   own: "Your tickets",
   stores: "Your stores' tickets",
-  company: "Your companies' tickets",
   all: "Queue",
 };
 
