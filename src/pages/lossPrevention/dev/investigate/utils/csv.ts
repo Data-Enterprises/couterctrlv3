@@ -21,6 +21,3 @@ export const receiptCsvRows = (events: LpEvent[], around: Map<string, Around>): 
     aroundText(around.get(e.saleId))?.t ?? "",
     Number(e.amount.toFixed(2)),
   ]);
-
-/** The line every export closes on: what the data can and cannot say. */
-export const DISCLAIMER = "These are patterns in the register data to look into. They show what, where and when, never why or who is responsible.";

@@ -1,9 +1,10 @@
 // Utils
 import { boardRow, figure, totalRow, windowLabel } from "../../utils/board";
-import { DISCLAIMER, RECEIPT_HEAD, receiptCsvRows } from "../../utils/csv";
+import { DISCLAIMER, fileSafe } from "../../../utils/csv";
+import { RECEIPT_HEAD, receiptCsvRows } from "../../utils/csv";
 import { overridesOf, sumOf, trainingReceipts } from "../../utils/events";
 import { BANDS, bandLabel, bandOf } from "../../utils/shares";
-import { count, dayText, fileSafe, hoursText, MIN_CASHIER_EVENTS, noun, pct } from "../../utils";
+import { count, dayText, hoursText, MIN_CASHIER_EVENTS, noun, pct } from "../../utils";
 
 // Interfaces
 import type { Board, BoardAction, Check, LpEvent, Slide, TableRow } from "../../interfaces";

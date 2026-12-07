@@ -116,6 +116,3 @@ export const daysFrom = (start: string, n = 7): string[] => {
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
   });
 };
-
-/** A file name part with only letters, digits and dashes. */
-export const fileSafe = (s: string): string => s.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
