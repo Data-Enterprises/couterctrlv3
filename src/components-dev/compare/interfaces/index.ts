@@ -1,6 +1,9 @@
 // Interfaces
 import type { ReactNode } from "react";
 
+/** One of two compared lists. */
+export type Side = "A" | "B";
+
 /** One sortable column of the store picker: its key, its header and any classes the header adds. */
 export interface ComparePickerColumn<C extends string> {
   col: C;

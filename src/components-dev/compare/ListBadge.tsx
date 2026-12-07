@@ -1,8 +1,8 @@
 // Utils
-import { SIDE_FILL } from "../utils";
+import { SIDE_FILL } from "./utils";
 
 // Interfaces
-import type { Side } from "../interfaces";
+import type { Side } from "./interfaces";
 
 interface ListBadgeProps {
   side: Side;

@@ -24,7 +24,6 @@ import type {
   ItemSortColumn,
   ItemSortState,
   ListFilter,
-  Side,
 } from "../interfaces";
 import type { Finding } from "../../../utils/deptReport";
 
@@ -444,9 +443,6 @@ export const searchItems = (items: GradedItem[], text: string) => {
       )
     : items;
 };
-
-/** A compared list's colour: navy for A, blue for B (bars and badges). */
-export const SIDE_FILL: Record<Side, string> = { A: "bg-brand_navy", B: "bg-compare_b" };
 
 /** A small outline button in the row under the item filters. */
 export const LIST_ACTION_BTN =

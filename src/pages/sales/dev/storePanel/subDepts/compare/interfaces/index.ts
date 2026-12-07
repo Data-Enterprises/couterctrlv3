@@ -1,5 +1,6 @@
 // Interfaces
-import type { GradedItem, ListFilter, Side } from "../../interfaces";
+import type { Side } from "../../../../../../../components-dev/compare/interfaces";
+import type { GradedItem, ListFilter } from "../../interfaces";
 
 /** One list handed to the drawer: its filters and its items. */
 export type CompareInput = { filter: ListFilter; items: GradedItem[] };

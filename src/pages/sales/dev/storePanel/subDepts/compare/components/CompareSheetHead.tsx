@@ -2,7 +2,7 @@
 import { SHEET_COLS } from "../utils";
 
 // Components
-import ListBadge from "../../components/ListBadge";
+import ListBadge from "../../../../../../../components-dev/compare/ListBadge";
 
 interface CompareSheetHeadProps {
   names: [string, string];

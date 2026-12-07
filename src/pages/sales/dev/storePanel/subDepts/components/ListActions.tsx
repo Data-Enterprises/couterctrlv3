@@ -7,7 +7,7 @@ import { LIST_ACTION_BTN } from "../utils";
 
 // Components
 import { XMarkIcon } from "@heroicons/react/20/solid";
-import ListBadge from "./ListBadge";
+import ListBadge from "../../../../../../components-dev/compare/ListBadge";
 
 interface ListActionsProps {
   /** The UPCs the filters leave on screen. */
