@@ -52,6 +52,9 @@ const DEV_ONLY_SLICES = new Set([
   // seeded fake rows and nothing read it, since the page never renders on
   // the prod API at all.
   "tickets",
+  // The Notifications page manages email subscriptions. Coming Soon, dev
+  // only, with no prod tree.
+  "notifications",
 ]);
 
 describe("dev and prod slices stay isolated", () => {

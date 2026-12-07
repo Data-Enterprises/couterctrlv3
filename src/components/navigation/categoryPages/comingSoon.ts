@@ -16,6 +16,7 @@ import {
   ShieldExclamationIcon,
   DocumentArrowUpIcon,
   TicketIcon,
+  BellAlertIcon,
   // DocumentArrowDownIcon, (Markdowns, below)
   // QrCodeIcon, (Upc Scanner, below)
 } from "@heroicons/react/16/solid";
@@ -158,6 +159,21 @@ export const comingSoonPages: Navigation[] = [
   //   isHovering: false,
   //   isVisible: true,
   // },
+  {
+    name: "Notifications",
+    href: "notifications",
+    icon: BellAlertIcon,
+    // Desktop only: the topic tiles have no phone form.
+    mobile: false,
+    children: [],
+    childOpen: false,
+    // Level 9 while it is tested: a subscription mails real store data. The
+    // page already handles lower levels (customer emails, own stores only),
+    // so opening it up is this one word.
+    userLevels: PROGRAMMER_ONLY_LEVELS,
+    isHovering: false,
+    isVisible: true,
+  },
   {
     name: "Tickets",
     href: "tickets",

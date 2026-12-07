@@ -60,7 +60,7 @@
     <div class="eyebrow">CounterCtrl &middot; Coming Soon &middot; September 29, 2026</div>
     <h1>What's in the Coming Soon section</h1>
     <p class="lede">
-      Nine pages that are built and working, and not yet switched on for everyone. Each one below says what it
+      Ten pages that are built and working, and not yet switched on for everyone. Each one below says what it
       does, how you would use it, where its numbers come from, and why it behaves the way it does.
     </p>
     <p class="lede">
@@ -81,6 +81,7 @@
       <a href="#invoices">AWG Invoices</a>
       <a href="#lp-actions">LP Actions</a>
       <a href="#markdowns">Markdowns</a>
+      <a href="#notifications">Notifications</a>
       <a href="#next">Also in the works</a>
     </nav>
   </header>
@@ -505,6 +506,49 @@
         the data.</p>
       </div>
     </div>
+  </section>
+
+  <section id="notifications">
+    <div class="sec-head">
+      <h2>Notifications</h2>
+      <span class="where">Desktop &middot; by store &middot; email</span>
+    </div>
+    <div class="row">
+      <span class="label">What it does</span>
+      <div>
+        <p>Decides who gets the emails CounterCtrl sends about a store, such as missing sales or an import that
+        failed. Each subscription says <strong>who</strong>, <strong>for which store</strong>, and <strong>what</strong>:
+        one kind of message, or a topic group of related ones.</p>
+        <p>Every message comes in two versions: a <strong>customer</strong> version that says what happened in plain
+        terms, and a <strong>developer</strong> version with the technical detail behind it. The page keeps them apart:
+        customer emails in one block, developer emails in another.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">How you use it</span>
+      <p><strong>Topics</strong> shows each kind of message as a <strong>tile</strong>, with a green check on the
+      ones you get. Press <strong>Add</strong> on a tile to pick a person and a store, or
+      <strong>Subscribers</strong> to see everyone who gets it on its own tab. There, untick someone to pause their
+      emails without losing the subscription, or remove it outright. The search finds a message, a person or a store
+      on either tab.</p>
+    </div>
+    <div class="row">
+      <span class="label">Where it comes from</span>
+      <p>The same list the email service reads each time it sends, so a change applies from the next email.</p>
+    </div>
+    <div class="row">
+      <span class="label">Why it works this way</span>
+      <div>
+        <p><strong>Only their stores, only the customer version.</strong> Outside our own team, a subscription only ever
+        sends someone the customer version, for a store assigned to them. That is checked on the person getting the
+        email, not the person setting it up, so nobody can be signed up for a store they cannot see.</p>
+        <p><strong>Topic groups grow on their own.</strong> When we add a new kind of message to a group, everyone
+        subscribed to it starts getting it, with nobody touching their subscriptions. A group's version never changes,
+        so that can never turn a customer email into a developer one.</p>
+      </div>
+    </div>
+    <div class="note"><strong>Why this one is still internal:</strong> a subscription sends real store data to
+    someone's inbox, so it stays with our own accounts while we test it.</div>
   </section>
 
   <div class="part" id="next">
