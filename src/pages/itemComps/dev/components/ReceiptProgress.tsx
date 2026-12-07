@@ -22,7 +22,7 @@ const ReceiptProgress = () => {
   return (
     <>
       {!load.done && (
-        <div data-help="receipts" className="flex items-center gap-3 min-h-6 text-[12px] text-content flex-shrink-0">
+        <div data-help="receipts" className="flex items-center gap-3 px-4 py-2 border-b border-line_hair text-[12px] text-content flex-shrink-0">
           <span className="font-semibold whitespace-nowrap">{text}</span>
           <span className="flex-1 h-1 rounded-full overflow-hidden bg-fill_track">
             <span className="block h-full bg-brand_navy" style={{ width: `${load.total ? (load.read / load.total) * 100 : 0}%` }} />
@@ -37,7 +37,7 @@ const ReceiptProgress = () => {
         </div>
       )}
       {(load.missing > 0 || load.lostWeek) && (
-        <div role="status" className="cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
+        <div role="status" className="m-4 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
           <span className="flex-1">
             {load.lostWeek ? "Some weeks' receipts" : plural(load.missing, "receipt")} didn't load. They are left out of every figure here.
           </span>

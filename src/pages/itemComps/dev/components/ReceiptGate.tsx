@@ -54,7 +54,7 @@ const ReceiptGate = ({ onOpenSearch, children }: ReceiptGateProps) => {
     );
 
   return (
-    <div className="cc-scroll flex flex-col gap-4 p-4">
+    <div className="cc-scroll flex flex-col">
       <ReceiptProgress />
       {read ? (
         children

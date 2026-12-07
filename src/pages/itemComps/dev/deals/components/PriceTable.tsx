@@ -1,7 +1,7 @@
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { formatCurrency2 } from "../../../../../utils";
-import { CARD, NEUTRAL_BAR, TABLE_HEAD } from "../../utils";
+import { NEUTRAL_BAR, TABLE_HEAD } from "../../utils";
 import { amount } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { PRICE_COLS, PRICE_COLS_NO_COST } from "../utils";
@@ -20,7 +20,7 @@ const PriceTable = ({ item }: PriceTableProps) => {
   const top = Math.max(1, ...item.prices.map((p) => p.units));
 
   return (
-    <div className={`flex-1 min-h-0 flex flex-col overflow-hidden ${CARD}`}>
+    <div className="flex-1 min-h-0 flex flex-col">
       <div className="flex items-baseline gap-2 px-3.5 pt-3 pb-2 flex-shrink-0">
         <span className="text-[14px] font-bold">What each price did</span>
         <span className="text-[12px]">units sold at each price, highest price first</span>

@@ -40,7 +40,7 @@ const VendorTable = ({ vendors, priorIn }: VendorTableProps) => {
   const row = { total, top, priorIn };
 
   return (
-    <div className={`flex-1 min-h-[260px] flex flex-col overflow-hidden ${CARD}`}>
+    <div className={`m-4 flex-1 min-h-[260px] flex flex-col overflow-hidden ${CARD}`}>
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-3.5 py-2.5 text-[12px] flex-shrink-0">
         <span className="text-[14px] font-bold">Vendors by sales</span>
         <Segments

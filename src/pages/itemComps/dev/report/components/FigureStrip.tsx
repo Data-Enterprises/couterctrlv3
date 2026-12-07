@@ -18,7 +18,6 @@ const FigureStrip = () => {
   return (
     <Figures
       help="figures"
-      className="border-b border-line_field bg-fill_soft"
       figures={figuresOf(lists, load, metric, names)}
       ready={load.state.now === "in"}
     />

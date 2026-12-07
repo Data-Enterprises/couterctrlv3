@@ -116,7 +116,7 @@ export interface Figure {
   label: string;
   value: string;
   sub: string;
-  /** Goes before `sub`, green up and red down. */
+  /** A tag by the value, green up and red down. */
   change?: { text: string; up: boolean };
   /** The list it is about, as a dot by its label. */
   side?: Side;

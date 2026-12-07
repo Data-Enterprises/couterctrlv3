@@ -1,5 +1,5 @@
 // Utils
-import { changeText } from "../utils";
+import { changePill } from "../utils";
 
 // Interfaces
 import type { Figure } from "../interfaces";
@@ -10,34 +10,32 @@ import SideDot from "./SideDot";
 
 interface FiguresProps {
   figures: Figure[];
-  /** Where it sits: a card, or a strip across the report. */
-  className: string;
   /** False draws bars in place of the values. */
   ready?: boolean;
   help?: string;
 }
 
-/** A row of figures, each read top to bottom: label, value, one line. */
-const Figures = ({ figures, className, ready = true, help }: FiguresProps) => (
-  <div data-help={help} className={`grid grid-flow-col auto-cols-fr divide-x divide-line_field flex-shrink-0 ${className}`}>
+/** A KPI band, full width and centred like Sales': the label, the value with its change as a tag, and one line. */
+const Figures = ({ figures, ready = true, help }: FiguresProps) => (
+  <div data-help={help} className="grid grid-flow-col auto-cols-fr divide-x divide-line_hair border-b border-line_hair bg-fill_soft flex-shrink-0">
     {figures.map((f) => (
-      <div key={f.key} className="min-w-0 flex flex-col gap-0.5 px-3.5 py-2.5 text-content" title={f.tip}>
-        <span className="flex items-center gap-1.5 cc-caps text-[11px]">
+      <div key={f.key} className="min-w-0 px-3 py-2 text-center text-content" title={f.tip}>
+        <div className="flex items-center justify-center gap-1.5 text-[11px] cc-caps-strong">
           {f.side && <SideDot side={f.side} small />}
           <span className="truncate">{f.label}</span>
-        </span>
+        </div>
         {ready ? (
           <>
-            <span className="truncate text-[18px] leading-7 font-bold tabular-nums">{f.value}</span>
-            <span className="text-[12px] tabular-nums">
-              {f.change && <span className={`font-bold ${changeText(f.change.up)}`}>{f.change.text} </span>}
-              {f.sub}
-            </span>
+            <div className="flex items-baseline justify-center gap-1.5 mt-0.5 tabular-nums">
+              <span className="truncate text-[14px] font-bold">{f.value}</span>
+              {f.change && <span className={`flex-shrink-0 text-[11px] cc-tag ${changePill(f.change.up)}`}>{f.change.text}</span>}
+            </div>
+            <div className="mt-0.5 text-[11px] font-semibold tabular-nums">{f.sub}</div>
           </>
         ) : (
-          <div className="flex flex-col gap-2 py-1.5">
-            <Bar w="60%" h={18} />
-            <Bar w="80%" h={10} />
+          <div className="flex flex-col items-center gap-2 py-1.5">
+            <Bar w="50%" h={14} />
+            <Bar w="70%" h={10} />
           </div>
         )}
       </div>

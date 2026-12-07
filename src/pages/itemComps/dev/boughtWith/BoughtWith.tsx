@@ -28,9 +28,9 @@ const BoughtWith = () => {
   const scale = alongScale(items);
 
   return (
-    <div className="flex flex-col gap-4 text-content" data-help="bought-with">
-      <Figures className={CARD} figures={alongFigures(items, sums, names)} />
-      <div className={`pb-2 ${CARD}`}>
+    <div className="text-content" data-help="bought-with">
+      <Figures figures={alongFigures(items, sums, names)} />
+      <div className={`m-4 pb-2 ${CARD}`}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5 text-[12px]">
           <span className="text-[14px] font-bold">In the same carts</span>
           <Segments

@@ -7,7 +7,6 @@ import { useLoadVendors, useVendors } from "./hooks";
 import { retryVendorWeeks } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
-import { CARD } from "../utils";
 import { WEEKS } from "../utils/weeks";
 import { vendorFigures } from "./utils";
 
@@ -29,9 +28,9 @@ const Vendors = () => {
       : null;
 
   return (
-    <div className="cc-scroll flex flex-col gap-4 p-4 text-content" data-help="vendors">
+    <div className="cc-scroll flex flex-col text-content" data-help="vendors">
       {notice && (
-        <div role="status" className="cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
+        <div role="status" className="m-4 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
           <span className="flex-1">{notice}</span>
           <button type="button" onClick={() => dispatch(retryVendorWeeks())} className="underline underline-offset-2">
             Retry
@@ -40,7 +39,7 @@ const Vendors = () => {
       )}
       {held === total ? (
         <>
-          <Figures className={CARD} figures={vendorFigures(vendors, names, prior === "in")} />
+          <Figures figures={vendorFigures(vendors, names, prior === "in")} />
           <VendorTable vendors={vendors} priorIn={prior === "in"} />
         </>
       ) : (
