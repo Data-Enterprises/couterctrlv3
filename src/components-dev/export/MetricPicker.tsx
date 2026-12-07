@@ -33,7 +33,7 @@ const MetricPicker = ({ metrics, picks, onToggle, onFn }: MetricPickerProps) => 
                 aria-label={`How ${m.label} is combined`}
                 value={pick.fn}
                 onChange={(e) => onFn(m.key, e.target.value as AggFn)}
-                className="cc-field-sm text-[11.5px] flex-shrink-0"
+                className="cc-field-sm h-6 pl-2 pr-7 leading-none text-[11.5px] flex-shrink-0"
               >
                 {AGG_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
