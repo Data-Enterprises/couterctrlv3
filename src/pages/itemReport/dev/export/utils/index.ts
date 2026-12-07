@@ -1,8 +1,6 @@
 // Interfaces
 import type { Col, Preset, Source } from "../interfaces";
 
-export const PREVIEW_ROWS = 5;
-
 export const ITEM_COLS: Col[] = [
   { key: "action", label: "Action", defaultOn: true },
   { key: "evidence", label: "Evidence", defaultOn: true },

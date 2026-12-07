@@ -1,13 +1,22 @@
 // Interfaces
+import type { MultiSelectOption } from "../../../../../components-dev/filters/interfaces";
 import type { ActionKind } from "../../interfaces";
 
-export type ModalMode = "presets" | "custom";
 export type Source = "items" | "eras" | "receipts" | "summary";
 
 /** Which narrowing control a preset offers. Declared per preset rather than
  *  shown always — a vendor packet has no use for a department picker, and an
  *  unexplained control is one more thing to get wrong. */
 export type FilterKind = "vendor" | "dept";
+
+/** One narrowing list as it is drawn. Nothing picked means all of it. */
+export interface ExportFilter {
+  /** Its plural name: "Vendors". */
+  label: string;
+  options: MultiSelectOption[];
+  values: string[];
+  onChange: (values: string[]) => void;
+}
 
 /**
  * A preset is a recipient, not a table.

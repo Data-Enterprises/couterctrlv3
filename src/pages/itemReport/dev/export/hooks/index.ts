@@ -2,6 +2,10 @@
 import { useMemo, useState } from "react";
 
 // Utils
+import {
+  customSummary,
+  withAll,
+} from "../../../../../components-dev/export/utils";
 import { rowsToCsv, downloadCsv } from "../../../../../utils/csvExport";
 import { ACTION_LABEL, ACTION_RANK } from "../../utils/verdict";
 import { buildPriceEras } from "../../utils/priceEras";
@@ -12,6 +16,7 @@ import {
   SUMMARY_COLS,
   COLS,
   PRESETS,
+  SOURCE_LABEL,
   slug,
 } from "../utils";
 import {
@@ -22,8 +27,9 @@ import {
 } from "../utils/rows";
 
 // Interfaces
+import type { ExportMode } from "../../../../../components-dev/export/interfaces";
 import type { ActionKind, SheetRow, ReceiptLine } from "../../interfaces";
-import type { Col, ModalMode, Row, Source } from "../interfaces";
+import type { Col, ExportFilter, Row, Source } from "../interfaces";
 
 interface ItemReportExportInput {
   onClose: () => void;
@@ -49,7 +55,7 @@ export const useItemReportExport = ({
   receiptsByUpc,
   receivingComplete,
 }: ItemReportExportInput) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [presetKey, setPresetKey] = useState<string>(PRESETS[0].key);
   const preset = PRESETS.find((p) => p.key === presetKey) ?? PRESETS[0];
   /** Empty means every one — an untouched filter must never quietly empty a
@@ -166,12 +172,57 @@ export const useItemReportExport = ({
   });
 
   const toggleCol = (key: string) =>
-    setPicked((prev) => {
-      const next = new Set(prev[source]);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return { ...prev, [source]: next };
-    });
+    setPicked((prev) => ({
+      ...prev,
+      [source]: withAll(prev[source], [key], !prev[source].has(key)),
+    }));
+
+  const toggleAllCols = (on: boolean) =>
+    setPicked((prev) => ({
+      ...prev,
+      [source]: new Set(on ? COLS[source].map((c) => c.key) : []),
+    }));
+
+  // Custom offers every filter, a preset only the ones it declares: an
+  // unexplained control is one more thing to get wrong.
+  const custom = mode === "custom";
+  const filters: ExportFilter[] = [
+    ...(custom
+      ? [
+          {
+            label: "Actions",
+            options: actionOpts,
+            values: actionPick,
+            onChange: setActionPick,
+          },
+        ]
+      : []),
+    ...(custom || preset.filters.includes("vendor")
+      ? [
+          {
+            label: "Vendors",
+            options: vendorOpts,
+            values: vendorPick,
+            onChange: setVendorPick,
+          },
+        ]
+      : []),
+    ...(custom || preset.filters.includes("dept")
+      ? [
+          {
+            label: "Departments",
+            options: deptOpts,
+            values: deptPick,
+            onChange: setDeptPick,
+          },
+        ]
+      : []),
+  ];
+  const sources = SOURCE_LABEL.map((s) => ({
+    ...s,
+    note: rowsOf[s.key].length.toLocaleString(),
+    disabled: rowsOf[s.key].length === 0,
+  }));
 
   /** In presets mode the recipient decides the grain and the columns; in custom
    *  mode the user does. */
@@ -206,24 +257,16 @@ export const useItemReportExport = ({
     setMode,
     presetKey,
     setPresetKey,
-    preset,
-    vendorPick,
-    setVendorPick,
-    deptPick,
-    setDeptPick,
-    actionPick,
-    setActionPick,
-    vendorOpts,
-    actionOpts,
-    deptOpts,
-    rowsOf,
+    filters,
+    sources,
     source,
     setSource,
     picked,
     toggleCol,
+    toggleAllCols,
     activeCols,
-    cols,
     rowsOut,
+    summary: `${custom ? "" : `${preset.title}: `}${customSummary(cols.length, rowsOut.length)}`,
     canDownload,
     handleDownload,
   };
