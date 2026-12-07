@@ -86,15 +86,6 @@ export interface SeverityUpcs {
   healthy: string[];
 }
 
-/** An export pop-up's two modes: ready-made datasets, or a grouping of the user's own. */
-export type ExportMode = "presets" | "custom";
-
-/** A field a custom export can group by: its key on the row and its name. */
-export interface DimDef {
-  key: string;
-  label: string;
-}
-
 /** The minimum an item has to carry to be handed over: what it is, and which
  *  department it sells under. Both graded pages already tag their items with a
  *  department — a vendor's items routinely span several, and that set is what
