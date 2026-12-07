@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { codeSpellings, foundItems, matchUpcs, pairNote, shorterForms, upcsFromCsv } from "@/pages/itemComps/dev/lists/utils";
+import { chosenCodes, pairCodes } from "@/pages/itemComps/dev/utils/lists";
+import type { CompList } from "@/interfaces/itemComps";
+import type { ProductLookupProduct } from "@/interfaces";
+
+const product = (product_code: string, units: number, baskets: number, names: (string | null)[] | null) =>
+  ({ product_code, units, baskets, item_descriptions: names, discount_descriptions: null }) as ProductLookupProduct;
+
+const list = (id: string, codes: string[], off: string[] = []): CompList => ({
+  id,
+  name: id,
+  off,
+  shown: "x",
+  searches: [
+    { label: "x", kind: "name", scope: "", missing: [], items: codes.map((code) => ({ code, name: code, units: 1, carts: 1 })) },
+  ],
+});
+
+describe("found items", () => {
+  it("drops coupon codes, which are in no carts, and reads names past a null", () => {
+    const items = foundItems(
+      [product("4900002891", 10, 8, [null, "COKE 12PK"]), product("555", 0, 0, null), product("777", 3, 2, null)],
+      [],
+    );
+    expect(items).toEqual([
+      { code: "4900002891", name: "COKE 12PK", units: 10, carts: 8 },
+      { code: "777", name: "777", units: 3, carts: 2 },
+    ]);
+  });
+
+  it("adds an item that only sold before, with no units of its own", () => {
+    const items = foundItems([product("1", 10, 8, ["COKE"])], [product("1", 99, 90, ["COKE"]), product("2", 50, 40, ["TAB"])]);
+    expect(items).toEqual([
+      { code: "1", name: "COKE", units: 10, carts: 8 },
+      { code: "2", name: "TAB", units: 0, carts: 0 },
+    ]);
+  });
+
+  it("joins one code spelled two ways", () => {
+    expect(foundItems([product("12", 1, 1, ["A"]), product("12.0", 2, 2, ["A"])], [])).toEqual([
+      { code: "12", name: "A", units: 3, carts: 3 },
+    ]);
+  });
+});
+
+describe("pasted UPCs", () => {
+  it("tries a printed UPC without its leading zero and check digit", () => {
+    expect(codeSpellings("049000028911")).toEqual(["049000028911", "49000028911", "4900002891"]);
+    expect(codeSpellings("4011")).toEqual(["4011"]);
+  });
+
+  it("keeps the spelling that sold, and one that never sold as No sales", () => {
+    const sold = [{ code: "4900002891", name: "COKE 12PK", units: 5, carts: 4 }];
+    expect(matchUpcs(["049000028911", "4011"], sold)).toEqual([
+      sold[0],
+      { code: "4011", name: "No sales", units: 0, carts: 0 },
+    ]);
+  });
+
+  it("counts the same item once when it is pasted in two spellings", () => {
+    const sold = [{ code: "4900002891", name: "COKE 12PK", units: 5, carts: 4 }];
+    expect(matchUpcs(["049000028911", "4900002891"], sold)).toEqual(sold);
+  });
+
+  it("reads a CSV's UPC column and leaves its other numbers alone", () => {
+    expect(upcsFromCsv('Item,UPC,Qty\r\nCoke,"4900002891",12\r\nPepsi,1200000129,7\r\n')).toEqual(["4900002891", "1200000129"]);
+    expect(upcsFromCsv("4900002891,12\n1200000129,7")).toEqual(["4900002891", "1200000129"]);
+  });
+});
+
+describe("the pair", () => {
+  it("counts an item in both lists for A only", () => {
+    const codes = pairCodes([list("a", ["1", "2"]), list("b", ["2", "3"])], { A: "a", B: "b" });
+    expect([...codes.A]).toEqual(["1", "2"]);
+    expect([...codes.B]).toEqual(["3"]);
+    expect(pairNote(codes)).toBe("1 item is in both lists. It counts for List A only.");
+  });
+
+  it("leaves out unticked items, so one unticked in A goes back to B", () => {
+    expect([...chosenCodes(list("a", ["1", "2"], ["2"]))]).toEqual(["1"]);
+    const codes = pairCodes([list("a", ["1", "2"], ["2"]), list("b", ["2"])], { A: "a", B: "b" });
+    expect([...codes.B]).toEqual(["2"]);
+    expect(pairNote(codes)).toBe("");
+  });
+
+  it("says why two lists can't be compared", () => {
+    expect(pairNote(pairCodes([], { A: null, B: null }))).toBe("List A needs items | List B needs items");
+    expect(pairNote(pairCodes([list("a", ["1"]), list("b", ["1"])], { A: "a", B: "b" }))).toBe("Every item in List B is also in List A");
+  });
+});
+
+describe("shorter forms", () => {
+  it("offers the short spellings receipts use", () => {
+    expect(shorterForms("Folgers")).toEqual(["folg", "flgr"]);
+    expect(shorterForms("coke")).toEqual([]);
+  });
+});
