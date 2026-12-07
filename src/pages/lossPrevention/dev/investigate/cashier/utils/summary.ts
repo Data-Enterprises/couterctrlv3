@@ -2,15 +2,16 @@
 import { boardRow, figure, figureRow } from "../../utils/board";
 import { sumOf } from "../../utils/events";
 import { bandLabel, BANDS, bandOf, slicesOf } from "../../utils/shares";
-import { count, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText } from "../../utils";
+import { count, counted, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText } from "../../utils";
 
 // Interfaces
 import type { Board, Check, Evidence, LpEvent, Slide } from "../../interfaces";
 import type { CashierFacts } from "./facts";
 
-/** Their figure against their usual has to be this much higher, and by this many events, to read as not normal for them. */
+/** Their figure against their usual has to be this much higher, and by this many events or dollars, to read as not normal for them. */
 const NOT_NORMAL_PCT = 50;
 const NOT_NORMAL_MIN = 5;
+const NOT_NORMAL_DOLLARS = 50;
 /** Times the store's middle cashier's count, and events over it, that read as far above their colleagues. */
 const ABOVE_MIDDLE_TIMES = 3;
 const ABOVE_MIDDLE_MIN = 5;
@@ -66,7 +67,9 @@ export const cashierSummary = (f: CashierFacts): Board => {
   const n = noun(type);
   const nOwn = f.own.length;
   const change = f.usualSize > 0 ? ((f.size - f.usualSize) / f.usualSize) * 100 : null;
-  const notNormal = nOwn - f.usualCount >= NOT_NORMAL_MIN && (change === null || change >= NOT_NORMAL_PCT);
+  const higher = change === null ? f.size > 0 : change >= NOT_NORMAL_PCT;
+  const notNormal = higher && (nOwn - f.usualCount >= NOT_NORMAL_MIN || (metric === "amount" && f.size - f.usualSize >= NOT_NORMAL_DOLLARS));
+  const against = `${figure(f.size, metric)} vs ${figure(f.usualSize, metric)} their usual`;
   const aboveMiddle = nOwn - f.middle >= ABOVE_MIDDLE_MIN && nOwn >= ABOVE_MIDDLE_TIMES * f.middle;
   const middleText = Number.isInteger(f.middle) ? count(f.middle) : f.middle.toFixed(1);
   const enough = nOwn >= MIN_CASHIER_EVENTS;
@@ -84,7 +87,8 @@ export const cashierSummary = (f: CashierFacts): Board => {
     { q: "Enough to go on?", a: enough ? `Yes | ${count(nOwn)} ${n}` : `No | ${count(nOwn)} ${noun(type, nOwn)}`, state: enough ? "clear" : "look" },
     {
       q: "Normal for them?",
-      a: notNormal ? `No | ${figure(f.size, metric)} vs ${figure(f.usualSize, metric)} their usual` : `Yes | near their usual ${figure(f.usualSize, metric)}`,
+      // Up, but by too little to say it of a person: the figures, and no flag.
+      a: notNormal ? `No | ${against}` : higher ? `Too little to tell | ${against}` : change! <= -NOT_NORMAL_PCT ? `Yes | under their usual ${figure(f.usualSize, metric)}` : `Yes | near their usual ${figure(f.usualSize, metric)}`,
       state: notNormal ? "look" : "clear",
     },
     {
@@ -118,8 +122,8 @@ export const cashierSummary = (f: CashierFacts): Board => {
     boardRow("money", type === "No Sale" ? "Drawer" : "Money", type === "Refunded" ? "paid back" : type === "No Sale" ? "beside a void" : "right after them", f.money.out.n ? many(f.money.out.n, "time") : "none", f.money.out.n && type !== "No Sale" ? money(f.money.out.amount) : "", f.money.out.n ? "red" : "grey"),
     boardRow("days", "Days", dayLead.map((x) => dayText(x.slot)).join(" and ") || "—", `${pct(daysSize, f.size)} of their ${n}`, figure(daysSize, metric)),
     boardRow("hours", "Hours", bandLead ? bandLabel(BANDS[bandLead.slot]) : "—", bandLead ? `${pct(bandLead.size, f.size)} of their ${n}` : "", bandLead ? figure(bandLead.size, metric) : ""),
-    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of their ${n}` : "", lane ? `${count(lane.events.length)} ${n}` : "", "red", false),
-    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? `${count(items[0].events.length)} ${n}` : "", items[0] ? figure(items[0].size, metric) : "", "amber"),
+    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of their ${n}` : "", lane ? counted(lane.events.length, type) : "", "red", false),
+    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? counted(items[0].events.length, type) : "", items[0] ? figure(items[0].size, metric) : "", "amber"),
   ];
 
   const slides: Slide[] = [
@@ -180,8 +184,10 @@ export const cashierSummary = (f: CashierFacts): Board => {
     claim: notNormal
       ? aboveMiddle
         ? `${name}’s ${n} are well above their own usual and the store’s middle cashier.`
-        : `${name}’s ${n} are above their own usual this week.`
-      : `${name}’s ${n} are near their own usual this week.`,
+        : `${name}’s ${n} are above their own usual this week${enough ? "" : `, on only ${counted(nOwn, type)}`}.`
+      : higher
+        ? `${name} rang ${counted(nOwn, type)} this week, too little to set against their usual.`
+        : `${name}’s ${n} are ${change! <= -NOT_NORMAL_PCT ? "under" : "near"} their own usual this week.`,
     fig: figure(f.size, metric),
     figSub: `this week | their usual ${figure(f.usualSize, metric)} | ${Math.round(f.share)}% of the store’s ${n} | the middle cashier rang ${middleText}`,
     figHot: notNormal,

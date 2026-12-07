@@ -74,6 +74,20 @@ describe("LP Investigate's cashier steps", () => {
     return cashierFacts({ ...data, type, metric, mine: side, theirs: side }, "12", "Dana R.", []);
   };
 
+  it("does not call a far bigger week near their usual because it is only a few receipts", () => {
+    const side = sideOf(27, "027 - IGA GLASGOW KY", [line(1, { total_sales: 743 }), line(2, { total_sales: 110 })], [line(900, { total_sales: 14, sale_date: "2026-11-06" })], [], "Voided");
+    const s = cashierSummary(cashierFacts({ ...data, mine: side, theirs: side }, "12", "Dana R.", []));
+    expect(s.checks!.find((c) => c.q === "Normal for them?")).toMatchObject({ a: "No | $853.00 vs $7.00 their usual", state: "look" });
+    expect(s.claim).toBe("Dana R.’s voids are above their own usual this week, on only 2 voids.");
+  });
+
+  it("does not flag a person over a couple of dollars, or call it near their usual", () => {
+    const side = sideOf(27, "027 - IGA GLASGOW KY", [line(1, { total_sales: 6 })], [line(900, { total_sales: 4, sale_date: "2026-11-06" })], [], "Voided");
+    const s = cashierSummary(cashierFacts({ ...data, mine: side, theirs: side }, "12", "Dana R.", []));
+    expect(s.checks!.find((c) => c.q === "Normal for them?")).toMatchObject({ a: "Too little to tell | $6.00 vs $2.00 their usual", state: "clear" });
+    expect(s.claim).toBe("Dana R. rang 1 void this week, too little to set against their usual.");
+  });
+
   it("lists a refund once, with its money once, however many voids it came after", () => {
     const g = factsFor("Voided", "amount", [
       line(1, { sale_start_time: "190000" }),

@@ -2,7 +2,7 @@
 import { boardRow, figure, receiptOf, totalRow } from "../../utils/board";
 import { aroundRates, isDeptKeyed } from "../../utils/events";
 import { slicesOf } from "../../utils/shares";
-import { count, dayText, many, money, noun, pct } from "../../utils";
+import { count, counted, dayText, many, money, noun, pct } from "../../utils";
 
 // Interfaces
 import type { Board, LpEvent, Slide, TableRow } from "../../interfaces";
@@ -48,8 +48,8 @@ export const cashierWhat = (f: CashierFacts): Board => {
   const rate = (label: string, a: number, b: number) => ({ label, a, b, aText: a.toFixed(1), bText: b.toFixed(1), hot: a > b * 1.5 && a - b >= 1 });
 
   const rows = [
-    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of theirs; others ${Math.round(othersOnLane)}%` : "", lane ? `${count(lane.events.length)} ${n}` : "", lane && lane.share - othersOnLane >= 10 ? "red" : "grey", false),
-    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? `${count(items[0].events.length)} ${n}` : "", items[0] ? figure(items[0].size, metric) : "", items[0] && items[0].events.length >= 3 ? "amber" : "grey"),
+    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of theirs; others ${Math.round(othersOnLane)}%` : "", lane ? counted(lane.events.length, type) : "", lane && lane.share - othersOnLane >= 10 ? "red" : "grey", false),
+    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? counted(items[0].events.length, type) : "", items[0] ? figure(items[0].size, metric) : "", items[0] && items[0].events.length >= 3 ? "amber" : "grey"),
     boardRow("refunds", "Refunds", deptKeyed ? `${count(deptKeyed)} keyed to a department` : "right after their events", many(refunds.length, "refund"), refunds.length ? money(refunds.reduce((s, x) => s + x.r.amount, 0)) : "", refunds.length ? "red" : "grey"),
     boardRow("discounts", "Discounts and coupons", "on their events", many(either, "receipt"), "", either ? "amber" : "grey", false),
   ];
