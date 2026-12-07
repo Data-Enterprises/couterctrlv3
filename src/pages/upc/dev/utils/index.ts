@@ -53,13 +53,6 @@ export const TONE_CLASSES: Record<
   },
 };
 
-/** UPCs from pasted text: split on commas, semicolons, tabs, spaces and line breaks; digits only. */
-export const parseUpcs = (text: string): string[] =>
-  text
-    .split(/[\n,;\r\t ]+/)
-    .map((u) => u.trim())
-    .filter((u) => u.length > 0 && /^\d+$/.test(u));
-
 /** Everything but the UPC list that decides whether loaded data is still
  *  valid, from the search selection (not resolved storeids) so the check is
  *  free. Same key, fewer UPCs: a pure removal answered from state. */

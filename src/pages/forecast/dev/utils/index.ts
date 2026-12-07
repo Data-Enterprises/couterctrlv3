@@ -92,13 +92,6 @@ export const formatSinglePriceRowData = (data: PriceHistoryResult[]) => {
 export const PILL =
   "px-3 py-1 text-[11px] font-medium rounded border border-content/20 text-content/95 hover:text-content hover:border-content/35 transition-colors";
 
-/** The UPCs in pasted text: split on any separator, digits only. */
-export const parseUpcs = (text: string): string[] =>
-  text
-    .split(/[\n,;\r\t ]+/)
-    .map((u) => u.trim())
-    .filter((u) => u.length > 0 && /^\d+$/.test(u));
-
 /** Item | notes | qty | active | at price | forecast | ad days | price | fcst | total | share | markdown */
 export const COLS =
   "1fr 109px 66px 58px 58px 62px 58px 64px 58px 80px 50px 80px";
