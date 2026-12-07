@@ -41,6 +41,8 @@ const legacyModules = import.meta.glob("../legacy/features/*Slice.{ts,tsx}", { e
 const DEV_ONLY_SLICES = new Set([
   // The Markdown management page is dev-only, so its slice has no prod twin.
   "markdowns",
+  // Item Comps is Coming Soon, dev only.
+  "itemComps",
   "exportBuilder",
   // The Upc Scanner batch. The page is dev-only — Coming Soon, no prod tree —
   // so there is no prod slice for it to be a twin of.
