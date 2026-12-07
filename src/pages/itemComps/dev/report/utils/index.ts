@@ -1,5 +1,5 @@
 // Utils
-import { amount, signed1 } from "../../utils/format";
+import { amount, changeIn } from "../../utils/format";
 import { bothOf, changePct, marginOf, shareOfA, valueOf } from "../../utils/report";
 import { WEEKS } from "../../utils/weeks";
 
@@ -22,7 +22,7 @@ const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
 
 /** The change on the weeks before, once they are in and there is something to compare against. */
 const changeOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): Figure["change"] =>
-  prior === "in" && change !== null ? { text: `${signed1(change)}${unit}`, up: change >= 0 } : undefined;
+  prior === "in" && change !== null ? changeIn(change, unit) : undefined;
 
 /** A total and what it did, for one list or both. */
 const totalFigure = (key: string, label: string, sums: ByPeriod<number>, state: ByPeriod<LoadState>, metric: CompMetric): Figure => ({

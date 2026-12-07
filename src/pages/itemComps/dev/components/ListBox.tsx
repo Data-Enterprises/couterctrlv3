@@ -75,7 +75,7 @@ const ListBox = ({ side, value, upcs, onChange, onEnter }: ListBoxProps) => {
             onEnter();
           }}
           placeholder={side === "A" ? "Item name (coke) or UPCs" : "Item name (pepsi) or UPCs"}
-          className="flex-1 min-w-0 h-[38px] resize-none overflow-hidden px-3 py-2 rounded-md border border-line_strong bg-custom-white text-sm text-content placeholder:text-brand_placeholder"
+          className="flex-1 min-w-0 h-[38px] resize-none overflow-hidden px-3 py-0 leading-9 rounded-md border border-line_strong bg-custom-white text-sm text-content placeholder:text-brand_placeholder"
         />
         <button
           type="button"

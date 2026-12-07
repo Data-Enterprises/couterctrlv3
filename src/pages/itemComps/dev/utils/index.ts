@@ -23,8 +23,9 @@ export const TABLE_HEAD = "rounded-md bg-fill_muted cc-caps text-[11px]";
 export const NEUTRAL_BAR = "bg-brand_slate/50";
 
 /** Text in the colour of its direction. */
-export const changeText = (up: boolean) => (up ? "text-delta_positive_text" : "text-delta_negative_text");
+export const changeText = (up: boolean | null) =>
+  up === null ? "text-content" : up ? "text-delta_positive_text" : "text-delta_negative_text";
 
 /** A change as a tag, in the colour of its direction. */
-export const changePill = (up: boolean) =>
-  up ? "bg-delta_positive_bg text-delta_positive_text" : "bg-delta_negative_bg text-delta_negative_text";
+export const changePill = (up: boolean | null) =>
+  up === null ? "bg-fill_track text-content" : up ? "bg-delta_positive_bg text-delta_positive_text" : "bg-delta_negative_bg text-delta_negative_text";

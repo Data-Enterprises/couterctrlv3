@@ -2,7 +2,7 @@
 import { type RollupRow } from "../../../../../api/rollup";
 import { countedRows } from "../../../../../utils/hashSubs";
 import { SIDES } from "../../utils";
-import { amount, signed1 } from "../../utils/format";
+import { amount, changeIn } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { changePct, sideOf } from "../../utils/report";
 import { storeKey } from "../../utils/rows";
@@ -96,7 +96,7 @@ export const vendorRows = (vendors: VendorSums[], all: boolean): { shown: Vendor
 /** A change on the weeks before, or undefined with nothing to compare against. */
 export const vsPrior = (now: number, prior: number) => {
   const change = changePct(now, prior);
-  return change === null ? undefined : { text: `${signed1(change)}%`, up: change >= 0 };
+  return change === null ? undefined : changeIn(change, "%");
 };
 
 /** The three figures: what direct vendors sold, how many of them supply the lists, and the biggest of those. */
@@ -124,7 +124,7 @@ export const vendorFigures = (vendors: VendorSums[], names: Record<Side, string>
       label: "Largest list vendor",
       value: top?.name ?? "—",
       change: top && priorIn ? vsPrior(top.sales, top.prior) : undefined,
-      sub: top ? `${priorIn && top.prior > 0 ? "vs prior | " : ""}${amount(top.sales, "sales")}` : "",
+      sub: top ? `${amount(top.sales, "sales")}${priorIn && top.prior > 0 ? ` | vs prior ${amount(top.prior, "sales")}` : ""}` : "",
       tip: top?.name,
     },
   ];

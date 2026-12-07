@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactVendors, vendorFigures, vendorKey, vendorMargin, vendorRows, vendorSums } from "@/pages/itemComps/dev/vendors/utils";
+import { compactVendors, vendorFigures, vendorKey, vendorMargin, vendorRows, vendorSums, vsPrior } from "@/pages/itemComps/dev/vendors/utils";
 import type { RollupRow } from "@/api/rollup";
 
 const row = (key: string, name: string, net_sales: number, over: object = {}) =>
@@ -45,8 +45,13 @@ describe("vendors", () => {
     const [direct, lists, top] = vendorFigures(vendors, names, true);
     expect(direct).toMatchObject({ value: "$50", sub: "warehouse $500 and no-vendor $10 not counted" });
     expect(lists).toMatchObject({ value: "1 vendor", sub: "$50 | 1 Coke, 0 Pepsi" });
-    expect(top).toMatchObject({ value: "Clark Beverage", change: { text: "+25.0%", up: true } });
+    expect(top).toMatchObject({ value: "Clark Beverage", sub: "$50 | vs prior $40", change: { text: "+25.0%", up: true } });
     expect(vendorFigures(vendors, names, false)[2].change).toBeUndefined();
+  });
+
+  it("calls a change that rounds to nothing neither up nor down", () => {
+    expect(vsPrior(9999.9, 10000)).toEqual({ text: "0.0%", up: null });
+    expect(vsPrior(5, 0)).toBeUndefined();
   });
 
   it("hides a margin with no cost behind it or one that can't be right", () => {

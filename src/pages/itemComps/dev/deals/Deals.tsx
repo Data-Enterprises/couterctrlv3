@@ -43,8 +43,8 @@ const Deals = () => {
   return (
     <div className="flex-1 min-h-0 flex gap-4 p-4">
       <div className={`w-[28%] min-w-[230px] max-w-[300px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden text-content ${CARD}`} data-help="deal-items">
-        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-line_field flex-shrink-0">
-          <span className="flex-1 whitespace-nowrap text-[14px] font-bold">Items on deal</span>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2.5 border-b border-line_field flex-shrink-0">
+          <span className="whitespace-nowrap text-[14px] font-bold">Items on deal</span>
           <Segments
             label="Which list"
             options={[{ value: "both", label: "Both" }, ...SIDES.map((s) => ({ value: s, label: sideNames[s] }))]}

@@ -31,7 +31,7 @@ const PriceTable = ({ item }: PriceTableProps) => {
         <span>Units</span>
         <span className="text-right">Sales</span>
         <span className="text-right">Off regular</span>
-        {hasCost && <span className="text-right">Profit on recorded cost, before vendor funding</span>}
+        {hasCost && <span className="text-right">Profit before vendor funding</span>}
       </div>
       <div className="cc-scroll px-3.5 pb-2">
         {item.prices.map((p) => (

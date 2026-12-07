@@ -110,6 +110,12 @@ export interface ReceiptLoad {
   done: boolean;
 }
 
+/** A change and which way it went: null is neither. */
+export interface Change {
+  text: string;
+  up: boolean | null;
+}
+
 /** One figure in a row of them: what it is, what it is now, and one line on how it moved. */
 export interface Figure {
   key: string;
@@ -117,7 +123,7 @@ export interface Figure {
   value: string;
   sub: string;
   /** A tag by the value, green up and red down. */
-  change?: { text: string; up: boolean };
+  change?: Change;
   /** The list it is about, as a dot by its label. */
   side?: Side;
   /** Hover text, where the line can't say it all. */
