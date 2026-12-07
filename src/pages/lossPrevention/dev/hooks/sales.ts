@@ -42,7 +42,10 @@ export const useStoreSales = () => {
         if (sent.current === key) dispatch(setStoreSales({ key, byStore: {} }));
       })
       .finally(() => {
-        if (sent.current === key) dispatch(setLoadingStoreSales(false));
+        if (sent.current !== key) return;
+        // The next search empties the slice, and may be for the same store and week.
+        sent.current = "";
+        dispatch(setLoadingStoreSales(false));
       });
     // params is rebuilt every render; key carries everything it holds that matters.
   }, [key, cached, apiEnv, dispatch]);
