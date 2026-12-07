@@ -3,6 +3,11 @@ import { useState, useMemo } from "react";
 
 // Utils
 import {
+  customSummary,
+  datasetSummary,
+  withAll,
+} from "../../../../../components-dev/export/utils";
+import {
   fmtNum,
   rowsToCsv,
   downloadCsv,
@@ -23,15 +28,22 @@ import {
   buildUpcListCsv,
   ITEM_DIMS,
   ITEM_METRICS,
+  METRIC_LABEL,
+  GRADE_SEED,
+  isGraded,
 } from "../utils";
 
 // Interfaces
 import type {
+  ExportMode,
+  MetricPick,
+} from "../../../../../components-dev/export/interfaces";
+import type {
   CustomSource,
   ExportPreset,
+  GradedPreset,
   MarginPerfExportModalProps,
-  MetricSelection,
-  ModalMode,
+  MarginPreset,
 } from "../interfaces";
 
 /**
@@ -50,15 +62,20 @@ export const useMarginPerfExport = ({
   subDepts,
   grades,
   gradingMetric,
+  loadingGrades,
 }: MarginPerfExportModalProps) => {
-  // No default selections anywhere in this modal.
-  const [mode, setMode] = useState<ModalMode>("presets");
+  // Nothing is ticked to begin with.
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [selected, setSelected] = useState<Set<ExportPreset>>(new Set());
-  const [itemSevs, setItemSevs] = useState<Set<ItemSev>>(new Set());
-  // Seeded to Critical because that is what this preset is for — the other two
-  // are there to widen it, not to be chosen from scratch.
-  const [deptSevs, setDeptSevs] = useState<Set<ItemSev>>(new Set(["critical"]));
-  const [upcSevs, setUpcSevs] = useState<Set<ItemSev>>(new Set(["critical"]));
+  /** Each graded preset's own grades. They only filter, and never tick or
+   *  untick their preset. */
+  const [gradePicks, setGradePicks] = useState<
+    Record<GradedPreset, Set<ItemSev>>
+  >({
+    items_vs_ly: new Set(GRADE_SEED.items_vs_ly),
+    all_depts: new Set(GRADE_SEED.all_depts),
+    upc_list: new Set(GRADE_SEED.upc_list),
+  });
   /**
    * Which departments the two store-wide datasets cover. Empty means all — an
    * untouched filter must never silently empty an export.
@@ -70,7 +87,7 @@ export const useMarginPerfExport = ({
   const [deptPick, setDeptPick] = useState<string[]>([]);
   const [source, setSource] = useState<CustomSource>("ty");
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
-  const [metrics, setMetrics] = useState<Map<string, MetricSelection>>(
+  const [metrics, setMetrics] = useState<Map<string, MetricPick>>(
     new Map([
       ["net_sales_calc", { fn: "sum", enabled: false }],
       ["qty", { fn: "sum", enabled: false }],
@@ -109,33 +126,11 @@ export const useMarginPerfExport = ({
     });
   };
 
-  // Selecting a severity chip activates the "Items vs Last Year" preset (and
-  // clearing them all back out deactivates it), so the two stay in sync.
-  const toggleItemSev = (sev: ItemSev) =>
-    setItemSevs((prev) => {
-      const next = new Set(prev);
-      if (next.has(sev)) next.delete(sev);
-      else next.add(sev);
-      return next;
-    });
-
-  // Same two-way tie as the Items vs Last Year chips: clearing every severity
-  // is the same statement as unchecking the preset, so they move together.
-  const toggleDeptSev = (sev: ItemSev) =>
-    setDeptSevs((prev) => {
-      const next = new Set(prev);
-      if (next.has(sev)) next.delete(sev);
-      else next.add(sev);
-      return next;
-    });
-
-  const toggleUpcSev = (sev: ItemSev) =>
-    setUpcSevs((prev) => {
-      const next = new Set(prev);
-      if (next.has(sev)) next.delete(sev);
-      else next.add(sev);
-      return next;
-    });
+  const toggleGrade = (id: GradedPreset, grade: ItemSev) =>
+    setGradePicks((prev) => ({
+      ...prev,
+      [id]: withAll(prev[id], [grade], !prev[id].has(grade)),
+    }));
 
   const gradedCount = subDepts.filter((s) => grades[s.key]).length;
 
@@ -203,27 +198,76 @@ export const useMarginPerfExport = ({
     return { aggRows: display, columns: cols };
   }, [flatRows, groupBy, metrics]);
 
-  const presetDatasets: {
-    id: ExportPreset;
-    label: string;
-    description: string;
+  const presetGroups: {
+    title: string;
+    presets: MarginPreset[];
+    /** Covered by the department picker. */
+    byDept?: boolean;
   }[] = [
     {
-      id: "items",
-      label: "Items Report",
-      description: "TY net sales, qty, COGS, and margin % aggregated by item",
+      title: subDeptName,
+      presets: [
+        {
+          id: "items",
+          label: "Items Report",
+          description: "TY net sales, qty, COGS and margin %",
+          note: "Per item",
+        },
+        {
+          id: "cost",
+          label: "Cost Analysis",
+          description: "Cost, net cost, case size and COGS breakdown",
+          note: "Per item",
+        },
+        {
+          id: "nocost",
+          label: "No Cost Items",
+          description: "Items flagged for missing cost data",
+          note: "Per item",
+        },
+        {
+          id: "items_vs_ly",
+          label: "Items vs Last Year",
+          description: "Side-by-side TY vs LY with margin pts Δ",
+          note: "Per item",
+        },
+      ],
     },
     {
-      id: "cost",
-      label: "Cost Analysis",
-      description: "Cost, net cost, case size, and COGS breakdown per item",
-    },
-    {
-      id: "nocost",
-      label: "No Cost Items",
-      description: "Items flagged for missing cost data",
+      title: "Whole store",
+      byDept: true,
+      presets: [
+        {
+          id: "all_depts",
+          label: "Graded Items, All Departments",
+          description: `Every graded UPC with its department and severity, graded on ${METRIC_LABEL[gradingMetric]} at a ${threshold} threshold as the items list is`,
+          note: "Per item",
+        },
+        {
+          id: "upc_list",
+          label: "UPC List",
+          description: "Just the UPCs, ready to load into another page",
+          note: "Per UPC",
+        },
+      ],
     },
   ];
+  // What will be in the file: a graded dataset with no grade left is not.
+  const chosen = presetGroups
+    .flatMap((g) => g.presets)
+    .filter(
+      (p) =>
+        selected.has(p.id) && (!isGraded(p.id) || gradePicks[p.id].size > 0),
+    );
+
+  // Ticking a graded dataset starts its grades only when none are chosen, and
+  // unticking never clears them, so a pick survives toggling it off and on.
+  const togglePreset = (id: ExportPreset) => {
+    const ticking = !selected.has(id);
+    if (ticking && isGraded(id) && gradePicks[id].size === 0)
+      setGradePicks((prev) => ({ ...prev, [id]: new Set(GRADE_SEED[id]) }));
+    setSelected((prev) => withAll(prev, [id], ticking));
+  };
 
   const safeName = (storeName + "_" + subDeptName).replace(/[^a-z0-9]/gi, "_");
 
@@ -235,9 +279,9 @@ export const useMarginPerfExport = ({
       sections.push(`Cost Analysis\n${buildCostCsv(tyMargins)}`);
     if (selected.has("nocost"))
       sections.push(`No Cost Items\n${buildNoCostCsv(tyMargins)}`);
-    if (selected.has("items_vs_ly") && itemSevs.size > 0) {
+    if (selected.has("items_vs_ly") && gradePicks.items_vs_ly.size > 0) {
       sections.push(
-        `Items vs Last Year\n${buildItemsVsLyCsv(tyMargins, lyMargins, threshold, itemSevs)}`,
+        `Items vs Last Year\n${buildItemsVsLyCsv(tyMargins, lyMargins, threshold, gradePicks.items_vs_ly)}`,
       );
     }
     // Narrowing the department list before the collector runs keeps the filter
@@ -247,25 +291,25 @@ export const useMarginPerfExport = ({
         ? subDepts
         : subDepts.filter((d) => deptPick.includes(d.key));
 
-    if (selected.has("all_depts") && deptSevs.size > 0) {
+    if (selected.has("all_depts") && gradePicks.all_depts.size > 0) {
       const items = collectGradedItems(
         pickedDepts,
         grades,
         threshold,
         gradingMetric,
-        deptSevs,
+        gradePicks.all_depts,
       );
       sections.push(
         `Graded Items — All Departments\n${buildAllDeptsCsv(items, gradingMetric)}`,
       );
     }
-    if (selected.has("upc_list") && upcSevs.size > 0) {
+    if (selected.has("upc_list") && gradePicks.upc_list.size > 0) {
       const items = collectGradedItems(
         pickedDepts,
         grades,
         threshold,
         gradingMetric,
-        upcSevs,
+        gradePicks.upc_list,
       );
       // No section title on this one. It is the only preset written to be read
       // back in - by UPC List, Item Actions and Forecasting - and its single
@@ -299,37 +343,36 @@ export const useMarginPerfExport = ({
     onClose();
   };
 
-  const canCustomDownload = columns.length > 0 && aggRows.length > 0;
-
   return {
-    switchSource,
-    toggleGroupBy,
-    toggleMetric,
-    toggleItemSev,
-    toggleDeptSev,
-    toggleUpcSev,
-    gradedCount,
-    setMetricFn,
-    presetDatasets,
-    handlePresetDownload,
-    handleCustomDownload,
-    canCustomDownload,
     mode,
     setMode,
+    presetGroups,
     selected,
-    setSelected,
-    itemSevs,
-    setItemSevs,
-    deptSevs,
-    setDeptSevs,
-    upcSevs,
-    setUpcSevs,
+    togglePreset,
+    gradePicks,
+    toggleGrade,
     deptPick,
     setDeptPick,
+    gradesReady: loadingGrades
+      ? `still grading, ${gradedCount} of ${subDepts.length} ready`
+      : `${gradedCount} of ${subDepts.length} graded`,
     source,
+    switchSource,
     groupBy,
+    toggleGroupBy,
     metrics,
+    toggleMetric,
+    setMetricFn,
     aggRows,
     columns,
+    summary:
+      mode === "custom"
+        ? customSummary(columns.length, aggRows.length)
+        : datasetSummary(chosen.map((p) => p.label)),
+    canDownload:
+      mode === "custom"
+        ? columns.length > 0 && aggRows.length > 0
+        : chosen.length > 0,
+    download: mode === "custom" ? handleCustomDownload : handlePresetDownload,
   };
 };

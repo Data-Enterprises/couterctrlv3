@@ -1,6 +1,6 @@
 // Utils
 import { calculateCogs, hasNoUsableCost } from "../../../../../utils/cogs";
-import { fmtNum, rowsToCsv, type AggFn } from "../../../../../utils/csvExport";
+import { fmtNum, rowsToCsv } from "../../../../../utils/csvExport";
 import {
   gradedDelta,
   type ItemGradingMetric,
@@ -9,7 +9,8 @@ import {
 // Interfaces
 import type { SubDeptMargin } from "../../../../../interfaces";
 import type { GradedItem, ItemSev } from "../../utils/gradedItems";
-import type { DimDef, MetricDef } from "../interfaces";
+import type { PickOption } from "../../../../../components-dev/export/interfaces";
+import type { CustomSource, ExportPreset, GradedPreset } from "../interfaces";
 
 export const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
@@ -306,44 +307,33 @@ export const buildUpcListCsv = (items: GradedItem[]) => {
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-export const ITEM_DIMS: DimDef[] = [
+export const ITEM_DIMS = [
   { key: "sale_date", label: "Date" },
   { key: "product_code", label: "Product Code" },
   { key: "product_description", label: "Description" },
 ];
 
-export const ITEM_METRICS: MetricDef[] = [
+export const ITEM_METRICS = [
   { key: "net_sales_calc", label: "Net Sales" },
   { key: "qty", label: "Qty" },
   { key: "cogs_calc", label: "COGS" },
   { key: "total_tax", label: "Total Tax" },
 ];
 
-export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
-  { value: "sum", label: "Sum" },
-  { value: "avg", label: "Avg" },
-  { value: "min", label: "Min" },
-  { value: "max", label: "Max" },
-  { value: "count", label: "Count" },
+/** The years a custom export can read. */
+export const SOURCES: PickOption<CustomSource>[] = [
+  { key: "ty", label: "This Year" },
+  { key: "ly", label: "Last Year" },
 ];
 
-export const PREVIEW_ROWS = 5;
+/** The grades a graded preset starts on. The store-wide pair are for what is
+ *  critical; the other grades are there to widen them. */
+export const GRADE_SEED: Record<GradedPreset, ItemSev[]> = {
+  items_vs_ly: ["critical", "watch", "healthy"],
+  all_depts: ["critical"],
+  upc_list: ["critical"],
+};
 
-export const SEV_CHIP: { sev: ItemSev; label: string; activeClass: string }[] =
-  [
-    {
-      sev: "critical",
-      label: "Critical",
-      activeClass: "bg-brand_danger border-brand_danger text-custom-white",
-    },
-    {
-      sev: "watch",
-      label: "Watch",
-      activeClass: "bg-amber-500 border-amber-500 text-custom-white",
-    },
-    {
-      sev: "healthy",
-      label: "Healthy",
-      activeClass: "bg-emerald-600 border-emerald-600 text-custom-white",
-    },
-  ];
+/** Whether a preset is narrowed by grade. */
+export const isGraded = (id: ExportPreset): id is GradedPreset =>
+  id in GRADE_SEED;

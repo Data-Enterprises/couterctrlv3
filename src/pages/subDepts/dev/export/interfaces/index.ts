@@ -1,5 +1,4 @@
 // Interfaces
-import type { AggFn } from "../../../../../utils/csvExport";
 import type { ItemGradingMetric } from "../../../../../utils/itemMargins";
 import type { SubDeptMargin } from "../../../../../interfaces";
 import type { SubDeptEntry } from "../../interfaces";
@@ -7,20 +6,21 @@ import type { SubDeptGrade } from "../../../../../features/dev/devSubMarginSlice
 
 export type ExportPreset =
   "items" | "items_vs_ly" | "cost" | "nocost" | "all_depts" | "upc_list";
-export type ModalMode = "presets" | "custom";
+
 export type CustomSource = "ty" | "ly";
 
-export interface DimDef {
-  key: string;
+/** The presets narrowed by grade. */
+export type GradedPreset = Extract<
+  ExportPreset,
+  "items_vs_ly" | "all_depts" | "upc_list"
+>;
+
+/** One preset: its name, what it holds and what one row of it is. */
+export interface MarginPreset {
+  id: ExportPreset;
   label: string;
-}
-export interface MetricDef {
-  key: string;
-  label: string;
-}
-export interface MetricSelection {
-  fn: AggFn;
-  enabled: boolean;
+  description: string;
+  note: string;
 }
 
 export interface MarginPerfExportModalProps {
