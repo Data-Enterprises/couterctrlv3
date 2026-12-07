@@ -25,6 +25,7 @@ export const COMING_SOON_HELP_SECTIONS: Readonly<Record<string, string>> = {
   "lp-actions": "lp-actions",
   "upc-scanner": "upc-scanner",
   markdowns: "markdowns",
+  "item-comps": "item-comps",
 };
 
 /** The document's own section for a route, or null where it has none. */
