@@ -113,7 +113,7 @@ export interface ListCarts {
   all: CartSums;
   deal: CartSums;
   regular: CartSums;
-  /** What else was in them: each code beside how many of the carts had it. */
+  /** What else was in them, neither list's items: each code beside how many of the carts had it. */
   codes: string[];
   counts: number[];
 }

@@ -4,9 +4,9 @@ import type { TransactionListItem } from "@/interfaces";
 import type { Cart } from "@/pages/itemComps/dev/interfaces";
 
 const codes = { A: new Set(["1"]), B: new Set(["2"]), shared: 0 };
-const line = (transaction_id: string, product_code: string, over: Partial<TransactionListItem> = {}) =>
+const line = (sale_id: string, product_code: string, over: Partial<TransactionListItem> = {}) =>
   ({
-    transaction_id,
+    sale_id,
     storeid: 10,
     store_number: "010",
     product_code,
@@ -39,6 +39,12 @@ describe("receipts", () => {
     expect(sums.A.all).toEqual({ carts: 1, items: 3, spend: 10, small: 1 });
   });
 
+  it("keeps each receipt its own cart, so the two lists' carts are told apart", () => {
+    const { sums } = tally([[line("r", "1"), line("r", "3"), line("s", "2"), line("t", "1"), line("t", "2")]]);
+    expect([sums.A.all.carts, sums.B.all.carts, sums.both]).toEqual([2, 2, 1]);
+    expect(sums.A.all.items / sums.A.all.carts).toBe(2);
+  });
+
   it("drops payments and company 20's money orders, and counts a weighed line as one item", () => {
     const lines = [line("r", "1"), line("r", " ", { total_sales: -40 }), line("r", "999", { total_sales: 500 }), line("r", "4", { qty: 0, weight: 2.31 })];
     expect(tally([lines], 20).sums.A.all).toMatchObject({ items: 2, spend: 10 });
@@ -53,10 +59,8 @@ describe("receipts", () => {
   it("counts carts holding both lists, and what else was in each list's carts", () => {
     const { parts, names, sums } = tally([[line("r", "1"), line("r", "2"), line("r", "3", { qty: 6 }), line("s", "1"), line("s", "3")]]);
     expect(sums.both).toBe(1);
-    expect(boughtAlong(parts, "A", names, 5)).toEqual([
-      { code: "3", name: "ITEM 3", carts: 2 },
-      { code: "2", name: "ITEM 2", carts: 1 },
-    ]);
+    // Item 2 is in the other list, so it isn't something bought along with this one.
+    expect(boughtAlong(parts, "A", names, 5)).toEqual([{ code: "3", name: "ITEM 3", carts: 2 }]);
   });
 
   it("says how many receipts are in, and how many didn't load", () => {

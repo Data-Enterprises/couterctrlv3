@@ -35,6 +35,7 @@ export const planOf = (ids: string[], end: string): ReceiptBatch[] => {
 
 /**
  * Adds a page of lines to the carts they belong to; a receipt can run over two pages.
+ * The receipt is `sale_id`: these lines carry no `transaction_id`.
  *
  * Spend is `total_sales` less its tax: the server's `net_sales` takes coupons off
  * twice. A line with no code is a payment, not an item. Food Giant rings weighed
@@ -50,10 +51,10 @@ export const addLines = (
   for (const l of lines) {
     const code = normalizeProductCode(l.product_code);
     if (!code || (code === MONEY_ORDER.code && companyOf(l.storeid) === MONEY_ORDER.company)) continue;
-    let cart = carts.get(l.transaction_id);
+    let cart = carts.get(l.sale_id);
     if (!cart) {
       cart = { store: storeKey(l.storeid, l.store_number), items: 0, spend: 0, codes: new Set(), kinds: { A: new Set(), B: new Set() } };
-      carts.set(l.transaction_id, cart);
+      carts.set(l.sale_id, cart);
     }
     const items = l.qty || Math.sign(l.weight ?? 0);
     cart.items += items;
@@ -92,7 +93,7 @@ export const tallyCarts = (carts: Iterable<Cart>, codes: PairCodes): CartPart[] 
       if (kinds.has("deal")) addCart(part.sums[side].deal, cart);
       else if (kinds.has("regular")) addCart(part.sums[side].regular, cart);
       const along = part.along[side];
-      for (const code of cart.codes) if (!codes[side].has(code)) along.set(code, (along.get(code) ?? 0) + 1);
+      for (const code of cart.codes) if (!sideOf(codes, code)) along.set(code, (along.get(code) ?? 0) + 1);
     }
     if (cart.kinds.A.size && cart.kinds.B.size) part.both += 1;
   }
@@ -138,7 +139,7 @@ export const basketSums = (parts: CartPart[]): BasketSums => {
   return total;
 };
 
-/** What was in a list's carts most often, the list's own items aside. */
+/** What was in a list's carts most often, both lists' own items aside. */
 export const boughtAlong = (parts: CartPart[], side: Side, names: Record<string, string>, limit: number): AlongItem[] => {
   const counts = new Map<string, number>();
   for (const p of parts) p[side].codes.forEach((code, i) => counts.set(code, (counts.get(code) ?? 0) + p[side].counts[i]));

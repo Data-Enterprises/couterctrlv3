@@ -13,8 +13,8 @@ vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
 }));
 
-const line = (transaction_id: string, product_code: string) => ({
-  transaction_id,
+const line = (sale_id: string, product_code: string) => ({
+  sale_id,
   storeid: 10,
   store_number: "010",
   product_code,
