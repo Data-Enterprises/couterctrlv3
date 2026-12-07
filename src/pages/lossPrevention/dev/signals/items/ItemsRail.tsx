@@ -6,7 +6,7 @@ import { useSlideRail } from "../../hooks";
 import { formatMeasure } from "../../utils";
 
 // Interfaces
-import type { ItemRow } from "../interfaces";
+import type { ItemRow } from "../../interfaces";
 
 // Components
 import ItemLine from "../components/ItemLine";

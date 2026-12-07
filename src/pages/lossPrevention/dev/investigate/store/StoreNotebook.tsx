@@ -11,7 +11,8 @@ import { setInvestigation } from "../../../../../features/dev/devLossPreventionS
 import { downloadCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { weekLabelOf } from "../../utils/days";
 import { DISCLAIMER, fileSafe } from "../../utils/csv";
-import { count, typeLabel } from "../utils";
+import { typeLabel } from "../../utils/lines";
+import { count } from "../utils";
 import { RECEIPT_HEAD, receiptCsvRows } from "../utils/csv";
 import { storeFacts } from "./utils/facts";
 import { storeHandoff } from "./utils/handoff";

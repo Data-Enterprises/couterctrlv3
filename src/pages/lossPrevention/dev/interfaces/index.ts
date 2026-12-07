@@ -145,3 +145,35 @@ export interface BarRow {
   /** Set when this row is measured apart from the rest: No Sale on the Types slide is in qty. */
   unit?: LpMetric;
 }
+
+/** One exception transaction in the list: who, where and when, its type, quantity and amount, and its flag. */
+export interface TxRow {
+  saleId: string;
+  /** The sale number a person reads. */
+  number: string;
+  saleDate: string;
+  when: string;
+  laneKey: string;
+  lane: string;
+  cashierKey: string;
+  cashier: string;
+  type: string;
+  /** Units on its exception lines. */
+  qty: number;
+  /** Dollars on its exception lines. */
+  total: number;
+  flag: TxFlag | null;
+}
+
+/** One item on the exception lines: its quantity and dollars this week, and its quantity in a usual week. */
+export interface ItemRow {
+  key: string;
+  label: string;
+  upc: string;
+  type: string;
+  qty: number;
+  usualQty: number;
+  total: number;
+  /** Not on these exceptions at all in the usual weeks. */
+  isNew: boolean;
+}

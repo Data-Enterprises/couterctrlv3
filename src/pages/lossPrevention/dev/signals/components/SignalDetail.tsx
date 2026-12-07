@@ -8,7 +8,8 @@ import { formatMeasure, kpiCell, kpiMeasure } from "../../utils";
 import { totalsOf, usualOf } from "../../utils/lines";
 import { rateKpiCell, rateOf } from "../../utils/rates";
 import { breakdownTiles, measureOf, USUAL_WEEKS } from "../../utils/signals";
-import { itemRows, NEUTRAL_TONE } from "../utils";
+import { itemRows } from "../../utils/rows";
+import { NEUTRAL_TONE } from "../utils";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";

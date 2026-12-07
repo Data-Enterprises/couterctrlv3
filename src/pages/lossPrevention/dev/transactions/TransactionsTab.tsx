@@ -10,10 +10,11 @@ import { setTxFilters } from "../../../../features/dev/devLossPreventionSlice";
 // Utils
 import { PERF_SORT_HEADER } from "../../../../components-dev/utils";
 import { transactionFlags } from "../utils/signals";
-import { filterTxRows, TX_COLS, txRowsOf } from "./utils";
+import { filterTxRows, txRowsOf } from "../utils/rows";
+import { TX_COLS } from "./utils";
 
 // Interfaces
-import type { TxRow as TxRowData } from "./interfaces";
+import type { TxRow as TxRowData } from "../interfaces";
 
 // Components
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";

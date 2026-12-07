@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findingSentence, itemRows, shareBars, SLIDES, TYPE_BAR_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
+import { itemRows } from "@/pages/lossPrevention/dev/utils/rows";
+import { findingSentence, shareBars, SLIDES, TYPE_BAR_FILL, typeBars } from "@/pages/lossPrevention/dev/signals/utils";
 import { gradeOf, pctChange } from "@/pages/lossPrevention/dev/utils/signals";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { BreakdownTile } from "@/pages/lossPrevention/dev/interfaces";

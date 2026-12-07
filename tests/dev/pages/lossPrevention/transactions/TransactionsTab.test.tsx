@@ -10,7 +10,7 @@ import {
   setTxFilters,
 } from "@/features/dev/devLossPreventionSlice";
 import TransactionsTab from "@/pages/lossPrevention/dev/transactions/TransactionsTab";
-import { filterTxRows, txRowsOf } from "@/pages/lossPrevention/dev/transactions/utils";
+import { filterTxRows, txRowsOf } from "@/pages/lossPrevention/dev/utils/rows";
 import { receiptTotals } from "@/pages/lossPrevention/dev/receipt/utils";
 import { LP_TX_FILTERS_DEFAULT } from "@/features/dev/devLossPreventionSlice";
 import type { ExceptionLine } from "@/api/exceptionLines";

@@ -20,6 +20,9 @@ import type { LpSubject } from "../../../../features/dev/devLossPreventionSlice"
 /** The type picker's value for every exception type at once. */
 export const ALL_TYPES = "all";
 
+/** A type as a crumb in the notebook's bar: "Voided", "All exceptions". */
+export const typeLabel = (type: string): string => (type === ALL_TYPES ? "All exceptions" : type);
+
 /** The exception types a search found, sorted, without tenders and notes: the type picker's choices. */
 export const exceptionTypesOf = (saleTypes: SaleType[]): string[] =>
   [...new Set(saleTypes.map((t) => t.sale_type))].filter((t) => !NOT_EXCEPTIONS.has(t)).sort();

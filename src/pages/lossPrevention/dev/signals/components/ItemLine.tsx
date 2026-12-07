@@ -1,5 +1,5 @@
 // Interfaces
-import type { ItemRow } from "../interfaces";
+import type { ItemRow } from "../../interfaces";
 
 interface ItemLineProps {
   item: ItemRow;

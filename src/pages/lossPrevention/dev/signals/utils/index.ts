@@ -1,6 +1,6 @@
 // Utils
 import { cashierKeyOf, cashierLabelOf, laneKeyOf, laneLabel } from "../../../../../utils/exceptionLines";
-import { groupByItem, groupByType, groupLines } from "../../utils/lines";
+import { groupByType, groupLines } from "../../utils/lines";
 import { measureOf, metricFor, USUAL_WEEKS } from "../../utils/signals";
 
 // Interfaces
@@ -8,7 +8,7 @@ import type { ExceptionLine } from "../../../../../api/exceptionLines";
 import type { CtaTone } from "../../../../../components-dev/interfaces";
 import type { LpMetric, LpSubject } from "../../../../../features/dev/devLossPreventionSlice";
 import type { BarRow, BreakdownTile, Grade } from "../../interfaces";
-import type { ItemRow, ShareBar, SlideId } from "../interfaces";
+import type { ShareBar, SlideId } from "../interfaces";
 
 /** A subject's column heading. */
 export const SUBJECT_TITLE: Record<LpSubject, string> = { cashier: "Cashier", lane: "Lane", hour: "Hour", type: "Type" };
@@ -100,19 +100,4 @@ export const shareBars = (week: ExceptionLine[], usual: ExceptionLine[], by: "la
       total: g.totals.amount,
     }))
     .sort((a, b) => b.share - a.share);
-};
-
-/** The items on the exception lines, biggest dollars first, with their quantity in a usual week. */
-export const itemRows = (week: ExceptionLine[], usual: ExceptionLine[]): ItemRow[] => {
-  const was = new Map(groupByItem(usual).map((g) => [g.key, g.totals.qty / USUAL_WEEKS]));
-  return groupByItem(week).map((g) => ({
-    key: g.key,
-    label: g.label,
-    upc: g.rows[0].product_code?.trim() ?? "",
-    type: groupByType(g.rows)[0]?.key ?? "",
-    qty: g.totals.qty,
-    usualQty: was.get(g.key) ?? 0,
-    total: g.totals.amount,
-    isNew: !was.has(g.key),
-  }));
 };

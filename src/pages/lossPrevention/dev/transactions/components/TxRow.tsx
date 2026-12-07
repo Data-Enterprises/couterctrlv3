@@ -3,10 +3,11 @@ import { memo } from "react";
 
 // Utils
 import { formatCurrency2 } from "../../../../../utils";
-import { FLAG_LABEL, TX_COLS } from "../utils";
+import { FLAG_LABEL } from "../../utils/rows";
+import { TX_COLS } from "../utils";
 
 // Interfaces
-import type { TxRow as TxRowData } from "../interfaces";
+import type { TxRow as TxRowData } from "../../interfaces";
 
 interface TxRowProps {
   row: TxRowData;

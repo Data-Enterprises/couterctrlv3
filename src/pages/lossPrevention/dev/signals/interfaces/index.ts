@@ -10,16 +10,3 @@ export interface ShareBar {
   trans: number;
   total: number;
 }
-
-/** One item on the exception lines: its quantity and dollars this week, and its quantity in a usual week. */
-export interface ItemRow {
-  key: string;
-  label: string;
-  upc: string;
-  type: string;
-  qty: number;
-  usualQty: number;
-  total: number;
-  /** Not on these exceptions at all in the usual weeks. */
-  isNew: boolean;
-}

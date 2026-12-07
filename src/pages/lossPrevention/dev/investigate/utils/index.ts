@@ -40,9 +40,6 @@ export const noun = (type: string, n = 2): string => {
   return n === 1 ? one : many;
 };
 
-/** A type as a crumb in the notebook's bar: "Voided", "All exceptions". */
-export const typeLabel = (type: string): string => (type === ALL_TYPES ? "All exceptions" : type);
-
 /** The figure a type is told in, with its word: "$1,488.20 voided", "86 No Sales". */
 export const VERB: Record<string, string> = { Voided: "voided", Refunded: "refunded", Cancelled: "cancelled", Backup: "backed up" };
 

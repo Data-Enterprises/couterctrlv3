@@ -3,7 +3,7 @@ import { formatMeasure } from "../../../utils";
 import { ITEMS_SHOWN } from "../../utils";
 
 // Interfaces
-import type { ItemRow } from "../../interfaces";
+import type { ItemRow } from "../../../interfaces";
 
 // Components
 import ItemLine from "../../components/ItemLine";

@@ -9,7 +9,8 @@ import { setSlide, type LpMetric, type LpSubject } from "../../../../../features
 // Utils
 import { hourBars } from "../../utils/hours";
 import { dayBars } from "../../utils/days";
-import { itemRows, ITEMS_SHOWN, shareBars, SLIDE_LABEL, SLIDES, typeBars } from "../utils";
+import { itemRows } from "../../utils/rows";
+import { ITEMS_SHOWN, shareBars, SLIDE_LABEL, SLIDES, typeBars } from "../utils";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
