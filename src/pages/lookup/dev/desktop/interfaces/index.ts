@@ -1,7 +1,5 @@
 // Interfaces
 
-export type ModalMode = "presets" | "custom";
-
 export type Preset = "batch" | "daily" | "saleTypes";
 
 export type BatchColKey =

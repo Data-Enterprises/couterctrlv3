@@ -128,9 +128,6 @@ export const saleTypeCell = (
   }
 };
 
-/** How many rows the export preview shows. */
-export const PREVIEW_ROWS = 5;
-
 /** The Batch summary's rows, one per loaded item. */
 export const buildBatchRows = (queue: QueueItem[]): BatchRow[] =>
   queue
