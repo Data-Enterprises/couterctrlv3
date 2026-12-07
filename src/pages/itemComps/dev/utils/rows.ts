@@ -10,6 +10,12 @@ import type { CompRow, CompStore } from "../../../../interfaces/itemComps";
 /** A shop's key: one storeid can be two shops. */
 export const storeKey = (storeid: number, storeNumber: string) => `${storeid}|${storeNumber}`;
 
+/**
+ * A cost this many times an item's own price is a case's, recorded with no case size.
+ * A deal can't reach it: the regular price is the one it is held to.
+ */
+const CASE_COST = 2;
+
 const cents = (v: number) => Math.round(v * 100) / 100;
 
 /**
@@ -34,19 +40,22 @@ export const compactRows = (raw: SubDeptMargin[]) => {
     const sales = r.net_sales ?? 0;
     const units = pricedUnits(r.qty ?? 0, r.weight);
     const cost = { net_cost: r.net_cost ?? 0, cost: r.cost ?? 0 };
-    const costless = hasNoUsableCost(cost);
+    const posted = cents(r.price ?? 0);
+    const paid = cents(r.avg_unit_price ?? (units ? sales / units : 0));
+    const cogs = calculateCogs(cost.net_cost, cost.cost, r.case_size ?? 0, r.qty ?? 0, r.weight ?? 0);
+    const costless = hasNoUsableCost(cost) || (units !== 0 && cogs / units > CASE_COST * Math.max(posted, paid));
     const add = {
       code,
       store,
       priceType: (r.price_type ?? "").trim(),
-      posted: cents(r.price ?? 0),
-      paid: cents(r.avg_unit_price ?? (units ? sales / units : 0)),
+      posted,
+      paid,
       vendorId: String(r.vendor_id ?? "").trim(),
       vendorName: (r.vendor_name ?? "").trim(),
       units,
       sales,
       costed: costless ? 0 : sales,
-      cogs: costless ? 0 : calculateCogs(cost.net_cost, cost.cost, r.case_size ?? 0, r.qty ?? 0, r.weight ?? 0),
+      cogs: costless ? 0 : cogs,
     };
     const key = [code, store, add.priceType, add.posted, add.paid, add.vendorId, add.vendorName].join("\t");
     const held = rows.get(key);

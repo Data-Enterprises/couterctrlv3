@@ -49,6 +49,13 @@ describe("a week's rows", () => {
     expect(rows[0]).toMatchObject({ costed: 0, cogs: 0, sales: 46.5 });
   });
 
+  it("takes a case's cost with no case size as no cost, but keeps a deal sold under cost", () => {
+    const of = (over: Partial<SubDeptMargin>) => compactRows([day(over)]).rows[0];
+    expect(of({ cost: 43.86, case_size: 0 })).toMatchObject({ costed: 0, cogs: 0 });
+    expect(of({ cost: 43.86, case_size: 6 }).cogs).toBeCloseTo(73.1);
+    expect(of({ avg_unit_price: 2.5, net_sales: 25 })).toMatchObject({ costed: 25 });
+  });
+
   it("reads nulls as nothing and a weighed item by the pound", () => {
     const blank = null as unknown as number;
     const { rows } = compactRows([day({ net_cost: blank, case_size: blank, weight: 2.5, qty: 1, cost: 1 })]);

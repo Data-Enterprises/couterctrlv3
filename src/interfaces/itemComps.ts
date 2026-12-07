@@ -69,7 +69,7 @@ export interface CompRow {
   vendorName: string;
   units: number;
   sales: number;
-  /** The part of `sales` that has a recorded cost, and that cost. */
+  /** The part of `sales` that has a usable recorded cost, and that cost. */
   costed: number;
   cogs: number;
 }
