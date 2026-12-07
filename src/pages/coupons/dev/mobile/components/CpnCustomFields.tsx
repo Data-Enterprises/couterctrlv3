@@ -3,12 +3,12 @@ import { DIMS, METRICS, AGG_OPTIONS } from "../../utils";
 
 // Interfaces
 import type { AggFn } from "../../../../../utils/csvExport";
-import type { MetricSelection } from "../../interfaces";
+import type { MetricPick } from "../../../../../components-dev/export/interfaces";
 
 interface CpnCustomFieldsProps {
   groupBy: Set<string>;
   onToggleGroupBy: (key: string) => void;
-  metrics: Map<string, MetricSelection>;
+  metrics: Map<string, MetricPick>;
   onToggleMetric: (key: string) => void;
   onMetricFn: (key: string, fn: AggFn) => void;
 }

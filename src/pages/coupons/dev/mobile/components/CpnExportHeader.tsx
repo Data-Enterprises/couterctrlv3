@@ -1,10 +1,10 @@
 // Interfaces
-import type { ModalMode } from "../../interfaces";
+import type { ExportMode } from "../../../../../components-dev/export/interfaces";
 
 interface CpnExportHeaderProps {
   subtitle: string;
-  mode: ModalMode;
-  setMode: (mode: ModalMode) => void;
+  mode: ExportMode;
+  setMode: (mode: ExportMode) => void;
 }
 
 /** The phone export sheet's title and its Presets/Custom switch. */
@@ -17,7 +17,7 @@ const CpnExportHeader = ({ subtitle, mode, setMode }: CpnExportHeaderProps) => (
       </div>
     </div>
     <div className="flex items-center gap-0.5 bg-content/5 rounded-md p-0.5 flex-shrink-0">
-      {(["presets", "custom"] as ModalMode[]).map((m) => (
+      {(["presets", "custom"] as ExportMode[]).map((m) => (
         <button
           key={m}
           onClick={() => setMode(m)}
