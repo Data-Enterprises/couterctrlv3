@@ -1,5 +1,5 @@
 // Utils
-import { aroundText, sizeOf } from "./events";
+import { aroundText, sizeOf, sumOf } from "./events";
 import { count, dayText, hoursText, money, noun } from ".";
 
 // Interfaces
@@ -83,6 +83,19 @@ export const windowLabel = (w: { day: string; lane: string; from: number; to: nu
 
 /** A figure column's heading. */
 export const figureHead = (metric: "amount" | "qty"): string => (metric === "qty" ? "Count" : "Rung");
+
+/** A window's four figures for its box, red on the side being investigated. */
+export const windowStats = (events: LpEvent[], around: Map<string, Around>, metric: "amount" | "qty", mine: boolean) => {
+  const of = events.map((e) => around.get(e.saleId));
+  const after = of.filter((a) => !!a && (!!a.refundSame || !!a.refundSoon || !!a.paidOut)).length;
+  const beside = of.filter((a) => !!a?.noSaleNear).length;
+  return [
+    { label: "Receipts", value: count(events.length), hot: mine },
+    { label: figureHead(metric), value: figure(sumOf(events, metric), metric), hot: mine },
+    { label: "Money after", value: count(after), hot: mine && after > 0 },
+    { label: "No Sale beside", value: count(beside), hot: mine && beside > 0 },
+  ];
+};
 
 /** A total line for a table. */
 export const totalRow = (...cells: string[]): TableRow => ({ cells, total: true });

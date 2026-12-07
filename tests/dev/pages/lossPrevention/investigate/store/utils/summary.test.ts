@@ -3,6 +3,7 @@ import { sideOf } from "@/pages/lossPrevention/dev/investigate/utils/data";
 import { storeFacts } from "@/pages/lossPrevention/dev/investigate/store/utils/facts";
 import { storeSummary } from "@/pages/lossPrevention/dev/investigate/store/utils/summary";
 import { storeWhere } from "@/pages/lossPrevention/dev/investigate/store/utils/where";
+import { storeReceipts } from "@/pages/lossPrevention/dev/investigate/store/utils/receipts";
 import { storeHandoff } from "@/pages/lossPrevention/dev/investigate/store/utils/handoff";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { InvestigationData } from "@/pages/lossPrevention/dev/investigate/interfaces";
@@ -89,6 +90,11 @@ describe("LP Investigate's store steps", () => {
     const g = storeFacts({ ...data, type: "Refunded", mine: sideOf(27, "027", refunds(27, 8), [], [], "Refunded"), theirs: sideOf(15, "015", refunds(15, 1), [], [], "Refunded") });
     const table = storeHandoff(g, [], "2026-11-22").slides.find((s) => s.key === "pricing")!.blocks[0];
     expect(table.kind === "table" && table.head).toEqual(["Item", "UPC", "Refunded", "At 015", "Overrides"]);
+  });
+
+  it("sets a window against the other store on the same four figures a cashier's window has", () => {
+    const boxes = storeReceipts(f).slides[1].blocks[0];
+    expect(boxes.kind === "pair" && boxes.boxes.map((b) => b.stats.map((s) => s.label))).toEqual(Array(2).fill(["Receipts", "Rung", "Money after", "No Sale beside"]));
   });
 
   it("names this store's two cashiers on Where, and never the other store's", () => {

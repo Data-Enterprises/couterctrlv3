@@ -1,6 +1,6 @@
 // Utils
-import { boardRow, figure, grid, gridRows, windowLabel, windowRows } from "../../utils/board";
-import { aroundRates, sumOf } from "../../utils/events";
+import { boardRow, figure, figureHead, grid, gridRows, windowLabel, windowRows, windowStats } from "../../utils/board";
+import { aroundRates } from "../../utils/events";
 import { inWindowHours } from "../../utils/shares";
 import { count, many, noun, pct, VERB } from "../../utils";
 
@@ -40,43 +40,24 @@ export const storeReceipts = (f: StoreFacts): Board => {
     },
     ...windows.map((w) => {
       const l = windowLabel(w);
-      const theirs = inWindowHours(B.week, w);
-      const near = (ids: string[]) => ids.filter((id) => f.aroundA.get(id)?.noSaleNear).length;
       return {
         key: w.key,
         label: l.label,
         claim: `${l.label}, ${l.detail.replace(" | ", " on ")}`,
-        sub: `${many(w.events.length, "receipt")} and ${figure(w.amount, metric)} ${verb}.`,
+        sub: "",
         blocks: [
           {
             kind: "pair" as const,
             boxes: [
-              {
-                title: A.name,
-                tone: "mine" as const,
-                stats: [
-                  { label: "Receipts", value: count(w.events.length), hot: true },
-                  { label: metric === "qty" ? "Count" : "Rung", value: figure(w.amount, metric), hot: true },
-                  { label: "Beside a No Sale", value: count(near(w.events.map((e) => e.saleId))) },
-                ],
-              },
-              {
-                title: `${B.short}, same day and hours`,
-                tone: "theirs" as const,
-                stats: [
-                  { label: "Receipts", value: count(theirs.length) },
-                  { label: metric === "qty" ? "Count" : "Rung", value: figure(sumOf(theirs, metric), metric) },
-                  { label: "Beside a No Sale", value: count(theirs.filter((e) => f.aroundB.get(e.saleId)?.noSaleNear).length) },
-                ],
-              },
+              { title: A.name, tone: "mine" as const, stats: windowStats(w.events, f.aroundA, metric, true) },
+              { title: `${B.short}, same day and hours`, tone: "theirs" as const, stats: windowStats(inWindowHours(B.week, w), f.aroundB, metric, false) },
             ],
           },
           {
             kind: "table" as const,
             title: "The receipts in the window",
-            boxed: true,
             cols: "windowStore" as const,
-            head: ["Time", "Lane", "Cashier", "Item", "Around it", metric === "qty" ? "Count" : "Rung"],
+            head: ["Time", "Lane", "Cashier", "Item", "Around it", figureHead(metric)],
             right: [5],
             rows: windowRows(w, f.aroundA, metric, true),
           },

@@ -189,7 +189,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "See when and where",
-          pre: "When lists the windows to watch, each against the store's other cashiers on the same lane and hours. Where and what covers the lane, items, refunds, and discounts and coupons.",
+          pre: "When lists the windows to look at, each against the store's other cashiers on the same lane and hours. Where and what covers the lane, items, refunds, and discounts and coupons.",
         },
         {
           title: "Take it to a conversation",

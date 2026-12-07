@@ -1,7 +1,7 @@
 // Utils
 import { boardRow, figureRow, signed } from "../../utils/board";
 import { sumOf } from "../../utils/events";
-import { count, daysFrom, MIN_EVENTS, money, NEW_PCT, noun, pct } from "../../utils";
+import { count, daysFrom, MIN_EVENTS, money, NEW_PCT, noun, pct, weekLabel } from "../../utils";
 
 // Interfaces
 import type { Board, Check } from "../../interfaces";
@@ -19,12 +19,6 @@ export interface SummaryInputs {
   rateText: (r: number | null) => string;
   rateLabel: string;
 }
-
-/** A week's label from its first day: "11/16". */
-const weekLabel = (start: string) => {
-  const [, m, d] = start.split("-").map(Number);
-  return `${m}/${d}`;
-};
 
 /**
  * Store Summary: does the gap hold, is it more than a busier store, is it new, is there enough to go on, is the
@@ -105,6 +99,7 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
 
   // The weeks: the two before and this one, at both stores.
   const weekStarts = [daysFrom(f.d.usualStart, 8)[0], daysFrom(f.d.usualStart, 8)[7], f.d.weekStart];
+  const weeksTitle = `${n[0].toUpperCase()}${n.slice(1)} each week`;
   const mineWeeks = [sumOf(f.usualA[0], metric), sumOf(f.usualA[1], metric), f.sizeA];
   const theirsWeeks = [sumOf(f.usualB[0], metric), sumOf(f.usualB[1], metric), f.sizeB];
   const weekRows = (withTheirs: boolean) =>
@@ -133,13 +128,13 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
     rowsTitle: "How the gap splits",
     rows,
     lower: [
-      { key: "itself", label: "Against itself", claim: "", sub: "", blocks: [{ kind: "bars", title: "Each week", key: [{ label: A.short, tone: "mine" }, { label: "its usual", tone: "tick" }], firstHead: "Week", rows: weekRows(false) }] },
+      { key: "itself", label: "Against itself", claim: "", sub: "", blocks: [{ kind: "bars", title: weeksTitle, key: [{ label: A.short, tone: "mine" }, { label: "its usual", tone: "tick" }], firstHead: "Week of", rows: weekRows(false) }] },
       {
         key: "theirs",
         label: `Against ${B.short}`,
         claim: "",
         sub: "",
-        blocks: [{ kind: "bars", title: "Each week", key: [{ label: A.short, tone: "mine" }, { label: B.short, tone: "theirs" }], firstHead: "Week", rows: weekRows(true) }],
+        blocks: [{ kind: "bars", title: weeksTitle, key: [{ label: A.short, tone: "mine" }, { label: B.short, tone: "theirs" }], firstHead: "Week of", rows: weekRows(true) }],
       },
     ],
     slides: [

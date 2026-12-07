@@ -2,7 +2,7 @@
 import { boardRow, figure, figureRow } from "../../utils/board";
 import { sumOf } from "../../utils/events";
 import { bandLabel, BANDS, bandOf, slicesOf } from "../../utils/shares";
-import { count, counted, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText } from "../../utils";
+import { count, counted, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText, weekLabel } from "../../utils";
 
 // Interfaces
 import type { Board, Check, Evidence, LpEvent, Slide } from "../../interfaces";
@@ -15,12 +15,6 @@ const NOT_NORMAL_DOLLARS = 50;
 /** Times the store's middle cashier's count, and events over it, that read as far above their colleagues. */
 const ABOVE_MIDDLE_TIMES = 3;
 const ABOVE_MIDDLE_MIN = 5;
-
-/** A week's label from its first day: "11/16". */
-const weekLabel = (start: string) => {
-  const [, m, d] = start.split("-").map(Number);
-  return `${m}/${d}`;
-};
 
 /** The days or bands holding the most of their events, most first; one with none is left out. */
 const leadOf = <T,>(slots: T[], keep: (e: LpEvent, slot: T) => boolean, events: LpEvent[], metric: "amount" | "qty") =>
@@ -214,7 +208,10 @@ export const cashierSummary = (f: CashierFacts): Board => {
             ],
             firstHead: "Week of",
             rows: f.weeks
-              .map((w, i) => ({ ...figureRow(weekLabel(f.starts[i]), sumOf(w, metric), undefined, metric, i === f.weeks.length - 1), tick: f.usualSize }))
+              .map((w, i) => {
+                const now = i === f.weeks.length - 1;
+                return { ...figureRow(weekLabel(f.starts[i]), sumOf(w, metric), undefined, metric, now, now ? "this week" : undefined), tick: f.usualSize };
+              })
               .slice(f.haveHistory ? 0 : f.weeks.length - 3),
           },
         ],

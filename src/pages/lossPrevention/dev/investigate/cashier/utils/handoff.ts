@@ -4,7 +4,7 @@ import { DISCLAIMER, fileSafe } from "../../../utils/csv";
 import { RECEIPT_HEAD, receiptCsvRows } from "../../utils/csv";
 import { overridesOf, sumOf, trainingReceipts } from "../../utils/events";
 import { BANDS, bandLabel, bandOf } from "../../utils/shares";
-import { count, dayText, hoursText, many, noun } from "../../utils";
+import { count, dayText, hoursText, many, noun, VERB } from "../../utils";
 
 // Interfaces
 import type { Board, BoardAction, Check, LpEvent, Slide } from "../../interfaces";
@@ -21,6 +21,9 @@ const PRICING_MIN = 3;
 export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): Board => {
   const { metric, type, name, windows } = f;
   const n = noun(type);
+  // The type's own word on the pricing list, as the store's.
+  const verb = VERB[type] ?? "rung";
+  const verbHead = verb[0].toUpperCase() + verb.slice(1);
   const base = `${f.S.short}_${fileSafe(name)}_${fileSafe(type)}_${week}`;
   const csv = (list: string, events: LpEvent[], extra: (string | number)[][] = []) => ({ name: `${base}_${list}.csv`, head: RECEIPT_HEAD, rows: [...extra, ...receiptCsvRows(events, f.around), [DISCLAIMER]] });
   const action = (label: string, extra: Omit<BoardAction, "label">): BoardAction => ({ label, ...extra });
@@ -64,7 +67,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
   const rows = [
     boardRow("coaching", "Coaching", points.length ? `${count(points.length)} ${points.length === 1 ? "point" : "points"} to talk through` : "nothing to talk through", "Their manager", points.length ? `${count(coaching.length)} rec.` : "", points.length ? "red" : "grey", false),
     boardRow("footage", "Footage", windows.length ? `${many(windows.length, "window")} to pull` : "no window stands out", "LP / Security", windows.length ? `${count(footage.length)} rec.` : "", windows.length ? "red" : "grey", false),
-    boardRow("pricing", "Pricing", priceRows.length ? priceRows[0].label : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${many(priceRows.length, "item")}` : "", priceRows.length ? "amber" : "grey", false),
+    boardRow("pricing", "Pricing", priceRows.length ? `${count(pricing.length)} ${verb} again and again, ${count(overrides.length)} overridden` : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${many(priceRows.length, "item")}` : "", priceRows.length ? "amber" : "grey", false),
     boardRow("equipment", "Equipment", laneStands ? `${lane.label.toLowerCase()}: scanner and drawer` : "no lane stands out", "Equipment", laneStands ? `${count(laneEvents.length)} rec.` : "", laneStands ? "amber" : "grey", false),
     boardRow("followup", "Follow-up", "open this again in two weeks", "", "", "grey", false),
     boardRow("noone", "No one", "receipts that fit their usual pattern", "", `${count(noOne.length)} rec.`, "grey", false),
@@ -80,8 +83,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
         ? [
             {
               kind: "table",
-              title: "Coaching points",
-              actions: [action("Export list", { csv: csv("coaching", coaching, points.map((p, i) => [`Point ${i + 1}`, p.point, p.events.length])) }), action("Copy the points", { copy: pointsText })],
+              actions: [action("Copy the points", { copy: pointsText }), action("Export list", { csv: csv("coaching", coaching, points.map((p, i) => [`Point ${i + 1}`, p.point, p.events.length])) })],
               cols: "coaching",
               head: ["", "Receipts", figureHead(metric)],
               right: [1, 2],
@@ -99,7 +101,6 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
         ? [
             {
               kind: "table",
-              title: "Windows to pull",
               actions: [action("Copy the windows", { copy: windowsText }), action("Export list", { csv: csv("footage", footage) }), action("Show in When", { go: "when" })],
               cols: "footage",
               head: ["When", "Lane", "Why", "Receipts", figureHead(metric)],
@@ -120,22 +121,21 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
       key: "pricing",
       label: "Pricing",
       claim: priceRows.length ? `${count(priceRows.length)} ${priceRows.length === 1 ? "item" : "items"} to price-check` : "Nothing repeats or is overridden",
-      sub: priceRows.length ? `${count(pricing.length)} on ${PRICING_MIN} or more of their ${n} | ${count(overrides.length)} with price overrides` : "",
+      sub: priceRows.length ? `${count(pricing.length)} ${verb} again and again | ${count(overrides.length)} with price overrides` : "",
       blocks: priceRows.length
         ? [
             {
               kind: "table",
-              title: "Items to check",
               actions: [
                 action("Copy UPCs", { copy: priceRows.map((r) => r.code).join("\n") }),
                 action("Export list", {
-                  csv: { name: `${base}_pricing.csv`, head: ["Item", "UPC", n, "Price overrides"], rows: [...priceRows.map((r) => [r.label, r.code, r.voided, r.overridden]), [DISCLAIMER]] },
+                  csv: { name: `${base}_pricing.csv`, head: ["Item", "UPC", verbHead, "Price overrides"], rows: [...priceRows.map((r) => [r.label, r.code, r.voided, r.overridden]), [DISCLAIMER]] },
                 }),
               ],
               cols: "pricingCashier",
-              head: ["Item", "UPC", n[0].toUpperCase() + n.slice(1), "Overrides"],
+              head: ["Item", "UPC", verbHead, "Overrides"],
               right: [2, 3],
-              rows: priceRows.map((r) => ({ cells: [{ t: r.label, b: true }, r.code, r.voided ? count(r.voided) : "\u2014", r.overridden ? count(r.overridden) : "\u2014"] })),
+              rows: priceRows.map((r) => ({ cells: [{ t: r.label, b: true }, r.code, r.voided ? { t: count(r.voided), hot: true } : "\u2014", r.overridden ? { t: count(r.overridden), hot: true } : "\u2014"] })),
             },
           ]
         : [],
@@ -143,13 +143,12 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
     {
       key: "equipment",
       label: "Equipment",
-      claim: laneStands ? `${lane.label}, where their ${n} sit` : "No lane stands out",
+      claim: laneStands ? `${lane.label} holds ${Math.round(lane.share)}% of their ${n}` : "No lane stands out",
       sub: "",
       blocks: laneStands
         ? [
             {
               kind: "table",
-              title: "Lane to check",
               actions: [action("Copy lane and dates", { copy: `${lane.label}, week of ${dayText(f.d.weekStart)}` }), action("Export list", { csv: csv("equipment", laneEvents) })],
               cols: "lanes",
               head: ["Lane", "Receipts", "Of theirs", "Others’ there"],
@@ -174,7 +173,6 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
       blocks: [
         {
           kind: "table",
-          title: "Left off every list",
           actions: [action("Export list", { csv: csv("no-one", noOne) })],
           cols: "leftOff",
           head: ["When", "Receipts", figureHead(metric)],

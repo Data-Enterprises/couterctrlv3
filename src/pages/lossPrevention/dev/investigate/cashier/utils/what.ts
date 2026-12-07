@@ -99,8 +99,6 @@ export const cashierWhat = (f: CashierFacts): Board => {
       blocks: [
         {
           kind: "table",
-          title: "Their items",
-          boxed: true,
           cols: "items",
           head: ["Item", "UPC", "Theirs", "Others’"],
           right: [2, 3],
@@ -117,8 +115,6 @@ export const cashierWhat = (f: CashierFacts): Board => {
         ? [
             {
               kind: "table",
-              title: "The refunds",
-              boxed: true,
               cols: "refunds",
               head: ["When", "What was refunded", "Why it stands out", "Paid back"],
               right: [3],
@@ -135,8 +131,6 @@ export const cashierWhat = (f: CashierFacts): Board => {
       blocks: [
         {
           kind: "table",
-          title: "On their receipts this week",
-          boxed: true,
           cols: "fourCol",
           head: ["", "Theirs", "Of theirs", "Others, per 100"],
           right: [1, 2, 3],

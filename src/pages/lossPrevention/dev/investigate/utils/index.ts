@@ -99,6 +99,9 @@ export const dayText = (iso: string): string => {
   return `${wd} ${m}/${d}`;
 };
 
+/** A week's label from its first day: "11/16". */
+export const weekLabel = (start: string): string => dayText(start).split(" ")[1];
+
 /** A weekday's short name for a date. */
 export const weekdayText = (iso: string): string => dayText(iso).split(" ")[0];
 

@@ -137,7 +137,6 @@ export type Evidence =
   | {
       kind: "table";
       title?: string;
-      boxed?: boolean;
       cols: TableCols;
       head: string[];
       /** The columns read right-aligned, by index. */

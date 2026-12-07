@@ -1,8 +1,7 @@
 // Utils
-import { boardRow, figure, grid, gridRows, windowLabel, windowRows } from "../../utils/board";
-import { sumOf } from "../../utils/events";
+import { boardRow, figure, figureHead, grid, gridRows, windowLabel, windowRows, windowStats } from "../../utils/board";
 import { inWindowHours } from "../../utils/shares";
-import { count, many, noun, pct, VERB } from "../../utils";
+import { many, noun, pct, VERB } from "../../utils";
 import { ownBands, ownBars, ownDays } from "./summary";
 
 // Interfaces
@@ -41,13 +40,6 @@ export const cashierWhen = (f: CashierFacts): Board => {
     ...windows.map((w) => {
       const l = windowLabel(w);
       const others = inWindowHours(f.others, w).filter((e) => e.lane === w.lane);
-      const after = (ids: string[], key: "refund" | "noSale") =>
-        ids.filter((id) => {
-          const a = f.around.get(id);
-          return key === "refund" ? !!a && (!!a.refundSame || !!a.refundSoon || !!a.paidOut) : !!a?.noSaleNear;
-        }).length;
-      const mineIds = w.events.map((e) => e.saleId);
-      const theirIds = others.map((e) => e.saleId);
       return {
         key: w.key,
         label: l.label,
@@ -57,34 +49,15 @@ export const cashierWhen = (f: CashierFacts): Board => {
           {
             kind: "pair" as const,
             boxes: [
-              {
-                title: name,
-                tone: "mine" as const,
-                stats: [
-                  { label: "Receipts", value: count(w.events.length), hot: true },
-                  { label: metric === "qty" ? "Count" : "Rung", value: figure(w.amount, metric), hot: true },
-                  { label: "Money after", value: count(after(mineIds, "refund")), hot: after(mineIds, "refund") > 0 },
-                  { label: "No Sale beside", value: count(after(mineIds, "noSale")), hot: after(mineIds, "noSale") > 0 },
-                ],
-              },
-              {
-                title: "Other cashiers, same lane and hours",
-                tone: "theirs" as const,
-                stats: [
-                  { label: "Receipts", value: count(others.length) },
-                  { label: metric === "qty" ? "Count" : "Rung", value: figure(sumOf(others, metric), metric) },
-                  { label: "Money after", value: count(after(theirIds, "refund")) },
-                  { label: "No Sale beside", value: count(after(theirIds, "noSale")) },
-                ],
-              },
+              { title: name, tone: "mine" as const, stats: windowStats(w.events, f.around, metric, true) },
+              { title: "Other cashiers, same lane and hours", tone: "theirs" as const, stats: windowStats(others, f.around, metric, false) },
             ],
           },
           {
             kind: "table" as const,
-            title: "Their receipts in the window",
-            boxed: true,
+            title: "The receipts in the window",
             cols: "windowCashier" as const,
-            head: ["Time", "Item", "Around it", metric === "qty" ? "Count" : "Rung"],
+            head: ["Time", "Item", "Around it", figureHead(metric)],
             right: [3],
             rows: windowRows(w, f.around, metric, false),
           },
@@ -95,11 +68,11 @@ export const cashierWhen = (f: CashierFacts): Board => {
 
   const lead = windows[0];
   return {
-    claim: lead ? `${many(windows.length, "window")} ${windows.length === 1 ? "holds" : "hold"} ${pct(inWindows, f.own.length)} of their ${n}.` : `No stretch of their ${n} stands out.`,
-    fig: lead ? pct(inWindows, f.own.length) : `${count(f.own.length)}`,
-    figSub: lead ? `of their ${n} in ${many(windows.length, "window")} | ${figure(windowsSize, metric)} ${verb}` : `${n} this week`,
+    claim: lead ? `${many(windows.length, "window")} ${windows.length === 1 ? "holds" : "hold"} ${pct(inWindows, f.own.length)} of their ${n}.` : `No stretch of their ${n} stands out; every receipt is in the grid.`,
+    fig: lead ? figure(windowsSize, metric) : many(f.own.length, "receipt"),
+    figSub: lead ? `${verb} in ${many(windows.length, "window")} | ${many(inWindows, "receipt")}` : "this week",
     figHot: !!lead,
-    rowsTitle: "Windows to watch",
+    rowsTitle: "Windows to look at",
     rows,
     lower: [
       { key: "day", label: "By day", claim: "", sub: "", blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, (i) => days.now[i] > days.usual[i] * 1.5 && days.now[i] > 0, days.subs)] },

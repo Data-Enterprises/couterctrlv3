@@ -67,9 +67,9 @@ export const storeHandoff = (f: StoreFacts, found: Check[], week: string): Board
   const storeWide = f.gap > 0 && !f.concentrated && !f.laneStands && !f.hoursRun;
 
   const rows = [
-    boardRow("footage", "Footage", windows.length ? `${many(windows.length, "window")} and ${many(sequences.length, "sequence")} to pull` : `${many(sequences.length, "sequence")} to pull`, "LP", `${count(footage.length)} rec.`, footage.length ? "red" : "grey", false),
+    boardRow("footage", "Footage", windows.length ? `${many(windows.length, "window")} and ${many(sequences.length, "sequence")} to pull` : `${many(sequences.length, "sequence")} to pull`, "LP / Security", `${count(footage.length)} rec.`, footage.length ? "red" : "grey", false),
     boardRow("cashiers", "Cashiers", two.length ? `${count(two.length)} cashier ${two.length === 1 ? "investigation" : "investigations"} to open` : "no concentration on anyone", "LP / Security", two.length ? `${count(cashierEvents.length)} rec.` : "", two.length ? "red" : "grey", false),
-    boardRow("pricing", "Pricing", priceRows.length ? `${count(priceRows.length)} ${priceRows.length === 1 ? "item" : "items"}: ${count(pricing.length)} ${verb} again and again, ${count(overrides.length)} overridden` : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${many(priceRows.length, "item")}` : "", priceRows.length ? "amber" : "grey", false),
+    boardRow("pricing", "Pricing", priceRows.length ? `${count(pricing.length)} ${verb} again and again, ${count(overrides.length)} overridden` : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${many(priceRows.length, "item")}` : "", priceRows.length ? "amber" : "grey", false),
     boardRow("equipment", "Equipment", lane ? `${lane.label.toLowerCase()}: scanner and drawer` : "no lane stands out", "Equipment", lane ? `${count(laneEvents.length)} rec.` : "", lane ? "amber" : "grey", false),
     boardRow("manager", "Store manager", storeWide ? "a store-wide rise to talk through" : "nothing store-wide this week", "", "", storeWide ? "amber" : "grey", false),
     boardRow("noone", "No one", "receipts that fit the usual pattern", "", `${count(noOne.length)} rec.`, "grey", false),

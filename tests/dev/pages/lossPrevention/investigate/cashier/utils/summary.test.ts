@@ -121,7 +121,10 @@ describe("LP Investigate's cashier steps", () => {
   it("gives the windows' real share rather than calling it most", () => {
     const spread = Array.from({ length: 12 }, (_v, i) => line(500 + i, { sale_date: `2026-11-${16 + (i % 4)}`, sale_start_time: `${8 + i}0000`.padStart(6, "0") }));
     const run = [0, 1, 2].map((i) => line(600 + i, { sale_date: "2026-11-21", sale_start_time: `19${i}000` }));
-    expect(cashierWhen(factsFor("Voided", "amount", [...spread, ...run])).claim).toBe("1 window holds 20% of their voids.");
+    const when = cashierWhen(factsFor("Voided", "amount", [...spread, ...run]));
+    expect(when).toMatchObject({ claim: "1 window holds 20% of their voids.", fig: "$60.00", figSub: "voided in 1 window | 3 receipts" });
+    const boxes = when.slides[1].blocks[0];
+    expect(boxes.kind === "pair" && boxes.boxes.map((b) => b.stats.map((s) => s.label))).toEqual(Array(2).fill(["Receipts", "Rung", "Money after", "No Sale beside"]));
   });
 
   it("never calls the cashier he or she", () => {
@@ -133,7 +136,7 @@ describe("LP Investigate's cashier steps", () => {
     const h = cashierHandoff(f, [], "2026-11-22");
     expect(h.claim).toBe("A coaching conversation is the place to start.");
     const coaching = h.slides.find((s) => s.key === "coaching")!.blocks[0];
-    const csv = coaching.kind === "table" ? coaching.actions?.[0].csv : undefined;
+    const csv = coaching.kind === "table" ? coaching.actions?.[1].csv : undefined;
     expect(csv?.name).toBe("027_Dana-R_Voided_2026-11-22_coaching.csv");
     expect(csv?.rows.at(-1)?.[0]).toMatch(/never why or who is responsible/);
   });

@@ -11,7 +11,6 @@ import ActionButtons from "./ActionButtons";
 
 interface EvidenceTableProps {
   title?: string;
-  boxed?: boolean;
   cols: TableCols;
   head: string[];
   right: number[];
@@ -23,7 +22,7 @@ interface EvidenceTableProps {
 }
 
 /** A table: its heading and buttons, the rows (a receipt row opens its receipt), a total line, and a note. */
-const EvidenceTable = ({ title, boxed, cols, head, right, rows, note, actions, onReceipt, onGo }: EvidenceTableProps) => (
+const EvidenceTable = ({ title, cols, head, right, rows, note, actions, onReceipt, onGo }: EvidenceTableProps) => (
   <div className="flex flex-col min-w-0 min-h-0">
     {(title || actions) && (
       <div className="flex items-center gap-3 mb-2 flex-wrap">
@@ -35,7 +34,7 @@ const EvidenceTable = ({ title, boxed, cols, head, right, rows, note, actions, o
         )}
       </div>
     )}
-    <div className={boxed ? "rounded-md bg-bkg px-3 py-2 min-h-0 overflow-y-auto thin-scrollbar" : "min-h-0 overflow-y-auto thin-scrollbar"}>
+    <div className="min-h-0 overflow-y-auto thin-scrollbar">
       <div className={`grid ${TABLE_COLS[cols]} gap-x-3 pb-1 border-b border-brand_navy/15 cc-caps text-[10px]`}>
         {head.map((h, i) => (
           <span key={i} className={right.includes(i) ? "text-right" : ""}>

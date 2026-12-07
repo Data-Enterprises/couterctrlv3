@@ -83,7 +83,7 @@ export const storeWhere = (f: StoreFacts): Board => {
   const laneB = f.lanesB[0];
   const lanesRow: BoardRow =
     f.laneStands && laneA
-      ? boardRow("lanes", "Lanes", laneA.label, `${Math.round(laneA.share)}% of ${n}; ${B.short}’s busiest ${Math.round(laneB?.share ?? 0)}%`, `${count(laneA.events.length)} ${n}`, "amber", false)
+      ? boardRow("lanes", "Lanes", laneA.label, `${Math.round(laneA.share)}% of ${n}; ${B.short}’s busiest ${Math.round(laneB?.share ?? 0)}%`, `${count(laneA.events.length)} ${n}`, "red", false)
       : boardRow("lanes", "Lanes", "no lane stands out", "", "", "grey", false);
 
   // Days.

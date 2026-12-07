@@ -81,6 +81,7 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
         backTitle={fromStore ? "Back to the store investigation" : "Back to the cashiers"}
         centre={
           <span className="flex items-center gap-2 min-w-0 justify-self-center text-[13px]">
+            <span className="w-2.5 h-2.5 rounded-full bg-store_open flex-shrink-0" />
             <span className="font-bold text-custom-white truncate">{name}</span>
             <span className="flex-shrink-0 text-custom-white/95">|</span>
             <span className="cc-navy-title truncate">{data.mine.name}</span>
