@@ -1,8 +1,8 @@
 // Utils
-import { normalizeProductCode, parseUpcs } from "../../../../../utils/productCode";
+import { parseUpcs } from "../../../../../utils/productCode";
+import { MIN_SEARCH } from "../../utils/lists";
 
 // Interfaces
-import type { ProductLookupProduct } from "../../../../../interfaces";
 import type { FoundItem } from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
 
@@ -12,42 +12,11 @@ export const ROWS_SHOWN = 100;
 /** Stands in for the name of a pasted UPC that never sold here. */
 export const NO_SALES = "No sales";
 
-/** The shortest name worth searching every store for. */
-export const MIN_SEARCH = 3;
-
 /** A results row: tick, name, UPC, units, carts. */
 export const RESULT_COLS = "grid grid-cols-[18px_minmax(0,1fr)_120px_80px_80px] gap-2.5 items-center px-2";
 
 /** The editor's outline buttons. */
 export const EDIT_BTN = "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";
-
-/**
- * Found products as list items, one per code, best sellers first.
- *
- * `now` gives the units and carts. `before` (the weeks before and last year) only
- * adds items that have since stopped selling. A product in no carts is a coupon's
- * code, not an item.
- */
-export const foundItems = (now: ProductLookupProduct[], before: ProductLookupProduct[]): FoundItem[] => {
-  const items = new Map<string, FoundItem>();
-  const add = (p: ProductLookupProduct, current: boolean) => {
-    const code = normalizeProductCode(p.product_code);
-    if (!code || !p.baskets) return;
-    const name = (p.item_descriptions ?? []).find((d) => d?.trim())?.trim() ?? "";
-    const item = items.get(code) ?? { code, name: "", units: 0, carts: 0 };
-    if (!item.name) item.name = name;
-    if (current) {
-      item.units += p.units ?? 0;
-      item.carts += p.baskets;
-    }
-    items.set(code, item);
-  };
-  now.forEach((p) => add(p, true));
-  before.forEach((p) => add(p, false));
-  return [...items.values()]
-    .map((i) => ({ ...i, name: i.name || i.code }))
-    .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name));
-};
 
 /**
  * How a printed UPC may be stored, likeliest first: as given, without its leading

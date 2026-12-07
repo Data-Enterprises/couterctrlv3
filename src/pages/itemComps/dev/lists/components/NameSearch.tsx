@@ -2,7 +2,8 @@
 import { useState } from "react";
 
 // Utils
-import { EDIT_BTN, MIN_SEARCH } from "../utils";
+import { MIN_SEARCH } from "../../utils/lists";
+import { EDIT_BTN } from "../utils";
 
 // Components
 import { MagnifyingGlassIcon } from "@heroicons/react/16/solid";

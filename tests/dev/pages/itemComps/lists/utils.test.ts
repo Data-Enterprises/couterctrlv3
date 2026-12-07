@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { codeSpellings, foundItems, matchUpcs, pairNote, shorterForms, upcsFromCsv } from "@/pages/itemComps/dev/lists/utils";
-import { chosenCodes, pairCodes } from "@/pages/itemComps/dev/utils/lists";
+import { codeSpellings, matchUpcs, pairNote, shorterForms, upcsFromCsv } from "@/pages/itemComps/dev/lists/utils";
+import { chosenCodes, foundItems, pairCodes } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
 
