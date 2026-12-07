@@ -13,20 +13,23 @@ import { getRollup } from "../../../../../api/rollup";
 import { createRequestQueue } from "../../../../../utils/requestQueue";
 import { compactVendors, listVendors, vendorSums } from "../utils";
 
+// Interfaces
+import type { DayRange, LoadState } from "../../interfaces";
+
 /** Two at a time: a group's week takes about 11 seconds. */
 const queue = createRequestQueue({ concurrency: 2 });
 
-/** Reads every vendor's sales for the report's weeks, a week to a call, newest first. */
+/** Reads every vendor's sales a week to a call, newest first: the report's weeks, then the weeks before for the change. */
 export const useLoadVendors = () => {
   const { dispatch, url, token, searched, vendorTry } = useItemCompsCtx();
-  const { now } = usePeriods();
+  const { now, prior } = usePeriods();
 
   useEffect(() => {
     if (!searched) return;
     queue.startRun();
     dispatch(startVendorWeeks());
     const held = dispatch((_, getState) => getState().dev.itemComps.vendorWeeks);
-    for (const days of [...now].reverse()) {
+    for (const days of [...prior, ...now].reverse()) {
       if (held[days.end]) continue;
       queue
         .enqueue(days.end, async () => {
@@ -47,13 +50,13 @@ export const useLoadVendors = () => {
         .catch(() => dispatch(failVendorWeek(days.end)));
     }
     return () => queue.abortAll();
-  }, [dispatch, url, token, searched, now, vendorTry]);
+  }, [dispatch, url, token, searched, now, prior, vendorTry]);
 };
 
-/** The vendors for the store picked or the whole group, and how many of the weeks are in. */
+/** The vendors for the store picked or the whole group, and how many of the report's weeks are in. */
 export const useVendors = () => {
-  const { vendorWeeks, failedVendorWeeks, weekRows, store, noWarehouse } = useItemCompsCtx();
-  const { now } = usePeriods();
+  const { vendorWeeks, failedVendorWeeks, weekRows, store } = useItemCompsCtx();
+  const { now, prior } = usePeriods();
   const codes = usePairCodes();
 
   const supplied = useMemo(
@@ -69,16 +72,19 @@ export const useVendors = () => {
     () =>
       vendorSums(
         now.flatMap((d) => vendorWeeks[d.end] ?? []),
+        prior.flatMap((d) => vendorWeeks[d.end] ?? []),
         supplied,
         store,
-        noWarehouse,
       ),
-    [now, vendorWeeks, supplied, store, noWarehouse],
+    [now, prior, vendorWeeks, supplied, store],
   );
+  const lost = (weeks: DayRange[]) => weeks.some((d) => failedVendorWeeks.includes(d.end) && !vendorWeeks[d.end]);
   return {
     vendors,
     held: now.filter((d) => vendorWeeks[d.end]).length,
     total: now.length,
-    failed: now.some((d) => failedVendorWeeks.includes(d.end) && !vendorWeeks[d.end]),
+    failed: lost(now),
+    /** Whether the weeks before are all in, so there is a change to show. */
+    prior: (prior.every((d) => vendorWeeks[d.end]) ? "in" : lost(prior) ? "failed" : "loading") as LoadState,
   };
 };

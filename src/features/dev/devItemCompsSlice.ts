@@ -112,7 +112,7 @@ const initialState: DevItemCompsState = {
   weekTry: 0,
   vendorTry: 0,
   receiptTry: 0,
-  noWarehouse: false,
+  noWarehouse: true,
   ...emptySales,
 };
 
