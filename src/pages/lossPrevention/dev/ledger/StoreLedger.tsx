@@ -44,7 +44,12 @@ const StoreLedger = ({ onStoreSelect, onOpenSearch }: StoreLedgerProps) => {
   );
   const counts = gradeCounts(rows);
   const total = rows.reduce((s, r) => s + measureOf(r.totals, ctx.metric), 0);
-  const usualTotal = rows.reduce((s, r) => s + (r.usual ? measureOf(r.usual, ctx.metric) : 0), 0);
+  // Only stores with a usual week are compared with it, as the group view's tile counts them.
+  const compared = rows.filter((r) => r.usual && measureOf(r.usual, ctx.metric) > 0);
+  const vsUsualPct = pctChange(
+    compared.reduce((s, r) => s + measureOf(r.totals, ctx.metric), 0),
+    compared.reduce((s, r) => s + measureOf(r.usual!, ctx.metric), 0),
+  );
   const visible = applySort(visibleStores(rows, sevFilter, storeFilter), (r, col) => sortValueOf(r, col, ctx.metric));
   const selectedKey = ctx.selectedStoreId ? storeKeyOf({ storeid: ctx.selectedStoreId, store_number: ctx.selectedStoreNumber }) : "";
 
@@ -53,7 +58,7 @@ const StoreLedger = ({ onStoreSelect, onOpenSearch }: StoreLedgerProps) => {
       <LedgerHeader
         weekLabel={weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd)}
         total={total}
-        vsUsualPct={pctChange(total, usualTotal)}
+        vsUsualPct={vsUsualPct}
         onOpenSearch={onOpenSearch}
       />
 
