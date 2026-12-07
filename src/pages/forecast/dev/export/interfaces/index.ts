@@ -8,8 +8,6 @@ export type RankedRow = ForecastOutlierRow & {
   sharePct: string;
 };
 
-export type ModalMode = "presets" | "custom";
-
 export type PresetId = "selected" | "all" | "notFound";
 
 export type ColKey =
