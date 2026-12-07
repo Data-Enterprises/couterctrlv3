@@ -9,8 +9,7 @@ import { addListSearch } from "../../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { reasonOf } from "../../../../../utils/serverError";
-import { plural } from "../../utils/lists";
-import { codeSpellings, matchUpcs, NO_SALES } from "../utils";
+import { codeSpellings, matchUpcs, NO_SALES, plural } from "../../utils/lists";
 
 /** The editor's name search. `busy` is the text being searched, `nothing` the last text that found no items. */
 export const useNameSearch = (listId: string) => {

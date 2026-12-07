@@ -4,8 +4,8 @@ import { useAddUpcs } from "../hooks";
 
 // Utils
 import { parseUpcs } from "../../../../../utils/productCode";
-import { listName, plural } from "../../utils/lists";
-import { EDIT_BTN, upcsFromCsv } from "../utils";
+import { listName, plural, upcsFromCsv } from "../../utils/lists";
+import { EDIT_BTN } from "../utils";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";

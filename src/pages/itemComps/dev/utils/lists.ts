@@ -1,5 +1,5 @@
 // Utils
-import { normalizeProductCode } from "../../../../utils/productCode";
+import { normalizeProductCode, parseUpcs } from "../../../../utils/productCode";
 
 // Interfaces
 import type { ProductLookupProduct } from "../../../../interfaces";
@@ -8,6 +8,9 @@ import type { PairCodes } from "../interfaces";
 
 /** The shortest name worth searching every store for. */
 export const MIN_SEARCH = 3;
+
+/** Stands in for the name of a pasted UPC that never sold here. */
+export const NO_SALES = "No sales";
 
 /**
  * Found products as list items, one per code, best sellers first.
@@ -35,6 +38,38 @@ export const foundItems = (now: ProductLookupProduct[], before: ProductLookupPro
   return [...items.values()]
     .map((i) => ({ ...i, name: i.name || i.code }))
     .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name));
+};
+
+/**
+ * How a printed UPC may be stored, likeliest first: as given, without its leading
+ * zeros, and without its check digit. The sales say which one is real.
+ */
+export const codeSpellings = (upc: string): string[] => {
+  const bare = upc.replace(/^0+/, "") || upc;
+  const spellings = [upc, bare];
+  if (upc.length >= 12) spellings.push(bare.slice(0, -1));
+  return [...new Set(spellings)];
+};
+
+/** Each pasted UPC as the spelling that sold, or with no sales when none did. */
+export const matchUpcs = (upcs: string[], sold: FoundItem[]): FoundItem[] => {
+  const byCode = new Map(sold.map((i) => [i.code, i]));
+  const matched = new Map<string, FoundItem>();
+  for (const upc of upcs) {
+    const spellings = codeSpellings(upc);
+    const code = spellings.find((s) => byCode.has(s)) ?? spellings[spellings.length - 1];
+    matched.set(code, byCode.get(code) ?? { code, name: NO_SALES, units: 0, carts: 0 });
+  }
+  return [...matched.values()];
+};
+
+/** The UPCs in a CSV: the column headed UPC when there is one, else the first. */
+export const upcsFromCsv = (text: string): string[] => {
+  const rows = text
+    .split(/\r?\n/)
+    .map((line) => line.split(/[,;\t]/).map((cell) => cell.trim().replace(/^["'=]+|["']+$/g, "")));
+  const at = (rows[0] ?? []).findIndex((h) => /upc|product.?code/i.test(h));
+  return [...new Set(parseUpcs(rows.map((r) => r[Math.max(at, 0)] ?? "").join("\n")))];
 };
 
 /** The codes ticked in a list, each once however many searches found it. */

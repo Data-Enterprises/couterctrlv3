@@ -1,45 +1,17 @@
 // Utils
-import { parseUpcs } from "../../../../../utils/productCode";
 import { MIN_SEARCH } from "../../utils/lists";
 
 // Interfaces
-import type { FoundItem } from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
 
 /** Result rows drawn before "Show all". */
 export const ROWS_SHOWN = 100;
-
-/** Stands in for the name of a pasted UPC that never sold here. */
-export const NO_SALES = "No sales";
 
 /** A results row: tick, name, UPC, units, carts. */
 export const RESULT_COLS = "grid grid-cols-[18px_minmax(0,1fr)_120px_80px_80px] gap-2.5 items-center px-2";
 
 /** The editor's outline buttons. */
 export const EDIT_BTN = "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";
-
-/**
- * How a printed UPC may be stored, likeliest first: as given, without its leading
- * zeros, and without its check digit. The sales say which one is real.
- */
-export const codeSpellings = (upc: string): string[] => {
-  const bare = upc.replace(/^0+/, "") || upc;
-  const spellings = [upc, bare];
-  if (upc.length >= 12) spellings.push(bare.slice(0, -1));
-  return [...new Set(spellings)];
-};
-
-/** Each pasted UPC as the spelling that sold, or with no sales when none did. */
-export const matchUpcs = (upcs: string[], sold: FoundItem[]): FoundItem[] => {
-  const byCode = new Map(sold.map((i) => [i.code, i]));
-  const matched = new Map<string, FoundItem>();
-  for (const upc of upcs) {
-    const spellings = codeSpellings(upc);
-    const code = spellings.find((s) => byCode.has(s)) ?? spellings[spellings.length - 1];
-    matched.set(code, byCode.get(code) ?? { code, name: NO_SALES, units: 0, carts: 0 });
-  }
-  return [...matched.values()];
-};
 
 /** What stops A and B being compared, or that some items are in both. Empty when there is nothing to say. */
 export const pairNote = ({ A, B, shared }: PairCodes): string => {
@@ -53,15 +25,6 @@ export const pairNote = ({ A, B, shared }: PairCodes): string => {
   return shared === 1
     ? "1 item is in both lists. It counts for List A only."
     : `${shared} items are in both lists. They count for List A only.`;
-};
-
-/** The UPCs in a CSV: the column headed UPC when there is one, else the first. */
-export const upcsFromCsv = (text: string): string[] => {
-  const rows = text
-    .split(/\r?\n/)
-    .map((line) => line.split(/[,;\t]/).map((cell) => cell.trim().replace(/^["'=]+|["']+$/g, "")));
-  const at = (rows[0] ?? []).findIndex((h) => /upc|product.?code/i.test(h));
-  return [...new Set(parseUpcs(rows.map((r) => r[Math.max(at, 0)] ?? "").join("\n")))];
 };
 
 /** Shorter forms of a name to try when it finds nothing: its first letters, and its letters without vowels. */
