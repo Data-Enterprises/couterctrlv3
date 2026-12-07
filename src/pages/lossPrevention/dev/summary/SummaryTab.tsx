@@ -8,7 +8,7 @@ import { setStoreTab } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
 import { groupBySubject, groupByType, totalsOf } from "../utils/lines";
-import { gradeRows } from "../utils/signals";
+import { gradeRows, gradeTypeRows } from "../utils/signals";
 import { hourBars } from "../utils/hours";
 import { hourFacts } from "./utils";
 
@@ -22,7 +22,7 @@ const SummaryTab = () => {
   const dispatch = useAppDispatch();
   const { scopedWeek: week, scopedUsual: usual, metric, threshold } = useOpenStore();
 
-  const types = useMemo(() => gradeRows(groupByType(week), groupByType(usual), metric, threshold), [week, usual, metric, threshold]);
+  const types = useMemo(() => gradeTypeRows(groupByType(week), groupByType(usual), metric, threshold), [week, usual, metric, threshold]);
   const cashiers = useMemo(
     () => gradeRows(groupBySubject(week, "cashier"), groupBySubject(usual, "cashier"), metric, threshold),
     [week, usual, metric, threshold],
