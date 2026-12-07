@@ -20,10 +20,10 @@ const line = (sale_id: string, product_code: string, over: Partial<TransactionLi
     ...over,
   }) as TransactionListItem;
 
-const tally = (pages: TransactionListItem[][], company = 1) => {
+const tally = (pages: TransactionListItem[][], company = 1, regular = new Map<string, number>()) => {
   const carts = new Map<string, Cart>();
   const names = {};
-  pages.forEach((p) => addLines(carts, names, p, codes, () => company));
+  pages.forEach((p) => addLines(carts, names, p, codes, () => company, regular));
   const parts = tallyCarts(carts.values(), codes);
   return { parts, names, sums: basketSums(parts) };
 };
@@ -54,6 +54,12 @@ describe("receipts", () => {
   it("takes a cart with deal and regular items as a deal cart", () => {
     const { sums } = tally([[line("r", "1"), line("r", "1", { price_type: "TPR" }), line("s", "1"), line("t", "1", { price_type: "COST" })]]);
     expect([sums.A.all.carts, sums.A.deal.carts, sums.A.regular.carts]).toEqual([3, 1, 1]);
+  });
+
+  it("takes a deal type that charged the regular price as regular, as Deals does", () => {
+    const lines = [line("r", "1", { price_type: "TPR" }), line("s", "1", { price_type: "TPR", total_sales: 3.5 })];
+    const { sums } = tally([lines], 1, new Map([["10|010|1", 5]]));
+    expect([sums.A.deal.carts, sums.A.regular.carts]).toEqual([1, 1]);
   });
 
   it("counts carts holding both lists, and what else was in each list's carts", () => {

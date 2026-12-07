@@ -27,7 +27,7 @@ const PriceTable = ({ item }: PriceTableProps) => {
       <div className="cc-scroll px-4 pt-0.5 pb-2">
         {item.prices.map((p) => (
           <div key={p.key} className={`${cols} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-[13px] text-content tabular-nums`}>
-            <span className="font-semibold">{formatCurrency2(p.price)}</span>
+            <span className="font-semibold">{p.price === null ? "Other" : formatCurrency2(p.price)}</span>
             <span className="truncate">
               {p.kind === "deal" ? (
                 <span className="px-2 py-0.5 rounded-full bg-fill_track text-[11px] font-semibold">{p.type}</span>

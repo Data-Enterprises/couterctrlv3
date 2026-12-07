@@ -1,5 +1,5 @@
 // Utils
-import { priceKind } from "./priceTypes";
+import { priceKind, type PriceKind } from "./priceTypes";
 
 // Interfaces
 import type { CompRow } from "../../../../interfaces/itemComps";
@@ -9,6 +9,9 @@ const ADDS_AT_REGISTER = 1.05;
 
 /** The price types whose `price` is what was charged, not the regular price. */
 const POSTED_IS_PAID = new Set(["Regular", "Sale", "Managers Special", "Sale Override"]);
+
+/** Within this of the regular price is the regular price: rounding, not a discount. */
+const AT_REGULAR = 0.02;
 
 /** What each store charges for each dollar on file, from its regular-price rows. */
 const registerRates = (rows: CompRow[]): Map<string, number> => {
@@ -37,15 +40,36 @@ export const regularPrices = (rows: CompRow[]): ((r: CompRow) => number | null) 
   const offDeal = new Map<string, { price: number; units: number }[]>();
   for (const r of rows) {
     if (r.priceType !== "Regular" || r.units <= 0) continue;
-    const key = `${r.store}	${r.code}`;
+    const key = `${r.store}|${r.code}`;
     const held = offDeal.get(key);
     if (held) held.push({ price: r.paid, units: r.units });
     else offDeal.set(key, [{ price: r.paid, units: r.units }]);
   }
   const atStore = new Map([...offDeal].map(([key, pairs]) => [key, commonest(pairs)]));
   return (r) => {
-    if (POSTED_IS_PAID.has(r.priceType)) return atStore.get(`${r.store}	${r.code}`) ?? null;
+    if (POSTED_IS_PAID.has(r.priceType)) return atStore.get(`${r.store}|${r.code}`) ?? null;
     if (priceKind(r.priceType) === "other" || r.posted <= 0) return null;
     return Math.round(r.posted * (rates.get(r.store) ?? 1) * 100) / 100;
   };
+};
+
+/** What a sale counts as. A deal type that charged the regular price, or more, took nothing off, so it is regular. */
+export const soldAs = (type: string, paid: number, regular: number | null): PriceKind => {
+  const kind = priceKind(type);
+  return kind === "deal" && regular && paid >= regular - AT_REGULAR - 1e-9 ? "regular" : kind;
+};
+
+/** The regular price of each item at each store, by `store|code`: the one most of its units were up against. */
+export const regularAt = (rows: CompRow[]): Map<string, number> => {
+  const regularOf = regularPrices(rows);
+  const pairs = new Map<string, { price: number; units: number }[]>();
+  for (const r of rows) {
+    const price = regularOf(r);
+    if (!price || r.units <= 0) continue;
+    const key = `${r.store}|${r.code}`;
+    const held = pairs.get(key);
+    if (held) held.push({ price, units: r.units });
+    else pairs.set(key, [{ price, units: r.units }]);
+  }
+  return new Map([...pairs].map(([key, p]) => [key, commonest(p)]));
 };

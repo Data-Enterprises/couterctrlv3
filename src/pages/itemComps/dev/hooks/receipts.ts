@@ -1,7 +1,7 @@
 // Hooks
 import { useEffect, useMemo } from "react";
 import { useItemCompsCtx } from ".";
-import { usePairCodes, usePeriods } from "./report";
+import { usePairCodes, usePeriods, useWeekLoad } from "./report";
 
 // Redux
 import { addReceipts, failReceipts, matchReceipts, planReceipts } from "../../../../features/dev/devItemCompsSlice";
@@ -13,6 +13,7 @@ import { ITEM_ACTIONS_MAX_CODES } from "../../../../api/subMargins";
 // Utils
 import { inBatches } from "../../../../utils/paging";
 import { createRequestQueue } from "../../../../utils/requestQueue";
+import { regularAt } from "../utils/prices";
 import { addLines, basketSums, partsOf, planOf, receiptLoad, tallyCarts } from "../utils/receipts";
 
 // Interfaces
@@ -37,12 +38,14 @@ const twice = async <T,>(read: () => Promise<T>, signal: AbortSignal): Promise<T
  * Reads every receipt that held either list, for Baskets and Bought with. It finds
  * them all first, so the total is known, then reads them newest week first, a store
  * at a time. Each is added up and dropped. Stopping, or leaving the page, keeps what
- * is in, and it carries on from there.
+ * is in, and it carries on from there. It waits for the item sales, which hold the
+ * regular prices that tell a deal from the rest.
  */
 export const useLoadReceipts = () => {
   const { dispatch, url, token, searched, receiptRun, receiptTry } = useItemCompsCtx();
   const codes = usePairCodes();
   const { now } = usePeriods();
+  const waiting = useWeekLoad().state.now === "loading";
 
   useEffect(() => {
     dispatch(matchReceipts({ A: [...codes.A].sort().join(), B: [...codes.B].sort().join() }));
@@ -51,10 +54,11 @@ export const useLoadReceipts = () => {
   useEffect(() => {
     // Read fresh: the effect above may just have emptied it.
     const state = () => dispatch((_, getState) => getState().dev.itemComps);
-    if (!searched || state().receiptRun !== "on") return;
+    if (!searched || waiting || state().receiptRun !== "on") return;
     const user = dispatch((_, getState) => getState().user);
     const companyOf = (storeid: number) => user.assignedStores.find((s) => s.storeid === storeid)?.company ?? user.company;
     const newest = [...now].reverse();
+    const regular = regularAt(now.flatMap((d) => state().weekRows[d.end]?.rows ?? []));
     let live = true;
     queue.startRun();
 
@@ -90,7 +94,7 @@ export const useLoadReceipts = () => {
               const { data } = await getTransactionList(url, token, batch.ids, page, "Sale", "");
               if (data.error) throw new Error(data.msg ?? "The receipts didn't load");
               pages = data.total_pages ?? 1;
-              addLines(carts, names, (data.transactions ?? []) as TransactionListItem[], codes, companyOf);
+              addLines(carts, names, (data.transactions ?? []) as TransactionListItem[], codes, companyOf, regular);
             }
             return { parts: tallyCarts(carts.values(), codes), names };
           }, signal),
@@ -114,7 +118,7 @@ export const useLoadReceipts = () => {
       live = false;
       queue.abortAll();
     };
-  }, [dispatch, url, token, searched, codes, now, receiptRun, receiptTry]);
+  }, [dispatch, url, token, searched, codes, now, waiting, receiptRun, receiptTry]);
 };
 
 /** How far the receipts have got. */

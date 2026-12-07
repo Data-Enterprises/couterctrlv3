@@ -38,7 +38,8 @@ describe("an item's prices", () => {
   });
 
   it("takes prices a cent or two apart as one, but never two price types", () => {
-    expect(one(row("SALE", 4.99, 5), row("SALE", 5, 50), row("SALE", 5.01, 5)).prices).toMatchObject([{ price: 5, units: 60 }]);
+    const stores = [row("SALE", 4.99, 5), row("SALE", 5, 50, { store: "2|002" }), row("SALE", 5.01, 5, { store: "3|003" })];
+    expect(one(...stores).prices).toMatchObject([{ price: 5, units: 60 }]);
     expect(one(row("SALE", 5, 5), row("TPR", 5, 5)).prices).toHaveLength(2);
   });
 
@@ -55,6 +56,26 @@ describe("an item's prices", () => {
     const unknown = one(row("Sale", 6, 10, { posted: 6 }));
     expect(unknown.regular).toBeNull();
     expect(unknown.prices[0].off).toBeNull();
+  });
+
+  it("takes a deal type at the regular price as regular, and lists only items that had a deal", () => {
+    const item = one(row("TPR", 9.99, 30), row("REG", 9.99, 10), row("SALE", 5, 10));
+    expect(item.prices.map((p) => [p.type, p.units])).toEqual([["Regular", 40], ["Sale", 10]]);
+    expect(item.deal.units).toBe(10);
+    expect(dealItems([row("TPR", 9.99, 30)], codes, {}, null)).toEqual([]);
+  });
+
+  it("leaves returns out of the prices and the totals, and says how many", () => {
+    const item = one(row("SALE", 5, 10), row("SALE", 6, -2));
+    expect(item.prices).toHaveLength(1);
+    expect(item).toMatchObject({ units: 10, returned: 2 });
+  });
+
+  it("puts the small prices in one row, and nothing is lost", () => {
+    const odd = Array.from({ length: 40 }, (_, i) => row("SALE", 5.5 + i * 0.05, 1));
+    const item = one(row("SALE", 5, 400), row("REG", 9.99, 4), ...odd);
+    expect(item.prices.map((p) => [p.price, p.type])).toEqual([[9.99, "Regular"], [5, "Sale"], [null, "40 other prices"]]);
+    expect(item.prices.reduce((t, p) => t + p.units, 0)).toBe(item.units);
   });
 
   it("has no cost to show when none is recorded", () => {

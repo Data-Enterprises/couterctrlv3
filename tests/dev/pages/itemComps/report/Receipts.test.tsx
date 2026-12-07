@@ -36,7 +36,8 @@ const draw = (group: boolean, storeCount: number) => {
       }),
     ),
   );
-  store.dispatch(addCompWeek({ end: "x", week: { codes: [], rows: [] }, stores: {}, names: {}, storeCount }));
+  for (const end of ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"])
+    store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount }));
   store.dispatch(setCompTab("baskets"));
   render(
     <Provider store={store}>

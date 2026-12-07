@@ -1,8 +1,9 @@
 // Utils
 import { normalizeProductCode } from "../../../../utils/productCode";
 import { inBatches } from "../../../../utils/paging";
+import { pricedUnits } from "../../../../utils/pricedUnits";
 import { SIDES } from ".";
-import { priceKind } from "./priceTypes";
+import { soldAs } from "./prices";
 import { sideOf } from "./report";
 import { storeKey } from "./rows";
 
@@ -39,7 +40,8 @@ export const planOf = (ids: string[], end: string): ReceiptBatch[] => {
  *
  * Spend is `total_sales` less its tax: the server's `net_sales` takes coupons off
  * twice. A line with no code is a payment, not an item. Food Giant rings weighed
- * items with no quantity, so a line with only a weight is one item.
+ * items with no quantity, so a line with only a weight is one item. `regular` is each
+ * item's regular price by store, so a deal here is what it is in Deals.
  */
 export const addLines = (
   carts: Map<string, Cart>,
@@ -47,23 +49,29 @@ export const addLines = (
   lines: TransactionListItem[],
   codes: PairCodes,
   companyOf: (storeid: number) => number,
+  regular: Map<string, number>,
 ) => {
   for (const l of lines) {
     const code = normalizeProductCode(l.product_code);
     if (!code || (code === MONEY_ORDER.code && companyOf(l.storeid) === MONEY_ORDER.company)) continue;
     let cart = carts.get(l.sale_id);
+    const store = storeKey(l.storeid, l.store_number);
     if (!cart) {
-      cart = { store: storeKey(l.storeid, l.store_number), items: 0, spend: 0, codes: new Set(), kinds: { A: new Set(), B: new Set() } };
+      cart = { store, items: 0, spend: 0, codes: new Set(), kinds: { A: new Set(), B: new Set() } };
       carts.set(l.sale_id, cart);
     }
     const items = l.qty || Math.sign(l.weight ?? 0);
     cart.items += items;
-    cart.spend += (l.total_sales ?? 0) - (l.total_rounded_tax ?? 0);
+    const spend = (l.total_sales ?? 0) - (l.total_rounded_tax ?? 0);
+    cart.spend += spend;
     if (items <= 0) continue;
     cart.codes.add(code);
     if (!names[code] && l.product_description) names[code] = l.product_description;
     const side = sideOf(codes, code);
-    if (side) cart.kinds[side].add(priceKind(l.price_type ?? ""));
+    if (side) {
+      const paid = spend / (pricedUnits(l.qty ?? 0, l.weight) || 1);
+      cart.kinds[side].add(soldAs(l.price_type ?? "", paid, regular.get(`${store}|${code}`) ?? null));
+    }
   }
 };
 
