@@ -4,10 +4,12 @@ import { useAppDispatch, useAppSelector } from "../../../../hooks";
 
 // Redux
 import { isGroupSearch } from "../../../../features/searchSlice";
-import { startComps } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { formatGoliathDate, getStoreName } from "../../../../utils";
+
+// Interfaces
+import type { CompSearch } from "../../../../interfaces/itemComps";
 
 /** Everything Item Comps reads, in one place: its slice, the API, and the user's stores. */
 export const useItemCompsCtx = () => {
@@ -25,20 +27,18 @@ export const useItemCompsCtx = () => {
   return { dispatch, ...state };
 };
 
-/** Takes the search bar's store or group and date as this page's own. */
-export const useStartComps = () => {
-  const { dispatch, search, assignedStores } = useItemCompsCtx();
-  return () => {
+/** Reads the search card's store or group and date, as this page keeps them. */
+export const useCardSearch = () => {
+  const { search, assignedStores } = useItemCompsCtx();
+  return (): CompSearch => {
     const group = isGroupSearch(search.type);
-    dispatch(
-      startComps({
-        group,
-        id: group ? search.selectedGroup.id : search.selectedStore.storeid,
-        name: group
-          ? search.selectedGroup.group_name
-          : getStoreName(assignedStores, search.selectedStore.storeid, search.selectedStore.store_name),
-        weekEnding: formatGoliathDate(search.singleDate),
-      }),
-    );
+    return {
+      group,
+      id: group ? search.selectedGroup.id : search.selectedStore.storeid,
+      name: group
+        ? search.selectedGroup.group_name
+        : getStoreName(assignedStores, search.selectedStore.storeid, search.selectedStore.store_name),
+      weekEnding: formatGoliathDate(search.singleDate),
+    };
   };
 };

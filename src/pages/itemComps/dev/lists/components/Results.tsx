@@ -16,6 +16,7 @@ import type { CompList } from "../../../../../interfaces/itemComps";
 // Components
 import Checkbox from "../../../../../components-dev/Checkbox";
 import EmptyPrompt from "../../../../../components-dev/EmptyPrompt";
+import NothingFound from "./NothingFound";
 import ResultRow from "./ResultRow";
 import SearchNotes from "./SearchNotes";
 
@@ -30,6 +31,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
   const [all, setAll] = useState<boolean>(false);
   const search = list.searches.find((s) => s.label === list.shown);
   if (!search) return <EmptyPrompt title="No items yet" description="Search by name, or paste or upload UPCs" />;
+  if (!search.items.length) return <NothingFound text={search.label} onTry={onAgain} />;
 
   const other = lists.find((l) => l.id === (pair.A === list.id ? pair.B : pair.B === list.id ? pair.A : null));
   const theirs = chosenCodes(other);
