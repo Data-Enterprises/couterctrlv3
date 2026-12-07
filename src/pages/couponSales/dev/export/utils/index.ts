@@ -13,17 +13,20 @@ import {
 } from "../../utils";
 
 // Interfaces
+import type { OptionChip } from "../../../../../components-dev/export/interfaces";
 import type { CouponItem, Store } from "../../../../../interfaces";
 import type { Scope } from "../interfaces";
-
-/** How many rows the Custom preview shows. */
-export const PREVIEW_ROWS = 12;
 
 /** The export's two scopes. */
 export const SCOPE_OPTIONS: { key: Scope; label: string }[] = [
   { key: "store", label: "Selected store" },
   { key: "all", label: "All stores in search" },
 ];
+
+/** The scopes as chips, above the presets. */
+export const SCOPE_CHIPS: OptionChip<Scope>[] = SCOPE_OPTIONS.map(
+  ({ key, label }) => ({ id: key, label }),
+);
 
 /** What the export is grouped by. Mirrors the page's own breakdowns, so an
  *  exported file matches what was on screen when it was pulled. */
@@ -50,6 +53,12 @@ export const PRESET_OPTIONS: {
     desc: "One row per transaction",
   },
   { key: "lines", label: "Coupon lines", desc: "Every raw coupon line" },
+];
+
+/** The presets as the window lists them: the graded rollups, then the records behind them. */
+export const PRESET_GROUPS = [
+  { title: "Grades", presets: PRESET_OPTIONS.slice(0, 5) },
+  { title: "Records", presets: PRESET_OPTIONS.slice(5) },
 ];
 
 /** Graded rollups all share a shape, so they share a writer. The threshold is

@@ -1,3 +1,2 @@
-/** The export's Presets / Custom mode, and which stores it covers. */
-export type Mode = "presets" | "custom";
+/** Which stores the export covers. */
 export type Scope = "store" | "all";
