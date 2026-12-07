@@ -46,9 +46,10 @@ interface DailyRecapProps {
  * chosen in Stores. Its download is Items Sold in Export CSV.
  *
  * Everything but a day's item count and price mix, and the week's exceptions,
- * comes from what the popup already loaded for Sub depts and Hourly. The item
- * rows are read a day at a time; the exceptions for every day of the week at
- * once, from Loss Prevention's summary (/cashiers/).
+ * comes from this week's subs and hours, the first two of the popup's six
+ * reads; each card fills in as the reads it uses land, not when all six have.
+ * The item rows are read a day at a time; the exceptions for every day of the
+ * week at once, from Loss Prevention's summary (/cashiers/).
  *
  * Laid out for the panel's own width and height, which the screen does not
  * decide: browser zoom and the panel's place beside the ledger both change
@@ -61,7 +62,20 @@ const DailyRecap = ({
   days: dayDots,
   selectedDate,
 }: DailyRecapProps) => {
-  const { rawSubs, rawHourly } = useSalesCtx();
+  const { rawSubs: liveSubs, rawHourly: liveHourly, popupTw } = useSalesCtx();
+  // This week's subs and hours, once each has landed for this store; until
+  // then none, so a card never draws the last store's rows.
+  const mine = popupTw.key === `${storeId}__${storeNumber}`;
+  const subsRead = mine ? popupTw.subs : "loading";
+  const hoursRead = mine ? popupTw.hourly : "loading";
+  const rawSubs = useMemo(
+    () => (subsRead === "ready" ? liveSubs : []),
+    [subsRead, liveSubs],
+  );
+  const rawHourly = useMemo(
+    () => (hoursRead === "ready" ? liveHourly : []),
+    [hoursRead, liveHourly],
+  );
   // The popup rebuilds its date list on every render; key it on its content
   // so nothing below re-runs (or re-asks) unless the week really changed.
   const datesKey = datesIn.join(",");
@@ -135,6 +149,8 @@ const DailyRecap = ({
           money={money}
           mix={mix}
           exceptions={exceptions}
+          subsRead={subsRead}
+          hoursRead={hoursRead}
           withPounds={withPounds}
           narrow={narrow}
           short={short}

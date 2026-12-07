@@ -5,6 +5,9 @@ import { money0, pct } from "../utils/recapFormat";
 // Interfaces
 import type { DayMixState } from "../interfaces/index";
 
+// Components
+import Bar from "../../../../../../components-dev/skeleton/Bar";
+
 interface RecapPriceMixProps {
   state: DayMixState;
   short: boolean;
@@ -16,18 +19,27 @@ interface RecapPriceMixProps {
  * each side ("$5,279 reg", "$4,874 sale") behind a swatch of its colour. A
  * measure, not a grade.
  *
- * Read from the day's item rows, so it waits on them. A store that sends no
- * price type gets an empty dashed bar marked not reported, never a full one
- * that would claim everything sold at regular.
+ * Read from the day's item rows, so it waits on them, as bars in its shape. A
+ * store that sends no price type gets an empty dashed bar marked not
+ * reported, never a full one that would claim everything sold at regular.
  */
 const RecapPriceMix = ({ state, short }: RecapPriceMixProps) => {
   const gap = short ? "mt-2" : "mt-3";
-  if (state.status !== "ready") {
+  if (state.status === "error") {
     return (
       <div className={`${gap} text-[13px] text-content`}>
-        {state.status === "error"
-          ? "Price mix could not be read"
-          : "Reading the price mix…"}
+        Price mix could not be read
+      </div>
+    );
+  }
+  if (state.status !== "ready") {
+    return (
+      <div className={gap}>
+        <Bar h={8} />
+        <div className="mt-1.5 flex h-5 items-center justify-between gap-x-3">
+          <Bar w="34%" h={11} />
+          <Bar w="34%" h={11} />
+        </div>
       </div>
     );
   }

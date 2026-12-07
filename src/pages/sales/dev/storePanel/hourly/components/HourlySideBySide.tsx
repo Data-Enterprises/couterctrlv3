@@ -8,7 +8,7 @@ import { metricFormat } from "../../../utils";
 import { compareHourRows, hourBars, hourLabel, HOUR_COLS } from "../utils";
 
 // Components
-import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import CompareHourRow from "./CompareHourRow";
 import HourStat from "./HourStat";
 
@@ -165,9 +165,7 @@ const HourlySideBySide = ({
           That store&rsquo;s hours could not be loaded.
         </div>
       ) : !theirs ? (
-        <div className="relative flex-1">
-          <LoadingIndicator message="Loading hours" />
-        </div>
+        <SkeletonRows label="Loading hours" rows={12} figures={2} />
       ) : (
         <div className="flex-1 min-h-0 flex overflow-hidden">
           <div className="flex-1 min-w-0 flex flex-col border-r border-brand_navy/15">

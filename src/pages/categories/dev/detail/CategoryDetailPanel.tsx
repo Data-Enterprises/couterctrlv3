@@ -33,6 +33,7 @@ import type { Tab } from "../interfaces";
 
 // Components
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import CategoryExportModal from "./export/CategoryExportModal";
 import CategoryItemsTable from "./components/CategoryItemsTable";
 import DetailTitleBar from "./components/DetailTitleBar";
@@ -224,10 +225,7 @@ const CategoryDetailPanel = ({ onLoadHourly }: CategoryDetailPanelProps) => {
 
           <div className="overflow-y-auto thin-scrollbar flex-1">
             {loadingHourly ? (
-              <div className="flex items-center justify-center gap-2 h-24">
-                <div className="cc-spinner border-t-brand_navy" />
-                <span className="text-[11px] text-content">Loading hours…</span>
-              </div>
+              <SkeletonRows label="Loading hours" rows={8} figures={3} />
             ) : shown.length === 0 ? (
               <div className="flex items-center justify-center h-24 text-[11px] text-content/95">
                 No hourly rows

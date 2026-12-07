@@ -14,7 +14,7 @@ import { subDeptKey } from "../../../../../../utils/subDeptKey";
 
 // Interfaces
 import type { SubSale, HourlySale, DayDot } from "../../../../../../interfaces";
-import type { ExportSubDeptItem } from "../../../../../../features/dev/devSalesLedgerSlice";
+import type { ExportSubDeptItem } from "../../../interfaces";
 import type {
   DimDef,
   ExportDataset,

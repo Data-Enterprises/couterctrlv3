@@ -22,7 +22,7 @@ import { weekWindow } from "./utils";
 
 // Components
 import SearchCard from "../../../components-dev/SearchCard";
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import EmptyPrompt from "../../../components-dev/EmptyPrompt";
 import EventPerfMobile from "../../../components-dev/eventPerf/EventPerfMobile";
 import SearchPopup from "../../../components-dev/SearchPopup";
@@ -123,11 +123,16 @@ const CouponSales = () => {
     loadingMessage: "Finding coupon sales...",
   };
 
+  // Loading: the graded store list at its 40%; the right side waits for a pick.
   if (isFetching) {
     return (
-      <div className="w-full h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading coupon activity..." />
-      </div>
+      <PageSkeleton
+        label="Loading coupon activity"
+        listWidth="40%"
+        listFigures={4}
+        dot
+        detail={false}
+      />
     );
   }
 

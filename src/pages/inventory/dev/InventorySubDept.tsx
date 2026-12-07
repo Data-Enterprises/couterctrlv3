@@ -8,10 +8,10 @@ import { formatDate } from "../../../utils";
 import { currentItemReads } from "./utils";
 
 // Components
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
 import SingleStoreSearchCard from "../../../components-dev/SingleStoreSearchCard";
 import DatePickers from "../../../components-dev/datePickers/DatePickers";
 import SearchPopup from "../../../components-dev/SearchPopup";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import InventoryTreePanel from "./components/InventoryTreePanel";
 import NoItemPanel from "./components/NoItemPanel";
 import InventoryExportModal from "./export/InventoryExportModal";
@@ -51,11 +51,17 @@ const InventorySubDept = () => {
     />
   );
 
+  // The tree at its own 26%, beside the right panel's empty place: no item
+  // is open after a search.
   if (data.loading) {
     return (
-      <div className="w-full select-none min-h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading departments..." />
-      </div>
+      <PageSkeleton
+        label="Loading departments"
+        listWidth="26%"
+        listRows={14}
+        listFigures={1}
+        detail={false}
+      />
     );
   }
 

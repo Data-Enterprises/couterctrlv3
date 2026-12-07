@@ -18,7 +18,7 @@ import {
 } from "./utils/topItemsCompare";
 
 // Components
-import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import UpcContextMenu from "../../../../../../components-dev/UpcContextMenu";
 import CompareFilters from "./components/CompareFilters";
 import CompareHeadline from "./components/CompareHeadline";
@@ -138,9 +138,11 @@ const Top200Compare = ({
 
   if (loading) {
     return (
-      <div className="relative h-full">
-        <LoadingIndicator message="Reading both stores' top 200" />
-      </div>
+      <SkeletonRows
+        label="Reading both stores' top 200"
+        rows={12}
+        figures={2}
+      />
     );
   }
 

@@ -6,7 +6,7 @@ import type { Summary, InvestigationTab } from "../interfaces";
 import type { Desk, Holds, Supply } from "../utils/investigationSteps";
 
 // Components
-import Bar from "./Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
 interface InvestigationTabsProps {
   tab: InvestigationTab;

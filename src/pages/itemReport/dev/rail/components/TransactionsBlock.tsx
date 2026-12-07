@@ -11,6 +11,7 @@ import Block from "./Block";
 import Head from "./Head";
 import Line from "./Line";
 import ShowAll from "./ShowAll";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface TransactionsBlockProps {
   fold: Fold;
@@ -39,7 +40,7 @@ const TransactionsBlock = ({
 }: TransactionsBlockProps) => (
   <Block {...fold} label="Price points (transactions)">
     {loading ? (
-      <div className="text-[12px] text-content">Reading…</div>
+      <SkeletonRows label="Reading price points" rows={3} figures={2} />
     ) : prices.length === 0 ? (
       <div className="text-[12px] text-content">No lines matched</div>
     ) : (

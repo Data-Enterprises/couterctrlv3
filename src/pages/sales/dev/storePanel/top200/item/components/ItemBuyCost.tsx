@@ -6,16 +6,19 @@ import {
 
 // Utils
 import { dayText, moneyText } from "../../utils";
+import { COST_TILE_SKETCH_W } from "../utils";
 
 // Components
-import LoadingIndicator from "../../../../../../../components-dev/loading/LoadingIndicator";
+import Bar from "../../../../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../../../../components-dev/skeleton/SkeletonStatus";
 
 interface ItemBuyCostProps {
   detail: ItemDetailResponse | null;
   detailLoading: boolean;
 }
 
-/** What it costs to buy: paying now, best seen, and what waiting could save. */
+/** What it costs to buy: paying now, best seen, and what waiting could save.
+ *  While the cost history is read, its three tiles wait as bars. */
 const ItemBuyCost = ({ detail, detailLoading }: ItemBuyCostProps) => (
   <div data-help="item-buy" className="px-4 py-2.5 border-b border-line_hair">
     <div className="flex items-baseline justify-between gap-2">
@@ -32,8 +35,17 @@ const ItemBuyCost = ({ detail, detailLoading }: ItemBuyCostProps) => (
     </div>
 
     {detailLoading && (
-      <div className="relative h-20">
-        <LoadingIndicator message="Loading cost history" />
+      <div aria-busy="true" className="grid grid-cols-3 gap-2 mt-2">
+        <SkeletonStatus label="Loading cost history" />
+        {COST_TILE_SKETCH_W.map((w) => (
+          <div
+            key={w}
+            className="rounded-md bg-bkg px-2.5 py-2 flex flex-col gap-1.5"
+          >
+            <Bar w={w} h={10} />
+            <Bar w="55%" h={16} />
+          </div>
+        ))}
       </div>
     )}
 

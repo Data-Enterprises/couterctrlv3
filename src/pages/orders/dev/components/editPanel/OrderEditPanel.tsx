@@ -21,7 +21,7 @@ import type { DraftLine, EditableField, LinePatch } from "../../interfaces";
 
 // Components
 import EmptyPrompt from "../../../../../components-dev/EmptyPrompt";
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import Band from "../Band";
 import Head from "./components/Head";
 import Row from "./components/Row";
@@ -166,9 +166,7 @@ const OrderEditPanel = ({
           )}
         </Band>
         {loading ? (
-          <div className="flex-1 relative">
-            <LoadingIndicator message="Loading orders" />
-          </div>
+          <SkeletonRows label="Loading orders" rows={10} figures={3} />
         ) : (
           <EmptyPrompt
             title={stagedCount > 0 ? "Changes staged" : "Pick an order to edit"}

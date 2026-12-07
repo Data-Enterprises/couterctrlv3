@@ -25,6 +25,7 @@ import type { ItemSort, ItemSortCol } from "../interfaces/index";
 // Components
 import MultiSelectFilter from "../../../../../../components-dev/filters/MultiSelectFilter";
 import TextFilter from "../../../../../../components-dev/filters/TextFilter";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import RecapItemsTable from "./RecapItemsTable";
 import RecapPager from "./RecapPager";
 
@@ -190,12 +191,16 @@ const RecapItemsView = ({
             onPageSize={setPageSize}
           />
         </>
-      ) : (
+      ) : items.status === "error" ? (
         <div className="flex-1 flex items-center justify-center px-6 text-[13px] text-content text-center">
-          {items.status === "error"
-            ? `The items for ${items.dates.map(dayLabel).join(", ")} could not be read.`
-            : "Reading the items…"}
+          {`The items for ${items.dates.map(dayLabel).join(", ")} could not be read.`}
         </div>
+      ) : (
+        <SkeletonRows
+          label="Reading the items"
+          rows={12}
+          figures={withPounds ? 3 : 2}
+        />
       )}
     </section>
   );

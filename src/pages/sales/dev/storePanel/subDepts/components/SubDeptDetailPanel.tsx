@@ -20,6 +20,7 @@ import type { DeptRow, ItemMenu, ItemSortColumn, ItemSortState, ListFilter } fro
 
 // Components
 import UpcContextMenu from "../../../../../../components-dev/UpcContextMenu";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import InsightToggle from "../../../components/InsightToggle";
 import PeriodKpis from "../../../components/PeriodKpis";
 import ItemsToolbar from "./ItemsToolbar";
@@ -198,7 +199,7 @@ const SubDeptDetailPanel = ({
             )}
 
             {itemsLoading ? (
-              <div className="px-4 py-3 text-[11px] text-content">Loading…</div>
+              <SkeletonRows label="Loading items" rows={8} figures={4} />
             ) : textFilteredItems.length === 0 ? (
               <div className="px-4 py-3 text-[11px] text-content">No data</div>
             ) : (

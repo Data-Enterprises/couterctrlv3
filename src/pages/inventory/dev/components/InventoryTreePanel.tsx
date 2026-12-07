@@ -7,6 +7,7 @@ import type { HelpPage } from "../../../../constants/helpPages";
 
 // Components
 import TextFilter from "../../../../components-dev/filters/TextFilter";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import TreePanelHeader from "./TreePanelHeader";
 import GroupRow from "./GroupRow";
 import ProductRow from "./ProductRow";
@@ -120,8 +121,12 @@ const InventoryTreePanel = ({
                 {isOpen && (
                   <div className="pb-1">
                     {productsLoading && (
-                      <div className="pl-8 pr-3 py-2 text-[12px] text-content/95">
-                        Loading items…
+                      <div className="pl-5">
+                        <SkeletonRows
+                          label="Loading items"
+                          rows={3}
+                          figures={1}
+                        />
                       </div>
                     )}
                     {!productsLoading && visibleProducts.length === 0 && (

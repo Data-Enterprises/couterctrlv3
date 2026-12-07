@@ -24,7 +24,7 @@ import { PERF_SORT_HEADER } from "../../../components-dev/utils";
 import type { SortColumn, SubDeptTotal } from "./interfaces";
 
 // Components
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import SkeletonPanel from "../../../components-dev/skeleton/SkeletonPanel";
 import EmptyPrompt from "../../../components-dev/EmptyPrompt";
 import TextFilter from "../../../components-dev/filters/TextFilter";
 import SortHeader from "../../../components-dev/SortHeader";
@@ -151,13 +151,15 @@ const SalesTracker = () => {
   return (
     <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">
       {loading ? (
-        <div className="relative h-[calc(100vh-3rem)]">
+        <div className="flex gap-4 h-[calc(100vh-5rem)]">
+          <SkeletonPanel width="52%" rows={12} figures={3} />
           {/* The pooled fetch reports weeks as they land; empty on the prod
               path (two requests). */}
-          <LoadingIndicator
-            message={
-              progress ? `Building tracker · ${progress}` : "Building tracker"
-            }
+          <SkeletonPanel
+            label="Building tracker"
+            progress={progress ? `Building tracker · ${progress}` : undefined}
+            kpis={4}
+            rows={8}
           />
         </div>
       ) : (

@@ -7,7 +7,7 @@ import { getEmbedUrl } from "../../../api/quicksight";
 import { setEmbedUrl } from "../../../features/dev/devQsSlice";
 
 import logo from "../../../assets/dcr_counterctrl-favicon_512_lg.png";
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import Bar from "../../../components-dev/skeleton/Bar";
 
 const Dashboard = () => {
   const toast = useToast();
@@ -46,7 +46,16 @@ const Dashboard = () => {
             <p className="text-content text-[17px]">
               Please wait while we load your dashboard...
             </p>
-            <LoadingIndicator message="" className="mt-6" />
+            {/* A dashboard in outline: three tiles, a chart, a caption. */}
+            <div aria-busy="true" className="mt-4 flex flex-col gap-2">
+              <div className="grid grid-cols-3 gap-2">
+                <Bar h={28} />
+                <Bar h={28} />
+                <Bar h={28} />
+              </div>
+              <Bar h={56} />
+              <Bar w="60%" />
+            </div>
           </div>
         </div>
       )}

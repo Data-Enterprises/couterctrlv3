@@ -21,6 +21,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/20/solid";
 import MobileSortChips from "../../../../../../components-dev/mobile/MobileSortChips";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import PerfChange from "../../../../../../components-dev/mobile/perf/PerfChange";
 import { TY_COLOR } from "../../../../../../components-dev/mobile/perf/perfColors";
 import Bars from "./Bars";
@@ -85,12 +86,7 @@ const PerfDrillList = ({
   const showingItems = opensItems && openSubDept !== null;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-content/95">
-        <span className="cc-spinner" style={{ borderTopColor: TY_COLOR }} />
-        Loading {storeName}...
-      </div>
-    );
+    return <SkeletonRows label={`Loading ${storeName}`} rows={6} figures={1} />;
   }
 
   if (showingItems && openSubDept) {
@@ -171,10 +167,7 @@ const PerfDrillList = ({
         )}
 
         {items.loading ? (
-          <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-content/95">
-            <span className="cc-spinner" style={{ borderTopColor: TY_COLOR }} />
-            Loading items...
-          </div>
+          <SkeletonRows label="Loading items" rows={6} figures={1} />
         ) : items.pairs.length === 0 ? (
           <div className="px-4 py-8 text-center text-[12.5px] text-content/95">
             {items.query.trim()

@@ -1,5 +1,5 @@
 // Hooks
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   useAppDispatch,
   useAppSelector,
@@ -18,7 +18,10 @@ import {
 import {
   clearPopupSelections,
   cacheStoreData,
+  failPopupTw,
+  landPopupTw,
   restoreStoreData,
+  startPopupTw,
 } from "../../../../../features/dev/devSalesLedgerSlice";
 
 // API
@@ -89,7 +92,9 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
   const { twStart, twEnd, lwStart, lwEnd, lyStart, lyEnd } = useWeekWindow();
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  // A layout effect, so these six go out ahead of Summary's own reads, which
+  // its cards' passive effects send in the same commit.
+  useLayoutEffect(() => {
     // Remounting with data already fetched for this exact store (e.g.
     // navigating away and back) shouldn't refire the request — Redux still
     // has it, only the component tree was torn down.
@@ -110,8 +115,27 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
       return;
     }
     dispatch(clearPopupSelections());
+    dispatch(startPopupTw(storeKey));
     const scopeToStore = <T extends { store_number: string }>(rows: T[]) =>
       scopeToStoreNumber(rows, selection.storeNumber);
+    const rowsOf = (resp: { data: any }): any[] =>
+      resp.data.error === 0 ? scopeToStore(resp.data.subs) : [];
+    // This week's subs and hours also land on their own as each comes back,
+    // so Summary draws a card as soon as its own read is in.
+    const landEarly = (
+      part: "subs" | "hourly",
+      read: Promise<{ data: any }>,
+    ) =>
+      read.then(
+        (resp) => {
+          dispatch(landPopupTw({ key: storeKey, part, rows: rowsOf(resp) }));
+          return resp;
+        },
+        (err) => {
+          dispatch(failPopupTw({ key: storeKey, part }));
+          throw err;
+        },
+      );
     inFlightStores.add(storeKey);
     const fetch = async () => {
       setLoading(true);
@@ -124,14 +148,17 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
           lwHourlyResp,
           lyHourlyResp,
         ] = await Promise.all([
-          getSubDeptDailySales(
-            context.url,
-            context.token,
-            context.apiEnv,
-            twStart,
-            twEnd,
-            0,
-            selection.storeId,
+          landEarly(
+            "subs",
+            getSubDeptDailySales(
+              context.url,
+              context.token,
+              context.apiEnv,
+              twStart,
+              twEnd,
+              0,
+              selection.storeId,
+            ),
           ),
           getSubDeptDailySales(
             context.url,
@@ -151,14 +178,17 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
             0,
             selection.storeId,
           ),
-          getHourly(
-            context.url,
-            context.token,
-            twStart,
-            twEnd,
-            0,
-            selection.storeId,
-            1,
+          landEarly(
+            "hourly",
+            getHourly(
+              context.url,
+              context.token,
+              twStart,
+              twEnd,
+              0,
+              selection.storeId,
+              1,
+            ),
           ),
           getHourly(
             context.url,
@@ -186,30 +216,12 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
           cacheStoreData({
             key: storeKey,
             data: {
-              rawSubs:
-                subsResp.data.error === 0
-                  ? scopeToStore(subsResp.data.subs)
-                  : [],
-              rawLWSubs:
-                lwSubsResp.data.error === 0
-                  ? scopeToStore(lwSubsResp.data.subs)
-                  : [],
-              rawLYSubs:
-                lySubsResp.data.error === 0
-                  ? scopeToStore(lySubsResp.data.subs)
-                  : [],
-              rawHourly:
-                hourlyResp.data.error === 0
-                  ? scopeToStore(hourlyResp.data.subs)
-                  : [],
-              rawLWHourly:
-                lwHourlyResp.data.error === 0
-                  ? scopeToStore(lwHourlyResp.data.subs)
-                  : [],
-              rawLYHourly:
-                lyHourlyResp.data.error === 0
-                  ? scopeToStore(lyHourlyResp.data.subs)
-                  : [],
+              rawSubs: rowsOf(subsResp),
+              rawLWSubs: rowsOf(lwSubsResp),
+              rawLYSubs: rowsOf(lySubsResp),
+              rawHourly: rowsOf(hourlyResp),
+              rawLWHourly: rowsOf(lwHourlyResp),
+              rawLYHourly: rowsOf(lyHourlyResp),
             },
           }),
         );

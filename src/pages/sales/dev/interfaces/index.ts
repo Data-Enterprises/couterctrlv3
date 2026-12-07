@@ -69,3 +69,79 @@ export interface Slide {
   count?: number;
   body: ReactNode;
 }
+
+export type Top10Item = {
+  productCode: string;
+  upc: string;
+  desc: string;
+  tyNet: number;
+  tyQty: number;
+  tyWeight: number;
+  lwNet: number | null;
+  lwQty: number | null;
+  lwWeight: number | null;
+  lyNet: number | null;
+  lyQty: number | null;
+  lyWeight: number | null;
+  /** This year over only the days that matched each comparison — see
+   *  itemGrading's Top10Item. Absent on rows with no TY. */
+  tyNetForLW?: number;
+  tyQtyForLW?: number;
+  tyNetForLY?: number;
+  tyQtyForLY?: number;
+  // Present and false only on synthetic rows built for items that sold in
+  // LW/LY but not at all this week — lets the item row show "—" for TY
+  // instead of a misleading $0. Absent (undefined) means a normal,
+  // TY-anchored row — every existing consumer already treats that as active.
+  hasTY?: boolean;
+};
+
+/** `sev` is null when the item isn't graded — neither comparison covers the week. */
+export type ExportSubDeptItem = Top10Item & { sev: "critical" | "watch" | "healthy" | null };
+
+/**
+ * The sub-department investigation the page is holding open.
+ *
+ * It takes over the whole page rather than a panel, so it lives beside
+ * `selection` rather than inside it: closing the investigation has to put the
+ * reader back on the store and department they came from, and that is only
+ * possible if the two survive each other. Desktop only.
+ */
+export interface InvestigationTarget {
+  storeid: number;
+  storeNumber: string;
+  storeName: string;
+  compareStoreid: number;
+  compareStoreNumber: string;
+  compareStoreName: string;
+  /** The department's number at the OPEN store. */
+  subDept: number;
+  /**
+   * And at the counterpart, which is a different number.
+   *
+   * Brooks Chapel Hill's 10 is Tobacco; Tupelo's 10 is Deli/Bakery. Carrying
+   * one number for both asked each store about a different department.
+   */
+  compareSubDept: number;
+  subDeptName: string;
+  /**
+   * Which pile the department-level shape points at, carried through from
+   * the report so the investigation can mark it.
+   *
+   * A suggestion, never a filter: a department can be entirely volume and
+   * have no item flagged never-ordered, and that disagreement is a finding
+   * rather than an empty grid.
+   */
+  focus?: "ringing" | "orders" | "price" | "mix" | "unknown";
+}
+
+/** How one of the open store's this-week reads stands. */
+export type PopupReadStatus = "loading" | "ready" | "error";
+
+/** Which store location the live `rawSubs` and `rawHourly` belong to, and how
+ *  each read stands, so Summary can draw each card as its own read lands. */
+export interface PopupTwReads {
+  key: string | null;
+  subs: PopupReadStatus;
+  hourly: PopupReadStatus;
+}

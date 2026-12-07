@@ -1,5 +1,5 @@
 // Interfaces
-import type { ExportSubDeptItem } from "../../../../../../features/dev/devSalesLedgerSlice";
+import type { ExportSubDeptItem } from "../../../interfaces";
 import type { Severity, SevFilter } from "../../../../../../utils/severity";
 
 /** One sub department in the left list: this week, last week, last year. */

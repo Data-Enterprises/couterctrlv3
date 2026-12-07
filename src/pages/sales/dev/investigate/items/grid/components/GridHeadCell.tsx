@@ -5,7 +5,7 @@ import { label, ruleOf, tintOf, type COLUMNS } from "../../../utils/columns";
 
 // Interfaces
 import type { Cause, CauseTotal, Col, FilterKind } from "../../../interfaces";
-import type { InvestigationTarget } from "../../../../../../../features/dev/devSalesLedgerSlice";
+import type { InvestigationTarget } from "../../../../interfaces";
 import type { SortState } from "../../../../../../../utils/useTriStateSort";
 import type { useItemFilters } from "../../../hooks";
 

@@ -23,7 +23,7 @@ import type { JsonError, StoreWithGroupStatus } from "../../../../interfaces";
 // Components
 import IconButton from "../../../../components-dev/IconButton";
 import ConfirmModal from "../../../../components-dev/ConfirmModal";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import { PencilIcon, TrashIcon } from "@heroicons/react/20/solid";
 import StoreColumn from "./StoreColumn";
 
@@ -208,8 +208,20 @@ const GroupDetail = ({ group, onRenamed, onDeleted }: GroupDetailProps) => {
 
       <div data-help="assign" className="flex-1 min-h-0 p-4">
         {stores === null ? (
-          <div className="relative min-h-[260px]">
-            <LoadingIndicator message="Loading stores" />
+          /* The store columns as bars: one when read-only, as below. */
+          <div className="h-full flex gap-3">
+            {Array.from({ length: readOnly ? 1 : 2 }, (_, i) => (
+              <div
+                key={i}
+                className="flex-1 min-w-0 flex flex-col min-h-0 border border-line_hair"
+              >
+                <SkeletonRows
+                  label={i === 0 ? "Loading stores" : undefined}
+                  rows={10}
+                  figures={1}
+                />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="h-full flex gap-3">

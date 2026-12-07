@@ -17,7 +17,7 @@ import {
 import { LIST_COLS } from "../utils";
 
 // Components
-import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import DeptCompareHeader from "./DeptCompareHeader";
 import ListRow from "./ListRow";
 import Detail from "./Detail";
@@ -168,9 +168,7 @@ const DeptReport = ({
   }
   if (!report) {
     return (
-      <div className="relative h-full">
-        <LoadingIndicator message="Loading departments" />
-      </div>
+      <SkeletonRows label="Loading departments" rows={12} figures={3} dot />
     );
   }
 

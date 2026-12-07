@@ -1,6 +1,21 @@
 // Utils
 import { weight3 } from "./recapFormat";
 
+// Interfaces
+import type { PopupReadStatus } from "../../../interfaces";
+
+/** Where a card drawing on two reads stands: failed if either failed, in
+ *  once both are. */
+export const bothRead = (
+  a: PopupReadStatus,
+  b: PopupReadStatus,
+): PopupReadStatus =>
+  a === "error" || b === "error"
+    ? "error"
+    : a === "ready" && b === "ready"
+      ? "ready"
+      : "loading";
+
 /**
  * UPC, Description, Sub dept, Vendor, Sales (net), Qty, [Weight]. Fixed
  * widths for the figures so each head sits over its own numbers, and the

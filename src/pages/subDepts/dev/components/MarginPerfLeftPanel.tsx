@@ -35,6 +35,7 @@ import ThresholdFilter from "../../../../components-dev/filters/ThresholdFilter"
 import LocationTabs from "../../../../components-dev/filters/LocationTabs";
 import TextFilter from "../../../../components-dev/filters/TextFilter";
 import SortHeader from "../../../../components-dev/SortHeader";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import Sparkline from "./Sparkline";
 
 interface MarginPerfLeftPanelProps {
@@ -330,12 +331,12 @@ const MarginPerfLeftPanel = ({
       {/* Unified sub dept list — sorted critical → watch → healthy */}
       <div className="flex-1 overflow-hidden bg-custom-white rounded-b-xl shadow-sm border border-t-0 border-line_hair flex flex-col">
         {loadingGrades && grades.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center gap-2">
-            <div className="cc-spinner border-t-brand_navy" />
-            <span className="text-[11px] text-content">
-              Grading sub departments…
-            </span>
-          </div>
+          <SkeletonRows
+            label="Grading sub departments"
+            rows={12}
+            figures={3}
+            dot
+          />
         ) : (
           <>
             <div className="flex items-center gap-2.5 px-3 py-1.5 border-b border-line_hair flex-shrink-0">

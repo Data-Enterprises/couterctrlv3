@@ -15,6 +15,7 @@ import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
 import SelectFilter from "../../../../components-dev/filters/SelectFilter";
 import MobilePerfHeader from "../../../../components-dev/mobile/MobilePerfHeader";
 import HeaderIconButton from "../../../../components-dev/HeaderIconButton";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import SubDeptChips from "./components/SubDeptChips";
 
 interface OrdersListScreenProps {
@@ -171,9 +172,7 @@ const OrdersListScreen = ({
       {/* Order list — pb-14 clears the fixed bottom tab bar. */}
       <div className="flex-1 overflow-y-auto thin-scrollbar pb-14">
         {loading && (
-          <div className="flex items-center justify-center py-16 text-[12px] text-content">
-            Loading orders…
-          </div>
+          <SkeletonRows label="Loading orders" rows={8} figures={2} />
         )}
         {!loading &&
           orderKeys.map((sel) => {

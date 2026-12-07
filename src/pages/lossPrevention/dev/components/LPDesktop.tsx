@@ -4,9 +4,9 @@ import { useLossPreventionCtx } from "../hooks";
 import { useLPDesktop } from "../hooks/desktop";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import SearchCard from "../../../../components-dev/SearchCard";
 import SearchPopup from "../../../../components-dev/SearchPopup";
+import PageSkeleton from "../../../../components-dev/skeleton/PageSkeleton";
 import LPTransactionPanel from "../transactions/LPTransactionPanel";
 import LPStorePanel from "./LPStorePanel";
 
@@ -30,14 +30,20 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   } = useLPDesktop();
 
   // Checked before the entry card, matching Sales / Sub Dept Margins / Coupon
-  // Sales: the Performance pages drop the card entirely for a full-page
-  // indicator while their first fetch runs. On failure loadingSaleTypes goes
+  // Sales: the Performance pages drop the card entirely for the page's
+  // skeleton while their first fetch runs. On failure loadingSaleTypes goes
   // false with saleTypes still empty, so this falls straight back to the card.
+  // Only the store list is sketched: the right side opens on an empty prompt
+  // until a store is picked.
   if (cashier.loadingSaleTypes) {
     return (
-      <div className="w-full h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading exception types..." />
-      </div>
+      <PageSkeleton
+        label="Loading exception types"
+        listWidth="39%"
+        listFigures={4}
+        dot
+        detail={false}
+      />
     );
   }
 

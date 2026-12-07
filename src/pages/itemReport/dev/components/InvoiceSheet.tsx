@@ -13,7 +13,7 @@ import type { ActionKind } from "../interfaces";
 // Components
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import InvoiceLineRow from "./InvoiceLineRow";
 
 interface InvoiceSheetProps {
@@ -129,9 +129,7 @@ const InvoiceSheet = ({
 
       <div className="cc-scroll">
         {loading ? (
-          <div className="relative h-full min-h-[240px]">
-            <LoadingIndicator message="Opening invoice" />
-          </div>
+          <SkeletonRows label="Opening invoice" rows={10} figures={3} />
         ) : error ? (
           <div className="px-4 py-6 text-[12px] text-content">{error}</div>
         ) : lines.length === 0 ? (

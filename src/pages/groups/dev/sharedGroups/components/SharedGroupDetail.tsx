@@ -28,6 +28,7 @@ import ConfirmModal from "../../../../../components-dev/ConfirmModal";
 import GroupNameRow from "./GroupNameRow";
 import StoresTab from "./StoresTab";
 import UsersTab from "./UsersTab";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface SharedGroupDetailProps {
   group: SharedGroup;
@@ -143,7 +144,7 @@ const SharedGroupDetail = ({
 
       {subTab === "stores" &&
         (stores === null ? (
-          <div className="text-[11.5px] text-content/95">Loading stores…</div>
+          <SkeletonRows label="Loading stores" rows={8} figures={0} />
         ) : (
           <StoresTab
             available={stores
@@ -171,7 +172,7 @@ const SharedGroupDetail = ({
 
       {subTab === "users" &&
         (users === null ? (
-          <div className="text-[11.5px] text-content/95">Loading users…</div>
+          <SkeletonRows label="Loading users" rows={8} figures={0} />
         ) : (
           <UsersTab
             shareable={shareable.map(userItem)}

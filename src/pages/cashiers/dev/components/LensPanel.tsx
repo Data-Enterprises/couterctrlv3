@@ -1,5 +1,5 @@
 // Utils
-import { LENS_COLUMN_LABEL } from "../utils";
+import { LENS_COLUMN, LENS_COLUMN_LABEL } from "../utils";
 
 // Interfaces
 import type { Signal } from "../interfaces";
@@ -30,7 +30,7 @@ const LensPanel = ({
   search,
   onSearchChange,
 }: LensPanelProps) => (
-  <div className="w-[42%] flex-shrink-0 flex flex-col min-h-0 border-r border-line_hair">
+  <div className={LENS_COLUMN}>
     <LensChips lens={lens} onLensChange={onLensChange} />
 
     <div className="p-2 border-b border-line_hair flex-shrink-0">

@@ -15,7 +15,7 @@ import type { LpSortCol } from "../interfaces";
 // Components
 import TextFilter from "../../../../components-dev/filters/TextFilter";
 import SelectFilter from "../../../../components-dev/filters/SelectFilter";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import StorePanelHeader from "./StorePanelHeader";
 import SevChip from "./SevChip";
 import StoreListHead from "./StoreListHead";
@@ -151,11 +151,14 @@ const LPStorePanel = ({
       {/* Unified store list — sorted critical → watch → healthy */}
       <div className="flex-1 min-h-0 flex flex-col">
         {(loading || loadingDay) && activeDetails.length === 0 ? (
-          // Bare text read as a stalled panel when switching sale types — the
-          // animated pill is the same signal the rest of the app uses.
-          <div className="flex-1 relative">
-            <LoadingIndicator message="Loading stores..." />
-          </div>
+          // Bare text read as a stalled panel when switching sale types; the
+          // list's own rows, as bars, say what is coming.
+          <SkeletonRows
+            label="Loading stores"
+            rows={12}
+            figures={hasAmount ? 4 : 2}
+            dot
+          />
         ) : activeDetails.length === 0 ? (
           <div className="flex-1 flex items-center justify-center text-[11px] text-content/95">
             {selectedSaleType ? "No stores found" : "Select an exception type"}

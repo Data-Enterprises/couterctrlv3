@@ -8,7 +8,7 @@ import { applyStoreNumberToName } from "../../../../utils/storeIdentity";
 import { buildDayBuckets, computeMargin, computeTrend } from "../utils";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import LookupSkeleton from "./components/LookupSkeleton";
 import LookupEntryScreen from "./LookupEntryScreen";
 import LookupItemReport from "./LookupItemReport";
 
@@ -42,7 +42,7 @@ const ItemLookupMobile = () => {
   if (!itemsLoaded) {
     return (
       <div className="relative">
-        {isLoading && <LoadingIndicator message="Looking up item..." />}
+        {isLoading && <LookupSkeleton />}
         <LookupEntryScreen
           onSearch={handleSearch}
           onSelectRecent={handleSearch}
@@ -58,7 +58,7 @@ const ItemLookupMobile = () => {
 
   return (
     <div className="relative">
-      {isLoading && <LoadingIndicator message="Looking up item..." />}
+      {isLoading && <LookupSkeleton />}
       <Result
         storeNumbers={availableStoreNumbers}
         selectedStoreNumber={selectedStoreNumber}

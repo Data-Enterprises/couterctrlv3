@@ -8,7 +8,7 @@ import { fmtTime, receiptTotals } from "../utils";
 
 // Components
 import { ArrowDownTrayIcon, ArrowLeftIcon } from "@heroicons/react/16/solid";
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface ReceiptPaneProps {
   onBack: () => void;
@@ -94,9 +94,7 @@ const ReceiptPane = ({ onBack, onExport }: ReceiptPaneProps) => {
       </div>
 
       {txLines.length === 0 ? (
-        <div className="flex-1 relative min-h-0">
-          <LoadingIndicator message="Loading transaction..." />
-        </div>
+        <SkeletonRows label="Loading transaction" rows={8} figures={3} />
       ) : (
         <>
           <div className="flex-1 overflow-auto thin-scrollbar">

@@ -5,7 +5,7 @@ import { cash } from ".";
 
 // Interfaces
 import type { ColumnDef, Col, Fmt, GridCell, ItemVerdict } from "../interfaces";
-import type { InvestigationTarget } from "../../../../../features/dev/devSalesLedgerSlice";
+import type { InvestigationTarget } from "../../interfaces";
 
 /* ------------------------------------------------------------------ */
 /* The columns                                                         */

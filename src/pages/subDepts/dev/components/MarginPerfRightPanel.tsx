@@ -18,7 +18,8 @@ import {
   ArrowDownTrayIcon,
   ClipboardDocumentListIcon,
 } from "@heroicons/react/16/solid";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonPanel from "../../../../components-dev/skeleton/SkeletonPanel";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import MarginPerfExportModal from "../export/MarginPerfExportModal";
 import MarginPerfItemsTable from "./itemsTable/MarginPerfItemsTable";
 import SubDeptCostGrid from "./SubDeptCostGrid";
@@ -83,11 +84,7 @@ const MarginPerfRightPanel = () => {
 
   if (!ctx.weekOneMargins.length) {
     return (
-      <div className="flex-1 min-w-0 shadow-lg">
-        <div className="cc-panel shadow-sm h-full relative">
-          <LoadingIndicator message="Loading margins..." />
-        </div>
-      </div>
+      <SkeletonPanel label="Loading margins" kpis={4} rows={8} figures={4} />
     );
   }
 
@@ -293,9 +290,11 @@ const MarginPerfRightPanel = () => {
               after it. An empty table here would read as a department with no
               items. */}
           {loadingGrades ? (
-            <div className="flex items-center justify-center h-24 text-[11px] text-content">
-              Loading this week's items…
-            </div>
+            <SkeletonRows
+              label="Loading this week's items"
+              rows={8}
+              figures={4}
+            />
           ) : ctx.subDeptGridView === "item" ? (
             <MarginPerfItemsTable
               coverage={selectedGrade?.coverage}

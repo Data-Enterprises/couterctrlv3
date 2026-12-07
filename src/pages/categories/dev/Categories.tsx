@@ -3,11 +3,11 @@ import { useState } from "react";
 import { useCategoryData, useCategoriesCtx } from "./hooks";
 
 // Components
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
 import SingleStoreSearchCard from "../../../components-dev/SingleStoreSearchCard";
 import SingleDatePicker from "../../../components-dev/datePickers/SingleDatePicker";
 import ItemPerfMobile from "../../../components-dev/itemPerf/ItemPerfMobile";
 import SearchPopup from "../../../components-dev/SearchPopup";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import CategoryListPanel from "./list/CategoryListPanel";
 import CategoryDetailPanel from "./detail/CategoryDetailPanel";
 
@@ -64,11 +64,13 @@ const Categories = () => {
 
   if (cats.loading) {
     return (
-      <div className="w-full select-none min-h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator
-          message={cats.loadingMessage || "Loading categories..."}
-        />
-      </div>
+      <PageSkeleton
+        label={cats.loadingMessage || "Loading categories"}
+        listWidth="35%"
+        listFigures={3}
+        dot
+        kpis={3}
+      />
     );
   }
 

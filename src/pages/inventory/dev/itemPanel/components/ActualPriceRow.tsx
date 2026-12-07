@@ -11,6 +11,7 @@ import type { TransactionListItem } from "../../../../../interfaces";
 
 // Components
 import { ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/20/solid";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface ActualPriceRowProps {
   point: ActualPricePoint;
@@ -99,15 +100,16 @@ const ActualPriceRow = ({
             <span className="text-right">Qty</span>
             <span className="text-right">Amount</span>
           </div>
-          {lines === null && (
-            <div className="py-1.5 text-[12.5px] text-content/95">
-              {receiptsError
-                ? `Could not read the receipts: ${receiptsError}`
-                : receiptsLoading
-                  ? "Reading the receipts…"
+          {lines === null &&
+            (!receiptsError && receiptsLoading ? (
+              <SkeletonRows label="Reading the receipts" rows={3} figures={2} />
+            ) : (
+              <div className="py-1.5 text-[12.5px] text-content/95">
+                {receiptsError
+                  ? `Could not read the receipts: ${receiptsError}`
                   : "Not read yet."}
-            </div>
-          )}
+              </div>
+            ))}
           {lines !== null && lines.length === 0 && (
             <div className="py-1.5 text-[12.5px] text-content/95">
               No receipt line matched this price exactly.

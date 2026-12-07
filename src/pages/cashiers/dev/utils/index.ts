@@ -381,6 +381,10 @@ export const buildTotals = (rows: TransactionListItem[]): ExplorerTotals => ({
 // explorer uses the same ceiling, which also bounds the group fetch.
 export const MAX_RANGE_DAYS = 14;
 
+/** The lens list's column beside the signal detail, shared with its skeleton. */
+export const LENS_COLUMN =
+  "w-[42%] flex-shrink-0 flex flex-col min-h-0 border-r border-line_hair";
+
 // A group query can span hundreds of stores. Past this many transactions the
 // receipt fetch stops being interactive, so it's capped and the user is told.
 export const MAX_TRANSACTIONS = 1500;

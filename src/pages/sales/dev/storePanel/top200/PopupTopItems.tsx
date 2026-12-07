@@ -14,7 +14,7 @@ import {
 } from "./utils/topItems";
 
 // Components
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import ItemCta from "./components/ItemCta";
 import InvoicesRail from "./components/InvoicesRail";
 import ItemList from "./list/ItemList";
@@ -112,9 +112,7 @@ const PopupTopItems = ({
 
   if (topItemsLoading && !haveRows) {
     return (
-      <div className="relative h-full">
-        <LoadingIndicator message="Loading top items" />
-      </div>
+      <SkeletonRows label="Loading top items" rows={12} figures={3} dot />
     );
   }
 

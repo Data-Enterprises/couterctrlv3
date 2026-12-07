@@ -21,6 +21,7 @@ import TextFilter from "../../../../components-dev/filters/TextFilter";
 import SharedGroupDetail from "./components/SharedGroupDetail";
 import { PlusIcon } from "@heroicons/react/20/solid";
 import NewSharedGroup from "./components/NewSharedGroup";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 
 /** Groups > Shared Groups, for owners and up: a searchable list of shared groups beside the new-group form or the selected group's detail. */
 const SharedGroups = () => {
@@ -101,9 +102,7 @@ const SharedGroups = () => {
 
         <div className="cc-scroll divide-y divide-line_hair">
           {groups === null ? (
-            <div className="px-3 py-2 text-[11px] text-content/95">
-              Loading…
-            </div>
+            <SkeletonRows label="Loading shared groups" rows={6} figures={0} />
           ) : shown.length === 0 ? (
             <div className="px-3 py-2 text-[11px] text-content/95">
               {q ? "No matches" : "No shared groups yet — make one with +"}

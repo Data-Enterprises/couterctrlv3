@@ -9,6 +9,7 @@ import type {
 import { ExclamationTriangleIcon } from "@heroicons/react/20/solid";
 import ActualPriceRow from "./ActualPriceRow";
 import ActualTableHead from "./ActualTableHead";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface ActualColumnProps {
   /** The price read belongs to the item on screen. */
@@ -59,9 +60,7 @@ const ActualColumn = ({
     </div>
 
     {loading && isCurrent && (
-      <div className="py-6 text-center text-[12.5px] text-content/95">
-        Reading registers…
-      </div>
+      <SkeletonRows label="Reading registers" rows={4} figures={2} />
     )}
 
     {isCurrent && error && (

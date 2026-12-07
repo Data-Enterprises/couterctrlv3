@@ -6,6 +6,9 @@ import { CASHIER_DOT_CLASS } from "../utils";
 import type { Dispatch, SetStateAction } from "react";
 import type { CashierGrade, CashierSeverity } from "../../interfaces";
 
+// Components
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
+
 interface CashierListProps {
   fetchingCashierTransactions: boolean;
   cashierGrades: CashierGrade[];
@@ -38,9 +41,7 @@ const CashierList = ({
       style={{ width: 286, flexShrink: 0 }}
     >
       {fetchingCashierTransactions && cashierGrades.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-[10px] text-content/95">
-          Loading cashiers…
-        </div>
+        <SkeletonRows label="Loading cashiers" rows={10} figures={3} dot />
       ) : cashierGrades.length === 0 ? (
         <div className="flex-1 flex items-center justify-center text-[10px] text-content/95">
           No cashier data

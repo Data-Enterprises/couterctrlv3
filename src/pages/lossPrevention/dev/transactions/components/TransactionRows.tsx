@@ -5,6 +5,9 @@ import { fmtDate } from "../utils";
 // Interfaces
 import type { TransactionOverview } from "../../../../../interfaces";
 
+// Components
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
+
 interface TransactionRowsProps {
   fetchingCashierTransactions: boolean;
   transactionLoadingMessage: string;
@@ -22,9 +25,11 @@ const TransactionRows = ({
   return (
     <>
       {fetchingCashierTransactions ? (
-        <div className="flex items-center justify-center h-24 text-[11px] text-content/95">
-          {transactionLoadingMessage || "Loading…"}
-        </div>
+        <SkeletonRows
+          label={transactionLoadingMessage || "Loading transactions"}
+          rows={10}
+          figures={3}
+        />
       ) : (
         filteredOverviews.map((o, i) => (
           <div

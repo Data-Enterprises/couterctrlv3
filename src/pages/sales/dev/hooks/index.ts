@@ -36,6 +36,8 @@ export const useSalesCtx = () =>
       rawHourly: s.dev.salesLedger.rawHourly,
       rawLWHourly: s.dev.salesLedger.rawLWHourly,
       rawLYHourly: s.dev.salesLedger.rawLYHourly,
+      // Which store this week's subs and hours hold, and how each read stands.
+      popupTw: s.dev.salesLedger.popupTw,
       exportSubDeptItems: s.dev.salesLedger.exportSubDeptItems,
       exportSubDeptName: s.dev.salesLedger.exportSubDeptName,
       // Fetched with the search; see SalesLedger's fetchLedger.

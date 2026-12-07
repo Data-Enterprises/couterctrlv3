@@ -3,8 +3,8 @@ import { useAdminPageCtx } from "../hooks";
 import { useStoreActivity } from "./hooks";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import StoreActivityExportModal from "./components/StoreActivityExportModal";
 import ActivitySearchRail from "./components/ActivitySearchRail";
 import ActivityFilterBar from "./components/ActivityFilterBar";
@@ -58,9 +58,10 @@ const StoreActivityComp = ({
             />
           </div>
         ) : context.isLoadingStoreActivity ? (
-          <div className="min-h-[260px] relative">
-            <LoadingIndicator message="Loading store activity" />
-          </div>
+          <>
+            <ActivityHead />
+            <SkeletonRows label="Loading store activity" rows={12} figures={3} />
+          </>
         ) : (
           <>
             <ActivityFilterBar

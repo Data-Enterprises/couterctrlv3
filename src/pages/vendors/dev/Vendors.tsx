@@ -4,11 +4,11 @@ import { useAppSelector } from "../../../hooks";
 import { useVendorSearch, useVendorsCtx } from "./hooks";
 
 // Components
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
 import SingleStoreSearchCard from "../../../components-dev/SingleStoreSearchCard";
 import SingleDatePicker from "../../../components-dev/datePickers/SingleDatePicker";
 import ItemPerfMobile from "../../../components-dev/itemPerf/ItemPerfMobile";
 import SearchPopup from "../../../components-dev/SearchPopup";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import VendorListPanel from "./components/VendorListPanel";
 import VendorDetailPanel from "./components/VendorDetailPanel";
 
@@ -62,11 +62,13 @@ const Vendors = () => {
 
   if (vend.loading) {
     return (
-      <div className="w-full select-none min-h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator
-          message={vend.loadingMessage || "Loading vendors..."}
-        />
-      </div>
+      <PageSkeleton
+        label={vend.loadingMessage || "Loading vendors"}
+        listWidth="35%"
+        listFigures={3}
+        dot
+        kpis={3}
+      />
     );
   }
 

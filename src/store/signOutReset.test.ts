@@ -8,6 +8,7 @@ import {
   setInvestigationGrid,
   setThreshold as devSetLedgerThreshold,
   setTop200View,
+  startPopupTw,
 } from "../features/dev/devSalesLedgerSlice";
 
 /**
@@ -28,6 +29,7 @@ describe("sign-out", () => {
     store.dispatch(devSetLedgerThreshold({ amount: 42, op: "gt" }));
     store.dispatch(setInvestigationGrid({ page: 4, vendorQ: "Acme" }));
     store.dispatch(setTop200View({ search: "rc", selectedCode: "A" }));
+    store.dispatch(startPopupTw("942__942"));
 
     store.dispatch(resetAppSlice());
 
@@ -50,6 +52,7 @@ describe("sign-out", () => {
     expect(s.dev.salesLedger.top200View).toEqual(
       pristine.dev.salesLedger.top200View,
     );
+    expect(s.dev.salesLedger.popupTw).toEqual(pristine.dev.salesLedger.popupTw);
   });
 
   it("keeps the username, and only the username", () => {

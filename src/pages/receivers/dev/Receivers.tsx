@@ -18,7 +18,7 @@ import DatePickers from "../../../components-dev/datePickers/DatePickers";
 import SingleStoreSearchCard from "../../../components-dev/SingleStoreSearchCard";
 import ReceiverListPanel from "./components/list/ReceiverListPanel";
 import ReceiverDetailPanel from "./components/detail/ReceiverDetailPanel";
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import SearchPopup from "../../../components-dev/SearchPopup";
 import ReceiversMobile from "./mobile/ReceiversMobile";
 
@@ -46,11 +46,15 @@ const Receivers = () => {
   // mobile view that replaced the old ReceiversMobileView.
   if (isMobile) return <ReceiversMobile />;
 
+  // Loading: the receiver list at its 26%; the right side waits for a pick.
   if (state.isFetchingList) {
     return (
-      <div className="w-full h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading receivers" />
-      </div>
+      <PageSkeleton
+        label="Loading receivers"
+        listWidth="26%"
+        listFigures={2}
+        detail={false}
+      />
     );
   }
 

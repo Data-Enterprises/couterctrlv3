@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { usDate } from "../utils";
 
 // Interfaces
-import type { InvestigationTarget } from "../../../../../features/dev/devSalesLedgerSlice";
+import type { InvestigationTarget } from "../../interfaces";
 
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";

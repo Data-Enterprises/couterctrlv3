@@ -5,7 +5,7 @@ import { useSearchPick } from "../../../../hooks";
 import StorePicker from "../../../../components-dev/storePicker/StorePicker";
 import DatePickers from "../../../../components-dev/datePickers/DatePickers";
 import SelectFilter from "../../../../components-dev/filters/SelectFilter";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 
 interface ExplorerSearchProps {
   saleTypes: string[];
@@ -55,11 +55,9 @@ const ExplorerSearch = ({
         </div>
 
         {/* The explore step walks every page of two endpoints, so the card
-            shows a real indicator. */}
+            names the step that is running. */}
         {loading && (
-          <div className="relative h-24">
-            <LoadingIndicator message={message || "Loading…"} />
-          </div>
+          <SkeletonStatus label="Loading" progress={message || "Loading…"} />
         )}
 
         {rangeTooWide && (

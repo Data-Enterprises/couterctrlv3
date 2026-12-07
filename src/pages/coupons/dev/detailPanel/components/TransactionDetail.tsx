@@ -2,7 +2,7 @@
 import type { TransactionListItem } from "../../../../../interfaces";
 
 // Components
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import TxHeader from "./TxHeader";
 import TxLinesTable from "./TxLinesTable";
 import TxTotals from "./TxTotals";
@@ -37,9 +37,7 @@ const TransactionDetail = ({
       onExport={onExport}
     />
     {txLines.length === 0 ? (
-      <div className="flex-1 relative min-h-0">
-        <LoadingIndicator message="Loading transaction..." />
-      </div>
+      <SkeletonRows label="Loading transaction" rows={8} figures={3} />
     ) : (
       <>
         <TxLinesTable txLines={txLines} />

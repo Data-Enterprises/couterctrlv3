@@ -7,6 +7,7 @@ import type { WeekExceptionsState } from "../interfaces/index";
 
 // Components
 import RecapStatCard from "./RecapStatCard";
+import RecapStatSkeleton from "./RecapStatSkeleton";
 
 interface RecapExceptionsCardProps {
   /** The day, or the week's seven. */
@@ -23,27 +24,27 @@ interface RecapExceptionsCardProps {
  * Read for every day of the week from Loss Prevention's summary. Transactions
  * are distinct receipts, so a ten-line void is one; amounts are Loss
  * Prevention's (with tax), not net sales. A No Sale rings nothing, so it shows
- * only its count. Types with nothing in the period are left out.
+ * only its count. Types with nothing in the period are left out. While the
+ * week is read the card holds its place with bars.
  */
 const RecapExceptionsCard = ({
   dates,
   state,
   short,
 }: RecapExceptionsCardProps) => {
-  if (state.status !== "ready") {
+  if (state.status === "error") {
     return (
       <RecapStatCard
         title="Exceptions"
-        hero={state.status === "error" ? "—" : "…"}
-        heroSub={
-          state.status === "error"
-            ? "could not be read"
-            : "reading the week's exceptions"
-        }
+        hero="—"
+        heroSub="could not be read"
         short={short}
         rows={[]}
       />
     );
+  }
+  if (state.status !== "ready") {
+    return <RecapStatSkeleton title="Exceptions" rows={3} short={short} />;
   }
   const day = combineExceptions(state.byDay, dates);
   return (

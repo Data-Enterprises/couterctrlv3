@@ -38,6 +38,12 @@ import type {
   Cause,
   Col,
 } from "../../pages/sales/dev/investigate/interfaces";
+import type {
+  ExportSubDeptItem,
+  InvestigationTarget,
+  PopupTwReads,
+  Top10Item,
+} from "../../pages/sales/dev/interfaces";
 import type { SortState } from "../../utils/useTriStateSort";
 import {
   DEFAULT_TOP_ITEM_SORT,
@@ -75,71 +81,6 @@ export interface Counterpart {
 }
 export type SevFilter = "all" | "critical" | "watch" | "healthy";
 export type OpenSheetType = "subdept" | "hourly" | null;
-
-export type Top10Item = {
-  productCode: string;
-  upc: string;
-  desc: string;
-  tyNet: number;
-  tyQty: number;
-  tyWeight: number;
-  lwNet: number | null;
-  lwQty: number | null;
-  lwWeight: number | null;
-  lyNet: number | null;
-  lyQty: number | null;
-  lyWeight: number | null;
-  /** This year over only the days that matched each comparison — see
-   *  itemGrading's Top10Item. Absent on rows with no TY. */
-  tyNetForLW?: number;
-  tyQtyForLW?: number;
-  tyNetForLY?: number;
-  tyQtyForLY?: number;
-  // Present and false only on synthetic rows built for items that sold in
-  // LW/LY but not at all this week — lets the item row show "—" for TY
-  // instead of a misleading $0. Absent (undefined) means a normal,
-  // TY-anchored row — every existing consumer already treats that as active.
-  hasTY?: boolean;
-};
-
-/** `sev` is null when the item isn't graded — neither comparison covers the week. */
-export type ExportSubDeptItem = Top10Item & { sev: "critical" | "watch" | "healthy" | null };
-
-/**
- * The sub-department investigation the page is holding open.
- *
- * It takes over the whole page rather than a panel, so it lives beside
- * `selection` rather than inside it: closing the investigation has to put the
- * reader back on the store and department they came from, and that is only
- * possible if the two survive each other. Desktop only.
- */
-export interface InvestigationTarget {
-  storeid: number;
-  storeNumber: string;
-  storeName: string;
-  compareStoreid: number;
-  compareStoreNumber: string;
-  compareStoreName: string;
-  /** The department's number at the OPEN store. */
-  subDept: number;
-  /**
-   * And at the counterpart, which is a different number.
-   *
-   * Brooks Chapel Hill's 10 is Tobacco; Tupelo's 10 is Deli/Bakery. Carrying
-   * one number for both asked each store about a different department.
-   */
-  compareSubDept: number;
-  subDeptName: string;
-  /**
-   * Which pile the department-level shape points at, carried through from
-   * the report so the investigation can mark it.
-   *
-   * A suggestion, never a filter: a department can be entirely volume and
-   * have no item flagged never-ordered, and that disagreement is a finding
-   * rather than an empty grid.
-   */
-  focus?: "ringing" | "orders" | "price" | "mix" | "unknown";
-}
 
 /**
  * One store-week's top items, all three windows.
@@ -190,6 +131,12 @@ export const EMPTY_INVESTIGATION_GRID: InvestigationGrid = {
   page: 0,
   picked: null,
   supplyUpcs: "",
+};
+
+export const NO_POPUP_TW: PopupTwReads = {
+  key: null,
+  subs: "loading",
+  hourly: "loading",
 };
 
 /** The Top 200 tab's list and open item. Cleared when the tab closes, as it
@@ -255,6 +202,9 @@ interface SalesLedgerState {
    */
   storeCache: Record<string, PopupStoreData>;
   storeCacheOrder: string[];
+  /** This week's subs and hours for the open store, each landed ahead of the
+   *  other four reads. */
+  popupTw: PopupTwReads;
   /**
    * Summary (Daily recap): what each day's item rows came to, per store
    * location and date (`storeid__number__date`).
@@ -404,6 +354,7 @@ const initialState: SalesLedgerState = {
   lastFetchedStoreKey: null,
   storeCache: {},
   storeCacheOrder: [],
+  popupTw: NO_POPUP_TW,
   recapMix: {},
   recapMixOrder: [],
   recapExceptions: {},
@@ -608,6 +559,7 @@ const salesLedgerSlice = createSlice({
       state.rawLWHourly = data.rawLWHourly;
       state.rawLYHourly = data.rawLYHourly;
       state.lastFetchedStoreKey = key;
+      state.popupTw = { key, subs: "ready", hourly: "ready" };
 
       state.storeCache[key] = data;
       const { order, evicted } = lruPut(state.storeCacheOrder, key);
@@ -651,7 +603,39 @@ const salesLedgerSlice = createSlice({
       state.rawLWHourly = held.rawLWHourly;
       state.rawLYHourly = held.rawLYHourly;
       state.lastFetchedStoreKey = action.payload;
+      state.popupTw = { key: action.payload, subs: "ready", hourly: "ready" };
       state.storeCacheOrder = lruTouch(state.storeCacheOrder, action.payload);
+    },
+
+    /** A store's six reads have gone out: none of it is in yet. */
+    startPopupTw: (state, action: PayloadAction<string>) => {
+      state.popupTw = { key: action.payload, subs: "loading", hourly: "loading" };
+    },
+    /** This week's subs or hours, the moment they land, ahead of the other
+     *  four. Dropped if another store has been opened since. */
+    landPopupTw: (
+      state,
+      action: PayloadAction<
+        | { key: string; part: "subs"; rows: SubSale[] }
+        | { key: string; part: "hourly"; rows: HourlySale[] }
+      >,
+    ) => {
+      const p = action.payload;
+      if (state.popupTw.key !== p.key) return;
+      if (p.part === "subs") {
+        state.rawSubs = p.rows;
+        state.popupTw.subs = "ready";
+      } else {
+        state.rawHourly = p.rows;
+        state.popupTw.hourly = "ready";
+      }
+    },
+    failPopupTw: (
+      state,
+      action: PayloadAction<{ key: string; part: "subs" | "hourly" }>,
+    ) => {
+      if (state.popupTw.key !== action.payload.key) return;
+      state.popupTw[action.payload.part] = "error";
     },
 
     setLastFetchedStoreKey: (state, action: PayloadAction<string | null>) => {
@@ -781,6 +765,7 @@ const salesLedgerSlice = createSlice({
       state.selection = null;
       state.selectedDate = null;
       state.lastFetchedStoreKey = null;
+      state.popupTw = NO_POPUP_TW;
       state.rawSubs = [];
       state.rawLWSubs = [];
       state.rawLYSubs = [];
@@ -850,6 +835,9 @@ export const {
   setTop10Loading,
   cacheStoreData,
   restoreStoreData,
+  startPopupTw,
+  landPopupTw,
+  failPopupTw,
   cacheRecapMix,
   cacheRecapExceptions,
   cacheRecapItems,

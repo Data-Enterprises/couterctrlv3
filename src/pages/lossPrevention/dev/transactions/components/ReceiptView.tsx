@@ -3,7 +3,7 @@ import type { TransactionListItem } from "../../../../../interfaces";
 
 // Components
 import Transaction from "../../../../../components-dev/transactions/Transaction";
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import ReceiptSkeleton from "../../../../../components-dev/skeleton/ReceiptSkeleton";
 
 interface ReceiptViewProps {
   isReceiptLoading: boolean;
@@ -31,9 +31,7 @@ const ReceiptView = ({
       {/* Transaction component fills remaining space */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {isReceiptLoading ? (
-          <div className="flex-1 relative">
-            <LoadingIndicator message="Fetching transaction…" />
-          </div>
+          <ReceiptSkeleton label="Fetching transaction" />
         ) : receiptData ? (
           <Transaction trans={receiptData} />
         ) : null}

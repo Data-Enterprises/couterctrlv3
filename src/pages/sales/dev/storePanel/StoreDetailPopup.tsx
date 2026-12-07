@@ -23,7 +23,7 @@ import type { StoreSelection } from "../../../../interfaces";
 import type { LedgerRowData } from "../interfaces";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import PopupDaySidebar from "../components/PopupDaySidebar";
 import SalesExportModal from "./export/SalesExportModal";
 import PopupTopItems from "./top200/PopupTopItems";
@@ -125,10 +125,26 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
 
         {/* Content — fills remaining height */}
         <div className="flex-1 overflow-hidden">
-          {loading ? (
-            <div className="relative h-full">
-              <LoadingIndicator message="Loading store detail" />
-            </div>
+          {tab === "dailyrecap" ? (
+            /* Always the open store, counterpart or not: a recap is a summary
+               of one store's week, not a comparison. Not held for the six
+               reads: each card waits on its own. Keyed on the store so its
+               open rows and its read items start again with a new one. */
+            <DailyRecap
+              key={`${selection.storeId}__${selection.storeNumber}`}
+              storeId={selection.storeId}
+              storeNumber={selection.storeNumber}
+              dates={twRealDates}
+              days={selection.days}
+              selectedDate={selectedDate}
+            />
+          ) : loading ? (
+            <SkeletonRows
+              label="Loading store detail"
+              rows={10}
+              figures={3}
+              dot
+            />
           ) : tab === "comparison" ? (
             hasGroup ? (
               <PopupComparisonList
@@ -139,18 +155,6 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
                 openStoreName={headerStoreName}
               />
             ) : null
-          ) : tab === "dailyrecap" ? (
-            /* Always the open store, counterpart or not: a recap is a summary
-               of one store's week, not a comparison. Keyed on the store so its
-               open rows and its read items start again with a new one. */
-            <DailyRecap
-              key={`${selection.storeId}__${selection.storeNumber}`}
-              storeId={selection.storeId}
-              storeNumber={selection.storeNumber}
-              dates={twRealDates}
-              days={selection.days}
-              selectedDate={selectedDate}
-            />
           ) : tab === "topitems" ? (
             /* Same rule as Sub depts above: with a counterpart chosen in
                Stores, this tab IS the comparison. Without one it is the

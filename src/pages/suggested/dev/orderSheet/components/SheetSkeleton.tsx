@@ -2,7 +2,7 @@
 import { NAME_W } from "../../utils";
 
 // Components
-import Bar from "../../components/Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
 interface SheetSkeletonProps {
   rows?: number;
