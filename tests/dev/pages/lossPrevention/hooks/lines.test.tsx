@@ -66,6 +66,36 @@ describe("the open store's exception lines", () => {
     expect(store.getState().dev.lossPrevention.storeLines?.key).toBe(storeLinesKey(117, "117", "2026-11-23"));
   });
 
+  it("sends one read when the panel and a tab ask for the same store together", async () => {
+    load.mockResolvedValue([{ sale_id: "w" }]);
+    const store = searched();
+    const panel = hookFor(store, 104, "104");
+    const tab = hookFor(store, 104, "104");
+    await waitFor(() => expect(tab.result.current.week).toHaveLength(1));
+    expect(panel.result.current.week).toHaveLength(1);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps loading the store on screen when the last one's rail is gone and its answer comes late", async () => {
+    const release: Record<string, (v: unknown[]) => void> = {};
+    load.mockImplementation((_u, _t, id: number, _n, start: string) => new Promise((r) => { release[`${id}|${start}`] = r; }));
+    const store = searched();
+    const first = hookFor(store, 104, "104");
+    expect(first.result.current.loading).toBe(true);
+    first.unmount();
+    const second = hookFor(store, 117, "117");
+    release["104|2026-11-23"]([{ sale_id: "late" }]);
+    release["104|2026-11-09"]([]);
+    await new Promise((r) => setTimeout(r, 0));
+    // Not an empty 117: still reading it.
+    expect(second.result.current.loading).toBe(true);
+    expect(store.getState().dev.lossPrevention.storeLines).toBeNull();
+    release["117|2026-11-23"]([{ sale_id: "w" }]);
+    release["117|2026-11-09"]([]);
+    await waitFor(() => expect(second.result.current.week).toEqual([{ sale_id: "w" }]));
+    expect(second.result.current.loading).toBe(false);
+  });
+
   it("says when the read fails, rather than showing an empty week", async () => {
     load.mockRejectedValue(new Error("Exceptions could not be read"));
     const store = searched();

@@ -134,7 +134,6 @@ export interface LossPreventionState {
   /** Each subject's open carousel slide, kept when the detail remounts. */
   slideBySubject: Record<LpSubject, string>;
   storeLines: LpStoreLines | null;
-  loadingStoreLines: boolean;
   storeLinesError: string | null;
   txFilters: LpTxFilters;
   typeTotals: LpTypeTotals | null;
@@ -147,7 +146,6 @@ export interface LossPreventionState {
   loadingStoreSales: boolean;
   /** The counterpart's exception lines, this week and the two before. */
   counterpartLines: LpStoreLines | null;
-  loadingCounterpartLines: boolean;
   counterpartLinesError: string | null;
   /** The open investigation; null shows the page. */
   investigation: LpInvestigation | null;
@@ -177,7 +175,6 @@ const initialState: LossPreventionState = {
   pickedType: null,
   slideBySubject: { cashier: "types", lane: "types", hour: "types", type: "day" },
   storeLines: null,
-  loadingStoreLines: false,
   storeLinesError: null,
   txFilters: LP_TX_FILTERS_DEFAULT,
   typeTotals: null,
@@ -188,7 +185,6 @@ const initialState: LossPreventionState = {
   storeSales: null,
   loadingStoreSales: false,
   counterpartLines: null,
-  loadingCounterpartLines: false,
   counterpartLinesError: null,
   investigation: null,
   historyLines: null,
@@ -254,9 +250,6 @@ export const lossPreventionSlice = createSlice({
     setStoreLines: (state, action: PayloadAction<LpStoreLines | null>) => {
       state.storeLines = action.payload;
     },
-    setLoadingStoreLines: (state, action: PayloadAction<boolean>) => {
-      state.loadingStoreLines = action.payload;
-    },
     setStoreLinesError: (state, action: PayloadAction<string | null>) => {
       state.storeLinesError = action.payload;
     },
@@ -286,9 +279,6 @@ export const lossPreventionSlice = createSlice({
     },
     setCounterpartLines: (state, action: PayloadAction<LpStoreLines | null>) => {
       state.counterpartLines = action.payload;
-    },
-    setLoadingCounterpartLines: (state, action: PayloadAction<boolean>) => {
-      state.loadingCounterpartLines = action.payload;
     },
     setCounterpartLinesError: (state, action: PayloadAction<string | null>) => {
       state.counterpartLinesError = action.payload;
@@ -342,7 +332,6 @@ export const {
   setPickedType,
   setSlide,
   setStoreLines,
-  setLoadingStoreLines,
   setStoreLinesError,
   setTxFilters,
   setTypeTotals,
@@ -353,7 +342,6 @@ export const {
   setStoreSales,
   setLoadingStoreSales,
   setCounterpartLines,
-  setLoadingCounterpartLines,
   setCounterpartLinesError,
   setInvestigation,
   setHistoryLines,

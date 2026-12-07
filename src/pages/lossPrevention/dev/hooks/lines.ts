@@ -1,5 +1,5 @@
 // Hooks
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useAppDispatch } from "../../../../hooks";
 import { useLossPreventionCtx } from ".";
 
@@ -7,8 +7,6 @@ import { useLossPreventionCtx } from ".";
 import {
   setCounterpartLines,
   setCounterpartLinesError,
-  setLoadingCounterpartLines,
-  setLoadingStoreLines,
   setStoreLines,
   setStoreLinesError,
 } from "../../../../features/dev/devLossPreventionSlice";
@@ -25,91 +23,69 @@ export const storeLinesKey = (storeId: number, storeNumber: string, weekStart: s
 
 const NONE: ExceptionLine[] = [];
 
+/** Where each kind of lines is kept in the slice. */
+const SLOTS = {
+  store: { keep: setStoreLines, fail: setStoreLinesError },
+  counterpart: { keep: setCounterpartLines, fail: setCounterpartLinesError },
+};
+
+/** The lines each slot is after now. Held outside React because the rail that asked for a store is gone once another is
+ *  picked, and its late answer must not stand in for the store on screen. */
+const wanted: Record<keyof typeof SLOTS, string> = { store: "", counterpart: "" };
+
+/** Reads on the wire: the panel and a tab under it ask for the same lines, and only one read goes out. */
+const inFlight = new Set<string>();
+
 /**
- * The open store's exception lines: this week and the two weeks before.
+ * One store's exception lines: this week and the two weeks before, read together.
  *
  * Read once per store and week and kept in the slice, so switching tabs or
- * coming back to the page doesn't read again. Both windows go out together; an
- * answer that arrives after a different store was opened is dropped.
+ * coming back to the page doesn't read again. It is loading until the lines for
+ * this key are in or the read has failed, never just between the two.
  */
-export const useStoreLines = (storeId: number, storeNumber: string) => {
+const useLines = (slot: keyof typeof SLOTS, storeId: number, storeNumber: string) => {
   const ctx = useLossPreventionCtx();
   const dispatch = useAppDispatch();
   const { url, token, lpStart, lpEnd, lpBaseStart, lpBaseEnd } = ctx.params;
+  const held = slot === "store" ? ctx.storeLines : ctx.counterpartLines;
+  const error = slot === "store" ? ctx.storeLinesError : ctx.counterpartLinesError;
   const key = storeId ? storeLinesKey(storeId, storeNumber, lpStart) : "";
-  const cachedKey = ctx.storeLines?.key ?? "";
-  const latest = useRef("");
+  const ready = !!key && held?.key === key;
 
   useEffect(() => {
-    if (!key || cachedKey === key) return;
-    latest.current = key;
-    dispatch(setLoadingStoreLines(true));
-    dispatch(setStoreLinesError(null));
+    if (!key) return;
+    wanted[slot] = key;
+    if (ready) return;
+    dispatch(SLOTS[slot].fail(null));
+    const read = `${slot}|${token}|${key}`;
+    if (inFlight.has(read)) return;
+    inFlight.add(read);
     Promise.all([
       loadWeekExceptions(url, token, storeId, storeNumber, lpStart, lpEnd),
       loadWeekExceptions(url, token, storeId, storeNumber, lpBaseStart, lpBaseEnd),
     ])
       .then(([week, usual]) => {
-        if (latest.current !== key) return;
-        dispatch(setStoreLines({ key, week, usual }));
+        if (wanted[slot] === key) dispatch(SLOTS[slot].keep({ key, week, usual }));
       })
       .catch((err: Error) => {
-        if (latest.current !== key) return;
-        dispatch(setStoreLinesError(err.message || "Exceptions could not be read"));
+        if (wanted[slot] === key) dispatch(SLOTS[slot].fail(err.message || "Exceptions could not be read"));
       })
-      .finally(() => {
-        if (latest.current === key) dispatch(setLoadingStoreLines(false));
-      });
-  }, [key, cachedKey, url, token, storeId, storeNumber, lpStart, lpEnd, lpBaseStart, lpBaseEnd, dispatch]);
+      .finally(() => inFlight.delete(read));
+  }, [slot, key, ready, url, token, storeId, storeNumber, lpStart, lpEnd, lpBaseStart, lpBaseEnd, dispatch]);
 
-  const ready = ctx.storeLines?.key === key;
   return {
-    week: ready ? ctx.storeLines!.week : NONE,
-    usual: ready ? ctx.storeLines!.usual : NONE,
-    loading: ctx.loadingStoreLines,
-    error: ctx.storeLinesError,
+    week: ready ? held!.week : NONE,
+    usual: ready ? held!.usual : NONE,
+    loading: !!key && !ready && !error,
+    error: ready ? null : error,
   };
 };
 
-/**
- * The counterpart's exception lines, this week and the two weeks before, read once per counterpart and week and
- * kept beside the open store's, for the Types and Hours comparisons. Nothing is read without a counterpart.
- */
+/** The open store's exception lines, or those of the store picked in the group view. */
+export const useStoreLines = (storeId: number, storeNumber: string) => useLines("store", storeId, storeNumber);
+
+/** The counterpart's exception lines, kept beside the open store's for the comparisons; nothing is read without a counterpart. */
 export const useCounterpartLines = () => {
-  const ctx = useLossPreventionCtx();
-  const dispatch = useAppDispatch();
-  const { url, token, lpStart, lpEnd, lpBaseStart, lpBaseEnd } = ctx.params;
-  const cp = ctx.counterpart;
-  const key = cp ? storeLinesKey(cp.storeid, cp.storeNumber, lpStart) : "";
-  const cachedKey = ctx.counterpartLines?.key ?? "";
-  // The read already sent for this key, so a second effect run (StrictMode) does not send it again.
-  const sent = useRef("");
-
-  useEffect(() => {
-    if (!cp || !key || cachedKey === key || sent.current === key) return;
-    sent.current = key;
-    dispatch(setLoadingCounterpartLines(true));
-    dispatch(setCounterpartLinesError(null));
-    Promise.all([
-      loadWeekExceptions(url, token, cp.storeid, cp.storeNumber, lpStart, lpEnd),
-      loadWeekExceptions(url, token, cp.storeid, cp.storeNumber, lpBaseStart, lpBaseEnd),
-    ])
-      .then(([week, usual]) => {
-        if (sent.current === key) dispatch(setCounterpartLines({ key, week, usual }));
-      })
-      .catch((err: Error) => {
-        if (sent.current === key) dispatch(setCounterpartLinesError(err.message || "Exceptions could not be read"));
-      })
-      .finally(() => {
-        if (sent.current === key) dispatch(setLoadingCounterpartLines(false));
-      });
-  }, [key, cachedKey, cp, url, token, lpStart, lpEnd, lpBaseStart, lpBaseEnd, dispatch]);
-
-  const ready = !!key && ctx.counterpartLines?.key === key;
-  return {
-    week: ready ? ctx.counterpartLines!.week : NONE,
-    usual: ready ? ctx.counterpartLines!.usual : NONE,
-    loading: ctx.loadingCounterpartLines,
-    error: ctx.counterpartLinesError,
-  };
+  const { counterpart } = useLossPreventionCtx();
+  return useLines("counterpart", counterpart?.storeid ?? 0, counterpart?.storeNumber ?? "");
 };
