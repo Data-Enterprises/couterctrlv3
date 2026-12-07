@@ -6,6 +6,7 @@ import { useBaseGroupsCtx } from "../../hooks";
 import { getBaseGroupUsers } from "../../../../../api/baseGroups";
 
 // Utils
+import { datasetSummary, withAll } from "../../../../../components-dev/export/utils";
 import { downloadCsv } from "../../../../../utils/csvExport";
 import { buildStoresCsv, buildUsersCsv } from "../utils";
 import { reasonOf } from "../../../../../utils/serverError";
@@ -22,9 +23,9 @@ import type {
 } from "../../../../../interfaces";
 
 // Components
-import { XMarkIcon, ArrowDownTrayIcon } from "@heroicons/react/20/solid";
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
-import Option from "./Option";
+import ExportGroup from "../../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../../components-dev/export/PresetOption";
 
 interface BaseGroupExportModalProps {
   onClose: () => void;
@@ -50,11 +51,7 @@ const BaseGroupExportModal = ({
   const groupName = group.name;
   const [selected, setSelected] = useState<Set<ExportDataset>>(() => new Set());
   const toggle = (d: ExportDataset) =>
-    setSelected((p) => {
-      const n = new Set(p);
-      n.has(d) ? n.delete(d) : n.add(d);
-      return n;
-    });
+    setSelected((p) => withAll(p, [d], !p.has(d)));
 
   /**
    * The group's users, read when the window opens (the Users tab's copy may
@@ -136,97 +133,93 @@ const BaseGroupExportModal = ({
     onClose();
   };
 
-  return (
-    <ResizableModalShell
-      onClose={onClose}
-      storageKey="export-modal:org-groups"
-      defaultWidth={560}
-      defaultHeight={560}
-    >
-      <div className="cc-phone-header">
-        <div>
-          <p className="cc-navy-title text-[13px]">Export CSV</p>
-          <p className="text-custom-white text-[10px] mt-0.5">
-            {companyName} — {groupName}
-          </p>
-        </div>
-        <div />
-        <button onClick={onClose} className="cc-navy-link justify-self-end">
-          <XMarkIcon className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="px-4 pt-4 pb-2 space-y-3">
-        <p className="text-[11px] text-content uppercase tracking-wide font-medium">
-          Stores
-        </p>
-        <Option
-          checked={selected.has("assigned")}
-          disabled={!assigned.length}
-          onToggle={() => toggle("assigned")}
-          title="Assigned stores"
-          detail={
-            assigned.length
-              ? `${assigned.length} stores in ${groupName}`
-              : "No stores assigned yet"
-          }
-        />
-        <Option
-          checked={selected.has("unassigned")}
-          disabled={!unassigned.length}
-          onToggle={() => toggle("unassigned")}
-          title="Unassigned stores"
-          detail={
-            unassigned.length
-              ? `${unassigned.length} stores not in ${groupName}`
-              : "None remaining"
-          }
-        />
-
-        <p className="text-[11px] text-content uppercase tracking-wide font-medium pt-2">
-          Users
-        </p>
-        <Option
-          checked={selected.has("assignedUsers")}
-          disabled={!peopleReady || !assignedUsers.length}
-          onToggle={() => toggle("assignedUsers")}
-          title="Assigned users"
-          detail={userDetail(
+  const groups: {
+    title: string;
+    noun: string;
+    options: {
+      id: ExportDataset;
+      label: string;
+      description: string;
+      count: number;
+    }[];
+  }[] = [
+    {
+      title: "Stores",
+      noun: "stores",
+      options: [
+        {
+          id: "assigned",
+          label: "Assigned stores",
+          description: assigned.length
+            ? `In ${groupName}`
+            : "No stores assigned yet",
+          count: assigned.length,
+        },
+        {
+          id: "unassigned",
+          label: "Unassigned stores",
+          description: unassigned.length
+            ? `Not in ${groupName}`
+            : "None remaining",
+          count: unassigned.length,
+        },
+      ],
+    },
+    {
+      title: "Users",
+      noun: "users",
+      options: [
+        {
+          id: "assignedUsers",
+          label: "Assigned users",
+          description: userDetail(
             assignedUsers.length,
-            `${assignedUsers.length} users holding ${groupName}`,
+            `Holding ${groupName}`,
             "Nobody holds this group yet",
-          )}
-        />
-        <Option
-          checked={selected.has("unassignedUsers")}
-          disabled={!peopleReady || !unassignedUsers.length}
-          onToggle={() => toggle("unassignedUsers")}
-          title="Unassigned users"
-          detail={userDetail(
+          ),
+          count: peopleReady ? assignedUsers.length : 0,
+        },
+        {
+          id: "unassignedUsers",
+          label: "Unassigned users",
+          description: userDetail(
             unassignedUsers.length,
-            `${unassignedUsers.length} users who don't hold it`,
+            "Users who don't hold it",
             "Everyone holds it",
-          )}
-        />
-      </div>
+          ),
+          count: peopleReady ? unassignedUsers.length : 0,
+        },
+      ],
+    },
+  ];
+  const picked = groups
+    .flatMap((g) => g.options)
+    .filter((o) => selected.has(o.id));
 
-      <div className="cc-bar-footer mt-2">
-        <button
-          onClick={onClose}
-          className="text-[12px] text-content transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleDownload}
-          disabled={selected.size === 0}
-          className="flex items-center gap-1.5 cc-btn-primary text-[12px]"
-        >
-          <ArrowDownTrayIcon className="w-3.5 h-3.5" />
-          Download CSV
-        </button>
-      </div>
-    </ResizableModalShell>
+  return (
+    <ExportWindow
+      subtitle={`${companyName} | ${groupName}`}
+      onClose={onClose}
+      summary={datasetSummary(picked.map((o) => o.label))}
+      disabled={!selected.size}
+      onDownload={handleDownload}
+    >
+      {groups.map(({ title, noun, options }) => (
+        <ExportGroup key={title} title={title}>
+          {options.map(({ id, label, description, count }) => (
+            <PresetOption
+              key={id}
+              label={label}
+              description={description}
+              note={count ? `${count.toLocaleString()} ${noun}` : undefined}
+              disabled={!count}
+              checked={selected.has(id)}
+              onToggle={() => toggle(id)}
+            />
+          ))}
+        </ExportGroup>
+      ))}
+    </ExportWindow>
   );
 };
 
