@@ -65,7 +65,7 @@ const foldSmall = (prices: DealPrice[], units: number): DealPrice[] => {
   if (small.length < 2) return prices;
   const other = small.reduce(
     (t, p) => ({ ...t, sales: t.sales + p.sales, units: t.units + p.units, costed: t.costed + p.costed, cogs: t.cogs + p.cogs }),
-    { key: "other", price: null, type: `${small.length} other prices`, kind: "other" as const, off: null, sales: 0, units: 0, costed: 0, cogs: 0 },
+    { key: "other", price: null, type: `${small.length} prices`, kind: "other" as const, off: null, sales: 0, units: 0, costed: 0, cogs: 0 },
   );
   return [...prices.filter((p) => kept.has(p)), other];
 };

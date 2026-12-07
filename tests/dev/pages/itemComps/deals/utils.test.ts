@@ -74,7 +74,7 @@ describe("an item's prices", () => {
   it("puts the small prices in one row, and nothing is lost", () => {
     const odd = Array.from({ length: 40 }, (_, i) => row("SALE", 5.5 + i * 0.05, 1));
     const item = one(row("SALE", 5, 400), row("REG", 9.99, 4), ...odd);
-    expect(item.prices.map((p) => [p.price, p.type])).toEqual([[9.99, "Regular"], [5, "Sale"], [null, "40 other prices"]]);
+    expect(item.prices.map((p) => [p.price, p.type])).toEqual([[9.99, "Regular"], [5, "Sale"], [null, "40 prices"]]);
     expect(item.prices.reduce((t, p) => t + p.units, 0)).toBe(item.units);
   });
 
