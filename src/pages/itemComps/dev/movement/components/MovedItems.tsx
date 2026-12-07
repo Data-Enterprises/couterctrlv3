@@ -31,7 +31,12 @@ const MovedItems = ({ step }: MovedItemsProps) => {
   const names = useSideNames();
   const toast = useToast();
   // Sorting an item into a step needs the weeks before.
-  if (state.prior !== "in") return null;
+  if (state.prior !== "in")
+    return (
+      <div className={`flex-1 min-w-0 flex items-center justify-center text-[13px] font-medium text-content ${CARD}`} data-help="movers">
+        {state.prior === "loading" ? `Loading the prior ${WEEKS} weeks` : `The prior ${WEEKS} weeks didn't load`}
+      </div>
+    );
 
   const items = bucketItems(report.items, step, metric);
   const count = (side: Side) => items.filter((i) => i.side === side).length;
@@ -44,44 +49,47 @@ const MovedItems = ({ step }: MovedItemsProps) => {
   };
 
   return (
-    <div className={`flex-shrink-0 text-content ${CARD}`} data-help="movers">
-      <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-        <span className="text-[14px] font-bold">{STEPS.find((s) => s.key === step)?.label}</span>
-        <span className="text-[12px]">
-          {names.A} {count("A")} | {names.B} {count("B")} items
-        </span>
-        <div className="flex-1" />
+    <div className={`flex-1 min-w-0 flex flex-col overflow-hidden text-content ${CARD}`} data-help="movers">
+      <div className="flex items-center gap-2 px-3.5 py-2.5">
+        <div className="flex-1 min-w-0">
+          <p className="text-[14px] font-bold">{STEPS.find((s) => s.key === step)?.label}</p>
+          <p className="truncate text-[12px]">
+            {names.A} {count("A")} | {names.B} {count("B")} items
+          </p>
+        </div>
         {SIDES.map((side) => (
           <button
             key={side}
             type="button"
             disabled={!count(side)}
             onClick={() => copy(side)}
-            className="cc-btn-outline rounded-md px-2.5 py-1 text-[12px] disabled:opacity-40"
+            className="cc-btn-outline max-w-[160px] truncate rounded-md px-2.5 py-1 text-[12px] disabled:opacity-40"
           >
             Copy {names[side]} UPCs
           </button>
         ))}
       </div>
-      <div className={`${ITEM_COLS} h-7 mx-3.5 ${TABLE_HEAD}`}>
-        <span />
-        <span>Item</span>
-        <span>UPC</span>
-        <span className="text-right">Last {WEEKS} weeks</span>
-        <span className="text-right">Prior {WEEKS} weeks</span>
-        <span className="text-right">Change</span>
-      </div>
-      <div className="px-3.5 pb-2.5">
+      {/* Keyed on the step, so each one opens at the top of its list. */}
+      <div key={step} className="cc-scroll px-3.5 pb-2.5">
+        <div className={`${ITEM_COLS} sticky top-0 z-10 h-7 ${TABLE_HEAD}`}>
+          <span />
+          <span>Item</span>
+          <span className="text-right">Last {WEEKS} weeks</span>
+          <span className="text-right">Prior {WEEKS} weeks</span>
+          <span className="text-right">Change</span>
+        </div>
         {items.map((i) => {
           const now = valueOf(i.sums.now, metric);
           const was = valueOf(i.sums.prior, metric);
           return (
-            <div key={i.code} className={`${ITEM_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}>
+            <div key={i.code} className={`${ITEM_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}>
               <SideDot side={i.side} />
-              <span className="truncate font-semibold" title={i.name}>
-                {i.name}
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate font-semibold" title={i.name}>
+                  {i.name}
+                </span>
+                <span className="block text-[11px]">{i.code}</span>
               </span>
-              <span className="text-[12px]">{i.code}</span>
               <span className="text-right font-semibold">{now ? amount(now, metric) : "No sales"}</span>
               <span className="text-right">{was ? amount(was, metric) : "—"}</span>
               <span className={`text-right font-bold ${changeText(now >= was)}`}>{signedAmount(now - was, metric)}</span>

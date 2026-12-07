@@ -70,12 +70,26 @@ describe("the report", () => {
     expect(screen.getByText("Only Coke")).toBeInTheDocument();
   });
 
+  it("lists the items behind the step picked in What moved", async () => {
+    actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
+    draw();
+    const more = await screen.findByRole("button", { name: /^Selling more/ });
+    await waitFor(() => expect(more).toBeEnabled());
+    expect(more).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Coke 1 | Pepsi 1 items")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Stopped/ }));
+    expect(screen.getByText("None in either list.")).toBeInTheDocument();
+  });
+
   it("leaves the weeks before out when they didn't load, and asks for only those weeks again", async () => {
     actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? Promise.reject(new Error("504")) : Promise.resolve(answer(start))));
     draw();
     expect(await screen.findByText(/^The prior 4 weeks didn't load. Those figures/)).toBeInTheDocument();
     expect(screen.getAllByText("Prior didn't load")).toHaveLength(4);
     expect(screen.queryByText(/vs prior/)).not.toBeInTheDocument();
+    expect(screen.getByText("The prior 4 weeks didn't load")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Selling more/ })).toBeDisabled();
 
     actions.mockClear();
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
