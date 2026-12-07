@@ -5,7 +5,7 @@ import { useCustomExport } from "../../hooks/customExport";
 import { useOpenStore } from "../../hooks/store";
 
 // Utils
-import { customSummary, datasetSummary, withAll } from "../../../../../components-dev/export/utils";
+import { customSummary, datasetSummary } from "../../../../../components-dev/export/utils";
 import { downloadCsv, escCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { csvName, DISCLAIMER, flipped, itemsTable, scopeText } from "../../utils/csv";
 import { customCsv } from "../../utils/customExport";
@@ -59,20 +59,15 @@ export const useLPExport = (onClose: () => void) => {
   const storeName = signal?.label ?? "";
   const scope = scopeText(typeFilter, params.lpStart, params.lpEnd, pickedDay);
   const when = pickedDay ?? params.lpEnd;
-  const chosen = LP_PRESETS.filter((p) => selected.has(p.id));
+  // What will be in the file: Cashiers with no grade left is not.
+  const chosen = LP_PRESETS.filter((p) => selected.has(p.id) && (p.id !== "cashiers" || grades.size > 0));
 
   const hasRows = chosen.some((p) => tables.byList[p.id].rows.length > 0);
 
   // Ticking Cashiers with no grade left on starts it on every grade again.
   const pickLists = (next: Set<LpExportList>) => {
     setSelected(next);
-    if (next.has("cashiers") && !grades.size) setGrades(new Set(GRADE_CHIPS.map((g) => g.id)));
-  };
-  // Clearing the last grade unticks Cashiers.
-  const toggleGrade = (grade: Grade) => {
-    const next = flipped(grades, grade);
-    setGrades(next);
-    if (!next.size) setSelected(withAll(selected, ["cashiers"], false));
+    if (next.has("cashiers") && !selected.has("cashiers") && !grades.size) setGrades(new Set(GRADE_CHIPS.map((g) => g.id)));
   };
 
   const downloadPresets = () => {
@@ -100,7 +95,7 @@ export const useLPExport = (onClose: () => void) => {
     pickLists,
     toggleList: (id: LpExportList) => pickLists(flipped(selected, id)),
     grades,
-    toggleGrade,
+    toggleGrade: (grade: Grade) => setGrades(flipped(grades, grade)),
     txScope,
     setTxScope,
     txCounts: tables.txCounts,

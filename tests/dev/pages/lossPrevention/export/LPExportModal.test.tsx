@@ -108,12 +108,18 @@ describe("Loss Prevention's store export", () => {
     expect(screen.getByText("Pick at least one dataset")).toBeTruthy();
   });
 
-  it("unticks Cashiers when its last grade is cleared, and starts it on every grade again", async () => {
+  it("says Cashiers exports nothing once its last grade is cleared, and starts it on every grade when ticked again", async () => {
     await openExport(opened());
     const cashiers = screen.getByRole("checkbox", { name: /^Cashiers/ }) as HTMLInputElement;
     fireEvent.click(cashiers);
     for (const g of ["Critical", "Watch", "OK", "No usual week"]) fireEvent.click(screen.getByRole("button", { name: g }));
-    expect(cashiers.checked).toBe(false);
+    expect(cashiers.checked).toBe(true);
+    expect(screen.getByText(/this dataset exports nothing/)).toBeTruthy();
+    expect((screen.getByText("Download CSV") as HTMLButtonElement).disabled).toBe(true);
+    // Ticking another dataset doesn't put the grades back.
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Lanes/ }));
+    expect(screen.getByText(/this dataset exports nothing/)).toBeTruthy();
+    fireEvent.click(cashiers);
     fireEvent.click(cashiers);
     expect(screen.getByRole("button", { name: "Critical" }).getAttribute("aria-pressed")).toBe("true");
   });

@@ -35,6 +35,9 @@ export const GRADE_CHIPS: OptionChip<Severity>[] = [
   { id: "healthy", label: "Healthy", tone: "healthy" },
 ];
 
+/** Under a dataset's grades when none is left on. */
+export const NO_GRADES_HINT = "Pick at least one grade, or this dataset exports nothing.";
+
 /** What the ticked datasets will download as. They share one CSV unless the page saves one each. */
 export const datasetSummary = (picked: string[], oneEach = false): string => {
   if (!picked.length) return "Pick at least one dataset";

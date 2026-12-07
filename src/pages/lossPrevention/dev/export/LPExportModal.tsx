@@ -3,7 +3,7 @@ import { useLPExport } from "./hooks";
 
 // Utils
 import { CUSTOM_DIMS } from "../utils/customExport";
-import { withAll } from "../../../../components-dev/export/utils";
+import { NO_GRADES_HINT, withAll } from "../../../../components-dev/export/utils";
 import { GRADE_CHIPS, LP_PRESET_GROUPS } from "./utils";
 
 // Components
@@ -51,7 +51,13 @@ const LPExportModal = ({ onClose }: LPExportModalProps) => {
                   onToggle={() => ex.toggleList(id)}
                 >
                   {id === "cashiers" && (
-                    <OptionChips label="Grades" chips={GRADE_CHIPS} on={(g) => ex.grades.has(g)} onPick={ex.toggleGrade} />
+                    <OptionChips
+                      label="Grades"
+                      chips={GRADE_CHIPS}
+                      on={(g) => ex.grades.has(g)}
+                      onPick={ex.toggleGrade}
+                      hint={ex.grades.size ? undefined : NO_GRADES_HINT}
+                    />
                   )}
                   {id === "transactions" && (
                     <OptionChips
