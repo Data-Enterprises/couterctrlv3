@@ -65,7 +65,6 @@ describe("the report", () => {
     await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
     expect(actions).toHaveBeenCalledTimes(8);
     expect(screen.getByText("Coke's share").parentElement?.parentElement).toHaveTextContent("68.8%");
-    expect(screen.getByText("Marketing | 2 stores")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /STORE 102/ }));
     expect(screen.getByText("Only Coke")).toBeInTheDocument();

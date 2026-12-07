@@ -1,10 +1,13 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
-import { useSideNames, useStoreLabels, useWeekLoad } from "../../hooks/report";
+import { usePeriods, useWeekLoad } from "../../hooks/report";
+
+// Redux
+import { setCompView } from "../../../../../features/dev/devItemCompsSlice";
 
 // Utils
-import { plural } from "../../utils/lists";
+import { rangeLabel, spanOf, WEEKS } from "../../utils/weeks";
 
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
@@ -12,40 +15,55 @@ import ComingSoonHelp from "../../../../../components-dev/ComingSoonHelp";
 import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 import ReportControls from "../../components/ReportControls";
 import CompsExport from "../../export/CompsExport";
+import ListPill from "./ListPill";
 
 interface ReportHeaderProps {
   onOpenSearch: () => void;
 }
 
-/** The report's navy header: whose figures these are, the two lists and the export. One store has no list beside it, so the controls sit here. */
+/**
+ * The report's navy header: the two lists, the weeks, Edit lists and the export. One
+ * store has no store list beside it, so its name and the controls get a row here.
+ */
 const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
-  const { searched, store, storeCount } = useItemCompsCtx();
-  const names = useSideNames();
-  const labels = useStoreLabels();
+  const { dispatch, searched } = useItemCompsCtx();
+  const periods = usePeriods();
   const { state } = useWeekLoad();
   const [exporting, setExporting] = useState<boolean>(false);
-  // A group is named by whoever made it, so the store count says what the name is.
-  const group = `${searched?.name}${storeCount ? ` | ${plural(storeCount, "store")}` : ""}`;
 
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 h-12 px-4 bg-brand_navy flex-shrink-0">
-      <div className="flex items-center gap-2 min-w-0">
-        {!searched?.group && <ReportControls onOpenSearch={onOpenSearch} />}
-        <p className="text-custom-white text-[14px] font-bold leading-tight truncate">
-          {(store && labels[store]) ?? (searched?.group ? group : searched?.name)}
-        </p>
+    <div className="px-4 py-2.5 bg-brand_navy flex-shrink-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <div className="flex items-center gap-2 min-w-0" data-help="list-bar">
+          <ListPill side="A" />
+          <span className="text-[12px] text-custom-white">vs</span>
+          <ListPill side="B" />
+        </div>
+        <span className="cc-navy-title text-[13px] whitespace-nowrap">
+          Last {WEEKS} weeks | {rangeLabel(spanOf(periods.now))}
+        </span>
+        <div className="justify-self-end flex items-center gap-2" data-help="export">
+          <button
+            type="button"
+            onClick={() => dispatch(setCompView("lists"))}
+            className="h-[26px] px-2.5 rounded-md border border-custom-white/25 hover:bg-custom-white/10 text-[12px] font-medium text-custom-white whitespace-nowrap transition-colors"
+          >
+            Edit lists
+          </button>
+          {state.now === "in" && (
+            <PopupTipButton label="Export CSV" onClick={() => setExporting(true)}>
+              <ArrowDownTrayIcon className="w-4 h-4" />
+            </PopupTipButton>
+          )}
+        </div>
       </div>
-      <span className="cc-navy-title text-[14px] truncate">
-        {names.A} vs {names.B}
-      </span>
-      <span className="justify-self-end flex items-center gap-2" data-help="export">
-        {!searched?.group && <ComingSoonHelp />}
-        {state.now === "in" && (
-          <PopupTipButton label="Export CSV" onClick={() => setExporting(true)}>
-            <ArrowDownTrayIcon className="w-4 h-4" />
-          </PopupTipButton>
-        )}
-      </span>
+      {searched && !searched.group && (
+        <div className="flex items-center gap-2 mt-2.5 cc-navy-header-row">
+          <ReportControls onOpenSearch={onOpenSearch} />
+          <span className="flex-1 truncate cc-navy-title text-[13px]">{searched.name}</span>
+          <ComingSoonHelp />
+        </div>
+      )}
       {exporting && <CompsExport onClose={() => setExporting(false)} />}
     </div>
   );

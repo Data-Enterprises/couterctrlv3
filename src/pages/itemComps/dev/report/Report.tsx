@@ -12,7 +12,6 @@ import Movement from "../movement/Movement";
 import StoreList from "../storeList/StoreList";
 import Vendors from "../vendors/Vendors";
 import FigureStrip from "./components/FigureStrip";
-import ListBar from "./components/ListBar";
 import LoadNotice from "./components/LoadNotice";
 import ReportHeader from "./components/ReportHeader";
 import ReportTabs from "./components/ReportTabs";
@@ -34,7 +33,6 @@ const Report = ({ onOpenSearch }: ReportProps) => {
         {searched?.group && <StoreList onOpenSearch={onOpenSearch} />}
         <section className="cc-panel shadow-lg flex-1 min-w-0">
           <ReportHeader onOpenSearch={onOpenSearch} />
-          <ListBar />
           <FigureStrip />
           <ReportTabs />
           <LoadNotice />
