@@ -6,7 +6,7 @@ import {
   SCOPE_TEXT,
   suggestedAction,
 } from "./figures";
-import { fmtNum, rowsToCsv, type AggFn } from "../../../../utils/csvExport";
+import { fmtNum, rowsToCsv } from "../../../../utils/csvExport";
 
 // Interfaces
 import type {
@@ -119,18 +119,6 @@ export const METRICS = [
   { key: "on_hand_weight", label: "On hand lb" },
   { key: "days_of_cover", label: "Days of cover" },
 ];
-
-/** How a custom export combines a figure. */
-export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
-  { value: "sum", label: "Sum" },
-  { value: "avg", label: "Avg" },
-  { value: "min", label: "Min" },
-  { value: "max", label: "Max" },
-  { value: "count", label: "Count" },
-];
-
-/** How many rows the custom preview shows. */
-export const PREVIEW_ROWS = 5;
 
 /** The order sheet as CSV, one row per item. */
 export const buildSheetCsv = (items: SuggestedItem[]) => {
