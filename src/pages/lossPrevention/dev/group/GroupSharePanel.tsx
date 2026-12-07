@@ -8,13 +8,18 @@ import { useGroupShare } from "./hooks";
 import { setPickedDay, setStoreTab } from "../../../../features/dev/devLossPreventionSlice";
 
 // Utils
+import { downloadCsv, rowsToCsv } from "../../../../utils/csvExport";
 import { formatChange } from "../utils";
+import { csvName } from "../utils/csv";
+import { storesTable } from "./utils";
 
 // Interfaces
 import type { Signal } from "../interfaces";
 
 // Components
+import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
+import PopupTipButton from "../../../../components-dev/PopupTipButton";
 import ShareBalance from "./components/ShareBalance";
 import ShareTiles from "./components/ShareTiles";
 
@@ -26,14 +31,27 @@ interface GroupSharePanelProps {
  *  against its usual share, the Loss Prevention reading of Sales' share of group sales. */
 const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
   const dispatch = useAppDispatch();
-  const { pickedDay } = useLossPreventionCtx();
+  const { pickedDay, groupDays, typeFilter, metric, params } = useLossPreventionCtx();
   useGroupDays(true);
   const { graded, share, days, tiles, threshold } = useGroupShare();
+  // The rows read a picked day only once the days are in; until then they, and the file, are the week's.
+  const exportStores = () => {
+    const { head, rows } = storesTable(graded, share, metric);
+    downloadCsv(rowsToCsv(head, rows), csvName("group", typeFilter, (groupDays && pickedDay) || params.lpEnd, "stores"));
+  };
 
   return (
     <div className="cc-panel shadow-sm h-full">
-      <div className="flex items-center justify-center px-4 py-3 flex-shrink-0 bg-brand_navy">
+      <div className="cc-phone-header flex-shrink-0">
+        <span />
         <span className="cc-navy-title text-[13px] truncate">Share of group exceptions</span>
+        <span data-help="export" className="justify-self-end flex items-center">
+          {graded.length > 0 && (
+            <PopupTipButton label="Export stores CSV" onClick={exportStores}>
+              <ArrowDownTrayIcon className="w-4 h-4" />
+            </PopupTipButton>
+          )}
+        </span>
       </div>
 
       <ShareTiles tiles={tiles} />

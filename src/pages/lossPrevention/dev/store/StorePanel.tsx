@@ -1,5 +1,5 @@
 // Hooks
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useAppDispatch } from "../../../../hooks";
 import { useLossPreventionCtx } from "../hooks";
 import { useOpenStore } from "../hooks/store";
@@ -17,6 +17,7 @@ import DayCardStrip from "../../../../components-dev/DayCardStrip";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import CompareTab from "../compare/CompareTab";
 import KpiStrip from "../components/KpiStrip";
+import LPExportModal from "../export/LPExportModal";
 import HoursCompare from "../hoursCompare/HoursCompare";
 import SignalTab from "../signals/SignalTab";
 import SummaryTab from "../summary/SummaryTab";
@@ -31,6 +32,8 @@ const StorePanel = () => {
   const ctx = useLossPreventionCtx();
   const store = useOpenStore();
   const { metric, threshold } = store;
+  const [exportOpen, setExportOpen] = useState<boolean>(false);
+  const canExport = !store.loading && !store.error && store.scopedWeek.length > 0;
 
   const cells = useMemo(
     () => storeKpis(store.scopedWeek, store.scopedUsual, USUAL_WEEKS, metric, threshold, groupShareOf(store.rows, store.key, metric)),
@@ -43,7 +46,13 @@ const StorePanel = () => {
 
   return (
     <div className="cc-panel shadow-sm h-full">
-      <StoreHeader name={store.signal?.label ?? ""} grade={store.signal?.grade ?? "ungraded"} counterpartName={ctx.counterpart?.storeName ?? null} />
+      <StoreHeader
+        name={store.signal?.label ?? ""}
+        grade={store.signal?.grade ?? "ungraded"}
+        counterpartName={ctx.counterpart?.storeName ?? null}
+        onExport={canExport ? () => setExportOpen(true) : null}
+      />
+      {exportOpen && <LPExportModal onClose={() => setExportOpen(false)} />}
       {/* Everything under the header, and the frame the receipt rail slides over. */}
       <div className="relative flex-1 min-h-0 flex flex-col">
         <KpiStrip cells={cells} />

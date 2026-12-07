@@ -85,6 +85,31 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
       ],
     },
     {
+      id: "export",
+      title: "Export what you are looking at",
+      desc: "A store's lists, a grouping of your own, the group's stores, or the items",
+      steps: [
+        {
+          title: "Export a store",
+          pre: "With a store open, click the download arrow at the right of its title bar. Presets holds each tab's list; tick the ones you want in the file.",
+          see: "The file follows the exception type and the day picked on the page; its first line says which.",
+          anchor: "export",
+        },
+        {
+          title: "Narrow it",
+          pre: "Cashiers can be cut to the grades you leave on. Transactions is every one, or the tab as it is filtered.",
+        },
+        {
+          title: "Group it your own way",
+          pre: "Custom groups the exceptions by day, hour, cashier, lane, type or item, with the figures you pick and a preview.",
+        },
+        {
+          title: "Export the group or the items",
+          pre: "Before a store is opened, the download arrow on Share of group exceptions has every store with its grade and share. Show all items has its own, for the items showing.",
+        },
+      ],
+    },
+    {
       id: "compare",
       title: "Compare two stores",
       desc: "Compare, then Types and Hourly side by side, on a group search",

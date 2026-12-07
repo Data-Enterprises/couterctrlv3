@@ -5,13 +5,15 @@ interface GroupByPickerProps {
   dims: DimDef[];
   groupBy: Set<string>;
   onToggle: (key: string) => void;
+  /** The list's heading, if not "Group By". */
+  title?: string;
 }
 
-/** The custom export's Group By checkboxes, one per dimension. */
-const GroupByPicker = ({ dims, groupBy, onToggle }: GroupByPickerProps) => (
+/** A custom export's checkbox list: what to group by, or another choice under its own title. */
+const GroupByPicker = ({ dims, groupBy, onToggle, title = "Group By" }: GroupByPickerProps) => (
   <div>
     <p className="text-[10px] font-semibold uppercase tracking-wide text-content mb-2">
-      Group By
+      {title}
     </p>
     <div className="space-y-1.5">
       {dims.map((d) => (

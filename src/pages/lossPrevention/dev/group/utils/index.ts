@@ -1,9 +1,11 @@
 // Utils
+import { fig, GRADE_NAME } from "../../utils/csv";
 import { SHARE_BAND_PTS } from "../../utils/signals";
 
 // Interfaces
 import type { CtaTone } from "../../../../../components-dev/interfaces";
-import type { ShareBand, ShareRow } from "../../interfaces";
+import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
+import type { CsvTable, ShareBand, ShareRow, Signal } from "../../interfaces";
 
 // Components
 import { ArrowTrendingDownIcon, ArrowTrendingUpIcon, MinusIcon } from "@heroicons/react/16/solid";
@@ -81,3 +83,47 @@ export const byBand = (rows: ShareRow[]): ShareRow[] =>
   [...rows].sort(
     (a, b) => BAND_ORDER.indexOf(a.band) - BAND_ORDER.indexOf(b.band) || Math.abs(b.change) - Math.abs(a.change),
   );
+
+/**
+ * Every store as a table: its grade and figures against its usual week, and its
+ * share of the group against its usual share. A store with no usual week has no
+ * share, since the shares leave it out.
+ */
+export const storesTable = (graded: Signal[], share: ShareRow[], metric: LpMetric): CsvTable => {
+  const shareOf = new Map(share.map((r) => [r.key, r]));
+  return {
+    head: [
+      "Store",
+      "Grade",
+      "Change vs usual %",
+      "Graded on",
+      "Amount",
+      "Usual amount",
+      "Qty",
+      "Usual qty",
+      "Transactions",
+      "Usual transactions",
+      "Share of group %",
+      "Usual share %",
+      "Share change pts",
+    ],
+    rows: graded.map((s) => {
+      const own = shareOf.get(s.key);
+      return [
+        s.label,
+        GRADE_NAME[s.grade],
+        fig(s.pct),
+        metric === "qty" ? "Qty" : "Amount",
+        fig(s.totals.amount),
+        fig(s.usual?.amount),
+        fig(s.totals.qty),
+        fig(s.usual?.qty),
+        s.totals.trans,
+        fig(s.usual?.trans),
+        fig(own?.share),
+        fig(own?.usualShare),
+        fig(own?.change),
+      ];
+    }),
+  };
+};

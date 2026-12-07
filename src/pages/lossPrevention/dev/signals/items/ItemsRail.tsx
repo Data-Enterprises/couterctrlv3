@@ -1,16 +1,18 @@
 // Hooks
 import { useMemo, useState } from "react";
-import { useSlideRail } from "../../hooks";
+import { useLossPreventionCtx, useSlideRail } from "../../hooks";
 
 // Utils
+import { downloadCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { formatMeasure } from "../../utils";
+import { csvName, itemsTable } from "../../utils/csv";
 
 // Interfaces
 import type { ItemRow } from "../../interfaces";
 
 // Components
 import ItemLine from "../components/ItemLine";
-import { XMarkIcon } from "@heroicons/react/20/solid";
+import { ArrowDownTrayIcon, XMarkIcon } from "@heroicons/react/20/solid";
 
 interface ItemsRailProps {
   title: string;
@@ -18,8 +20,9 @@ interface ItemsRailProps {
   onClose: () => void;
 }
 
-/** Show all items: a rail that slides over the detail with every item on the exception lines, a search and type chips. */
+/** Show all items: a rail that slides over the detail with every item on the exception lines, a search, type chips and a CSV of the items showing. */
 const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
+  const { typeFilter, pickedDay, params, selectedStoreNumber } = useLossPreventionCtx();
   const { shown, close } = useSlideRail(onClose);
   const [query, setQuery] = useState<string>("");
   const [type, setType] = useState<string>("all");
@@ -30,6 +33,11 @@ const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
   );
   const qty = items.reduce((s, i) => s + i.qty, 0);
   const total = items.reduce((s, i) => s + i.total, 0);
+  const exportItems = () => {
+    const { head, rows } = itemsTable(visible);
+    const name = csvName(`${selectedStoreNumber} ${title}`, type === "all" ? typeFilter : type, pickedDay ?? params.lpEnd, "items");
+    downloadCsv(rowsToCsv(head, rows), name);
+  };
 
   return (
     <div
@@ -44,6 +52,15 @@ const ItemsRail = ({ title, items, onClose }: ItemsRailProps) => {
             {items.length} items | qty {Math.round(qty)} | {formatMeasure(total, "amount")}
           </span>
         </span>
+        <button
+          aria-label="Export items"
+          title="Export CSV"
+          onClick={exportItems}
+          disabled={!visible.length}
+          className="cc-btn-outline w-7 h-7 flex items-center justify-center p-0"
+        >
+          <ArrowDownTrayIcon className="w-4 h-4" />
+        </button>
         <button aria-label="Close items" onClick={close} className="cc-btn-outline w-7 h-7 flex items-center justify-center p-0">
           <XMarkIcon className="w-4 h-4" />
         </button>

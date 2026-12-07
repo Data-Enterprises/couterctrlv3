@@ -146,6 +146,12 @@ export interface BarRow {
   unit?: LpMetric;
 }
 
+/** One table of an export: its column names and its rows. */
+export interface CsvTable {
+  head: string[];
+  rows: (string | number)[][];
+}
+
 /** One exception transaction in the list: who, where and when, its type, quantity and amount, and its flag. */
 export interface TxRow {
   saleId: string;
