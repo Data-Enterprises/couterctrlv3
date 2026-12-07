@@ -6,6 +6,7 @@ import { useLoadWeeks } from "../hooks/weeks";
 import Deals from "../deals/Deals";
 import Movement from "../movement/Movement";
 import StoreList from "../storeList/StoreList";
+import Vendors from "../vendors/Vendors";
 import FigureStrip from "./components/FigureStrip";
 import ListBar from "./components/ListBar";
 import LoadNotice from "./components/LoadNotice";
@@ -32,10 +33,8 @@ const Report = ({ onOpenSearch }: ReportProps) => {
           <FigureStrip />
           <ReportTabs />
           <LoadNotice />
-          <WeeksGate>
-            {tab === "movement" && <Movement />}
-            {tab === "deals" && <Deals />}
-          </WeeksGate>
+          {(tab === "movement" || tab === "deals") && <WeeksGate>{tab === "movement" ? <Movement /> : <Deals />}</WeeksGate>}
+          {tab === "vendors" && <Vendors />}
         </section>
       </div>
     </div>

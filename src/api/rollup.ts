@@ -25,6 +25,8 @@ export interface RollupRow {
   qty: number;
   weight: number;
   item_count: number;
+  /** A sub department the store leaves out of its sales total (fuel, lottery). */
+  is_hash?: boolean;
 }
 
 export interface RollupResp {

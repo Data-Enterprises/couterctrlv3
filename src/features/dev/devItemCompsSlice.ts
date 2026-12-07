@@ -15,6 +15,7 @@ import type {
   CompStore,
   CompStoreSort,
   CompTab,
+  CompVendorRow,
   CompView,
   CompWeek,
   CompWeeks,
@@ -49,6 +50,14 @@ interface DevItemCompsState {
   names: Record<string, string>;
   /** How many stores the search covers, sold or not. */
   storeCount: number;
+  /** Every vendor's sales by week ending, read when Vendors is first opened. */
+  vendorWeeks: Record<string, CompVendorRow[]>;
+  failedVendorWeeks: string[];
+  vendorTry: number;
+  /** Leave the warehouse out of the vendor list and its shares. */
+  noWarehouse: boolean;
+  /** The vendors ticked to add together. */
+  vendorPicks: string[];
 }
 
 /** What belongs to one search, emptied when another starts. */
@@ -59,6 +68,9 @@ const emptySales = {
   stores: {},
   names: {},
   storeCount: 0,
+  vendorWeeks: {},
+  failedVendorWeeks: [],
+  vendorPicks: [],
 };
 
 const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searches: [], off: [], shown: null });
@@ -76,6 +88,8 @@ const initialState: DevItemCompsState = {
   storeSort: "share",
   dealItem: null,
   weekTry: 0,
+  vendorTry: 0,
+  noWarehouse: false,
   ...emptySales,
 };
 
@@ -207,6 +221,29 @@ const devItemCompsSlice = createSlice({
     retryCompWeeks: (state) => {
       state.weekTry += 1;
     },
+    addVendorWeek: (state, action: PayloadAction<{ end: string; rows: CompVendorRow[] }>) => {
+      state.vendorWeeks[action.payload.end] = action.payload.rows;
+    },
+    failVendorWeek: (state, action: PayloadAction<string>) => {
+      if (!state.failedVendorWeeks.includes(action.payload)) state.failedVendorWeeks.push(action.payload);
+    },
+    startVendorWeeks: (state) => {
+      if (state.failedVendorWeeks.length) state.failedVendorWeeks = [];
+    },
+    retryVendorWeeks: (state) => {
+      state.vendorTry += 1;
+    },
+    setNoWarehouse: (state, action: PayloadAction<boolean>) => {
+      state.noWarehouse = action.payload;
+    },
+    toggleVendorPick: (state, action: PayloadAction<string>) => {
+      const at = state.vendorPicks.indexOf(action.payload);
+      if (at < 0) state.vendorPicks.push(action.payload);
+      else state.vendorPicks.splice(at, 1);
+    },
+    clearVendorPicks: (state) => {
+      state.vendorPicks = [];
+    },
   },
 });
 
@@ -234,5 +271,12 @@ export const {
   failCompWeek,
   startCompWeeks,
   retryCompWeeks,
+  addVendorWeek,
+  failVendorWeek,
+  startVendorWeeks,
+  retryVendorWeeks,
+  setNoWarehouse,
+  toggleVendorPick,
+  clearVendorPicks,
 } = devItemCompsSlice.actions;
 export default devItemCompsSlice.reducer;

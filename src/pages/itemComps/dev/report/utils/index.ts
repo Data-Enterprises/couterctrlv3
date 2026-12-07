@@ -11,6 +11,7 @@ import type { Figure, FigureTag } from "../interfaces";
 export const TABS: { key: CompTab; label: string }[] = [
   { key: "movement", label: "Movement" },
   { key: "deals", label: "Deals" },
+  { key: "vendors", label: "Vendors" },
 ];
 
 /** "Prior $22,000 | LY $24,000", saying which is still loading or didn't load. */

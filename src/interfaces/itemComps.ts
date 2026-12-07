@@ -54,7 +54,7 @@ export type CompView = "lists" | "report";
 export type CompMetric = "sales" | "qty";
 
 /** The report's tabs. */
-export type CompTab = "movement" | "deals";
+export type CompTab = "movement" | "deals" | "vendors";
 
 /** How the store list is ordered: List A's share of the two, or the two together. */
 export type CompStoreSort = "share" | "total";
@@ -89,4 +89,14 @@ export interface CompStore {
   number: string;
   /** The name on its sales rows, for a store the user isn't assigned. */
   name: string;
+}
+
+/** One vendor's sales at one store in one week. */
+export interface CompVendorRow {
+  store: string;
+  id: string;
+  /** Blank where the sale carries no vendor. */
+  name: string;
+  sales: number;
+  cogs: number;
 }
