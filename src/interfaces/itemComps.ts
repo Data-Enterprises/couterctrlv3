@@ -49,3 +49,44 @@ export interface CompPair {
 
 /** The page's two screens after a search. */
 export type CompView = "lists" | "report";
+
+/** Net sales, or units (pounds for a weighed item). */
+export type CompMetric = "sales" | "qty";
+
+/** The report's tabs. */
+export type CompTab = "movement";
+
+/** How the store list is ordered: List A's share of the two, or the two together. */
+export type CompStoreSort = "share" | "total";
+
+/** One item in one week at one store, split by price, price type and vendor. */
+export interface CompRow {
+  code: string;
+  /** Its store, as a key of `stores`. */
+  store: string;
+  priceType: string;
+  /** The price on file, and what was paid, to the cent. Per pound for a weighed item. */
+  posted: number;
+  paid: number;
+  vendorId: string;
+  vendorName: string;
+  units: number;
+  sales: number;
+  /** The part of `sales` that has a recorded cost, and that cost. */
+  costed: number;
+  cogs: number;
+}
+
+/** A week's rows, and the codes they were asked for. A code with no rows didn't sell. */
+export interface CompWeek {
+  codes: string[];
+  rows: CompRow[];
+}
+
+/** A shop. One storeid can be two of them, told apart by number. */
+export interface CompStore {
+  storeid: number;
+  number: string;
+  /** The name on its sales rows, for a store the user isn't assigned. */
+  name: string;
+}

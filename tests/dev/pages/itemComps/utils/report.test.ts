@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import {
+  bothOf,
+  bucketOf,
+  buildReport,
+  buildStores,
+  marginOf,
+  missingCodes,
+  shareOfA,
+  valueOf,
+  weekLoad,
+} from "@/pages/itemComps/dev/utils/report";
+import { compPeriods } from "@/pages/itemComps/dev/utils/weeks";
+import type { CompRow, CompWeek } from "@/interfaces/itemComps";
+
+const periods = compPeriods("2026-12-05", 4);
+const codes = { A: new Set(["a1", "a2", "a3", "a4", "a5"]), B: new Set(["b1"]), shared: 0 };
+const all = [...codes.A, ...codes.B];
+
+const row = (code: string, sales: number, over: Partial<CompRow> = {}): CompRow => ({
+  code,
+  store: "1|001",
+  priceType: "REG",
+  posted: 1,
+  paid: 1,
+  vendorId: "",
+  vendorName: "",
+  units: sales,
+  sales,
+  costed: sales,
+  cogs: sales / 2,
+  ...over,
+});
+
+const week = (...rows: CompRow[]): CompWeek => ({ codes: all, rows });
+const [w1, w2, w3, w4] = periods.now.map((d) => d.end);
+const p4 = periods.prior[3].end;
+const ly4 = periods.ly[3].end;
+
+const weeks: Record<string, CompWeek> = {
+  [w1]: week(row("a1", 10.1)),
+  [w2]: week(row("a1", 20.2), row("other", 999)),
+  [w3]: week(row("a2", 5)),
+  [w4]: week(row("a3", 7.07), row("b1", 40, { store: "2|002" })),
+  [p4]: week(row("a1", 12.34), row("a2", 9.99), row("a4", 3.3), row("b1", 50, { store: "2|002" })),
+  [ly4]: week(row("a5", 8), row("a3", 2)),
+};
+const report = buildReport(weeks, periods, codes, { a1: "COKE" }, null);
+
+describe("the report", () => {
+  it("adds its weeks up to its totals, and leaves out items in neither list", () => {
+    const cards = report.weeks.reduce((t, w) => t + w.now.A.sales, 0);
+    expect(cards).toBeCloseTo(report.lists.now.A.sales, 10);
+    expect(report.lists.now.A.sales).toBeCloseTo(42.37, 10);
+    expect(report.lists.now.B.sales).toBe(40);
+  });
+
+  it("sets each week against the same week last year", () => {
+    expect(report.weeks[3].ly.A.sales).toBe(10);
+    expect(report.weeks[0].ly.A.sales).toBe(0);
+  });
+
+  it("puts each item in one bucket, and prior plus the four steps is now, exactly", () => {
+    const of = (code: string) => bucketOf(report.items.find((i) => i.code === code)!, "sales");
+    expect(["a1", "a2", "a3", "a4", "a5"].map(of)).toEqual(["more", "less", "new", "stopped", "lyOnly"]);
+
+    const steps = report.items
+      .filter((i) => i.side === "A")
+      .reduce((t, i) => t + valueOf(i.sums.now, "sales") - valueOf(i.sums.prior, "sales"), 0);
+    expect(report.lists.prior.A.sales + steps).toBeCloseTo(report.lists.now.A.sales, 10);
+  });
+
+  it("narrows to one store", () => {
+    const one = buildReport(weeks, periods, codes, {}, "2|002");
+    expect(one.lists.now.A.sales).toBe(0);
+    expect(one.lists.now.B.sales).toBe(40);
+    expect(shareOfA(one.lists.now, "sales")).toBeNull();
+  });
+
+  it("gives each store its own totals, which add up to the group's", () => {
+    const stores = buildStores(weeks, periods, codes);
+    expect(stores.map((s) => s.key).sort()).toEqual(["1|001", "2|002"]);
+    expect(stores.reduce((t, s) => t + bothOf(s.lists.now, "sales"), 0)).toBeCloseTo(bothOf(report.lists.now, "sales"), 10);
+  });
+
+  it("works margin out on the sales that have a cost", () => {
+    expect(marginOf({ sales: 100, units: 1, costed: 60, cogs: 45 })).toBe(25);
+    expect(marginOf({ sales: 100, units: 1, costed: 0, cogs: 0 })).toBeNull();
+  });
+});
+
+describe("the load", () => {
+  it("counts a period as in only with every one of its weeks", () => {
+    const load = weekLoad(weeks, [], periods, all);
+    expect(load.state).toEqual({ now: "in", prior: "loading", ly: "loading" });
+    expect([load.held, load.total]).toEqual([6, 12]);
+  });
+
+  it("says which period failed", () => {
+    expect(weekLoad(weeks, [periods.ly[0].end], periods, all).state).toEqual({ now: "in", prior: "loading", ly: "failed" });
+  });
+
+  it("asks a held week only for the codes a swapped-in list adds", () => {
+    expect(missingCodes(weeks, periods.now[0], [...all, "c1"])).toEqual(["c1"]);
+    expect(missingCodes(weeks, periods.prior[0], ["c1"])).toEqual(["c1"]);
+  });
+});

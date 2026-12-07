@@ -71,6 +71,6 @@ describe("the lists", () => {
     let s = reducer(fresh(), addListSearch({ id: "list-1", search: found("coke") }));
     s = reducer(s, startComps({ ...search, id: 12 }));
     expect(s.lists[0].name).toBe("Coke");
-    expect(s.view).toBe("lists");
+    expect(s.searched?.id).toBe(12);
   });
 });

@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Provider } from "react-redux";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { setupStore } from "@/store";
+import { addListSearch, startComps } from "@/features/dev/devItemCompsSlice";
+import Report from "@/pages/itemComps/dev/report/Report";
+
+const actions = vi.hoisted(() => vi.fn());
+vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: actions }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
+}));
+
+const row = (product_code: string, net_sales: number, store: string) => ({
+  storeid: Number(store),
+  store_number: store,
+  store_name: `STORE ${store}`,
+  product_code,
+  product_description: `ITEM ${product_code}`,
+  price_type: "REG",
+  net_sales,
+  qty: net_sales,
+  weight: 0,
+  cost: 0.5,
+  net_cost: 0,
+  case_size: 1,
+  price: 1,
+  avg_unit_price: 1,
+});
+
+/** 100 of A and 50 of B a week at store 101, 10 of A at 102; half of A's the weeks before. */
+const answer = (start: string) => {
+  const now = start >= "2026-11-08";
+  return { data: { error: 0, store_count: 2, data: [row("1", now ? 100 : 50, "101"), row("2", 50, "101"), row("1", 10, "102")] } };
+};
+
+const draw = () => {
+  const store = setupStore();
+  store.dispatch(startComps({ group: true, id: 886, name: "Marketing", weekEnding: "2026-12-05" }));
+  ["1", "2"].forEach((code, i) =>
+    store.dispatch(
+      addListSearch({
+        id: `list-${i + 1}`,
+        search: { label: i ? "pepsi" : "coke", kind: "name", scope: "", missing: [], items: [{ code, name: code, units: 1, carts: 1 }] },
+      }),
+    ),
+  );
+  render(
+    <Provider store={store}>
+      <Report onOpenSearch={() => {}} />
+    </Provider>,
+  );
+  return store;
+};
+
+describe("the report", () => {
+  beforeEach(() => actions.mockReset());
+
+  it("adds the four weeks up, for the group and then for one store", async () => {
+    actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
+    draw();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    expect(actions).toHaveBeenCalledTimes(12);
+    expect(screen.getByText("68.8%", { selector: "span.tabular-nums.font-bold" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /STORE 102/ }));
+    expect(screen.getAllByText("Only A")).toHaveLength(2);
+  });
+
+  it("leaves last year out when it didn't load, and asks for only those weeks again", async () => {
+    actions.mockImplementation((_u, _t, start: string) => (start < "2026" ? Promise.reject(new Error("504")) : Promise.resolve(answer(start))));
+    draw();
+    expect(await screen.findByText(/^Last year didn't load/)).toBeInTheDocument();
+    expect(screen.queryByText(/LY [+-]/)).not.toBeInTheDocument();
+
+    actions.mockClear();
+    actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    expect(actions).toHaveBeenCalledTimes(4);
+  });
+
+  it("shows no totals when one of its own weeks didn't load", async () => {
+    actions.mockImplementation((_u, _t, start: string) => (start === "2026-11-15" ? Promise.reject(new Error("504")) : Promise.resolve(answer(start))));
+    draw();
+    expect(await screen.findByText("No totals yet")).toBeInTheDocument();
+    expect(screen.queryByText("Whole group")).not.toBeInTheDocument();
+  });
+});

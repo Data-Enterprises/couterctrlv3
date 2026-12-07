@@ -1,0 +1,65 @@
+// Hooks
+import { useAppSelector } from "../../../../hooks";
+
+// Utils
+import { createSelector } from "@reduxjs/toolkit";
+import { storeLabels } from "../utils/format";
+import { listName, pairCodes } from "../utils/lists";
+import { buildReport, buildStores, weekLoad } from "../utils/report";
+import { compPeriods } from "../utils/weeks";
+
+// Interfaces
+import type { RootState } from "../../../../store";
+
+const comps = (s: RootState) => s.dev.itemComps;
+const weekRows = (s: RootState) => comps(s).weekRows;
+
+/* Each is worked out once for every component that reads it: a group's weeks run to tens of thousands of rows. */
+
+const selectCodes = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], pairCodes);
+
+const selectAllCodes = createSelector([selectCodes], (codes) => [...codes.A, ...codes.B]);
+
+const selectPeriods = createSelector([(s: RootState) => comps(s).searched?.weekEnding ?? "", (s: RootState) => comps(s).weeks], (end, weeks) =>
+  compPeriods(end, weeks),
+);
+
+const selectReport = createSelector(
+  [weekRows, selectPeriods, selectCodes, (s: RootState) => comps(s).names, (s: RootState) => comps(s).store],
+  buildReport,
+);
+
+const selectGroupReport = createSelector([weekRows, selectPeriods, selectCodes], buildStores);
+
+const selectLoad = createSelector([weekRows, (s: RootState) => comps(s).failedWeeks, selectPeriods, selectAllCodes], weekLoad);
+
+const selectLabels = createSelector([(s: RootState) => comps(s).stores, (s: RootState) => s.user.assignedStores], storeLabels);
+
+const selectNames = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], (lists, pair) => ({
+  A: listName(lists.find((l) => l.id === pair.A)),
+  B: listName(lists.find((l) => l.id === pair.B)),
+}));
+
+/** The two lists' names. */
+export const useSideNames = () => useAppSelector(selectNames);
+
+/** Every store's name, by its key. */
+export const useStoreLabels = () => useAppSelector(selectLabels);
+
+/** The two lists' codes. */
+export const usePairCodes = () => useAppSelector(selectCodes);
+
+/** Both lists' codes together, as the calls send them. */
+export const useAllCodes = () => useAppSelector(selectAllCodes);
+
+/** The weeks being compared. */
+export const usePeriods = () => useAppSelector(selectPeriods);
+
+/** The figures for the store picked, or the whole group. */
+export const useReport = () => useAppSelector(selectReport);
+
+/** Every store's figures. */
+export const useStoreSums = () => useAppSelector(selectGroupReport);
+
+/** Which periods are in, and how many weeks. */
+export const useWeekLoad = () => useAppSelector(selectLoad);

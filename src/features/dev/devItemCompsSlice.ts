@@ -9,9 +9,14 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 // Interfaces
 import type {
   CompList,
+  CompMetric,
   CompPair,
   CompSearch,
+  CompStore,
+  CompStoreSort,
+  CompTab,
   CompView,
+  CompWeek,
   CompWeeks,
   ListSearch,
 } from "../../interfaces/itemComps";
@@ -28,7 +33,31 @@ interface DevItemCompsState {
   /** The list open in the editor. */
   editing: string | null;
   pair: CompPair;
+  metric: CompMetric;
+  tab: CompTab;
+  /** The store open in the report, as a key of `stores`. Null is the whole group. */
+  store: string | null;
+  storeSort: CompStoreSort;
+  /** Item sales by week ending, so moving between 4 and 6 weeks reads only the weeks not held. */
+  weekRows: Record<string, CompWeek>;
+  failedWeeks: string[];
+  /** Goes up to read the failed weeks again. */
+  weekTry: number;
+  stores: Record<string, CompStore>;
+  names: Record<string, string>;
+  /** How many stores the search covers, sold or not. */
+  storeCount: number;
 }
+
+/** What belongs to one search, emptied when another starts. */
+const emptySales = {
+  store: null,
+  weekRows: {},
+  failedWeeks: [],
+  stores: {},
+  names: {},
+  storeCount: 0,
+};
 
 const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searches: [], off: [], shown: null });
 
@@ -40,6 +69,11 @@ const initialState: DevItemCompsState = {
   made: 2,
   editing: "list-1",
   pair: { A: "list-1", B: "list-2" },
+  metric: "sales",
+  tab: "movement",
+  storeSort: "share",
+  weekTry: 0,
+  ...emptySales,
 };
 
 /** "coke zero" as a list's name: "Coke zero". */
@@ -49,10 +83,10 @@ const devItemCompsSlice = createSlice({
   name: "devItemComps",
   initialState,
   reducers: {
-    /** A search: the page moves to the new store or group and date, at its lists. */
+    /** A search: the lists, the screen and the tab stay; the last search's sales go. */
     startComps: (state, action: PayloadAction<CompSearch>) => {
+      Object.assign(state, emptySales);
       state.searched = action.payload;
-      state.view = "lists";
     },
     setCompView: (state, action: PayloadAction<CompView>) => {
       state.view = action.payload;
@@ -126,6 +160,47 @@ const devItemCompsSlice = createSlice({
       const list = state.lists.find((l) => l.id === action.payload);
       if (list) Object.assign(list, { searches: [], off: [], shown: null });
     },
+    setCompMetric: (state, action: PayloadAction<CompMetric>) => {
+      state.metric = action.payload;
+    },
+    setCompTab: (state, action: PayloadAction<CompTab>) => {
+      state.tab = action.payload;
+    },
+    setCompStore: (state, action: PayloadAction<string | null>) => {
+      state.store = action.payload;
+    },
+    setCompStoreSort: (state, action: PayloadAction<CompStoreSort>) => {
+      state.storeSort = action.payload;
+    },
+    /** A week's sales for some codes, added to any already held for it. */
+    addCompWeek: (
+      state,
+      action: PayloadAction<{
+        end: string;
+        week: CompWeek;
+        stores: Record<string, CompStore>;
+        names: Record<string, string>;
+        storeCount: number;
+      }>,
+    ) => {
+      const { end, week, stores, names, storeCount } = action.payload;
+      const held = state.weekRows[end];
+      state.weekRows[end] = held ? { codes: [...held.codes, ...week.codes], rows: [...held.rows, ...week.rows] } : week;
+      state.failedWeeks = state.failedWeeks.filter((w) => w !== end);
+      Object.assign(state.stores, stores);
+      Object.assign(state.names, names);
+      state.storeCount = storeCount;
+    },
+    failCompWeek: (state, action: PayloadAction<string>) => {
+      if (!state.failedWeeks.includes(action.payload)) state.failedWeeks.push(action.payload);
+    },
+    /** A load is starting: whatever failed before is being asked for again. */
+    startCompWeeks: (state) => {
+      if (state.failedWeeks.length) state.failedWeeks = [];
+    },
+    retryCompWeeks: (state) => {
+      state.weekTry += 1;
+    },
   },
 });
 
@@ -144,5 +219,13 @@ export const {
   showListSearch,
   tickListItems,
   clearCompList,
+  setCompMetric,
+  setCompTab,
+  setCompStore,
+  setCompStoreSort,
+  addCompWeek,
+  failCompWeek,
+  startCompWeeks,
+  retryCompWeeks,
 } = devItemCompsSlice.actions;
 export default devItemCompsSlice.reducer;

@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { compactRows } from "@/pages/itemComps/dev/utils/rows";
+import type { SubDeptMargin } from "@/interfaces";
+
+const day = (over: Partial<SubDeptMargin>) =>
+  ({
+    storeid: 1185,
+    store_number: "484",
+    store_name: "Price Less IGA 484",
+    product_code: "4900002891",
+    product_description: "COKE 12PK",
+    price_type: "TPR",
+    vendor_id: "12",
+    vendor_name: "Clark",
+    net_sales: 46.5,
+    total_sales: 50,
+    qty: 10,
+    weight: 0,
+    cost: 7.31,
+    net_cost: 0,
+    case_size: 1,
+    price: 8.99,
+    avg_unit_price: 4.65,
+    ...over,
+  }) as SubDeptMargin;
+
+describe("a week's rows", () => {
+  it("adds the days of one price together, on net sales", () => {
+    const { rows } = compactRows([day({}), day({ qty: 2, net_sales: 9.3 })]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].sales).toBeCloseTo(55.8);
+    expect(rows[0].units).toBe(12);
+    expect(rows[0].cogs).toBeCloseTo(87.72);
+  });
+
+  it("keeps two prices, two price types and two shops on one storeid apart", () => {
+    const { rows, stores } = compactRows([
+      day({}),
+      day({ avg_unit_price: 5 }),
+      day({ price_type: "REG" }),
+      day({ store_number: "485" }),
+    ]);
+    expect(rows).toHaveLength(4);
+    expect(Object.keys(stores)).toEqual(["1185|484", "1185|485"]);
+  });
+
+  it("gives a row with no cost no profit, rather than all of it", () => {
+    const { rows } = compactRows([day({ cost: 0, net_cost: 0 })]);
+    expect(rows[0]).toMatchObject({ costed: 0, cogs: 0, sales: 46.5 });
+  });
+
+  it("reads nulls as nothing and a weighed item by the pound", () => {
+    const blank = null as unknown as number;
+    const { rows } = compactRows([day({ net_cost: blank, case_size: blank, weight: 2.5, qty: 1, cost: 1 })]);
+    expect(rows[0].units).toBe(2.5);
+    expect(rows[0].cogs).toBeCloseTo(2.5);
+  });
+});

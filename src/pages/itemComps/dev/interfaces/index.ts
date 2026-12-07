@@ -1,3 +1,6 @@
+// Interfaces
+import type { Side } from "../../../../components-dev/compare/interfaces";
+
 /** A run of days, both ends included, as yyyy-mm-dd. */
 export interface DayRange {
   start: string;
@@ -20,4 +23,59 @@ export interface PairCodes {
   B: Set<string>;
   /** How many of B's items A took. */
   shared: number;
+}
+
+/** What some rows add up to. Margin is worked out on `costed`, the sales that have a cost. */
+export interface Sum {
+  sales: number;
+  units: number;
+  costed: number;
+  cogs: number;
+}
+
+/** Each list's total. */
+export type SideSums = Record<Side, Sum>;
+
+/** A figure for each of the three periods. */
+export type ByPeriod<T> = Record<Period, T>;
+
+/** Where an item stands against the weeks before. An item that sold in any period is in exactly one. */
+export type Bucket = "more" | "less" | "new" | "stopped" | "lyOnly";
+
+/** One compared item, over the store picked or the whole group. */
+export interface CompItem {
+  code: string;
+  name: string;
+  side: Side;
+  sums: ByPeriod<Sum>;
+}
+
+/** One week of the report against the same week last year. */
+export interface WeekSums {
+  days: DayRange;
+  now: SideSums;
+  ly: SideSums;
+}
+
+/** The figures behind the report's header and its Movement tab. */
+export interface CompReport {
+  lists: ByPeriod<SideSums>;
+  weeks: WeekSums[];
+  items: CompItem[];
+}
+
+/** A store in the left panel. */
+export interface StoreSums {
+  key: string;
+  lists: ByPeriod<SideSums>;
+}
+
+/** Whether a period's weeks are all held. */
+export type LoadState = "in" | "loading" | "failed";
+
+/** How the load stands, by period and in weeks. */
+export interface WeekLoad {
+  state: ByPeriod<LoadState>;
+  held: number;
+  total: number;
 }

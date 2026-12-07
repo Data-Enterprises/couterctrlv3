@@ -6,18 +6,23 @@ import { useItemCompsCtx, useStartComps } from "./hooks";
 import SearchCard from "../../../components-dev/SearchCard";
 import SearchPopup from "../../../components-dev/SearchPopup";
 import Lists from "./lists/Lists";
+import Report from "./report/Report";
 
 /** Item Comps: two lists of items against each other over the last 4 or 6 weeks. */
 const ItemComps = () => {
-  const { searched } = useItemCompsCtx();
+  const { searched, view } = useItemCompsCtx();
   const start = useStartComps();
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
 
   const searchCard = (onBack?: () => void) => (
     <SearchCard
       title="Item Comps"
-      description="Select a store/group and week ending date to build your lists."
-      buttonLabel="Build the lists"
+      description={
+        onBack
+          ? "Change the store/group or week ending date. Your lists stay as they are."
+          : "Select a store/group and week ending date to build your lists."
+      }
+      buttonLabel={onBack ? "Update" : "Build the lists"}
       singleDate
       onSearch={() => {
         setSearchOpen(false);
@@ -25,7 +30,7 @@ const ItemComps = () => {
       }}
       loading={false}
       onBack={onBack}
-      backLabel="Back to your lists"
+      backLabel={view === "report" ? "Back to the report" : "Back to your lists"}
     />
   );
 
@@ -33,7 +38,11 @@ const ItemComps = () => {
 
   return (
     <>
-      <Lists onOpenSearch={() => setSearchOpen(true)} />
+      {view === "report" ? (
+        <Report onOpenSearch={() => setSearchOpen(true)} />
+      ) : (
+        <Lists onOpenSearch={() => setSearchOpen(true)} />
+      )}
       {searchOpen && <SearchPopup onClose={() => setSearchOpen(false)}>{searchCard(() => setSearchOpen(false))}</SearchPopup>}
     </>
   );
