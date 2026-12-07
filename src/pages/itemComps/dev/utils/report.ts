@@ -19,11 +19,11 @@ import type {
 
 type Weeks = Record<string, CompWeek>;
 
-const PERIODS: Period[] = ["now", "prior", "ly"];
+const PERIODS: Period[] = ["now", "prior"];
 
 const noSum = (): Sum => ({ sales: 0, units: 0, costed: 0, cogs: 0 });
 const noSides = (): SideSums => ({ A: noSum(), B: noSum() });
-const byPeriod = <T,>(make: () => T): ByPeriod<T> => ({ now: make(), prior: make(), ly: make() });
+const byPeriod = <T,>(make: () => T): ByPeriod<T> => ({ now: make(), prior: make() });
 
 const addTo = (sum: Sum, r: CompRow) => {
   sum.sales += r.sales;
@@ -64,12 +64,12 @@ export const buildReport = (
   }
   return {
     lists,
-    weeks: periods.now.map((days, i) => ({ days, now: perWeek.now[i], ly: perWeek.ly[i] })),
+    weeks: periods.now.map((days, i) => ({ days, now: perWeek.now[i] })),
     items: [...items.values()],
   };
 };
 
-/** Every store that sold either list in any of the three periods. */
+/** Every store that sold either list in either period. */
 export const buildStores = (weeks: Weeks, periods: CompPeriods, codes: PairCodes): StoreSums[] => {
   const stores = new Map<string, StoreSums>();
   for (const period of PERIODS) {
@@ -120,7 +120,7 @@ export const weekLoad = (weeks: Weeks, failed: string[], periods: CompPeriods, c
     held += periods[period].length - left.length;
     return !left.length ? "in" : left.some((days) => failed.includes(days.end)) ? "failed" : "loading";
   };
-  return { state: { now: stateOf("now"), prior: stateOf("prior"), ly: stateOf("ly") }, held, total };
+  return { state: { now: stateOf("now"), prior: stateOf("prior") }, held, total };
 };
 
 /** A total on the figure being shown. */
@@ -144,10 +144,9 @@ export const marginOf = (sum: Sum) => (sum.costed > 0 ? ((sum.costed - sum.cogs)
 
 const sold = (sum: Sum) => sum.sales !== 0 || sum.units !== 0;
 
-/** Sold in both periods: more or less. Only now: new. Only before: stopped. Neither, but last year: last year only. */
+/** Sold in both periods: more or less. Only now: new. Only before: stopped. */
 export const bucketOf = ({ sums }: CompItem, metric: CompMetric): Bucket | null => {
   if (sold(sums.now) && sold(sums.prior)) return valueOf(sums.now, metric) >= valueOf(sums.prior, metric) ? "more" : "less";
   if (sold(sums.now)) return "new";
-  if (sold(sums.prior)) return "stopped";
-  return sold(sums.ly) ? "lyOnly" : null;
+  return sold(sums.prior) ? "stopped" : null;
 };

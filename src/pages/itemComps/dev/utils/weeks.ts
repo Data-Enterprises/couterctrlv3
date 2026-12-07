@@ -12,11 +12,10 @@ const weeksEnding = (weekEnding: string, count: number): DayRange[] =>
     return { start: shiftIsoDay(end, -6), end };
   });
 
-/** The weeks behind every comparison. Last year is 52 weeks back, so each week keeps its weekdays. */
+/** The weeks behind every comparison: the report's own, and the same number before them. */
 export const compPeriods = (weekEnding: string, weeks: CompWeeks): CompPeriods => ({
   now: weeksEnding(weekEnding, weeks),
   prior: weeksEnding(shiftIsoDay(weekEnding, -7 * weeks), weeks),
-  ly: weeksEnding(shiftIsoDay(weekEnding, -364), weeks),
 });
 
 /** A period's first and last day. */

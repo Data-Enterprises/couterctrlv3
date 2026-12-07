@@ -21,16 +21,13 @@ interface StoreListHeaderProps {
   onOpenSearch: () => void;
 }
 
-/** The store list's navy header: the weeks, both lists' total with its changes, and the page's controls. */
+/** The store list's navy header: the weeks, both lists' total with its change, and the page's controls. */
 const StoreListHeader = ({ lists, onOpenSearch }: StoreListHeaderProps) => {
   const { metric } = useItemCompsCtx();
   const periods = usePeriods();
   const { state } = useWeekLoad();
   const now = bothOf(lists.now, metric);
-  const changes = [
-    { name: "Prior", pct: state.prior === "in" ? changePct(now, bothOf(lists.prior, metric)) : null, period: "last week" as const },
-    { name: "LY", pct: state.ly === "in" ? changePct(now, bothOf(lists.ly, metric)) : null, period: "last year" as const },
-  ];
+  const change = state.prior === "in" ? changePct(now, bothOf(lists.prior, metric)) : null;
 
   return (
     <div className="cc-navy-panel-header">
@@ -40,16 +37,10 @@ const StoreListHeader = ({ lists, onOpenSearch }: StoreListHeaderProps) => {
         {state.now === "in" && (
           <>
             <span className="text-[14px] cc-navy-title">{amount(now, metric)}</span>
-            {changes.map(
-              (c) =>
-                c.pct !== null && (
-                  <span
-                    key={c.name}
-                    className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${headerDeltaPill(c.pct, 1, 1, c.period, true).cls}`}
-                  >
-                    {c.name} {signed1(c.pct)}%
-                  </span>
-                ),
+            {change !== null && (
+              <span className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${headerDeltaPill(change, 1, 1, "last week", true).cls}`}>
+                Prior {signed1(change)}%
+              </span>
             )}
           </>
         )}

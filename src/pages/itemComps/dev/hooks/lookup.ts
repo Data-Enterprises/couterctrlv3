@@ -22,10 +22,10 @@ import type { CompSearch } from "../../../../interfaces/itemComps";
 import type { BoxSearch, DayRange } from "../interfaces";
 
 /**
- * Looks items up over the report's weeks, the weeks before and last year, so an
- * item that has stopped selling can still go in a list.
+ * Looks items up over the report's weeks and the weeks before, so an item that has
+ * stopped selling can still go in a list.
  *
- * Only the report's weeks have to load. `missing` names any of the others that didn't.
+ * Only the report's weeks have to load. `missing` names the weeks before if they didn't.
  * `at` is where to look: the page's own search, or the card's before it has become that.
  */
 export const useLookup = () => {
@@ -41,16 +41,12 @@ export const useLookup = () => {
       if (resp.error) throw new Error(resp.msg ?? "The search failed");
       return resp.products ?? [];
     };
-    const [now, prior, ly] = await Promise.allSettled([
-      read(spanOf(periods.now)),
-      read(spanOf(periods.prior)),
-      read(spanOf(periods.ly)),
-    ]);
+    const [now, prior] = await Promise.allSettled([read(spanOf(periods.now)), read(spanOf(periods.prior))]);
     if (now.status === "rejected") throw now.reason;
     return {
       scope: searchScope(at, weeks),
-      items: foundItems(now.value, [prior, ly].flatMap((p) => (p.status === "fulfilled" ? p.value : []))),
-      missing: [prior.status === "rejected" ? `The ${weeks} weeks before` : "", ly.status === "rejected" ? "Last year" : ""].filter(Boolean),
+      items: foundItems(now.value, prior.status === "fulfilled" ? prior.value : []),
+      missing: prior.status === "rejected" ? [`The ${weeks} weeks before`] : [],
     };
   };
 };

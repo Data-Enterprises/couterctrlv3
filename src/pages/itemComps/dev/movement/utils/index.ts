@@ -6,7 +6,7 @@ import { bucketOf, valueOf } from "../../utils/report";
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CompMetric } from "../../../../../interfaces/itemComps";
 import type { Bucket, CompItem } from "../../interfaces";
-import type { BridgeBar, BridgeScale, BridgeSums, Step } from "../interfaces";
+import type { BridgeBar, BridgeScale, BridgeSums } from "../interfaces";
 
 /** The carousel's tabs, in order. */
 export const BUCKETS: { key: Bucket; tab: string }[] = [
@@ -14,10 +14,9 @@ export const BUCKETS: { key: Bucket; tab: string }[] = [
   { key: "less", tab: "Less" },
   { key: "new", tab: "New" },
   { key: "stopped", tab: "Stopped" },
-  { key: "lyOnly", tab: "Last year" },
 ];
 
-const STEPS: { key: Step; label: string }[] = [
+const STEPS: { key: Bucket; label: string }[] = [
   { key: "more", label: "Selling more" },
   { key: "less", label: "Selling less" },
   { key: "new", label: "New" },
@@ -35,7 +34,7 @@ export const bridgeOf = (items: CompItem[], side: Side, metric: CompMetric): Bri
   const b: BridgeSums = { prior: 0, now: 0, steps: { more: 0, less: 0, new: 0, stopped: 0 } };
   for (const i of items) {
     const bucket = bucketOf(i, metric);
-    if (i.side !== side || !bucket || bucket === "lyOnly") continue;
+    if (i.side !== side || !bucket) continue;
     const now = valueOf(i.sums.now, metric);
     const prior = valueOf(i.sums.prior, metric);
     b.now += now;
@@ -71,7 +70,7 @@ export const bridgeScale = (bridges: BridgeSums[]): BridgeScale => {
 /** A list's six bars: the weeks before, the four steps, these weeks. */
 export const bridgeBars = (b: BridgeSums, { lo, hi }: BridgeScale, weeks: number): BridgeBar[] => {
   const y = (v: number) => ((v - lo) / (hi - lo)) * 100;
-  const bar = (key: BridgeBar["key"], step: Step | null, label: string, value: number, from: number, to: number): BridgeBar => ({
+  const bar = (key: BridgeBar["key"], step: Bucket | null, label: string, value: number, from: number, to: number): BridgeBar => ({
     key,
     step,
     label,
@@ -87,13 +86,9 @@ export const bridgeBars = (b: BridgeSums, { lo, hi }: BridgeScale, weeks: number
   ];
 };
 
-/** What an item in a bucket was before: last year for one that only sold then. */
-export const wasOf = (item: CompItem, bucket: Bucket, metric: CompMetric) =>
-  valueOf(bucket === "lyOnly" ? item.sums.ly : item.sums.prior, metric);
-
 /** A bucket's items from both lists, biggest change first. */
 export const bucketItems = (items: CompItem[], bucket: Bucket, metric: CompMetric): CompItem[] => {
-  const size = (i: CompItem) => Math.abs(valueOf(i.sums.now, metric) - wasOf(i, bucket, metric));
+  const size = (i: CompItem) => Math.abs(valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric));
   return items.filter((i) => bucketOf(i, metric) === bucket).sort((a, b) => size(b) - size(a));
 };
 
@@ -104,7 +99,6 @@ export const bucketLine = (bucket: Bucket, count: number, weeks: number) => {
     less: `selling less than the ${weeks} weeks before`,
     new: `new in the last ${weeks} weeks`,
     stopped: `that stopped selling in the last ${weeks} weeks`,
-    lyOnly: "sold in these weeks last year and not now",
   };
   return `${count ? plural(count, "item") : "No items"} ${what[bucket]}`;
 };

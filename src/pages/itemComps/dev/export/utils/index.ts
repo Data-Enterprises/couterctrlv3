@@ -10,7 +10,7 @@ import type { AggRow } from "../../../../../utils/csvExport";
 import type { ByPeriod, CompItem, CompPeriods, LoadState, PairCodes, Period, SideSums } from "../../interfaces";
 import type { Sheet } from "../interfaces";
 
-const PERIOD_NAMES: Record<Period, string> = { now: "These weeks", prior: "Weeks before", ly: "Last year" };
+const PERIOD_NAMES: Record<Period, string> = { now: "These weeks", prior: "Weeks before" };
 
 /** What Custom can group by. */
 export const DIMS = [
@@ -55,11 +55,8 @@ export const itemSheet = (
       "Units",
       "Prior net sales",
       "Prior units",
-      "LY net sales",
-      "LY units",
       "Sales change vs prior",
       "Sales change vs prior %",
-      "Sales change vs LY %",
     ],
     rows: SIDES.flatMap((side) =>
       [...codes[side]]
@@ -68,7 +65,6 @@ export const itemSheet = (
         .map(({ code, sums }) => {
           const now = sums?.now.sales ?? 0;
           const prior = sums?.prior.sales ?? 0;
-          const ly = sums?.ly.sales ?? 0;
           return [
             listNames[side],
             code,
@@ -77,11 +73,8 @@ export const itemSheet = (
             cents(sums?.now.units ?? 0),
             when("prior", prior),
             when("prior", sums?.prior.units ?? 0),
-            when("ly", ly),
-            when("ly", sums?.ly.units ?? 0),
             when("prior", now - prior),
             state.prior === "in" ? tenth(changePct(now, prior)) : "",
-            state.ly === "in" ? tenth(changePct(now, ly)) : "",
           ];
         }),
     ),
@@ -94,7 +87,7 @@ export const storeSheet = (
   listNames: Record<Side, string>,
   state: ByPeriod<LoadState>,
 ): Sheet => ({
-  headers: ["Store", `${listNames.A} net sales`, `${listNames.B} net sales`, "Both lists", "A's share %", "Prior both lists", "LY both lists"],
+  headers: ["Store", `${listNames.A} net sales`, `${listNames.B} net sales`, "Both lists", "A's share %", "Prior both lists"],
   rows: stores.map(({ name, lists }) => [
     name,
     cents(lists.now.A.sales),
@@ -102,7 +95,6 @@ export const storeSheet = (
     cents(bothOf(lists.now, "sales")),
     tenth(shareOfA(lists.now, "sales")),
     state.prior === "in" ? cents(bothOf(lists.prior, "sales")) : "",
-    state.ly === "in" ? cents(bothOf(lists.ly, "sales")) : "",
   ]),
 });
 
@@ -117,7 +109,7 @@ export const customRows = (
   stores: Record<string, string>,
   store: string | null,
 ): AggRow[] =>
-  (["now", "prior", "ly"] as const)
+  (["now", "prior"] as const)
     .filter((p) => state[p] === "in")
     .flatMap((period) =>
       periods[period].flatMap((days) =>

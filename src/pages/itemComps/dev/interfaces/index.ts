@@ -9,14 +9,13 @@ export interface DayRange {
   end: string;
 }
 
-/** The report's weeks, the same number before them, and the same weeks last year. Oldest first. */
+/** The report's weeks and the same number before them. Oldest first. */
 export interface CompPeriods {
   now: DayRange[];
   prior: DayRange[];
-  ly: DayRange[];
 }
 
-/** Which of the three periods a figure is from. */
+/** Which of the two periods a figure is from. */
 export type Period = keyof CompPeriods;
 
 /** The codes being compared. One in both lists is A's. */
@@ -38,11 +37,11 @@ export interface Sum {
 /** Each list's total. */
 export type SideSums = Record<Side, Sum>;
 
-/** A figure for each of the three periods. */
+/** A figure for each period. */
 export type ByPeriod<T> = Record<Period, T>;
 
-/** Where an item stands against the weeks before. An item that sold in any period is in exactly one. */
-export type Bucket = "more" | "less" | "new" | "stopped" | "lyOnly";
+/** Where an item stands against the weeks before. An item that sold in either period is in exactly one. */
+export type Bucket = "more" | "less" | "new" | "stopped";
 
 /** One compared item, over the store picked or the whole group. */
 export interface CompItem {
@@ -52,11 +51,10 @@ export interface CompItem {
   sums: ByPeriod<Sum>;
 }
 
-/** One week of the report against the same week last year. */
+/** One week of the report. */
 export interface WeekSums {
   days: DayRange;
   now: SideSums;
-  ly: SideSums;
 }
 
 /** The figures behind the report's header and its Movement tab. */

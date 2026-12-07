@@ -50,7 +50,7 @@ const BucketHead = ({ bucket, items, weeks, names }: BucketHeadProps) => {
         <span>Item</span>
         <span>UPC</span>
         <span className="text-right">Last {weeks} weeks</span>
-        <span className="text-right">{bucket === "lyOnly" ? "Last year" : `Prior ${weeks} weeks`}</span>
+        <span className="text-right">Prior {weeks} weeks</span>
         <span className="text-right">Change</span>
       </div>
     </>

@@ -35,7 +35,6 @@ const row = (code: string, sales: number, over: Partial<CompRow> = {}): CompRow 
 const week = (...rows: CompRow[]): CompWeek => ({ codes: all, rows });
 const [w1, w2, w3, w4] = periods.now.map((d) => d.end);
 const p4 = periods.prior[3].end;
-const ly4 = periods.ly[3].end;
 
 const weeks: Record<string, CompWeek> = {
   [w1]: week(row("a1", 10.1)),
@@ -43,7 +42,6 @@ const weeks: Record<string, CompWeek> = {
   [w3]: week(row("a2", 5)),
   [w4]: week(row("a3", 7.07), row("b1", 40, { store: "2|002" })),
   [p4]: week(row("a1", 12.34), row("a2", 9.99), row("a4", 3.3), row("b1", 50, { store: "2|002" })),
-  [ly4]: week(row("a5", 8), row("a3", 2)),
 };
 const report = buildReport(weeks, periods, codes, { a1: "COKE" }, null);
 
@@ -55,14 +53,9 @@ describe("the report", () => {
     expect(report.lists.now.B.sales).toBe(40);
   });
 
-  it("sets each week against the same week last year", () => {
-    expect(report.weeks[3].ly.A.sales).toBe(10);
-    expect(report.weeks[0].ly.A.sales).toBe(0);
-  });
-
   it("puts each item in one bucket, and prior plus the four steps is now, exactly", () => {
     const of = (code: string) => bucketOf(report.items.find((i) => i.code === code)!, "sales");
-    expect(["a1", "a2", "a3", "a4", "a5"].map(of)).toEqual(["more", "less", "new", "stopped", "lyOnly"]);
+    expect(["a1", "a2", "a3", "a4"].map(of)).toEqual(["more", "less", "new", "stopped"]);
 
     const steps = report.items
       .filter((i) => i.side === "A")
@@ -92,12 +85,12 @@ describe("the report", () => {
 describe("the load", () => {
   it("counts a period as in only with every one of its weeks", () => {
     const load = weekLoad(weeks, [], periods, all);
-    expect(load.state).toEqual({ now: "in", prior: "loading", ly: "loading" });
-    expect([load.held, load.total]).toEqual([6, 12]);
+    expect(load.state).toEqual({ now: "in", prior: "loading" });
+    expect([load.held, load.total]).toEqual([5, 8]);
   });
 
   it("says which period failed", () => {
-    expect(weekLoad(weeks, [periods.ly[0].end], periods, all).state).toEqual({ now: "in", prior: "loading", ly: "failed" });
+    expect(weekLoad(weeks, [periods.prior[0].end], periods, all).state).toEqual({ now: "in", prior: "failed" });
   });
 
   it("asks a held week only for the codes a swapped-in list adds", () => {

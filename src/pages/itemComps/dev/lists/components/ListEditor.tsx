@@ -34,7 +34,7 @@ const ListEditor = ({ list }: ListEditorProps) => {
       {busy !== null ? (
         <SkeletonRows
           label={`Searching "${busy}"`}
-          progress={`Searching "${busy}" over ${weeks} weeks, the ${weeks} before and last year`}
+          progress={`Searching "${busy}" over ${weeks} weeks and the ${weeks} before`}
         />
       ) : nothing !== null ? (
         <NothingFound text={nothing} onTry={search} />

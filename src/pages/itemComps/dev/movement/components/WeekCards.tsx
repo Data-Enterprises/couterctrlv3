@@ -1,6 +1,6 @@
 // Hooks
 import { useItemCompsCtx } from "../../hooks";
-import { useReport, useWeekLoad } from "../../hooks/report";
+import { useReport } from "../../hooks/report";
 
 // Utils
 import { valueOf } from "../../utils/report";
@@ -13,13 +13,12 @@ import WeekCard from "./WeekCard";
 const WeekCards = () => {
   const { weeks, metric } = useItemCompsCtx();
   const report = useReport();
-  const { state } = useWeekLoad();
   const top = Math.max(1, ...report.weeks.flatMap((w) => [valueOf(w.now.A, metric), valueOf(w.now.B, metric)]));
 
   return (
     <div data-help="week-cards" className={`grid ${WEEK_COLS[weeks]} gap-2 px-4 py-2.5 border-b border-line_hair flex-shrink-0`}>
       {report.weeks.map((w) => (
-        <WeekCard key={w.days.end} week={w} top={top} hasLy={state.ly === "in"} />
+        <WeekCard key={w.days.end} week={w} top={top} />
       ))}
     </div>
   );

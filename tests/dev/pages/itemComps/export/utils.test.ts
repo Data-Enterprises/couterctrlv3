@@ -6,8 +6,8 @@ import type { CompItem, LoadState } from "@/pages/itemComps/dev/interfaces";
 const sum = (sales: number) => ({ sales, units: sales / 2, costed: 0, cogs: 0 });
 const codes = { A: new Set(["1", "3"]), B: new Set(["2"]), shared: 0 };
 const lists = { A: "Coke", B: "Pepsi" };
-const item: CompItem = { code: "1", name: "COKE", side: "A", sums: { now: sum(30), prior: sum(20), ly: sum(40) } };
-const state = (ly: LoadState) => ({ now: "in", prior: "in", ly }) as const;
+const item: CompItem = { code: "1", name: "COKE", side: "A", sums: { now: sum(30), prior: sum(20) } };
+const state = (prior: LoadState) => ({ now: "in", prior }) as const;
 
 describe("the export", () => {
   it("lists every UPC, sold or not", () => {
@@ -20,13 +20,13 @@ describe("the export", () => {
   });
 
   it("leaves a period that didn't load blank, never 0", () => {
-    expect(itemSheet([item], codes, lists, {}, state("in")).rows[0].slice(5)).toEqual([20, 10, 40, 20, 10, 50, -25]);
-    expect(itemSheet([item], codes, lists, {}, state("failed")).rows[0].slice(5)).toEqual([20, 10, "", "", 10, 50, ""]);
+    expect(itemSheet([item], codes, lists, {}, state("in")).rows[0].slice(5)).toEqual([20, 10, 10, 50]);
+    expect(itemSheet([item], codes, lists, {}, state("failed")).rows[0].slice(5)).toEqual(["", "", "", ""]);
   });
 
   it("gives each store its split", () => {
     const side = { A: sum(75), B: sum(25) };
-    expect(storeSheet([{ name: "101", lists: { now: side, prior: side, ly: side } }], lists, state("in")).rows).toEqual([["101", 75, 25, 100, 75, 100, 100]]);
+    expect(storeSheet([{ name: "101", lists: { now: side, prior: side } }], lists, state("in")).rows).toEqual([["101", 75, 25, 100, 75, 100]]);
   });
 
   it("builds custom rows from the compared items only", () => {

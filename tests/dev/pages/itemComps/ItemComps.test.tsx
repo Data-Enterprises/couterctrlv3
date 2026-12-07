@@ -49,7 +49,7 @@ describe("the search card", () => {
     type("B", "pepsi");
     fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
     expect(await screen.findByText("COKE 12PK")).toBeInTheDocument();
-    expect(api.lookup).toHaveBeenCalledTimes(6);
+    expect(api.lookup).toHaveBeenCalledTimes(4);
     expect(api.lookup.mock.calls[0].slice(2)).toEqual(["2026-11-08", "2026-12-05", 1, 886, 0, { searchString: "coke" }]);
     expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled();
   });

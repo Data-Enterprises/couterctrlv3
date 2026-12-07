@@ -3,13 +3,13 @@ import { bridgeBars, bridgeOf, bridgeScale, bucketItems } from "@/pages/itemComp
 import type { CompItem } from "@/pages/itemComps/dev/interfaces";
 
 const sum = (sales: number) => ({ sales, units: sales, costed: 0, cogs: 0 });
-const item = (code: string, now: number, prior: number, ly = 0): CompItem => ({
+const item = (code: string, now: number, prior: number): CompItem => ({
   code,
   name: code,
   side: "A",
-  sums: { now: sum(now), prior: sum(prior), ly: sum(ly) },
+  sums: { now: sum(now), prior: sum(prior) },
 });
-const items = [item("more", 150, 100), item("less", 60, 100), item("new", 30, 0), item("stopped", 0, 20), item("ly", 0, 0, 9)];
+const items = [item("more", 150, 100), item("less", 60, 100), item("new", 30, 0), item("stopped", 0, 20), item("none", 0, 0)];
 
 describe("the bridge", () => {
   it("gets from the weeks before to these weeks in four steps", () => {

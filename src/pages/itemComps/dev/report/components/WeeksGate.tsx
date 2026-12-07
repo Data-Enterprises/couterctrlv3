@@ -22,10 +22,10 @@ const WeeksGate = ({ children }: WeeksGateProps) => {
         <EmptyPrompt title="No totals yet" description="Retry the weeks that didn't load" />
       </div>
     );
-  if (!items.length && state.prior === "in" && state.ly === "in")
+  if (!items.length && state.prior === "in")
     return (
       <div className="flex-1 min-h-0 p-4">
-        <EmptyPrompt title="No sales" description="Neither list sold here in these weeks, the weeks before or last year" />
+        <EmptyPrompt title="No sales" description="Neither list sold here in these weeks or the weeks before" />
       </div>
     );
   return <>{children}</>;

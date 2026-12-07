@@ -16,7 +16,7 @@ const NothingFound = ({ text, onTry }: NothingFoundProps) => {
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center gap-1 pt-[72px] px-4 text-center text-content">
       <span className="text-[14px] font-semibold">
-        No items named "{text}" sold here in these {weeks} weeks, the {weeks} before or last year
+        No items named "{text}" sold here in these {weeks} weeks or the {weeks} before
       </span>
       {forms.length > 0 && (
         <>

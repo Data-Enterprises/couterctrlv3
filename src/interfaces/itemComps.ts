@@ -1,4 +1,4 @@
-/** How many weeks the report covers. The weeks before it and last year's cover the same number. */
+/** How many weeks the report covers. The weeks before it cover the same number. */
 export type CompWeeks = 4 | 6;
 
 /** The store or group and the week ending the page was last searched on. */

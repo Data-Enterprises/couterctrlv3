@@ -15,13 +15,13 @@ import { createRequestQueue } from "../../../../utils/requestQueue";
 import { missingCodes } from "../utils/report";
 import { compactRows } from "../utils/rows";
 
-/** Four weeks at a time, so a group's 12 or 18 don't all reach the server together. */
+/** Four weeks at a time, so a group's 8 or 12 don't all reach the server together. */
 const queue = createRequestQueue({ concurrency: 4 });
 
 /**
  * Reads item sales a week at a time: the report's weeks first, newest first, then
- * the weeks before, then last year. Only what isn't held is asked for, so swapping a
- * list in or going from 4 to 6 weeks reads just the difference.
+ * the weeks before. Only what isn't held is asked for, so swapping a list in or going
+ * from 4 to 6 weeks reads just the difference.
  */
 export const useLoadWeeks = () => {
   const { dispatch, url, token, searched, weekTry } = useItemCompsCtx();
@@ -34,7 +34,7 @@ export const useLoadWeeks = () => {
     dispatch(startCompWeeks());
     const held = dispatch((_, getState) => getState().dev.itemComps.weekRows);
 
-    for (const days of [periods.now, periods.prior, periods.ly].flatMap((p) => [...p].reverse())) {
+    for (const days of [periods.now, periods.prior].flatMap((p) => [...p].reverse())) {
       const wanted = missingCodes(held, days, codes);
       if (!wanted.length) continue;
       queue

@@ -63,18 +63,18 @@ describe("the report", () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
     await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
-    expect(actions).toHaveBeenCalledTimes(12);
+    expect(actions).toHaveBeenCalledTimes(8);
     expect(screen.getByText("68.8%", { selector: "span.tabular-nums.font-bold" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /STORE 102/ }));
     expect(screen.getAllByText("Only A")).toHaveLength(2);
   });
 
-  it("leaves last year out when it didn't load, and asks for only those weeks again", async () => {
-    actions.mockImplementation((_u, _t, start: string) => (start < "2026" ? Promise.reject(new Error("504")) : Promise.resolve(answer(start))));
+  it("leaves the weeks before out when they didn't load, and asks for only those weeks again", async () => {
+    actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? Promise.reject(new Error("504")) : Promise.resolve(answer(start))));
     draw();
-    expect(await screen.findByText(/^Last year didn't load/)).toBeInTheDocument();
-    expect(screen.queryByText(/LY [+-]/)).not.toBeInTheDocument();
+    expect(await screen.findByText(/^The prior 4 weeks didn't load. Those figures/)).toBeInTheDocument();
+    expect(screen.queryByText(/Prior [+-]/)).not.toBeInTheDocument();
 
     actions.mockClear();
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));

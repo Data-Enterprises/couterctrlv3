@@ -42,7 +42,7 @@ const searchFor = (text: string) => {
 describe("Your lists", () => {
   beforeEach(() => lookup.mockReset());
 
-  it("searches the weeks, the weeks before and last year, and names the list for its first search", async () => {
+  it("searches the weeks and the weeks before, and names the list for its first search", async () => {
     lookup.mockResolvedValue(answer(product("4900002891", "COKE 12PK", 1840)));
     draw();
     searchFor("coke");
@@ -50,7 +50,6 @@ describe("Your lists", () => {
     expect(lookup.mock.calls.map((c) => [c[2], c[3]])).toEqual([
       ["2026-11-08", "2026-12-05"],
       ["2026-10-11", "2026-11-07"],
-      ["2025-11-09", "2025-12-06"],
     ]);
     expect(screen.getByLabelText("List name")).toHaveValue("Coke");
     expect(screen.getAllByText("1,840")).toHaveLength(2);
@@ -70,17 +69,16 @@ describe("Your lists", () => {
     draw();
     searchFor("folgers");
     fireEvent.click(await screen.findByRole("button", { name: '"flgr"' }));
-    await waitFor(() => expect(lookup.mock.calls[3]?.[7]).toEqual({ searchString: "flgr" }));
+    await waitFor(() => expect(lookup.mock.calls[2]?.[7]).toEqual({ searchString: "flgr" }));
   });
 
-  it("says when last year didn't search, and keeps what did", async () => {
+  it("says when the weeks before didn't search, and keeps what did", async () => {
     lookup
       .mockResolvedValueOnce(answer(product("1", "COKE", 5)))
-      .mockResolvedValueOnce(answer())
       .mockRejectedValueOnce(new Error("504"));
     draw();
     searchFor("coke");
-    expect(await screen.findByText(/^Last year didn't search/)).toBeInTheDocument();
+    expect(await screen.findByText(/^The 4 weeks before didn't search/)).toBeInTheDocument();
     expect(screen.getByText("COKE")).toBeInTheDocument();
   });
 

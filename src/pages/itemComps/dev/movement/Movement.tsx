@@ -28,8 +28,8 @@ const Movement = () => {
   const bridges = { A: bridgeOf(items, "A", metric), B: bridgeOf(items, "B", metric) };
   const scale = bridgeScale([bridges.A, bridges.B]);
   const open = bucketItems(items, bucket, metric);
-  // Sorting an item needs the weeks before, and last year too for the last tab.
-  const ready = (b: Bucket) => state.prior === "in" && (b !== "lyOnly" || state.ly === "in");
+  // Sorting an item needs the weeks before.
+  const ready = state.prior === "in";
 
   return (
     <div className="cc-scroll flex flex-col">
@@ -47,13 +47,13 @@ const Movement = () => {
           helpAnchor="movers"
           at={BUCKETS.findIndex((b) => b.key === bucket)}
           onAt={(i) => setBucket(BUCKETS[i].key)}
-          above={ready(bucket) ? <BucketHead bucket={bucket} items={open} weeks={weeks} names={names} /> : null}
+          above={ready ? <BucketHead bucket={bucket} items={open} weeks={weeks} names={names} /> : null}
           slides={BUCKETS.map((b) => {
-            const rows = ready(b.key) ? bucketItems(items, b.key, metric) : [];
+            const rows = ready ? bucketItems(items, b.key, metric) : [];
             return {
               label: b.tab,
-              count: ready(b.key) ? rows.length : undefined,
-              body: <BucketSlide bucket={b.key} items={rows} ready={ready(b.key)} />,
+              count: ready ? rows.length : undefined,
+              body: <BucketSlide items={rows} ready={ready} />,
             };
           })}
         />

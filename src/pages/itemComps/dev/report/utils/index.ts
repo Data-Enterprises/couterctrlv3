@@ -16,47 +16,39 @@ export const TABS: { key: CompTab; label: string }[] = [
   { key: "vendors", label: "Vendors" },
 ];
 
-/** "Prior $22,000 | LY $24,000", saying which is still loading or didn't load. */
-const wasLine = (state: ByPeriod<LoadState>, prior: string, ly: string) => {
-  if (state.prior === "loading" && state.ly === "loading") return "Prior and LY loading";
-  const part = (name: string, s: LoadState, v: string) => `${name} ${s === "in" ? v : s === "loading" ? "loading" : "didn't load"}`;
-  return `${part("Prior", state.prior, prior)} | ${part("LY", state.ly, ly)}`;
-};
+/** "Prior $22,000", or that it is still loading or didn't load. */
+const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
+  `Prior ${prior === "in" ? was : prior === "loading" ? "loading" : "didn't load"}`;
 
-/** The changes for the periods that are in and have something to compare against. */
-const tagsOf = (state: ByPeriod<LoadState>, prior: number | null, ly: number | null, unit: string): FigureTag[] =>
-  [
-    { name: "Prior", in: state.prior === "in", change: prior },
-    { name: "LY", in: state.ly === "in", change: ly },
-  ].flatMap((t) => (t.in && t.change !== null ? [{ text: `${t.name} ${signed1(t.change)}${unit}`, up: t.change >= 0 }] : []));
+/** The change on the weeks before, once they are in and there is something to compare against. */
+const tagsOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): FigureTag[] =>
+  prior === "in" && change !== null ? [{ text: `Prior ${signed1(change)}${unit}`, up: change >= 0 }] : [];
 
 /** A total and what it did, for one list or both. */
 const totalFigure = (key: string, label: string, sums: ByPeriod<number>, state: ByPeriod<LoadState>, metric: CompMetric): Figure => ({
   key,
   label,
-  sub: wasLine(state, amount(sums.prior, metric), amount(sums.ly, metric)),
+  sub: wasLine(state, amount(sums.prior, metric)),
   value: sums.now === 0 ? "No sales" : amount(sums.now, metric),
-  tags: tagsOf(state, changePct(sums.now, sums.prior), changePct(sums.now, sums.ly), "%"),
+  tags: tagsOf(state, changePct(sums.now, sums.prior), "%"),
 });
 
 const each = (lists: ByPeriod<SideSums>, get: (s: SideSums) => number): ByPeriod<number> => ({
   now: get(lists.now),
   prior: get(lists.prior),
-  ly: get(lists.ly),
 });
 
 const shareFigure = (lists: ByPeriod<SideSums>, state: ByPeriod<LoadState>, metric: CompMetric): Figure => {
   const now = shareOfA(lists.now, metric);
   const prior = shareOfA(lists.prior, metric);
-  const ly = shareOfA(lists.ly, metric);
   const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
   const only = valueOf(lists.now.A, metric) > 0 ? "Only A" : valueOf(lists.now.B, metric) > 0 ? "Only B" : "—";
   return {
     key: "share",
     label: "A's share",
-    sub: wasLine(state, pct(prior), pct(ly)),
+    sub: wasLine(state, pct(prior)),
     value: now === null ? only : pct(now),
-    tags: now === null ? [] : tagsOf(state, prior === null ? null : now - prior, ly === null ? null : now - ly, " pts"),
+    tags: now === null ? [] : tagsOf(state, prior === null ? null : now - prior, " pts"),
   };
 };
 
@@ -88,9 +80,8 @@ export const figuresOf = (lists: ByPeriod<SideSums>, { state }: WeekLoad, metric
 /** What the load has to say, and whether Retry would help. Null once everything is in. */
 export const loadNote = ({ state, held, total }: WeekLoad, weeks: number): { text: string; retry: boolean } | null => {
   if (state.now === "failed") return { text: `Some of the last ${weeks} weeks didn't load, so there are no totals yet.`, retry: true };
-  const failed = [state.prior === "failed" && `The prior ${weeks} weeks`, state.ly === "failed" && "Last year"].filter(Boolean);
-  if (failed.length) return { text: `${failed.join(" and ")} didn't load. Those figures are left out, not shown as zero.`, retry: true };
+  if (state.prior === "failed") return { text: `The prior ${weeks} weeks didn't load. Those figures are left out, not shown as zero.`, retry: true };
   if (held === total) return null;
-  const what = state.now === "loading" ? `the last ${weeks} weeks` : "the weeks before and last year";
+  const what = state.now === "loading" ? `the last ${weeks} weeks` : "the weeks before";
   return { text: `Loading ${what}: ${held} of ${total} weeks in`, retry: false };
 };

@@ -29,13 +29,13 @@ const CompsExport = ({ onClose }: CompsExportProps) => {
     {
       id: "items",
       label: "Both lists with figures",
-      description: "Each item: list, UPC, name, sales, units, prior and LY, change",
+      description: "Each item: list, UPC, name, sales, units, prior, change",
       note: plural(ex.counts.items, "row"),
     },
     {
       id: "stores",
       label: "By store",
-      description: `Each store: ${ex.listNames.A}, ${ex.listNames.B}, both, A's share, prior and LY`,
+      description: `Each store: ${ex.listNames.A}, ${ex.listNames.B}, both, A's share, prior`,
       note: plural(ex.counts.stores, "row"),
     },
   ];
