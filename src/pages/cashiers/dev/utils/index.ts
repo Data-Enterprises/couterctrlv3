@@ -6,7 +6,6 @@ import {
 import {
   fmtNum,
   rowsToCsv,
-  type AggFn,
   type AggRow,
 } from "../../../../utils/csvExport";
 
@@ -407,18 +406,6 @@ export const fetchAllPages = async <T>(
   );
   return [...rows, ...rest.flat()];
 };
-
-/** How a custom export combines a figure. */
-export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
-  { value: "sum", label: "Sum" },
-  { value: "avg", label: "Avg" },
-  { value: "min", label: "Min" },
-  { value: "max", label: "Max" },
-  { value: "count", label: "Count" },
-];
-
-/** How many rows the custom preview shows. */
-export const PREVIEW_ROWS = 12;
 
 /** Each lens's name as an export column heading. */
 export const LENS_LABEL: Record<ExplorerLens, string> = {

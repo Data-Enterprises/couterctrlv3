@@ -3,27 +3,29 @@ import { useState, useMemo } from "react";
 import { useCustomExport } from "./hooks";
 
 // Utils
+import { customSummary, datasetSummary, withAll } from "../../../../components-dev/export/utils";
 import { rowsToCsv, downloadCsv } from "../../../../utils/csvExport";
 import {
   buildLinesCsv,
   buildSignalsCsv,
   buildTransactionsCsv,
+  DIMS,
   groupSignalByTransaction,
   LENS_LABEL,
+  METRICS,
 } from "../utils";
 
 // Interfaces
-import type { Dataset, ModalMode, Signal } from "../interfaces";
+import type { ExportMode } from "../../../../components-dev/export/interfaces";
+import type { Dataset, Signal } from "../interfaces";
 import type { TransactionListItem } from "../../../../interfaces";
 import type { ExplorerLens } from "../../../../features/dev/devCashiersSlice";
 
 // Components
-import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
-import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
-import PresetChoices from "./components/PresetChoices";
-import CustomConfig from "./components/CustomConfig";
-import AggPreview from "./components/AggPreview";
-import ExportFooter from "../../../../components-dev/modals/ExportFooter";
+import CustomBuilder from "../../../../components-dev/export/CustomBuilder";
+import ExportGroup from "../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../components-dev/export/PresetOption";
 
 interface CashiersExportModalProps {
   onClose: () => void;
@@ -52,7 +54,7 @@ const CashiersExportModal = ({
   exceptionRows,
   transactionLengths,
 }: CashiersExportModalProps) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [selected, setSelected] = useState<Set<Dataset>>(new Set(["signals"]));
   const {
     groupBy,
@@ -113,73 +115,79 @@ const CashiersExportModal = ({
     onClose();
   };
 
+  const choices: { key: Dataset; title: string; sub: string; rows: number }[] = [
+    {
+      key: "signals",
+      title: `${LENS_LABEL[lens]} Summary`,
+      sub: "As listed: totals, cashier spread and top item",
+      rows: signals.length,
+    },
+    {
+      key: "transactions",
+      title: "Transactions",
+      sub: "With basket position and time",
+      rows: transactionCount,
+    },
+    {
+      key: "lines",
+      title: "Exception Lines",
+      sub: "Every field behind the views above",
+      rows: exceptionRows.length,
+    },
+  ];
+  const keys = choices.map((c) => c.key);
+
   return (
-    <ExportModalShell
+    <ExportWindow
+      subtitle={`${scopeLabel} | ${exception} | ${dateRange}`}
       onClose={onClose}
-      storageKey="export-modal:cashiers:v2"
       mode={mode}
+      onMode={setMode}
+      summary={
+        mode === "custom"
+          ? customSummary(columns.length, aggRows.length)
+          : datasetSummary(
+              choices.filter((c) => selected.has(c.key)).map((c) => c.title),
+            )
+      }
+      disabled={mode === "custom" ? columns.length === 0 : selected.size === 0}
+      onDownload={mode === "custom" ? handleCustomDownload : handlePresetDownload}
     >
-      <ExportModalHeader
-        subtitle={`${scopeLabel} — ${exception} · ${dateRange}`}
-        mode={mode}
-        onMode={setMode}
-        onClose={onClose}
-        subtitleSize="md"
-      />
-
-      {mode === "presets" && (
-        <>
-          <PresetChoices
-            choices={[
-              {
-                key: "signals",
-                title: `${LENS_LABEL[lens]} Summary`,
-                sub: `${signals.length} rows as listed — totals, cashier spread, and top item`,
-              },
-              {
-                key: "transactions",
-                title: "Transactions",
-                sub: `${transactionCount} transactions with basket position and time`,
-              },
-              {
-                key: "lines",
-                title: "Exception Lines",
-                sub: `${exceptionRows.length} raw lines — every field behind the views above`,
-              },
-            ]}
-            selected={selected}
-            onToggle={toggleDataset}
-          />
-          <ExportFooter
-            spaced
-            disabled={selected.size === 0}
-            onCancel={onClose}
-            onDownload={handlePresetDownload}
-          />
-        </>
-      )}
-
-      {mode === "custom" && (
-        <>
-          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
-            <CustomConfig
-              lineCount={exceptionRows.length}
-              groupBy={groupBy}
-              onToggleGroupBy={toggleGroupBy}
-              metrics={metrics}
-              onToggleMetric={toggleMetric}
-              onMetricFn={setMetricFn}
+      {mode === "presets" ? (
+        <ExportGroup
+          title="Datasets"
+          allOn={keys.every((k) => selected.has(k))}
+          onAll={(on) => setSelected((prev) => withAll(prev, keys, on))}
+        >
+          {choices.map(({ key, title, sub, rows }) => (
+            <PresetOption
+              key={key}
+              label={title}
+              description={sub}
+              note={`${rows.toLocaleString()} rows`}
+              checked={selected.has(key)}
+              onToggle={() => toggleDataset(key)}
             />
-            <AggPreview columns={columns} rows={aggRows} />
-          </div>
-          <ExportFooter
-            disabled={columns.length === 0}
-            onCancel={onClose}
-            onDownload={handleCustomDownload}
-          />
-        </>
+          ))}
+        </ExportGroup>
+      ) : (
+        <CustomBuilder
+          dims={DIMS}
+          groupBy={groupBy}
+          onGroupBy={toggleGroupBy}
+          metrics={METRICS}
+          picks={metrics}
+          onMetric={toggleMetric}
+          onMetricFn={setMetricFn}
+          columns={columns}
+          rows={aggRows}
+        >
+          <p className="text-[12.5px] text-brand_slate">
+            Built from the {exceptionRows.length.toLocaleString()} exception lines
+          </p>
+        </CustomBuilder>
       )}
-    </ExportModalShell>
+    </ExportWindow>
   );
 };
 
