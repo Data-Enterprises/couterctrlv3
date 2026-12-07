@@ -231,7 +231,7 @@ describe("the Markdowns page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back to the search" }));
     expect(screen.getByText("Select a store or group and date range to load its markdowns.")).toBeTruthy();
     fireEvent.click(screen.getByTitle("Export CSV"));
-    expect(screen.getByText("3 rows, as filtered and sorted on screen")).toBeTruthy();
-    expect(screen.getByText("Columns · 25 of 25")).toBeTruthy();
+    expect(screen.getByText("As filtered and sorted on screen")).toBeTruthy();
+    expect(screen.getByText("3 rows, 25 columns")).toBeTruthy();
   });
 });

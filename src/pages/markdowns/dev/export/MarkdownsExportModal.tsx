@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMarkdownsCtx, useVisibleMarkdowns } from "../hooks";
 
 // Utils
+import { customSummary, withAll } from "../../../../components-dev/export/utils";
 import { downloadCsv } from "../../../../utils/csvExport";
 import { MARKDOWN_COLUMNS } from "../utils";
 import { buildMarkdownsCsv, markdownsFileName } from "./utils";
@@ -11,10 +12,10 @@ import { buildMarkdownsCsv, markdownsFileName } from "./utils";
 import type { MarkdownSortKey } from "../../../../interfaces/markdowns";
 
 // Components
-import { ArrowDownTrayIcon } from "@heroicons/react/16/solid";
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
-import ExportHeader from "./components/ExportHeader";
-import ColumnPicker from "./components/ColumnPicker";
+import ExportGroup from "../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../components-dev/export/ExportWindow";
+import PickList from "../../../../components-dev/export/PickList";
+import PresetOption from "../../../../components-dev/export/PresetOption";
 
 interface MarkdownsExportModalProps {
   onClose: () => void;
@@ -30,12 +31,7 @@ const MarkdownsExportModal = ({ onClose }: MarkdownsExportModalProps) => {
   );
 
   const toggle = (key: MarkdownSortKey) =>
-    setChosen((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setChosen((prev) => withAll(prev, [key], !prev.has(key)));
 
   const download = () => {
     const columns = MARKDOWN_COLUMNS.filter((c) => chosen.has(c.key));
@@ -51,48 +47,33 @@ const MarkdownsExportModal = ({ onClose }: MarkdownsExportModalProps) => {
   };
 
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={`${ctx.shown.scope} | ${ctx.shown.startDate} – ${ctx.shown.endDate}`}
       onClose={onClose}
-      storageKey="export-modal:markdowns:v1"
-      defaultWidth={620}
-      defaultHeight={620}
+      summary={customSummary(chosen.size, rows.length)}
+      disabled={rows.length === 0 || chosen.size === 0}
+      onDownload={download}
     >
-      <ExportHeader onClose={onClose} />
-
-      <div className="flex-1 overflow-y-auto thin-scrollbar px-4 pt-4 pb-2 space-y-4">
-        <div className="space-y-1">
-          <p className="text-[11px] text-content/95 uppercase tracking-wide font-medium">
-            Data to include
-          </p>
-          <p className="text-[13px] font-medium text-content">Markdown lines</p>
-          <p className="text-[11px] text-content/95">
-            {rows.length.toLocaleString()} rows, as filtered and sorted on
-            screen
-          </p>
-        </div>
-        <ColumnPicker
-          chosen={chosen}
-          onToggle={toggle}
-          onAll={(all) =>
-            setChosen(new Set(all ? MARKDOWN_COLUMNS.map((c) => c.key) : []))
-          }
+      <ExportGroup title="Data">
+        {/* The one dataset there is, so it is always picked. */}
+        <PresetOption
+          radio
+          checked
+          onToggle={() => {}}
+          label="Markdown lines"
+          description="As filtered and sorted on screen"
+          note={`${rows.length.toLocaleString()} ${rows.length === 1 ? "row" : "rows"}`}
         />
-      </div>
-
-      <div className="cc-bar-footer flex-shrink-0">
-        <button onClick={onClose} className="text-[12px] cc-muted-link">
-          Cancel
-        </button>
-        <button
-          onClick={download}
-          disabled={rows.length === 0 || chosen.size === 0}
-          className="flex items-center gap-1.5 cc-btn-primary text-[12px]"
-        >
-          <ArrowDownTrayIcon className="w-3.5 h-3.5" />
-          Download CSV
-        </button>
-      </div>
-    </ResizableModalShell>
+      </ExportGroup>
+      <PickList
+        title="Columns"
+        wide
+        options={MARKDOWN_COLUMNS}
+        on={(k) => chosen.has(k)}
+        onPick={toggle}
+        onAll={(on) => setChosen(new Set(on ? MARKDOWN_COLUMNS.map((c) => c.key) : []))}
+      />
+    </ExportWindow>
   );
 };
 
