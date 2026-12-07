@@ -1,7 +1,7 @@
 // Utils
 import { formatCurrency2 } from "../../../../../utils";
 import { clockOfLine } from "../../../../../utils/exceptionLines";
-import { isExceptionReceiptLine, receiptTotals } from "../utils";
+import { isExceptionReceiptLine, receiptItems, receiptTotals } from "../utils";
 
 // Interfaces
 import type { ReactNode } from "react";
@@ -28,7 +28,7 @@ interface ReceiptPaperProps {
 const ReceiptPaper = ({ lines, storeName, number, date, day, actions }: ReceiptPaperProps) => {
   const first = lines[0];
   const t = receiptTotals(lines);
-  const items = lines.filter((l) => l.sale_type !== "Tender" && l.sale_type !== "Description");
+  const items = receiptItems(lines);
   const address = [first?.store_address, first?.store_city].filter(Boolean).join(", ");
   const start = first ? clockOfLine(first) : "";
   const end = first ? clockOfLine({ sale_start_time: first.sale_end_time }) : "";

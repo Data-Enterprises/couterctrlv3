@@ -142,4 +142,20 @@ describe("the Transactions helpers", () => {
     expect(t).toMatchObject({ itemCount: 2, exceptionCount: 1, exceptionAmount: 129 });
     expect(t.tenders).toHaveLength(1);
   });
+
+  it("leaves voided and cancelled lines, and a payment marked only by its code, out of the total", () => {
+    const t = receiptTotals([
+      r({ sale_type: "Sale", net_sales: 20, total_rounded_tax: 1.2 }),
+      r({ sale_type: "Voided", net_sales: 5, total_rounded_tax: 0.3 }),
+      r({ sale_type: "Cancelled", net_sales: 7, total_rounded_tax: 0.4 }),
+      r({ sale_type: "Refunded", net_sales: -5, total_rounded_tax: -0.3 }),
+      r({ sale_type: "Sale", product_code: "TENDER", net_sales: 15.9 }),
+    ]);
+    expect(t.subtotal).toBeCloseTo(15);
+    expect(t.total).toBeCloseTo(15.9);
+    expect(t.tenders).toHaveLength(1);
+    // Three exceptions, and the refund does not cancel the void.
+    expect(t.exceptionCount).toBe(3);
+    expect(t.exceptionAmount).toBeCloseTo(17);
+  });
 });
