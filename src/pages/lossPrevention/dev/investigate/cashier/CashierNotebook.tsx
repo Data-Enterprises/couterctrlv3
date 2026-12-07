@@ -8,12 +8,9 @@ import { useNotebookExit } from "../hooks";
 import { setInvestigation } from "../../../../../features/dev/devLossPreventionSlice";
 
 // Utils
-import { downloadCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { weekLabelOf } from "../../utils/days";
-import { DISCLAIMER, fileSafe } from "../../utils/csv";
 import { typeLabel } from "../../utils/lines";
-import { evidenceCsv } from "../export/utils/evidence";
-import { RECEIPT_HEAD, receiptCsvRows } from "../utils/csv";
+import { receiptCsvRows } from "../utils/csv";
 import { cashierFacts } from "./utils/facts";
 import { cashierHandoff } from "./utils/handoff";
 import { cashierSummary } from "./utils/summary";
@@ -30,6 +27,7 @@ import NotebookHeader from "../../../../../components-dev/notebook/NotebookHeade
 import NotebookTabs from "../../../../../components-dev/notebook/NotebookTabs";
 import ReceiptRail from "../../receipt/ReceiptRail";
 import BoardView from "../components/BoardView";
+import InvestigationExportModal from "../export/InvestigationExportModal";
 
 interface CashierNotebookProps {
   data: InvestigationData;
@@ -50,19 +48,23 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
   const ctx = useLossPreventionCtx();
   const [tab, setTab] = useState<"summary" | "when" | "what" | "handoff">("summary");
   const [receipt, setReceipt] = useState<ReceiptRef | null>(null);
-  // Escape closes an open receipt first.
-  const closeReceipt = () => {
-    if (!receipt) return false;
-    setReceipt(null);
+  const [exportOpen, setExportOpen] = useState<boolean>(false);
+  // Escape closes the export window or an open receipt before it leaves.
+  const closeOpen = () => {
+    if (!exportOpen && !receipt) return false;
+    if (exportOpen) setExportOpen(false);
+    else setReceipt(null);
     return true;
   };
-  const { leaving, close } = useNotebookExit(() => dispatch(setInvestigation(fromStore ? { kind: "store", type: data.type } : null)), closeReceipt);
+  const { leaving, close } = useNotebookExit(() => dispatch(setInvestigation(fromStore ? { kind: "store", type: data.type } : null)), closeOpen);
 
   const facts = useMemo(() => cashierFacts(data, cashier, name, history), [data, cashier, name, history]);
   const summary = useMemo(() => cashierSummary(facts), [facts]);
   const when = useMemo(() => cashierWhen(facts), [facts]);
   const what = useMemo(() => cashierWhat(facts), [facts]);
   const handoff = useMemo(() => cashierHandoff(facts, summary.checks ?? [], ctx.params.lpEnd), [facts, summary, ctx.params.lpEnd]);
+  const exportRows = useMemo(() => receiptCsvRows(facts.own, facts.around), [facts]);
+  const exportLines = useMemo(() => facts.own.flatMap((e) => e.lines), [facts]);
   const board = tab === "summary" ? summary : tab === "when" ? when : tab === "what" ? what : handoff;
   const lists = handoff.rows.filter((r) => r.mark !== "grey").length;
 
@@ -70,22 +72,6 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
     if (target === "when") setTab("when");
   };
   const week = weekLabelOf(ctx.params.lpStart, ctx.params.lpEnd);
-  const fileBase = `investigation_${data.mine.short}_${fileSafe(name)}_${fileSafe(data.type)}_${ctx.params.lpEnd}`;
-  const exportReceipts = () =>
-    downloadCsv(rowsToCsv(RECEIPT_HEAD, [...receiptCsvRows(facts.own, facts.around), [DISCLAIMER]]), `${fileBase}.csv`);
-  const exportEvidence = () =>
-    downloadCsv(
-      evidenceCsv(
-        [`Cashier | ${typeLabel(data.type)} | ${week}`, `${name} | ${data.mine.name}`],
-        [
-          { title: "Summary", board: summary },
-          { title: "When", board: when },
-          { title: "Where and what", board: what },
-          { title: "Hand-off", board: handoff },
-        ],
-      ),
-      `${fileBase}_evidence.csv`,
-    );
 
   return (
     <div className={`h-full cc-panel shadow-card-sm ${leaving ? "animate-nb-leave" : ""}`}>
@@ -102,12 +88,10 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
         }
         waiting={waiting ? <span className="hidden lg:inline text-[11.5px] text-custom-white/95">{waiting}</span> : undefined}
         exportDisabled={facts.own.length === 0}
-        exports={[
-          { label: "The evidence", what: "Every step's finding, checks and figures", onPick: exportEvidence },
-          { label: "The receipts", what: "Every one of their receipts in the investigation", onPick: exportReceipts },
-        ]}
+        exportTitle="Export this investigation"
         helpPage="loss-prevention"
         onBack={close}
+        onExport={() => setExportOpen(true)}
       />
       <NotebookTabs
         tab={tab}
@@ -123,6 +107,18 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
         <BoardView key={tab} board={board} onReceipt={setReceipt} onGo={go} />
         {receipt && <ReceiptRail key={receipt.saleId} receipt={receipt} storeId={data.mine.storeid} storeName={data.mine.name} onClose={() => setReceipt(null)} />}
       </div>
+      {exportOpen && (
+        <InvestigationExportModal
+          kind="cashier"
+          type={data.type}
+          who={`${name} | ${data.mine.name}`}
+          fileWho={`${data.mine.short} ${name}`}
+          boards={{ summary, when, what, handoff }}
+          receipts={exportRows}
+          lines={exportLines}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -1,12 +1,13 @@
 // Hooks
 import { useMemo, useState } from "react";
 import { useLossPreventionCtx } from "../../hooks";
+import { useCustomExport } from "../../hooks/customExport";
 import { useOpenStore } from "../../hooks/store";
 
 // Utils
 import { downloadCsv, escCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { csvName, DISCLAIMER, flipped, itemsTable, scopeText } from "../../utils/csv";
-import { customTable } from "../../utils/customExport";
+import { customCsv } from "../../utils/customExport";
 import { groupBySubject } from "../../utils/lines";
 import { itemRows } from "../../utils/rows";
 import { gradeRows, gradeTypeRows } from "../../utils/signals";
@@ -31,8 +32,7 @@ export const useLPExport = (onClose: () => void) => {
   const [selected, setSelected] = useState<Set<LpExportList>>(new Set());
   const [txScope, setTxScope] = useState<TxScope>(storeTab === "transactions" ? "filtered" : "all");
   const [grades, setGrades] = useState<Set<Grade>>(new Set(GRADE_CHIPS.map((g) => g.id)));
-  const [dims, setDims] = useState<Set<string>>(new Set());
-  const [figures, setFigures] = useState<Set<string>>(new Set());
+  const custom = useCustomExport(scopedWeek);
 
   const tables = useMemo(() => {
     const graded = (subject: LpSubject) =>
@@ -54,7 +54,6 @@ export const useLPExport = (onClose: () => void) => {
     };
     return { byList, txCounts: { all: all.rows.length, filtered: filtered.rows.length } };
   }, [scopedWeek, scopedUsual, usual, metric, threshold, txFilters, txScope, grades]);
-  const custom = useMemo(() => customTable(scopedWeek, dims, figures), [scopedWeek, dims, figures]);
 
   const storeName = signal?.label ?? "";
   const scope = scopeText(typeFilter, params.lpStart, params.lpEnd, pickedDay);
@@ -89,11 +88,7 @@ export const useLPExport = (onClose: () => void) => {
     onClose();
   };
   const downloadCustom = () => {
-    const rows = custom.rows.map((r) => custom.columns.map((c) => r[c.key] ?? ""));
-    downloadCsv(
-      rowsToCsv(custom.columns.map((c) => c.label), dims.has("cashier") ? [...rows, [DISCLAIMER]] : rows),
-      csvName(storeName, typeFilter, when, "custom"),
-    );
+    downloadCsv(customCsv(custom.table, custom.dims.has("cashier") ? DISCLAIMER : null), csvName(storeName, typeFilter, when, "custom"));
     onClose();
   };
 
@@ -110,10 +105,6 @@ export const useLPExport = (onClose: () => void) => {
     txCounts: tables.txCounts,
     canDownload: chosen.some((p) => tables.byList[p.id].rows.length > 0),
     downloadPresets,
-    dims,
-    toggleDim: (key: string) => setDims(flipped(dims, key)),
-    figures,
-    toggleFigure: (key: string) => setFigures(flipped(figures, key)),
     custom,
     downloadCustom,
   };

@@ -2,7 +2,7 @@
 import { useLPExport } from "./hooks";
 
 // Utils
-import { CUSTOM_DIMS, CUSTOM_FIGURES } from "../utils/customExport";
+import { CUSTOM_DIMS } from "../utils/customExport";
 import { GRADE_CHIPS, LP_PRESETS } from "./utils";
 
 // Interfaces
@@ -10,12 +10,11 @@ import type { Grade } from "../interfaces";
 import type { TxScope } from "./interfaces";
 
 // Components
-import CustomPreview from "../../../../components-dev/modals/CustomPreview";
 import ExportFooter from "../../../../components-dev/modals/ExportFooter";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
-import GroupByPicker from "../../../../components-dev/modals/GroupByPicker";
 import PresetOption from "../../../../components-dev/modals/PresetOption";
 import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import CustomExport from "../components/CustomExport";
 import ChoiceChips from "./components/ChoiceChips";
 
 interface LPExportModalProps {
@@ -65,16 +64,16 @@ const LPExportModal = ({ onClose }: LPExportModalProps) => {
           <ExportFooter spaced disabled={!ex.canDownload} onCancel={onClose} onDownload={ex.downloadPresets} />
         </>
       ) : (
-        <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
-            <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
-              <GroupByPicker dims={CUSTOM_DIMS} groupBy={ex.dims} onToggle={ex.toggleDim} />
-              <GroupByPicker title="Figures" dims={CUSTOM_FIGURES} groupBy={ex.figures} onToggle={ex.toggleFigure} />
-            </div>
-            <CustomPreview rows={ex.custom.rows} columns={ex.custom.columns} />
-          </div>
-          <ExportFooter disabled={!ex.custom.rows.length} onCancel={onClose} onDownload={ex.downloadCustom} />
-        </>
+        <CustomExport
+          choices={CUSTOM_DIMS}
+          dims={ex.custom.dims}
+          onDim={ex.custom.toggleDim}
+          figures={ex.custom.figures}
+          onFigure={ex.custom.toggleFigure}
+          table={ex.custom.table}
+          onCancel={onClose}
+          onDownload={ex.downloadCustom}
+        />
       )}
     </ResizableModalShell>
   );

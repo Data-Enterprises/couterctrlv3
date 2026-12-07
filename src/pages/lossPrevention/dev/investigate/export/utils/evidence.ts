@@ -1,9 +1,9 @@
 // Utils
 import { escCsv, rowsToCsv } from "../../../../../../utils/csvExport";
-import { DISCLAIMER, fig } from "../../../utils/csv";
+import { fig } from "../../../utils/csv";
 
 // Interfaces
-import type { Cell, Evidence, EvidenceStep, Slide } from "../../interfaces";
+import type { Board, Cell, Evidence, Slide } from "../../interfaces";
 
 /** A cell's words; a link to another screen has none in a file. */
 const textOf = (c: Cell): string => {
@@ -47,23 +47,8 @@ const blockLines = (b: Evidence): string[] => {
       return [heading(b.title), ...b.stores.map((s) => rowsToCsv([s.name, ...s.segs.map((g) => g.label)], []))];
     case "facts":
       return b.rows.map((r) => rowsToCsv([r.k, r.v], []));
+    // Every receipt is a preset of its own, and links only lead to another screen.
     case "grid":
-      return [
-        rowsToCsv(
-          ["Receipt", "Date", "When", "Lane", ...(b.showCashier ? ["Cashier"] : []), "Item", "Around it", "Amount"],
-          b.rows.map((r) => [
-            r.receipt.number,
-            r.day,
-            r.when,
-            r.lane,
-            ...(b.showCashier ? [r.cashierName] : []),
-            r.item,
-            r.around?.t ?? "",
-            fig(r.amount),
-          ]),
-        ),
-      ];
-    // Links only lead to another screen.
     case "links":
       return [];
   }
@@ -75,24 +60,15 @@ const slideLines = (step: string, s: Slide): string[] => {
   return ["", heading(step, s.label), ...[s.claim, s.sub].filter(Boolean).map((t) => heading(t)), ...blocks.flat()];
 };
 
-/** A step: its finding, its checks, the rows under them, and every slide of both cards. */
-const stepLines = ({ title, board }: EvidenceStep): string[] => [
-  "",
-  "",
-  heading(title.toUpperCase()),
-  heading(`${board.verdict === "holds" ? "It holds. " : board.verdict === "doesnt" ? "Not as the totals put it. " : ""}${board.claim}`),
-  heading(`${board.fig} ${board.figSub}`),
-  ...(board.checks?.length
-    ? ["", rowsToCsv(["Check", "Answer", "Points to"], board.checks.map((c) => [c.q, c.a, c.state === "look" ? "Somewhere to look" : "Ruled out"]))]
-    : []),
-  "",
-  rowsToCsv([board.rowsTitle, "", "", ""], board.rows.map((r) => [r.label, r.detail, r.share, r.fig])),
-  ...[...board.slides, ...board.lower].flatMap((s) => slideLines(title, s)),
-];
-
-/**
- * An investigation's evidence as one file: what it is about, then every step with its finding, checks and each slide's
- * figures, as the screen shows them, closing on what the data can and cannot say.
- */
-export const evidenceCsv = (about: string[], steps: EvidenceStep[]): string =>
-  [...about.map((a) => heading(a)), ...steps.flatMap(stepLines), "", heading(DISCLAIMER)].join("\n");
+/** A step as CSV: its finding, its checks, the rows under them, and every slide of both cards, as the screen shows them. */
+export const stepCsv = (title: string, board: Board): string =>
+  [
+    heading(`${board.verdict === "holds" ? "It holds. " : board.verdict === "doesnt" ? "Not as the totals put it. " : ""}${board.claim}`),
+    heading(`${board.fig} ${board.figSub}`),
+    ...(board.checks?.length
+      ? ["", rowsToCsv(["Check", "Answer", "Points to"], board.checks.map((c) => [c.q, c.a, c.state === "look" ? "Somewhere to look" : "Ruled out"]))]
+      : []),
+    "",
+    rowsToCsv([board.rowsTitle, "", "", ""], board.rows.map((r) => [r.label, r.detail, r.share, r.fig])),
+    ...[...board.slides, ...board.lower].filter((s) => !s.blocks.some((b) => b.kind === "grid")).flatMap((s) => slideLines(title, s)),
+  ].join("\n");

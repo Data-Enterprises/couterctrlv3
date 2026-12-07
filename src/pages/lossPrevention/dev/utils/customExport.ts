@@ -1,4 +1,5 @@
 // Utils
+import { rowsToCsv } from "../../../../utils/csvExport";
 import {
   cashierKeyOf,
   cashierLabelOf,
@@ -33,6 +34,12 @@ export const CUSTOM_FIGURES: { key: CustomFigure; label: string }[] = [
   { key: "avgTicket", label: "Avg ticket" },
   { key: "biggest", label: "Biggest transaction" },
 ];
+
+/** A custom table as a CSV, closing on a line of its own when one is given. */
+export const customCsv = ({ columns, rows }: CustomTable, close: string | null): string => {
+  const cells = rows.map((r) => columns.map((c) => r[c.key] ?? ""));
+  return rowsToCsv(columns.map((c) => c.label), close ? [...cells, [close]] : cells);
+};
 
 /** How each dimension groups a line and names it. Two cashiers with one name stay apart by number. */
 const DIM_OF: Record<CustomDim, { key: (l: ExceptionLine) => string; label: (l: ExceptionLine) => string }> = {
