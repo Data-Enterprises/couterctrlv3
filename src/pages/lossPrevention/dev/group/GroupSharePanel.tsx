@@ -32,7 +32,7 @@ interface GroupSharePanelProps {
 const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
   const dispatch = useAppDispatch();
   const { pickedDay, groupDays, typeFilter, metric, params } = useLossPreventionCtx();
-  useGroupDays(true);
+  const daysFailed = useGroupDays(true);
   const { graded, share, days, tiles, threshold } = useGroupShare();
   // The rows read a picked day only once the days are in; until then they, and the file, are the week's.
   const exportStores = () => {
@@ -70,7 +70,7 @@ const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
             formatDelta={formatChange}
           />
         ) : (
-          <div className="px-4 py-2 text-[12px] text-content/95 border-b border-line_hair">Reading the days&hellip;</div>
+          <div className="px-4 py-2 text-[12px] text-content/95 border-b border-line_hair">{daysFailed ? "The days could not be read. Search again to retry." : "Reading the days…"}</div>
         )}
       </div>
 

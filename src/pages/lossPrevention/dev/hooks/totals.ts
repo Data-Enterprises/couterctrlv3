@@ -1,5 +1,5 @@
 // Hooks
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppDispatch } from "../../../../hooks";
 import { useLastValidThreshold } from "../../../../hooks/useLastValidThreshold";
 import { useToast } from "../../../../components/toasts/hooks/useToast";
@@ -81,7 +81,7 @@ export const useTypeTotals = () => {
 /**
  * Each day's totals for the group's day cards: the week's seven days and the
  * fourteen before, read together and once per search. Only read while the
- * group view is on screen.
+ * group view is on screen. Returns whether the read for this search failed.
  */
 export const useGroupDays = (enabled: boolean) => {
   const ctx = useLossPreventionCtx();
@@ -92,6 +92,7 @@ export const useGroupDays = (enabled: boolean) => {
   const key = enabled && ctx.searchedScope && types.length ? searchKeyOf(params) : "";
   const cached = ctx.groupDays?.key ?? "";
   const latest = useRef("");
+  const [failedKey, setFailedKey] = useState<string>("");
 
   useEffect(() => {
     if (!key || cached === key) return;
@@ -106,13 +107,17 @@ export const useGroupDays = (enabled: boolean) => {
         dispatch(setGroupDays({ key, byDay }));
       })
       .catch((err) => {
-        if (latest.current === key) toast.error(reasonOf(err));
+        if (latest.current !== key) return;
+        setFailedKey(key);
+        toast.error(reasonOf(err));
       })
       .finally(() => {
         if (latest.current === key) dispatch(setLoadingGroupDays(false));
       });
     // params is rebuilt every render; key carries everything it holds that matters.
   }, [key, cached, types, dispatch]);
+
+  return !!key && failedKey === key && cached !== key;
 };
 
 /** The store list graded on the picked type, metric and threshold, worst first. */
