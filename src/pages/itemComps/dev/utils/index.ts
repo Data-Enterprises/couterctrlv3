@@ -13,8 +13,8 @@ export const METRIC_CHOICES: { value: CompMetric; label: string }[] = [
 /** The rule under a list's name, in its colour. */
 export const SIDE_RULE: Record<Side, string> = { A: "border-brand_navy", B: "border-compare_b" };
 
-/** A card on the report: what each part of a tab sits in. */
-export const CARD = "rounded-lg border border-line_field bg-brand_paper";
+/** A card on the report, as in Sales' Summary: the navy card shadow lifts it off the panel's white. */
+export const CARD = "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
 
 /** A table's heading row inside a card. */
 export const TABLE_HEAD = "rounded-md bg-fill_muted cc-caps text-[11px]";
