@@ -1,7 +1,12 @@
 // Hooks
+import { useAppDispatch } from "../../../../hooks";
 import { useInvestigation } from "./hooks";
 
+// Redux
+import { setInvestigation } from "../../../../features/dev/devLossPreventionSlice";
+
 // Components
+import BackButton from "../../../../components-dev/BackButton";
 import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import CashierNotebook from "./cashier/CashierNotebook";
 import StoreNotebook from "./store/StoreNotebook";
@@ -11,12 +16,14 @@ import StoreNotebook from "./store/StoreNotebook";
  * cashier's from the Cashiers tab. The page underneath keeps its picks, which is how Back puts the reader where they were.
  */
 const LpInvestigation = () => {
+  const dispatch = useAppDispatch();
   const { target, data, history, loading, error, waiting } = useInvestigation();
   if (!target || !data) return null;
   if (error) {
     return (
-      <div className="h-full cc-panel shadow-card-sm flex items-center justify-center p-6">
+      <div className="h-full cc-panel shadow-card-sm flex flex-col items-center justify-center gap-3 p-6">
         <div className="cc-notice text-[12px]">{error}</div>
+        <BackButton tone="light" onClick={() => dispatch(setInvestigation(null))} />
       </div>
     );
   }
