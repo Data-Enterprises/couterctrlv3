@@ -121,7 +121,7 @@ describe("LP Investigate", () => {
       </Provider>,
     );
     fireEvent.click(await screen.findByLabelText("Export CSV"));
-    expect(screen.getByText("Select data to include")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Export CSV" })).toBeTruthy();
     expect((screen.getByText("Download CSV") as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox", { name: /^Summary/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /^Receipts/ }));
@@ -133,7 +133,7 @@ describe("LP Investigate", () => {
     expect(text).toContain("Date,Time,Lane,Cashier,Receipt");
     expect(text).not.toContain("Where it sits");
     expect(text).toContain("never why or who is responsible");
-    expect(screen.queryByText("Select data to include")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Export CSV" })).toBeNull();
   });
 
   it("offers a cashier's steps, and groups only their receipts in Custom, closing on the disclaimer", async () => {
@@ -167,7 +167,7 @@ describe("LP Investigate", () => {
     );
     fireEvent.click(await screen.findByLabelText("Export CSV"));
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByText("Select data to include")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Export CSV" })).toBeNull();
     await new Promise((r) => setTimeout(r, 300));
     expect(store.getState().dev.lossPrevention.investigation).not.toBeNull();
   });

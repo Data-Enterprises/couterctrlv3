@@ -7,26 +7,40 @@ import { metricFor, transactionFlags } from "../../utils/signals";
 
 // Interfaces
 import type { ExceptionLine } from "../../../../../api/exceptionLines";
+import type { OptionChip } from "../../../../../components-dev/export/interfaces";
 import type { LpMetric, LpSubject, LpTxFilters } from "../../../../../features/dev/devLossPreventionSlice";
 import type { CsvTable, Grade, Signal } from "../../interfaces";
-import type { LpExportList } from "../interfaces";
+import type { LpExportList, LpPreset } from "../interfaces";
 
-/** The presets, in the order the store panel's tabs run. */
-export const LP_PRESETS: { id: LpExportList; label: string; what: string }[] = [
-  { id: "types", label: "Types", what: "Each exception type against its usual week, with its grade" },
-  { id: "cashiers", label: "Cashiers", what: "Each cashier against their own usual week, with their grade" },
-  { id: "lanes", label: "Lanes", what: "Each lane against its usual week, with its grade" },
-  { id: "hours", label: "Hourly", what: "Each hour of the day against its usual week, with its grade" },
-  { id: "transactions", label: "Transactions", what: "Flags, trans ID, date, time, lane, cashier, type, qty and amount" },
-  { id: "items", label: "Items", what: "Every item on the exceptions, with its usual qty" },
+/** The presets, in the order the store panel's tabs run: the graded summaries, then the rows behind them. */
+export const LP_PRESET_GROUPS: { title: string; presets: LpPreset[] }[] = [
+  {
+    title: "Summaries",
+    presets: [
+      { id: "types", label: "Types", what: "Each exception type against its usual week, with its grade", per: "Per type" },
+      { id: "cashiers", label: "Cashiers", what: "Each cashier against their own usual week, with their grade", per: "Per cashier" },
+      { id: "lanes", label: "Lanes", what: "Each lane against its usual week, with its grade", per: "Per lane" },
+      { id: "hours", label: "Hourly", what: "Each hour of the day against its usual week, with its grade", per: "Per hour" },
+    ],
+  },
+  {
+    title: "Detail",
+    presets: [
+      { id: "transactions", label: "Transactions", what: "Flags, trans ID, date, time, lane, cashier, type, qty and amount", per: "Per transaction" },
+      { id: "items", label: "Items", what: "Every item on the exceptions, with its usual qty", per: "Per item" },
+    ],
+  },
 ];
+
+/** Every preset, in that order. */
+export const LP_PRESETS = LP_PRESET_GROUPS.flatMap((g) => g.presets);
 
 /** The presets that name cashiers, so their file closes on the disclaimer. */
 export const NAMES_CASHIERS = new Set<LpExportList>(["cashiers", "transactions"]);
 
 /** The grades the Cashiers preset can be narrowed to. */
-export const GRADE_CHIPS: { id: Grade; label: string }[] = (["critical", "watch", "healthy", "ungraded"] as Grade[]).map(
-  (id) => ({ id, label: GRADE_NAME[id] }),
+export const GRADE_CHIPS: OptionChip<Grade>[] = (["critical", "watch", "healthy", "ungraded"] as Grade[]).map(
+  (id) => ({ id, label: GRADE_NAME[id], tone: id }),
 );
 
 /** Each graded list's leading columns and what a row puts in them. */

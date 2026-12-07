@@ -10,10 +10,9 @@ import type { Board } from "../interfaces";
 import type { InvestigationKind } from "./interfaces";
 
 // Components
-import ExportFooter from "../../../../../components-dev/modals/ExportFooter";
-import ExportModalHeader from "../../../../../components-dev/modals/ExportModalHeader";
-import PresetOption from "../../../../../components-dev/modals/PresetOption";
-import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
+import ExportGroup from "../../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../../components-dev/export/PresetOption";
 import CustomExport from "../../components/CustomExport";
 
 interface InvestigationExportModalProps {
@@ -37,18 +36,31 @@ const InvestigationExportModal = ({ kind, type, who, fileWho, boards, receipts, 
   const ex = useInvestigationExport({ kind, type, who, fileWho, boards, receipts, lines, onClose });
 
   return (
-    <ExportModalShell onClose={onClose} storageKey="export-modal:lp:v3" mode={ex.mode}>
-      <ExportModalHeader subtitle={ex.subtitle} mode={ex.mode} onMode={ex.setMode} onClose={onClose} />
-
+    <ExportWindow
+      subtitle={ex.subtitle}
+      onClose={onClose}
+      mode={ex.mode}
+      onMode={ex.setMode}
+      summary={ex.summary}
+      disabled={!ex.canDownload}
+      onDownload={ex.download}
+    >
       {ex.mode === "presets" ? (
         <>
-          <div className="px-4 pt-4 pb-2 space-y-3 overflow-y-auto thin-scrollbar">
-            <p className="text-[11px] text-content uppercase tracking-wide font-medium">Select data to include</p>
-            {ex.presets.map(({ id, label, what }) => (
+          <ExportGroup title="Steps" allOn={ex.allSteps} onAll={ex.pickSteps}>
+            {ex.steps.map(({ id, label, what }) => (
               <PresetOption key={id} label={label} description={what} checked={ex.selected.has(id)} onToggle={() => ex.toggle(id)} />
             ))}
-          </div>
-          <ExportFooter spaced disabled={!ex.selected.size} onCancel={onClose} onDownload={ex.downloadPresets} />
+          </ExportGroup>
+          <ExportGroup title="Detail">
+            <PresetOption
+              label={ex.receipts.label}
+              description={ex.receipts.what}
+              note={`${receipts.length.toLocaleString()} ${receipts.length === 1 ? "row" : "rows"}`}
+              checked={ex.selected.has(ex.receipts.id)}
+              onToggle={() => ex.toggle(ex.receipts.id)}
+            />
+          </ExportGroup>
         </>
       ) : (
         <CustomExport
@@ -58,11 +70,9 @@ const InvestigationExportModal = ({ kind, type, who, fileWho, boards, receipts, 
           figures={ex.custom.figures}
           onFigure={ex.custom.toggleFigure}
           table={ex.custom.table}
-          onCancel={onClose}
-          onDownload={ex.downloadCustom}
         />
       )}
-    </ExportModalShell>
+    </ExportWindow>
   );
 };
 

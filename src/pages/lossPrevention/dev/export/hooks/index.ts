@@ -5,6 +5,7 @@ import { useCustomExport } from "../../hooks/customExport";
 import { useOpenStore } from "../../hooks/store";
 
 // Utils
+import { customSummary, datasetSummary, withAll } from "../../../../../components-dev/export/utils";
 import { downloadCsv, escCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { csvName, DISCLAIMER, flipped, itemsTable, scopeText } from "../../utils/csv";
 import { customCsv } from "../../utils/customExport";
@@ -14,7 +15,7 @@ import { gradeRows, gradeTypeRows } from "../../utils/signals";
 import { GRADE_CHIPS, gradedTable, LP_PRESETS, NAMES_CASHIERS, transactionsTable } from "../utils";
 
 // Interfaces
-import type { ExportMode } from "../../../../../components-dev/interfaces";
+import type { ExportMode } from "../../../../../components-dev/export/interfaces";
 import type { LpSubject } from "../../../../../features/dev/devLossPreventionSlice";
 import type { CsvTable, Grade } from "../../interfaces";
 import type { LpExportList, TxScope } from "../interfaces";
@@ -60,19 +61,18 @@ export const useLPExport = (onClose: () => void) => {
   const when = pickedDay ?? params.lpEnd;
   const chosen = LP_PRESETS.filter((p) => selected.has(p.id));
 
-  const toggleList = (id: LpExportList) => {
-    setSelected(flipped(selected, id));
-    if (id === "cashiers" && !grades.size) setGrades(new Set(GRADE_CHIPS.map((g) => g.id)));
+  const hasRows = chosen.some((p) => tables.byList[p.id].rows.length > 0);
+
+  // Ticking Cashiers with no grade left on starts it on every grade again.
+  const pickLists = (next: Set<LpExportList>) => {
+    setSelected(next);
+    if (next.has("cashiers") && !grades.size) setGrades(new Set(GRADE_CHIPS.map((g) => g.id)));
   };
-  // Picking a grade ticks Cashiers; clearing the last one unticks it.
+  // Clearing the last grade unticks Cashiers.
   const toggleGrade = (grade: Grade) => {
     const next = flipped(grades, grade);
     setGrades(next);
-    if (selected.has("cashiers") !== next.size > 0) setSelected(flipped(selected, "cashiers"));
-  };
-  const pickTxScope = (next: TxScope) => {
-    setTxScope(next);
-    setSelected(new Set(selected).add("transactions"));
+    if (!next.size) setSelected(withAll(selected, ["cashiers"], false));
   };
 
   const downloadPresets = () => {
@@ -97,15 +97,21 @@ export const useLPExport = (onClose: () => void) => {
     setMode,
     subtitle: `${storeName} | ${scope}`,
     selected,
-    toggleList,
+    pickLists,
+    toggleList: (id: LpExportList) => pickLists(flipped(selected, id)),
     grades,
     toggleGrade,
     txScope,
-    pickTxScope,
+    setTxScope,
     txCounts: tables.txCounts,
-    canDownload: chosen.some((p) => tables.byList[p.id].rows.length > 0),
-    downloadPresets,
     custom,
-    downloadCustom,
+    summary:
+      mode === "custom"
+        ? customSummary(custom.table.columns.length, custom.table.rows.length)
+        : chosen.length && !hasRows
+          ? "No rows to export"
+          : datasetSummary(chosen.map((p) => p.label)),
+    canDownload: mode === "custom" ? custom.table.rows.length > 0 : hasRows,
+    download: mode === "custom" ? downloadCustom : downloadPresets,
   };
 };
