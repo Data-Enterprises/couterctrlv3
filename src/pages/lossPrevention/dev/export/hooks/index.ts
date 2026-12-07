@@ -6,10 +6,11 @@ import { useOpenStore } from "../../hooks/store";
 // Utils
 import { downloadCsv, escCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { csvName, DISCLAIMER, flipped, itemsTable, scopeText } from "../../utils/csv";
+import { customTable } from "../../utils/customExport";
 import { groupBySubject } from "../../utils/lines";
 import { itemRows } from "../../utils/rows";
 import { gradeRows, gradeTypeRows } from "../../utils/signals";
-import { customTable, GRADE_CHIPS, gradedTable, LP_PRESETS, NAMES_CASHIERS, transactionsTable } from "../utils";
+import { GRADE_CHIPS, gradedTable, LP_PRESETS, NAMES_CASHIERS, transactionsTable } from "../utils";
 
 // Interfaces
 import type { ExportMode } from "../../../../../components-dev/interfaces";

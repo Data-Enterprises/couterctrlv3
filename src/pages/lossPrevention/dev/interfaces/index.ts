@@ -152,6 +152,18 @@ export interface CsvTable {
   rows: (string | number)[][];
 }
 
+/** What a custom export can group by. */
+export type CustomDim = "cashier" | "lane" | "type" | "day" | "hour" | "item";
+
+/** The figures a custom export can show for each group. */
+export type CustomFigure = "trans" | "qty" | "amount" | "avgTicket" | "biggest";
+
+/** A custom export's table: its columns and its rows by column key. */
+export interface CustomTable {
+  columns: { key: string; label: string }[];
+  rows: Record<string, string>[];
+}
+
 /** One exception transaction in the list: who, where and when, its type, quantity and amount, and its flag. */
 export interface TxRow {
   saleId: string;

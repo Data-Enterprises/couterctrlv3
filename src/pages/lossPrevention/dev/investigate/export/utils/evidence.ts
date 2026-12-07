@@ -1,9 +1,9 @@
 // Utils
-import { escCsv, rowsToCsv } from "../../../../../utils/csvExport";
-import { DISCLAIMER, fig } from "../../utils/csv";
+import { escCsv, rowsToCsv } from "../../../../../../utils/csvExport";
+import { DISCLAIMER, fig } from "../../../utils/csv";
 
 // Interfaces
-import type { Cell, Evidence, EvidenceStep, Slide } from "../interfaces";
+import type { Cell, Evidence, EvidenceStep, Slide } from "../../interfaces";
 
 /** A cell's words; a link to another screen has none in a file. */
 const textOf = (c: Cell): string => {

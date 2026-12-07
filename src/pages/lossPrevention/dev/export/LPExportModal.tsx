@@ -2,7 +2,8 @@
 import { useLPExport } from "./hooks";
 
 // Utils
-import { CUSTOM_DIMS, CUSTOM_FIGURES, GRADE_CHIPS, LP_PRESETS } from "./utils";
+import { CUSTOM_DIMS, CUSTOM_FIGURES } from "../utils/customExport";
+import { GRADE_CHIPS, LP_PRESETS } from "./utils";
 
 // Interfaces
 import type { Grade } from "../interfaces";

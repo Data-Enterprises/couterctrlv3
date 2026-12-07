@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evidenceCsv } from "@/pages/lossPrevention/dev/investigate/utils/evidence";
+import { evidenceCsv } from "@/pages/lossPrevention/dev/investigate/export/utils/evidence";
 import type { Board, Evidence } from "@/pages/lossPrevention/dev/investigate/interfaces";
 
 /* The evidence file says what the screen says: every step's finding, checks and slides, and nothing a click would have opened. */
