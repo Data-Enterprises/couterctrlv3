@@ -57,7 +57,7 @@ export const useSalesCtx = () =>
       // that saves refetching a store already opened.
       tab: s.dev.salesLedger.tab,
       counterpart: s.dev.salesLedger.counterpart,
-      lastFetchedStoreKey: s.dev.salesLedger.lastFetchedStoreKey,
+      storeRead: s.dev.salesLedger.storeRead,
       storeCache: s.dev.salesLedger.storeCache,
       // The ledger: the search, the open store, the store-row threshold and
       // an open investigation.

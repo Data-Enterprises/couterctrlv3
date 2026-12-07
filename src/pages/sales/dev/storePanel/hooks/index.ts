@@ -1,10 +1,11 @@
 // Hooks
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import {
   useAppDispatch,
   useAppSelector,
   useStoreName,
 } from "../../../../../hooks";
+import { useToast } from "../../../../../components/toasts/hooks/useToast";
 import { useSalesCtx } from "../../hooks";
 
 // Redux
@@ -18,7 +19,8 @@ import {
 import {
   clearPopupSelections,
   cacheStoreData,
-  restoreStoreData,
+  failStoreRead,
+  openStoreRead,
 } from "../../../../../features/dev/devSalesLedgerSlice";
 
 // API
@@ -41,8 +43,7 @@ import type { StoreSelection } from "../../../../../interfaces";
  * Stores whose six calls are already in the air.
  *
  * Outside the component because it has to survive a remount, which is the
- * whole case it exists for. Keyed by store AND number: co-located stores
- * share an id and are two different answers.
+ * whole case it exists for. Keyed as the slice's `storeRead` is.
  */
 const inFlightStores = new Set<string>();
 
@@ -81,40 +82,35 @@ export const useStoreNames = (selection: StoreSelection) => {
 };
 
 /** Loads the open store's six row sets (subs and hourly, for this week, last
- *  week and last year) into the ledger slice. Returns whether it is loading. */
+ *  week and last year) into the ledger slice. Returns whether that store's
+ *  rows are still on their way. */
 export const useStorePanelFetch = (selection: StoreSelection) => {
   const dispatch = useAppDispatch();
   const context = useAppSelector((state) => state.app);
-  const { lastFetchedStoreKey, storeCache } = useSalesCtx();
+  const toast = useToast();
+  const { storeRead, storeCache } = useSalesCtx();
   const { twStart, twEnd, lwStart, lwEnd, lyStart, lyEnd } = useWeekWindow();
-  const [loading, setLoading] = useState(false);
+  const storeKey = `${selection.storeId}__${selection.storeNumber}__${twStart}`;
 
   useEffect(() => {
-    // Remounting with data already fetched for this exact store (e.g.
-    // navigating away and back) shouldn't refire the request — Redux still
-    // has it, only the component tree was torn down.
-    const storeKey = `${selection.storeId}__${selection.storeNumber}`;
-    if (lastFetchedStoreKey === storeKey) return;
-    // Both of the guards above land only once the six calls have come back.
-    // StrictMode mounts, unmounts and mounts again in development, so the
-    // second run read the state the first had not written yet and sent all
-    // six a second time.
-    if (inFlightStores.has(storeKey)) return;
-    // Held from an earlier visit: six calls saved, and the panel paints on
-    // this tick rather than after a round trip. Clients hop between stores --
-    // that is what the counterpart is for -- so this is the common path, not
-    // a clever one.
-    if (storeCache[storeKey]) {
-      dispatch(clearPopupSelections());
-      dispatch(restoreStoreData(storeKey));
+    // Remounting on this exact store (e.g. navigating away and back) keeps
+    // its rows and what was open in it.
+    const inFlight = inFlightStores.has(storeKey);
+    if (
+      storeRead.key === storeKey &&
+      (storeRead.status === "ready" || inFlight)
+    )
       return;
-    }
     dispatch(clearPopupSelections());
+    dispatch(openStoreRead(storeKey));
+    // Held from an earlier visit, so the panel paints on this tick, or already
+    // asked for (StrictMode's second mount, or a store left and come back to
+    // before it answered).
+    if (storeCache[storeKey] || inFlight) return;
     const scopeToStore = <T extends { store_number: string }>(rows: T[]) =>
       scopeToStoreNumber(rows, selection.storeNumber);
     inFlightStores.add(storeKey);
     const fetch = async () => {
-      setLoading(true);
       try {
         const [
           subsResp,
@@ -213,19 +209,22 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
             },
           }),
         );
+      } catch {
+        dispatch(failStoreRead(storeKey));
+        toast.error(`Could not read ${selection.storeName}'s sales`);
       } finally {
         inFlightStores.delete(storeKey);
-        setLoading(false);
       }
     };
     fetch();
-  }, [selection.storeId, selection.storeNumber]);
+  }, [storeKey]);
 
-  return loading;
+  return storeRead.key !== storeKey || storeRead.status === "loading";
 };
 
 /** Narrows the open store's rows to the picked day (or the matched week) for
- *  the Sub depts and Hourly tabs. */
+ *  the Sub depts and Hourly tabs. With no rows it empties them, so a store
+ *  that has none never shows the last one's. */
 export const useDayScopedSales = () => {
   const dispatch = useAppDispatch();
   const {
@@ -240,8 +239,6 @@ export const useDayScopedSales = () => {
   const { lwWeekDates, lyWeekDates } = useWeekWindow();
 
   useEffect(() => {
-    if (!rawSubs.length && !rawHourly.length) return;
-
     if (selectedDate === null) {
       // The raw LW/LY arrays can include days that don't actually correspond
       // to any day in this TW week (the LY range is deliberately widened
