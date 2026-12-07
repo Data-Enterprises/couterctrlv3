@@ -152,8 +152,11 @@ export const shiftNoSales = (lines: ExceptionLine[]): Set<string> => {
 /** True when a refund line is keyed to a department rather than an item, so there is no item code to check. */
 export const isDeptKeyed = (l: Pick<ExceptionLine, "product_code">): boolean => !/\d{6,}/.test(l.product_code ?? "");
 
+/** True for a receipt whose only exceptions are refunds: it is the refund, so no refund came with it. */
+export const isRefundOnly = (e: LpEvent): boolean => e.lines.every((l) => l.sale_type === "Refunded");
+
 /**
- * What came around each event. A refund that paid money back on the same receipt, or on the same lane by the same
+ * What came around each event, never the event itself. A refund that paid money back on the same receipt, or on the same lane by the same
  * cashier within minutes after; a paid out on the same lane within a few receipts after (paid outs carry no time); a No Sale on the same
  * lane within a couple of minutes; the same item on another of these events that day. Sequences, never links: a
  * refund does not name the sale it undoes.
@@ -176,7 +179,8 @@ export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: 
   events.forEach((e) => e.items.forEach((i) => i.code && itemDays.set(`${e.day}|${i.code}`, (itemDays.get(`${e.day}|${i.code}`) ?? 0) + 1)));
   const out = new Map<string, Around>();
   events.forEach((e) => {
-    const refundSame = refunds.find((r) => r.saleId === e.saleId) ?? null;
+    const paidBack = refunds.find((r) => r.saleId === e.saleId) ?? null;
+    const refundSame = isRefundOnly(e) ? null : paidBack;
     const refundSoon =
       refunds.find(
         (r) =>
@@ -196,11 +200,11 @@ export const aroundOf = (events: LpEvent[], allWeek: ExceptionLine[], paidOuts: 
         return gap > 0 && gap <= PAID_OUT_NEAR_RECEIPTS;
       }) ?? null;
     const noSaleNear = noSales.some(
-      (n) => n.day === e.day && n.lane === e.lane && n.minute !== null && e.minute !== null && Math.abs(n.minute - e.minute) <= NO_SALE_NEAR_MIN,
+      (n) => n.saleId !== e.saleId && n.day === e.day && n.lane === e.lane && n.minute !== null && e.minute !== null && Math.abs(n.minute - e.minute) <= NO_SALE_NEAR_MIN,
     );
     const sameItem = e.items.some((i) => i.code && (itemDays.get(`${e.day}|${i.code}`) ?? 0) > 1);
     const c = codes.get(e.saleId);
-    const voidedRefunded = !!refundSame && !!c && [...c.voided].some((code) => c.refunded.has(code));
+    const voidedRefunded = !!paidBack && !!c && [...c.voided].some((code) => c.refunded.has(code));
     out.set(e.saleId, { refundSame, voidedRefunded, refundSoon, paidOut, noSaleNear, sameItem });
   });
   return out;
@@ -218,7 +222,8 @@ export const aroundText = (a: Around | undefined): { t: string; tag: "red" | "am
   return null;
 };
 
-/** Money that went out right after the events: refunds and paid outs, each counted once. */
+/** Money that went out right after the events: refunds and paid outs, each counted once. A refund on one event's own
+ *  receipt is not counted again as coming soon after another. */
 export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
   const sameIds = new Set<string>();
   const bothIds = new Set<string>();
@@ -239,7 +244,11 @@ export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
         both += a.refundSame.amount;
       }
     }
-    if (a.refundSoon && !soonIds.has(a.refundSoon.saleId)) {
+  });
+  events.forEach((e) => {
+    const a = around.get(e.saleId);
+    if (!a) return;
+    if (a.refundSoon && !sameIds.has(a.refundSoon.saleId) && !soonIds.has(a.refundSoon.saleId)) {
       soonIds.add(a.refundSoon.saleId);
       soon += a.refundSoon.amount;
     }
@@ -256,6 +265,8 @@ export const moneyAfter = (events: LpEvent[], around: Map<string, Around>) => {
     paid: { n: paidIds.size, amount: paid },
     n: sameIds.size + soonIds.size + paidIds.size,
     amount: same + soon + paid,
+    /** The refund receipts counted. */
+    refundIds: new Set([...sameIds, ...soonIds]),
   };
 };
 

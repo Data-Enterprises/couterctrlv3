@@ -1,6 +1,7 @@
 // Utils
 import { laneLabel } from "../../../../../../utils/exceptionLines";
-import { aroundOf, eventsOf, overlapsOf, sumOf, trainingReceipts } from "../../utils/events";
+import { countedEvents } from "../../utils/data";
+import { aroundOf, overlapsOf, sumOf, trainingReceipts } from "../../utils/events";
 import { moneySlide } from "../../utils/money";
 import { slicesOf, usualWeeks } from "../../utils/shares";
 import { windowsOf } from "../../utils/windows";
@@ -26,7 +27,7 @@ export const cashierFacts = (d: InvestigationData, cashier: string, name: string
   const others = S.week.filter((e) => !isTheirs(e));
   const ownUsual = S.usual.filter(isTheirs);
   const usualSplit = usualWeeks(ownUsual, d.usualStart);
-  const past = eventsOf(history, type, trainingReceipts(history)).filter(isTheirs);
+  const past = countedEvents(history, type).filter(isTheirs);
 
   // Their weeks, oldest first: the five before the usual two, the usual two, then this week.
   const firstHistory = daysFrom(d.usualStart, 1)[0];

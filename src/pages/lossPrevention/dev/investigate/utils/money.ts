@@ -1,5 +1,6 @@
 // Utils
-import { eventsOf, isDeptKeyed, moneyAfter, paymentsOf, refundOutcome, trainingReceipts } from "./events";
+import { ALL_TYPES } from "../../utils/lines";
+import { eventsOf, isDeptKeyed, isRefundOnly, moneyAfter, paymentsOf, refundOutcome, trainingReceipts } from "./events";
 import { itemsText, receiptOf, totalRow } from "./board";
 import { count, dayText, money, NO_SALE_NEAR_MIN, noun, PAID_OUT_NEAR_RECEIPTS, REFUND_SOON_MIN } from ".";
 
@@ -22,7 +23,7 @@ interface MoneySlide {
   claim: string;
   sub: string;
   blocks: Evidence[];
-  /** Money out near the events, for the check and the hand-off. */
+  /** Money out near the events, for the check; for No Sales, how many sat beside a void. */
   out: { n: number; amount: number };
 }
 
@@ -45,6 +46,13 @@ const refundKinds = (refunds: LpEvent[], side: StoreSide) => {
   const sum = (l: LpEvent[]) => l.reduce((s, e) => s + e.amount, 0);
   const pair = (l: LpEvent[]) => ({ n: l.length, amount: sum(l) });
   return { dept: pair(dept), item: pair(item), voided: pair(voided), exchange: pair(by("exchange")), nothing: pair(by("nothing")), back };
+};
+
+/** With every type read together, the refunds that paid back on a receipt of their own, and were not already counted as coming after another event. */
+const refundsAlone = (side: MoneySide, counted: Set<string>) => {
+  const payments = paymentsOf(side.side.allWeek);
+  const alone = side.events.filter((e) => isRefundOnly(e) && !counted.has(e.saleId) && refundOutcome(payments.get(e.saleId)) === "paidBack");
+  return { n: alone.length, amount: alone.reduce((s, e) => s + e.amount, 0) };
 };
 
 /** The most refunds listed by size. */
@@ -140,7 +148,7 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
     return {
       claim: `${count(a.beside)} beside a void | ${count(a.backToBack)} back to back`,
       sub: "",
-      out: { n: 0, amount: 0 },
+      out: { n: a.beside, amount: 0 },
       blocks: [
         {
           kind: "table",
@@ -161,10 +169,17 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
   const a = moneyAfter(mine.events, mine.around);
   const b = theirs ? moneyAfter(theirs.events, theirs.around) : null;
   const n = noun(type);
+  // With every type together the refunds are events too, so the ones on their own receipt get their own line.
+  const all = type === ALL_TYPES;
+  const aloneA = all ? refundsAlone(mine, a.refundIds) : { n: 0, amount: 0 };
+  const aloneB = all && theirs && b ? refundsAlone(theirs, b.refundIds) : { n: 0, amount: 0 };
+  const out = { n: a.n + aloneA.n, amount: a.amount + aloneA.amount };
   return {
-    claim: a.n ? `${money(a.amount)} went out right after the ${n}` : `Nothing went out right after the ${n}`,
-    sub: a.n ? `${count(a.n)} refunds and paid outs` : "",
-    out: { n: a.n, amount: a.amount },
+    claim: !out.n
+      ? `Nothing went out ${all ? "in refunds or paid outs" : `right after the ${n}`}`
+      : `${money(out.amount)} went out ${all ? "in refunds and paid outs" : `right after the ${n}`}`,
+    sub: out.n ? `${count(out.n)} ${out.n === 1 ? "refund or paid out" : "refunds and paid outs"}` : "",
+    out,
     blocks: [
       {
         kind: "pair",
@@ -223,7 +238,10 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
           {
             cells: [`A paid out within ${PAID_OUT_NEAR_RECEIPTS} receipts, same lane`, count(a.paid.n), { t: money(a.paid.amount), hot: a.paid.n > 0 }, ...(b ? [count(b.paid.n), money(b.paid.amount)] : [])],
           },
-          totalRow("Money out right after", count(a.n), money(a.amount), ...(b ? [count(b.n), money(b.amount)] : [])),
+          ...(all
+            ? [{ cells: ["Refunds on a receipt of their own", count(aloneA.n), { t: money(aloneA.amount), hot: aloneA.n > 0 }, ...(b ? [count(aloneB.n), money(aloneB.amount)] : [])] }]
+            : []),
+          totalRow(all ? "Money out" : "Money out right after", count(out.n), money(out.amount), ...(b ? [count(b.n + aloneB.n), money(b.amount + aloneB.amount)] : [])),
         ],
       },
     ],

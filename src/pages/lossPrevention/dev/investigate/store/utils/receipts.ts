@@ -2,7 +2,7 @@
 import { boardRow, figure, grid, gridRows, windowLabel, windowRows } from "../../utils/board";
 import { aroundRates, sumOf } from "../../utils/events";
 import { inWindowHours } from "../../utils/shares";
-import { count, noun, pct, VERB } from "../../utils";
+import { count, many, noun, pct, VERB } from "../../utils";
 
 // Interfaces
 import type { Board, Slide } from "../../interfaces";
@@ -90,7 +90,7 @@ export const storeReceipts = (f: StoreFacts): Board => {
       ? `${count(windows.length)} ${windows.length === 1 ? "window holds" : "windows hold"} ${pct(inWindows, f.nA)} of the week’s ${n}.`
       : `No stretch of ${n} stands out; every receipt is in the grid.`,
     fig: windows.length ? figure(windowsSize, metric) : `${count(f.nA)} receipts`,
-    figSub: windows.length ? `${verb} in ${count(windows.length)} windows | ${count(inWindows)} receipts` : "this week",
+    figSub: windows.length ? `${verb} in ${many(windows.length, "window")} | ${count(inWindows)} receipts` : "this week",
     figHot: windows.length > 0,
     rowsTitle: "Windows to look at",
     rows,

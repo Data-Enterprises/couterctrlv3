@@ -4,7 +4,7 @@ import { DISCLAIMER, fileSafe } from "../../../utils/csv";
 import { RECEIPT_HEAD, receiptCsvRows } from "../../utils/csv";
 import { overridesOf, sumOf, trainingReceipts } from "../../utils/events";
 import { BANDS, bandLabel, bandOf } from "../../utils/shares";
-import { count, dayText, hoursText, noun } from "../../utils";
+import { count, dayText, hoursText, many, noun } from "../../utils";
 
 // Interfaces
 import type { Board, BoardAction, Check, LpEvent, Slide } from "../../interfaces";
@@ -63,7 +63,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
 
   const rows = [
     boardRow("coaching", "Coaching", points.length ? `${count(points.length)} ${points.length === 1 ? "point" : "points"} to talk through` : "nothing to talk through", "Their manager", points.length ? `${count(coaching.length)} rec.` : "", points.length ? "red" : "grey", false),
-    boardRow("footage", "Footage", windows.length ? `${count(windows.length)} windows to pull` : "no window stands out", "LP / Security", windows.length ? `${count(footage.length)} rec.` : "", windows.length ? "red" : "grey", false),
+    boardRow("footage", "Footage", windows.length ? `${many(windows.length, "window")} to pull` : "no window stands out", "LP / Security", windows.length ? `${count(footage.length)} rec.` : "", windows.length ? "red" : "grey", false),
     boardRow("pricing", "Pricing", priceRows.length ? priceRows[0].label : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${count(priceRows.length)} items` : "", priceRows.length ? "amber" : "grey", false),
     boardRow("equipment", "Equipment", laneStands ? `${lane.label.toLowerCase()}: scanner and drawer` : "no lane stands out", "Equipment", laneStands ? `${count(laneEvents.length)} rec.` : "", laneStands ? "amber" : "grey", false),
     boardRow("followup", "Follow-up", "open this again in two weeks", "", "", "grey", false),
@@ -93,7 +93,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
     {
       key: "footage",
       label: "Footage",
-      claim: windows.length ? `${count(windows.length)} windows to review before the conversation` : "No window to pull",
+      claim: windows.length ? `${many(windows.length, "window")} to review before the conversation` : "No window to pull",
       sub: "",
       blocks: windows.length
         ? [
@@ -110,7 +110,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
                   const after = w.events.filter((e) => money.includes(e)).length;
                   return { cells: [{ t: `${l.label} ${hoursText(w.from, w.to)}`, b: true }, w.lane, after ? { t: `${count(after)} with money after`, tag: "red" as const } : `a stretch of ${n}`, count(w.events.length), figure(w.amount, metric)] };
                 }),
-                totalRow(`${count(windows.length)} windows`, "", "", count(footage.length), figure(sumOf(footage, metric), metric)),
+                totalRow(many(windows.length, "window"), "", "", count(footage.length), figure(sumOf(footage, metric), metric)),
               ],
             },
           ]

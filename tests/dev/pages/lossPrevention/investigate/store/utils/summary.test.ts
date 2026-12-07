@@ -40,7 +40,7 @@ const data: InvestigationData = {
   weekStart: "2026-11-16",
   usualStart: "2026-11-02",
 };
-const inputs = { reported: 600, rateMine: 3.59, rateTheirs: 1.15, rateText: (r: number | null) => `${r}%`, rateLabel: "of sales" };
+const inputs = { reported: 600, read: 600, rateMine: 3.59, rateTheirs: 1.15, rateText: (r: number | null) => `${r}%`, rateLabel: "of sales" };
 
 describe("LP Investigate's store steps", () => {
   it("never treats a self-checkout station as a cashier", () => {
@@ -76,6 +76,19 @@ describe("LP Investigate's store steps", () => {
 
   it("does not hold when the lines disagree with the weekly totals", () => {
     expect(storeSummary(f, { ...inputs, reported: 900 }).verdict).toBe("doesnt");
+  });
+
+  it("holds when the only difference is what the investigation leaves out: training, and No Sales that open a day", () => {
+    // 40 rung and 40 read; the figures count fewer, which is not a disagreement.
+    expect(f.sizeA).toBe(600);
+    expect(storeSummary(f, { ...inputs, reported: 800, read: 800 }).verdict).toBe("holds");
+  });
+
+  it("names the pricing list for the type investigated", () => {
+    const refunds = (store: number, count: number) => Array.from({ length: count }, (_v, i) => line(store, 100 + i, { sale_type: "Refunded", total_sales: -5 }));
+    const g = storeFacts({ ...data, type: "Refunded", mine: sideOf(27, "027", refunds(27, 8), [], [], "Refunded"), theirs: sideOf(15, "015", refunds(15, 1), [], [], "Refunded") });
+    const table = storeHandoff(g, [], "2026-11-22").slides.find((s) => s.key === "pricing")!.blocks[0];
+    expect(table.kind === "table" && table.head).toEqual(["Item", "UPC", "Refunded", "At 015", "Overrides"]);
   });
 
   it("names this store's two cashiers on Where, and never the other store's", () => {

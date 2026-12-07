@@ -127,10 +127,12 @@ export const useStoreInputs = () => {
   return useMemo(() => {
     const mineKey = storeKeyOf({ storeid: ctx.selectedStoreId, store_number: ctx.selectedStoreNumber });
     const row = ctx.typeTotals ? storeTotalsOf(ctx.typeTotals.week, type).find((r) => r.key === mineKey) : undefined;
-    const reported = row ? (metric === "qty" ? row.totals.trans : row.totals.amount) : null;
+    const sizeOf = (t: { trans: number; amount: number }) => (metric === "qty" ? t.trans : t.amount);
+    const reported = row ? sizeOf(row.totals) : null;
     const rate = (storeKey: string, l: ExceptionLine[]) => rateOf(totalsOf(exceptionRowsOf(l, type)), weekSalesOf(ctx.storeSales, storeKey, ctx.params.lpStart).week, metric);
     return {
       reported,
+      read: sizeOf(totalsOf(exceptionRowsOf(lines.week, type))),
       rateMine: rate(mineKey, lines.week),
       rateTheirs: cp ? rate(`${cp.storeid}|${cp.storeNumber}`, cpLines.week) : null,
       rateText: (r: number | null) => formatRate(r, metric),

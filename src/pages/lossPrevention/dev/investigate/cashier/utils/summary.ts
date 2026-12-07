@@ -2,7 +2,7 @@
 import { boardRow, figure, figureRow } from "../../utils/board";
 import { sumOf } from "../../utils/events";
 import { bandLabel, BANDS, bandOf, slicesOf } from "../../utils/shares";
-import { count, daysFrom, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText } from "../../utils";
+import { count, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText } from "../../utils";
 
 // Interfaces
 import type { Board, Check, Evidence, LpEvent, Slide } from "../../interfaces";
@@ -21,11 +21,12 @@ const weekLabel = (start: string) => {
   return `${m}/${d}`;
 };
 
-/** The days or bands of theirs that stand out: the run holding the most of their events. */
+/** The days or bands holding the most of their events, most first; one with none is left out. */
 const leadOf = <T,>(slots: T[], keep: (e: LpEvent, slot: T) => boolean, events: LpEvent[], metric: "amount" | "qty") =>
   slots
     .map((s) => ({ slot: s, events: events.filter((e) => keep(e, s)) }))
     .map((x) => ({ ...x, size: sumOf(x.events, metric) }))
+    .filter((x) => x.events.length > 0)
     .sort((a, b) => b.size - a.size);
 
 /** A bar chart of their events in some slots, with their usual for each slot drawn as a tick. */
@@ -95,7 +96,11 @@ export const cashierSummary = (f: CashierFacts): Board => {
       ? { q: "Money?", a: "Can’t tell | no payment on a Backup", state: "clear" }
       : {
           q: type === "Refunded" ? "Money paid back?" : type === "No Sale" ? "Beside a void?" : "Money out near them?",
-          a: f.money.out.n ? `Yes | ${count(f.money.out.n)} ${type === "Refunded" ? noun(type, f.money.out.n) : "times"}, ${money(f.money.out.amount)}` : "No",
+          a: !f.money.out.n
+            ? "No"
+            : type === "No Sale"
+              ? `Yes | ${many(f.money.out.n, "time")}`
+              : `Yes | ${type === "Refunded" ? `${count(f.money.out.n)} ${noun(type, f.money.out.n)}` : many(f.money.out.n, "time")}, ${money(f.money.out.amount)}`,
           state: f.money.out.n ? "look" : "clear",
         },
   ];
@@ -110,8 +115,8 @@ export const cashierSummary = (f: CashierFacts): Board => {
   const daysSize = dayLead.reduce((s, x) => s + x.size, 0);
 
   const rows = [
-    boardRow("money", type === "No Sale" ? "Drawer" : "Money", type === "Refunded" ? "paid back" : "right after them", f.money.out.n ? `${count(f.money.out.n)} times` : "none", f.money.out.n ? money(f.money.out.amount) : "", f.money.out.n ? "red" : "grey"),
-    boardRow("days", "Days", dayLead.map((x) => dayText(x.slot)).join(" and "), `${pct(daysSize, f.size)} of their ${n}`, figure(daysSize, metric)),
+    boardRow("money", type === "No Sale" ? "Drawer" : "Money", type === "Refunded" ? "paid back" : type === "No Sale" ? "beside a void" : "right after them", f.money.out.n ? many(f.money.out.n, "time") : "none", f.money.out.n && type !== "No Sale" ? money(f.money.out.amount) : "", f.money.out.n ? "red" : "grey"),
+    boardRow("days", "Days", dayLead.map((x) => dayText(x.slot)).join(" and ") || "—", `${pct(daysSize, f.size)} of their ${n}`, figure(daysSize, metric)),
     boardRow("hours", "Hours", bandLead ? bandLabel(BANDS[bandLead.slot]) : "—", bandLead ? `${pct(bandLead.size, f.size)} of their ${n}` : "", bandLead ? figure(bandLead.size, metric) : ""),
     boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of their ${n}` : "", lane ? `${count(lane.events.length)} ${n}` : "", "red", false),
     boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? `${count(items[0].events.length)} ${n}` : "", items[0] ? figure(items[0].size, metric) : "", "amber"),
@@ -122,7 +127,7 @@ export const cashierSummary = (f: CashierFacts): Board => {
     {
       key: "days",
       label: "Days",
-      claim: `${dayLead.map((x) => dayText(x.slot)).join(" and ")} hold ${pct(daysSize, f.size)} of their ${n}`,
+      claim: dayLead.length ? `${dayLead.map((x) => dayText(x.slot)).join(" and ")} ${dayLead.length === 1 ? "holds" : "hold"} ${pct(daysSize, f.size)} of their ${n}` : `No ${n} of theirs this week`,
       sub: "",
       blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, (i) => dayLead.some((x) => x.slot === days.days[i]), days.subs)],
     },

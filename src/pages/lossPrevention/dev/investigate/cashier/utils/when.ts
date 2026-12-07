@@ -2,7 +2,7 @@
 import { boardRow, figure, grid, gridRows, windowLabel, windowRows } from "../../utils/board";
 import { sumOf } from "../../utils/events";
 import { inWindowHours } from "../../utils/shares";
-import { count, noun, pct, VERB } from "../../utils";
+import { count, many, noun, pct, VERB } from "../../utils";
 import { ownBands, ownBars, ownDays } from "./summary";
 
 // Interfaces
@@ -95,9 +95,9 @@ export const cashierWhen = (f: CashierFacts): Board => {
 
   const lead = windows[0];
   return {
-    claim: lead ? `Most of their ${n} fall in ${count(windows.length)} ${windows.length === 1 ? "window" : "windows"}.` : `No stretch of their ${n} stands out.`,
+    claim: lead ? `${many(windows.length, "window")} ${windows.length === 1 ? "holds" : "hold"} ${pct(inWindows, f.own.length)} of their ${n}.` : `No stretch of their ${n} stands out.`,
     fig: lead ? pct(inWindows, f.own.length) : `${count(f.own.length)}`,
-    figSub: lead ? `of their ${n} in ${count(windows.length)} windows | ${figure(windowsSize, metric)} ${verb}` : `${n} this week`,
+    figSub: lead ? `of their ${n} in ${many(windows.length, "window")} | ${figure(windowsSize, metric)} ${verb}` : `${n} this week`,
     figHot: !!lead,
     rowsTitle: "Windows to watch",
     rows,

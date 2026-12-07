@@ -12,7 +12,7 @@ import {
   trainingReceipts,
 } from "@/pages/lossPrevention/dev/investigate/utils/events";
 import { moneySlide } from "@/pages/lossPrevention/dev/investigate/utils/money";
-import { sideOf } from "@/pages/lossPrevention/dev/investigate/utils/data";
+import { countedEvents, sideOf } from "@/pages/lossPrevention/dev/investigate/utils/data";
 import { aheadRun } from "@/pages/lossPrevention/dev/investigate/utils/shares";
 import { windowsOf } from "@/pages/lossPrevention/dev/investigate/utils/windows";
 import type { ExceptionLine } from "@/api/exceptionLines";
@@ -139,6 +139,47 @@ describe("LP Investigate's events", () => {
     // The largest refunds that paid back, biggest first, each opening its receipt.
     const largest = slide.blocks.find((b) => b.kind === "table" && b.title === "Largest refunds");
     expect(largest?.kind === "table" && largest.rows.map((r) => r.receipt?.saleId)).toEqual(["r1"]);
+  });
+
+  it("counts a refund once when it is on one void's receipt and minutes after another", () => {
+    const lines = [
+      line({ sale_id: "27-99-3-11-20-2026", sale_start_time: "180800" }),
+      line({}),
+      line({ sale_type: "Refunded", total_sales: -30, product_code: "0099" }),
+      line({ sale_type: "Tender", total_sales: -30 }),
+    ];
+    const events = eventsOf(lines, "Voided", new Set());
+    const around = aroundOf(events, lines, [], new Set());
+    expect(around.get("27-99-3-11-20-2026")?.refundSoon?.amount).toBe(30);
+    expect(moneyAfter(events, around)).toMatchObject({ n: 1, amount: 30, same: { n: 1 }, soon: { n: 0 } });
+  });
+
+  it("never reads an event as coming with itself: a refund has no refund on it, a No Sale none beside it", () => {
+    const lines = [
+      line({ sale_type: "Refunded", total_sales: -30 }),
+      line({ sale_type: "Tender", total_sales: -30 }),
+      line({ sale_id: "27-300-3-11-20-2026", sale_type: "No Sale", total_sales: 0, sale_start_time: "210000" }),
+    ];
+    const refunds = eventsOf(lines, "Refunded", new Set());
+    expect(aroundText(aroundOf(refunds, lines, [], new Set()).get("27-100-3-11-20-2026"))).toBeNull();
+    const noSales = eventsOf(lines, "No Sale", new Set());
+    expect(aroundText(aroundOf(noSales, lines, [], new Set()).get("27-300-3-11-20-2026"))).toBeNull();
+  });
+
+  it("keeps refunds on their own receipt in the money when every type is read together, on their own line", () => {
+    const lines = [line({ sale_type: "Refunded", total_sales: -30 }), line({ sale_type: "Tender", total_sales: -30 }), line({ sale_id: "27-400-5-11-20-2026", terminal: 5 })];
+    const side = sideOf(27, "027 - IGA GLASGOW KY", lines, [], [], "all");
+    const around = aroundOf(side.week, lines, [], new Set());
+    const slide = moneySlide("all", { name: side.name, short: side.short, events: side.week, around, side, shift: 0 }, null);
+    expect(slide.out).toEqual({ n: 1, amount: 30 });
+    expect(slide.claim).toBe("$30.00 went out in refunds and paid outs");
+    const table = slide.blocks.find((b) => b.kind === "table");
+    expect(table?.kind === "table" && table.rows.map((r) => [r.cells[0], r.cells[1]])).toContainEqual(["Refunds on a receipt of their own", "1"]);
+  });
+
+  it("leaves the No Sales that open or close a day out of any weeks it counts, earlier ones too", () => {
+    const day = (id: string, time: string, type = "No Sale") => line({ sale_id: id, sale_type: type, total_sales: 0, sale_start_time: time, sale_date: "2026-10-05" });
+    expect(countedEvents([day("a", "070000"), day("b", "120000"), day("c", "160000")], "No Sale").map((e) => e.saleId)).toEqual(["b"]);
   });
 
   it("counts the sales backed up and claims nothing about money", () => {

@@ -169,7 +169,10 @@ export const storeWhere = (f: StoreFacts): Board => {
     {
       key: "cashiers",
       label: "Cashiers",
-      claim: f.concentrated ? `Two cashiers ring ${Math.round(f.topA.both)}% of ${A.short}’s ${n}` : `${A.short}’s ${n} are spread across its cashiers`,
+      claim: !f.cashiersA.length
+        ? `${A.short}’s ${n} were all rung on self-checkout lanes`
+        : f.concentrated
+        ? `Two cashiers ring ${Math.round(f.topA.both)}% of ${A.short}’s ${n}` : `${A.short}’s ${n} are spread across its cashiers`,
       sub: `At ${B.short} the top two ring ${Math.round(f.topB.both)}%.`,
       blocks: [
         {
@@ -180,7 +183,9 @@ export const storeWhere = (f: StoreFacts): Board => {
             { name: B.name, mine: false, segs: segs(f.cashiersB, false) },
           ],
         },
-        weeksBlock(f, "Before this week: the top two’s share", (e) => twoKeys.has(e.cashier), (e) => bTwoKeys.has(e.cashier), `${A.short}: ${two.map((c) => c.label).join(" and ")}; ${B.short}: its top two this week.`),
+        ...(two.length
+          ? [weeksBlock(f, "Before this week: the top two’s share", (e) => twoKeys.has(e.cashier), (e) => bTwoKeys.has(e.cashier), `${A.short}: ${two.map((c) => c.label).join(" and ")}; ${B.short}: its top two this week.`)]
+          : []),
         ...(f.concentrated
           ? [
               {

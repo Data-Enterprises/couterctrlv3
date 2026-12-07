@@ -71,6 +71,9 @@ export const money = (n: number): string => formatCurrency2(n);
 /** A whole count with commas. */
 export const count = (n: number): string => formatBigNumber(Math.round(n), 0);
 
+/** A count with a plain word: "1 window", "3 windows". */
+export const many = (n: number, one: string, more = `${one}s`): string => `${count(n)} ${n === 1 ? one : more}`;
+
 /** A share as a whole percent: "36%". */
 export const pct = (part: number, whole: number): string => `${whole > 0 ? Math.round((part / whole) * 100) : 0}%`;
 

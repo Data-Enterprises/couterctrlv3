@@ -3,6 +3,8 @@ import { sideOf } from "@/pages/lossPrevention/dev/investigate/utils/data";
 import { cashierFacts } from "@/pages/lossPrevention/dev/investigate/cashier/utils/facts";
 import { cashierSummary } from "@/pages/lossPrevention/dev/investigate/cashier/utils/summary";
 import { cashierHandoff } from "@/pages/lossPrevention/dev/investigate/cashier/utils/handoff";
+import { cashierWhat } from "@/pages/lossPrevention/dev/investigate/cashier/utils/what";
+import { cashierWhen } from "@/pages/lossPrevention/dev/investigate/cashier/utils/when";
 import type { ExceptionLine } from "@/api/exceptionLines";
 import type { InvestigationData } from "@/pages/lossPrevention/dev/investigate/interfaces";
 
@@ -65,6 +67,47 @@ describe("LP Investigate's cashier steps", () => {
     expect(g.middle).toBe(0);
     const check = cashierSummary(g).checks!.find((q) => q.q === "Against their colleagues?");
     expect(check).toMatchObject({ a: "Most | 15 vs 0 the middle cashier", state: "look" });
+  });
+
+  const factsFor = (type: string, metric: "amount" | "qty", lines: ExceptionLine[]) => {
+    const side = sideOf(27, "027 - IGA GLASGOW KY", lines, [], [], type);
+    return cashierFacts({ ...data, type, metric, mine: side, theirs: side }, "12", "Dana R.", []);
+  };
+
+  it("lists a refund once, with its money once, however many voids it came after", () => {
+    const g = factsFor("Voided", "amount", [
+      line(1, { sale_start_time: "190000" }),
+      line(2, { sale_start_time: "190200" }),
+      line(3, { sale_start_time: "190400" }),
+      line(4, { sale_type: "Refunded", total_sales: -30, sale_start_time: "190600" }),
+      line(4, { sale_type: "Tender", total_sales: -30, sale_start_time: "190600" }),
+    ]);
+    const w = cashierWhat(g);
+    expect(w.rows.find((r) => r.key === "refunds")).toMatchObject({ share: "1 refund", fig: "$30.00" });
+    expect(w.slides.find((s) => s.key === "refunds")?.claim).toBe("1 refund came right after their voids");
+  });
+
+  it("says a No Sale was beside a void when it was", () => {
+    const g = factsFor("No Sale", "qty", [
+      line(1, { sale_type: "Tender", sale_start_time: "080000" }),
+      line(2, { sale_start_time: "120000" }),
+      line(3, { sale_type: "No Sale", total_sales: 0, sale_start_time: "120100" }),
+      line(4, { sale_type: "Tender", sale_start_time: "200000" }),
+    ]);
+    expect(cashierSummary(g).checks!.find((c) => c.q === "Beside a void?")).toMatchObject({ a: "Yes | 1 time", state: "look" });
+  });
+
+  it("counts a void with both a discount and a coupon once, and says so when that is all that stands out", () => {
+    const g = factsFor("Voided", "amount", [line(1, { is_discounted: true, is_coupon: true })]);
+    const w = cashierWhat(g);
+    expect(w.rows.find((r) => r.key === "discounts")?.share).toBe("1 receipt");
+    expect(w.claim).toMatch(/discounts and coupons stand out\.$/i);
+  });
+
+  it("gives the windows' real share rather than calling it most", () => {
+    const spread = Array.from({ length: 12 }, (_v, i) => line(500 + i, { sale_date: `2026-11-${16 + (i % 4)}`, sale_start_time: `${8 + i}0000`.padStart(6, "0") }));
+    const run = [0, 1, 2].map((i) => line(600 + i, { sale_date: "2026-11-21", sale_start_time: `19${i}000` }));
+    expect(cashierWhen(factsFor("Voided", "amount", [...spread, ...run])).claim).toBe("1 window holds 20% of their voids.");
   });
 
   it("never calls the cashier he or she", () => {

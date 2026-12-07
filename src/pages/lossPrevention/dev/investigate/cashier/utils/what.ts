@@ -2,7 +2,7 @@
 import { boardRow, figure, receiptOf, totalRow } from "../../utils/board";
 import { aroundRates, isDeptKeyed } from "../../utils/events";
 import { slicesOf } from "../../utils/shares";
-import { count, dayText, money, noun, pct } from "../../utils";
+import { count, dayText, many, money, noun, pct } from "../../utils";
 
 // Interfaces
 import type { Board, LpEvent, Slide, TableRow } from "../../interfaces";
@@ -29,13 +29,18 @@ export const cashierWhat = (f: CashierFacts): Board => {
   const othersOnLane = f.othersLanes.find((o) => o.key === lane?.key)?.share ?? 0;
   const items = itemSlices(f.own, metric);
   const othersItems = itemSlices(f.others, metric);
-  const refunds = f.own
-    .map((e) => ({ e, a: f.around.get(e.saleId) }))
-    .filter(({ a }) => !!a && (!!a.refundSame || !!a.refundSoon))
-    .map(({ e, a }) => ({ e, r: (a!.refundSame ?? a!.refundSoon)! }));
+  // One row per refund, however many of their events it came after; one on an event's own receipt keeps that event.
+  const byRefund = new Map<string, { e: LpEvent; r: LpEvent }>();
+  f.own.forEach((e) => {
+    const a = f.around.get(e.saleId);
+    if (a?.refundSame) byRefund.set(a.refundSame.saleId, { e, r: a.refundSame });
+    if (a?.refundSoon && !byRefund.has(a.refundSoon.saleId)) byRefund.set(a.refundSoon.saleId, { e, r: a.refundSoon });
+  });
+  const refunds = [...byRefund.values()];
   const deptKeyed = refunds.filter(({ r }) => r.lines.some(isDeptKeyed)).length;
   const disc = f.own.filter((e) => e.discounted).length;
   const coup = f.own.filter((e) => e.coupon).length;
+  const either = f.own.filter((e) => e.discounted || e.coupon).length;
   const oDisc = f.others.length ? (f.others.filter((e) => e.discounted).length / f.others.length) * 100 : 0;
   const oCoup = f.others.length ? (f.others.filter((e) => e.coupon).length / f.others.length) * 100 : 0;
   const ra = aroundRates(f.own, f.around);
@@ -45,8 +50,8 @@ export const cashierWhat = (f: CashierFacts): Board => {
   const rows = [
     boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of theirs; others ${Math.round(othersOnLane)}%` : "", lane ? `${count(lane.events.length)} ${n}` : "", lane && lane.share - othersOnLane >= 10 ? "red" : "grey", false),
     boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? `${count(items[0].events.length)} ${n}` : "", items[0] ? figure(items[0].size, metric) : "", items[0] && items[0].events.length >= 3 ? "amber" : "grey"),
-    boardRow("refunds", "Refunds", deptKeyed ? `${count(deptKeyed)} keyed to a department` : "right after their events", `${count(refunds.length)} refunds`, refunds.length ? money(refunds.reduce((s, x) => s + x.r.amount, 0)) : "", refunds.length ? "red" : "grey"),
-    boardRow("discounts", "Discounts and coupons", "on their events", `${count(disc + coup)} receipts`, "", disc + coup ? "amber" : "grey", false),
+    boardRow("refunds", "Refunds", deptKeyed ? `${count(deptKeyed)} keyed to a department` : "right after their events", many(refunds.length, "refund"), refunds.length ? money(refunds.reduce((s, x) => s + x.r.amount, 0)) : "", refunds.length ? "red" : "grey"),
+    boardRow("discounts", "Discounts and coupons", "on their events", many(either, "receipt"), "", either ? "amber" : "grey", false),
   ];
 
   const refundRows: TableRow[] = [
@@ -54,7 +59,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
       cells: [{ t: `${dayText(e.day).split(" ")[0]} ${r.clock || e.clock}`, b: true }, r.items.map((i) => i.label).join(", "), r.lines.some(isDeptKeyed) ? { t: "no item code to check", tag: "red" as const } : { t: r.saleId === e.saleId ? "on the same receipt" : "soon after", tag: "amber" as const }, { t: money(r.amount), hot: true }],
       receipt: receiptOf(r),
     })),
-    ...(refunds.length ? [totalRow(`${count(refunds.length)} refunds`, "", "", money(refunds.reduce((s, x) => s + x.r.amount, 0)))] : []),
+    ...(refunds.length ? [totalRow(many(refunds.length, "refund"), "", "", money(refunds.reduce((s, x) => s + x.r.amount, 0)))] : []),
   ];
 
   const slides: Slide[] = [
@@ -125,7 +130,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
     {
       key: "discounts",
       label: "Discounts and coupons",
-      claim: disc + coup ? `${count(disc + coup)} of their ${n} carry a discount or a coupon` : `None of their ${n} carry a discount or a coupon`,
+      claim: either ? `${count(either)} of their ${n} ${either === 1 ? "carries" : "carry"} a discount or a coupon` : `None of their ${n} carry a discount or a coupon`,
       sub: "",
       blocks: [
         {
@@ -144,13 +149,18 @@ export const cashierWhat = (f: CashierFacts): Board => {
     },
   ];
 
+  const standsOut = [
+    lane && lane.share - othersOnLane >= 10 ? lane.label : "",
+    items[0] && items[0].events.length >= 3 ? items[0].label : "",
+    refunds.length ? `${many(refunds.length, "refund")} right after` : "",
+    either ? "discounts and coupons" : "",
+  ].filter(Boolean);
+  const several = standsOut.length > 1 || (standsOut.length === 1 && (refunds.length > 1 || either > 0));
   const leadRow = rows.find((r) => r.mark === "red") ?? rows.find((r) => r.mark === "amber") ?? rows[0];
   return {
-    claim: [lane && lane.share - othersOnLane >= 10 ? lane.label : "", items[0] && items[0].events.length >= 3 ? items[0].label : "", refunds.length ? `${count(refunds.length)} ${refunds.length === 1 ? "refund" : "refunds"} right after` : ""]
-      .filter(Boolean)
-      .join(", ")
-      .replace(/^(.)/, (c) => c.toUpperCase())
-      .concat(rows.some((r) => r.mark !== "grey") ? " stand out." : "Nothing about the lane, items or refunds stands out."),
+    claim: standsOut.length
+      ? `${standsOut.join(", ").replace(/^(.)/, (c) => c.toUpperCase())} ${several ? "stand" : "stands"} out.`
+      : "Nothing about the lane, items or refunds stands out.",
     fig: lane ? `${Math.round(lane.share)}%` : count(f.own.length),
     figSub: lane ? `of their ${n} on ${lane.label.toLowerCase()}, where the others ring ${Math.round(othersOnLane)}% of theirs` : `${n} this week`,
     figHot: !!lane && lane.share - othersOnLane >= 10,

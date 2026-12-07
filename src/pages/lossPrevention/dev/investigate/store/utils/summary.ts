@@ -11,6 +11,8 @@ import type { StoreFacts } from "./facts";
 export interface SummaryInputs {
   /** The Types tab's figure for this store and type, to check the lines agree; null when it is not known. */
   reported: number | null;
+  /** The same figure from the lines as they were read, before training and day-opening No Sales are left out. */
+  read: number;
   rateMine: number | null;
   rateTheirs: number | null;
   /** How a rate reads: "1.18%" or "4.2 per 1k". */
@@ -32,7 +34,7 @@ const weekLabel = (start: string) => {
 export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
   const { A, B, metric, type } = f;
   const n = noun(type);
-  const holds = inp.reported === null ? undefined : Math.abs(f.sizeA - inp.reported) <= Math.max(1, Math.abs(inp.reported) * 0.01) ? "holds" : "doesnt";
+  const holds = inp.reported === null ? undefined : Math.abs(inp.read - inp.reported) <= Math.max(1, Math.abs(inp.reported) * 0.01) ? "holds" : "doesnt";
   const busier = inp.rateMine !== null && inp.rateTheirs !== null ? inp.rateMine <= inp.rateTheirs : null;
   const change = f.usualSizeA > 0 ? ((f.sizeA - f.usualSizeA) / f.usualSizeA) * 100 : null;
   const isNew = change !== null && change >= NEW_PCT;
