@@ -8,6 +8,7 @@ import { rangeLabel, spanOf } from "../../utils/weeks";
 
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import ComingSoonHelp from "../../../../../components-dev/ComingSoonHelp";
 import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 import ReportControls from "../../components/ReportControls";
 import CompsExport from "../../export/CompsExport";
@@ -45,6 +46,7 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
           <ReportControls onOpenSearch={onOpenSearch} />
           <div className="flex-1" />
           <span className="cc-navy-title text-[13px]">{rangeLabel(spanOf(periods.now))}</span>
+          <ComingSoonHelp />
         </div>
       )}
       {exporting && <CompsExport onClose={() => setExporting(false)} />}

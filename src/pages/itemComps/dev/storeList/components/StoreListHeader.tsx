@@ -12,6 +12,7 @@ import { rangeLabel, spanOf } from "../../utils/weeks";
 import type { ByPeriod, SideSums } from "../../interfaces";
 
 // Components
+import ComingSoonHelp from "../../../../../components-dev/ComingSoonHelp";
 import ReportControls from "../../components/ReportControls";
 
 interface StoreListHeaderProps {
@@ -55,6 +56,8 @@ const StoreListHeader = ({ lists, onOpenSearch }: StoreListHeaderProps) => {
       </div>
       <div className="flex items-center gap-2 cc-navy-header-row">
         <ReportControls onOpenSearch={onOpenSearch} />
+        <div className="flex-1" />
+        <ComingSoonHelp />
       </div>
     </div>
   );

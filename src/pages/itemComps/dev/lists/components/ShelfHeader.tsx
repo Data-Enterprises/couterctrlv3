@@ -9,6 +9,7 @@ import { compPeriods, rangeLabel, spanOf } from "../../utils/weeks";
 
 // Components
 import BackButton from "../../../../../components-dev/BackButton";
+import ComingSoonHelp from "../../../../../components-dev/ComingSoonHelp";
 import WeeksToggle from "../../components/WeeksToggle";
 
 interface ShelfHeaderProps {
@@ -44,6 +45,7 @@ const ShelfHeader = ({ onOpenSearch }: ShelfHeaderProps) => {
         <WeeksToggle />
         <div className="flex-1" />
         <span className="text-[11px] text-custom-white font-medium">Session only</span>
+        <ComingSoonHelp />
       </div>
     </div>
   );

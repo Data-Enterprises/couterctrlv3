@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { setupStore } from "@/store";
 import { addListSearch, startComps } from "@/features/dev/devItemCompsSlice";
@@ -47,7 +48,9 @@ const draw = () => {
   );
   render(
     <Provider store={store}>
-      <Report onOpenSearch={() => {}} />
+      <MemoryRouter initialEntries={["/item-comps"]}>
+        <Report onOpenSearch={() => {}} />
+      </MemoryRouter>
     </Provider>,
   );
   return store;
