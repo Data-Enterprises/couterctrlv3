@@ -3,6 +3,7 @@ import { useItemCompsCtx } from "../hooks";
 import { useLoadWeeks } from "../hooks/weeks";
 
 // Components
+import Deals from "../deals/Deals";
 import Movement from "../movement/Movement";
 import StoreList from "../storeList/StoreList";
 import FigureStrip from "./components/FigureStrip";
@@ -10,6 +11,7 @@ import ListBar from "./components/ListBar";
 import LoadNotice from "./components/LoadNotice";
 import ReportHeader from "./components/ReportHeader";
 import ReportTabs from "./components/ReportTabs";
+import WeeksGate from "./components/WeeksGate";
 
 interface ReportProps {
   onOpenSearch: () => void;
@@ -30,7 +32,10 @@ const Report = ({ onOpenSearch }: ReportProps) => {
           <FigureStrip />
           <ReportTabs />
           <LoadNotice />
-          {tab === "movement" && <Movement />}
+          <WeeksGate>
+            {tab === "movement" && <Movement />}
+            {tab === "deals" && <Deals />}
+          </WeeksGate>
         </section>
       </div>
     </div>

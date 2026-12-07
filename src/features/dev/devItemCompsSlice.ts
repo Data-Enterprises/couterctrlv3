@@ -38,6 +38,8 @@ interface DevItemCompsState {
   /** The store open in the report, as a key of `stores`. Null is the whole group. */
   store: string | null;
   storeSort: CompStoreSort;
+  /** The item open in Deals, by code. Null opens the biggest seller. */
+  dealItem: string | null;
   /** Item sales by week ending, so moving between 4 and 6 weeks reads only the weeks not held. */
   weekRows: Record<string, CompWeek>;
   failedWeeks: string[];
@@ -72,6 +74,7 @@ const initialState: DevItemCompsState = {
   metric: "sales",
   tab: "movement",
   storeSort: "share",
+  dealItem: null,
   weekTry: 0,
   ...emptySales,
 };
@@ -172,6 +175,9 @@ const devItemCompsSlice = createSlice({
     setCompStoreSort: (state, action: PayloadAction<CompStoreSort>) => {
       state.storeSort = action.payload;
     },
+    setCompDealItem: (state, action: PayloadAction<string>) => {
+      state.dealItem = action.payload;
+    },
     /** A week's sales for some codes, added to any already held for it. */
     addCompWeek: (
       state,
@@ -223,6 +229,7 @@ export const {
   setCompTab,
   setCompStore,
   setCompStoreSort,
+  setCompDealItem,
   addCompWeek,
   failCompWeek,
   startCompWeeks,

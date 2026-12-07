@@ -12,8 +12,6 @@ import type { Bucket } from "../interfaces";
 
 // Components
 import Carousel from "../../../../components-dev/Carousel";
-import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
-import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import Bridge from "./components/Bridge";
 import BucketHead from "./components/BucketHead";
 import BucketSlide from "./components/BucketSlide";
@@ -26,20 +24,6 @@ const Movement = () => {
   const { items } = useReport();
   const { state } = useWeekLoad();
   const names = useSideNames();
-
-  if (state.now === "loading") return <SkeletonRows label="Loading the weeks" rows={10} figures={3} />;
-  if (state.now === "failed")
-    return (
-      <div className="flex-1 min-h-0 p-4">
-        <EmptyPrompt title="No totals yet" description="Retry the weeks that didn't load" />
-      </div>
-    );
-  if (!items.length && state.prior === "in" && state.ly === "in")
-    return (
-      <div className="flex-1 min-h-0 p-4">
-        <EmptyPrompt title="No sales" description="Neither list sold here in these weeks, the weeks before or last year" />
-      </div>
-    );
 
   const bridges = { A: bridgeOf(items, "A", metric), B: bridgeOf(items, "B", metric) };
   const scale = bridgeScale([bridges.A, bridges.B]);

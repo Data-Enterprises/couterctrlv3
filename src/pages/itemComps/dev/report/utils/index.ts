@@ -8,7 +8,10 @@ import type { CompMetric, CompTab } from "../../../../../interfaces/itemComps";
 import type { ByPeriod, LoadState, SideSums, WeekLoad } from "../../interfaces";
 import type { Figure, FigureTag } from "../interfaces";
 
-export const TABS: { key: CompTab; label: string }[] = [{ key: "movement", label: "Movement" }];
+export const TABS: { key: CompTab; label: string }[] = [
+  { key: "movement", label: "Movement" },
+  { key: "deals", label: "Deals" },
+];
 
 /** "Prior $22,000 | LY $24,000", saying which is still loading or didn't load. */
 const wasLine = (state: ByPeriod<LoadState>, prior: string, ly: string) => {
