@@ -1,12 +1,16 @@
 // Hooks
+import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
-import { usePeriods, useSideNames, useStoreLabels } from "../../hooks/report";
+import { usePeriods, useSideNames, useStoreLabels, useWeekLoad } from "../../hooks/report";
 
 // Utils
 import { rangeLabel, spanOf } from "../../utils/weeks";
 
 // Components
+import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 import ReportControls from "../../components/ReportControls";
+import CompsExport from "../../export/CompsExport";
 
 interface ReportHeaderProps {
   onOpenSearch: () => void;
@@ -18,6 +22,8 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
   const periods = usePeriods();
   const names = useSideNames();
   const labels = useStoreLabels();
+  const { state } = useWeekLoad();
+  const [exporting, setExporting] = useState<boolean>(false);
 
   return (
     <div className="bg-brand_navy px-4 py-3 flex-shrink-0">
@@ -26,7 +32,13 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
         <span className="text-custom-white text-[14px] font-bold truncate">
           {names.A} vs {names.B}
         </span>
-        <span />
+        <span className="justify-self-end flex" data-help="export">
+          {state.now === "in" && (
+            <PopupTipButton label="Export CSV" onClick={() => setExporting(true)}>
+              <ArrowDownTrayIcon className="w-4 h-4" />
+            </PopupTipButton>
+          )}
+        </span>
       </div>
       {!searched?.group && (
         <div className="flex items-center gap-2 cc-navy-header-row">
@@ -35,6 +47,7 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
           <span className="cc-navy-title text-[13px]">{rangeLabel(spanOf(periods.now))}</span>
         </div>
       )}
+      {exporting && <CompsExport onClose={() => setExporting(false)} />}
     </div>
   );
 };
