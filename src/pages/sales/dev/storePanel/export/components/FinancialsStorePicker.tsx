@@ -1,76 +1,49 @@
 // Interfaces
 import type { Dispatch, SetStateAction } from "react";
 
+// Components
+import OptionChips from "../../../../../../components-dev/export/OptionChips";
+import PickList from "../../../../../../components-dev/export/PickList";
+
 interface FinancialsStorePickerProps {
   /** Every store the ledger returned. */
   stores: { storeid: number; store_number: string; store_name: string }[];
-  /** The store this popup is about: "Just this one". */
+  /** The store this popup is about: "Just this store". */
   storeId: number;
   ticked: Set<number>;
   setTicked: Dispatch<SetStateAction<Set<number>>>;
 }
 
-/** The Financials preset's store checklist for a group search, with All and Just this one shortcuts. */
-const FinancialsStorePicker = ({
-  stores,
-  storeId,
-  ticked,
-  setTicked,
-}: FinancialsStorePickerProps) => {
-  const tickedCount = ticked.size;
+/** The stores Financials covers on a group search: this one, all of them, or the ones ticked. */
+const FinancialsStorePicker = ({ stores, storeId, ticked, setTicked }: FinancialsStorePickerProps) => {
+  const all = stores.every((s) => ticked.has(s.storeid));
+  const justThis = ticked.size === 1 && ticked.has(storeId);
+
   return (
-    <div className="mt-2.5">
-      <div className="flex items-center gap-2 mb-1">
-        <span className="text-[9px] font-bold uppercase tracking-wide text-content/95">
-          Stores
-        </span>
-        <span className="text-[10px] font-semibold text-content">
-          {tickedCount} of {stores.length}
-        </span>
-        <button
-          onClick={() => setTicked(new Set(stores.map((st) => st.storeid)))}
-          className="text-[10px] font-semibold text-content/95 hover:underline"
-        >
-          All
-        </button>
-        <button
-          onClick={() => setTicked(new Set([storeId]))}
-          className="text-[10px] font-semibold text-content/95 hover:underline"
-        >
-          Just this one
-        </button>
-      </div>
-      <div className="max-h-[132px] overflow-y-auto thin-scrollbar rounded-md border border-line_hair bg-custom-white">
-        {stores.map((st) => (
-          <label
-            key={st.storeid}
-            className="flex items-center gap-2 px-2 py-1 text-[11.5px] text-content cursor-pointer hover:bg-fill_soft"
-          >
-            <input
-              type="checkbox"
-              checked={ticked.has(st.storeid)}
-              onChange={() =>
-                setTicked((prev) => {
-                  const n = new Set(prev);
-                  n.has(st.storeid) ? n.delete(st.storeid) : n.add(st.storeid);
-                  return n;
-                })
-              }
-              className="cc-checkbox border-line_strong cursor-pointer flex-shrink-0"
-            />
-            <span className="tabular-nums font-semibold w-[46px] flex-shrink-0">
-              {st.store_number}
-            </span>
-            <span className="truncate">{st.store_name}</span>
-          </label>
-        ))}
-      </div>
-      {tickedCount === 0 && (
-        <p className="text-[10.5px] font-semibold text-severity_watch_text mt-1">
-          Pick at least one store.
-        </p>
-      )}
-    </div>
+    <>
+      <OptionChips
+        label="Stores"
+        chips={[
+          { id: "this", label: "Just this store" },
+          { id: "all", label: `All ${stores.length} stores` },
+        ]}
+        on={(id) => (id === "this" ? justThis : all)}
+        onPick={(id) => setTicked(new Set(id === "this" ? [storeId] : stores.map((s) => s.storeid)))}
+      />
+      <PickList
+        title={`${ticked.size} of ${stores.length} stores`}
+        scroll
+        options={stores.map((s) => ({ key: String(s.storeid), label: s.store_name }))}
+        on={(id) => ticked.has(Number(id))}
+        onPick={(id) =>
+          setTicked((prev) => {
+            const n = new Set(prev);
+            n.has(Number(id)) ? n.delete(Number(id)) : n.add(Number(id));
+            return n;
+          })
+        }
+      />
+    </>
   );
 };
 

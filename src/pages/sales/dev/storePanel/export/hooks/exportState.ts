@@ -11,6 +11,11 @@ import {
 } from "../../../../../../api/financials";
 
 // Utils
+import {
+  customSummary,
+  datasetSummary,
+  withAll,
+} from "../../../../../../components-dev/export/utils";
 import { rowsToCsv, downloadCsv } from "../../../../../../utils/csvExport";
 import { sellsByWeight } from "../../summary/utils/recapDays";
 import { dayLabel } from "../../summary/utils/recapFormat";
@@ -28,33 +33,18 @@ import {
   buildSummaryCsv,
   buildDeptDayGridCsv,
   buildItemsCsv,
+  DATED_PRESETS,
+  WEEK_PRESETS,
 } from "../utils/index";
 
 // Interfaces
-import type { DayDot } from "../../../../../../interfaces";
-import type { ExportDataset, ItemSev, ModalMode } from "../interfaces/index";
-
-interface SalesExportInput {
-  onClose: () => void;
-  storeName: string;
-  dateLabel: string;
-  days: DayDot[];
-  /** The store this popup is about, and the week it is showing. The Financials
-   *  option is the only one that fetches, so it is the only one that needs
-   *  them. */
-  storeId: number;
-  /** The location within `storeId`: Items Sold reads that location's items
-   *  a day at a time. */
-  storeNumber: string;
-  startDate: string;
-  endDate: string;
-  /** The group the ledger searched, when it searched one. Lets Financials
-   *  offer the whole chain rather than just the store being looked at. */
-  group?: { id: number; name: string } | null;
-  /** Every store the ledger returned, so Financials can be narrowed to some
-   *  of them. */
-  stores?: { storeid: number; store_number: string; store_name: string }[];
-}
+import type { ExportMode } from "../../../../../../components-dev/export/interfaces";
+import type {
+  ExportDataset,
+  ItemSev,
+  SalesExportProps,
+  SalesPreset,
+} from "../interfaces/index";
 
 /**
  * The Sales export pop-up's state: the presets (financials with their dates
@@ -73,7 +63,7 @@ export const useSalesExport = ({
   endDate,
   group,
   stores,
-}: SalesExportInput) => {
+}: SalesExportProps) => {
   const {
     rawSubs,
     rawLWSubs,
@@ -97,7 +87,7 @@ export const useSalesExport = ({
   const loadRecapWeek = useRecapWeekItems(storeId, storeNumber);
 
   // ── Preset state — no default selections ──
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [selected, setSelected] = useState<Set<ExportDataset>>(new Set());
   const [itemSevs, setItemSevs] = useState<Set<ItemSev>>(new Set());
   // Defaults to the store being looked at, even when a group was searched:
@@ -125,35 +115,16 @@ export const useSalesExport = ({
   const canFilterStores = !!group && !!stores && stores.length > 1;
   const finTicked = [...finStores];
 
-  // Selecting a severity chip activates the "Sub Dept Items" preset (and
-  // clearing them all back out deactivates it), so the two stay in sync.
-  const toggleItemSev = (sev: ItemSev) => {
-    const next = new Set(itemSevs);
-    next.has(sev) ? next.delete(sev) : next.add(sev);
-    setItemSevs(next);
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (next.size > 0) n.add("items");
-      else n.delete("items");
-      return n;
-    });
-  };
+  // The grades only filter: they never tick or untick Sub Dept Items.
+  const toggleItemSev = (sev: ItemSev) =>
+    setItemSevs((prev) => withAll(prev, [sev], !prev.has(sev)));
 
-  // Ticking "Sub Dept Items" on its own selects every severity (unless some
-  // are already picked); unticking it clears them.
-  const toggleItems = () => {
-    const checking = !selected.has("items");
-    if (checking) {
-      if (itemSevs.size === 0)
-        setItemSevs(new Set(["critical", "watch", "healthy"]));
-    } else {
-      setItemSevs(new Set());
-    }
-    setSelected((prev) => {
-      const n = new Set(prev);
-      checking ? n.add("items") : n.delete("items");
-      return n;
-    });
+  // Ticking Sub Dept Items starts on every grade unless some are picked.
+  const togglePreset = (id: ExportDataset) => {
+    const ticking = !selected.has(id);
+    if (id === "items" && ticking && itemSevs.size === 0)
+      setItemSevs(new Set(["critical", "watch", "healthy"]));
+    setSelected((prev) => withAll(prev, [id], ticking));
   };
 
   // Lives here, not in Custom mode, so its picks survive a switch to Presets
@@ -340,25 +311,52 @@ export const useSalesExport = ({
     onClose();
   };
 
-  const canCustomDownload = columns.length > 0 && aggRows.length > 0;
+  const itemsPreset: SalesPreset = {
+    id: "items",
+    label: "Sub Dept Items",
+    description: `${subDeptName ? `${subDeptName} | ` : ""}Product-level items with severity grading (TY / LW / LY)`,
+  };
+  const presetGroups = [
+    {
+      title: "This week",
+      presets: hasItems ? [...WEEK_PRESETS, itemsPreset] : WEEK_PRESETS,
+    },
+    { title: "Any dates", presets: DATED_PRESETS },
+  ];
+  // What will be in the file: Sub Dept Items with no grade left is not.
+  const chosen = presetGroups
+    .flatMap((g) => g.presets)
+    .filter(
+      (p) => selected.has(p.id) && (p.id !== "items" || itemSevs.size > 0),
+    );
+
+  // What a ticked dataset still needs. Financials with no store ticked would
+  // fall back to the one store, which is not what an empty list means.
+  const missing =
+    selected.has("dailyrecap") && itemsDates.length === 0
+      ? "Items Sold needs its dates"
+      : selected.has("dailyrecap") && itemsTooLong
+        ? `Items Sold takes ${MAX_EXPORT_DAYS} days or fewer`
+        : selected.has("financials") &&
+            canFilterStores &&
+            finTicked.length === 0
+          ? "Financials needs at least one store"
+          : null;
+
+  const financialsNote = financialsLoading
+    ? "Reading the records for this search…"
+    : searchedAnswers
+      ? `${searchedRows.length.toLocaleString()} records in hand for this week${financialsTruncated ? " (capped)" : ""}`
+      : "These dates are outside the search — they will be fetched on download.";
 
   return {
-    hasItems,
-    itemsDates,
-    itemsTooLong,
-    canFilterStores,
-    finTicked,
-    toggleItemSev,
-    toggleItems,
-    searchedAnswers,
-    handlePresetDownload,
-    handleCustomDownload,
-    canCustomDownload,
     mode,
     setMode,
+    presetGroups,
     selected,
-    setSelected,
+    togglePreset,
     itemSevs,
+    toggleItemSev,
     fetching,
     itemsFrom,
     setItemsFrom,
@@ -370,10 +368,8 @@ export const useSalesExport = ({
     setFinTo,
     finStores,
     setFinStores,
-    subDeptName,
-    searchedRows,
-    financialsTruncated,
-    financialsLoading,
+    canFilterStores,
+    financialsNote,
     source,
     switchSource,
     dims,
@@ -385,5 +381,14 @@ export const useSalesExport = ({
     setMetricFn,
     aggRows,
     columns,
+    summary:
+      mode === "custom"
+        ? customSummary(columns.length, aggRows.length)
+        : (missing ?? datasetSummary(chosen.map((p) => p.label))),
+    canDownload:
+      mode === "custom"
+        ? columns.length > 0 && aggRows.length > 0
+        : chosen.length > 0 && !missing && !fetching,
+    download: mode === "custom" ? handleCustomDownload : handlePresetDownload,
   };
 };

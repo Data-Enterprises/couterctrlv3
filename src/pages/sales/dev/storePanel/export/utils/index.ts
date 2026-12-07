@@ -5,21 +5,17 @@ import {
 } from "../../../../../../api/financials";
 
 // Utils
-import {
-  fmtNum,
-  rowsToCsv,
-  type AggFn,
-} from "../../../../../../utils/csvExport";
+import { fmtNum, rowsToCsv } from "../../../../../../utils/csvExport";
 import { subDeptKey } from "../../../../../../utils/subDeptKey";
 
 // Interfaces
 import type { SubSale, HourlySale, DayDot } from "../../../../../../interfaces";
 import type { ExportSubDeptItem } from "../../../../../../features/dev/devSalesLedgerSlice";
-import type { DimDef } from "../../../../../../components-dev/interfaces";
 import type {
-  ExportDataset,
+  CustomSource,
   ItemSev,
   MetricDef,
+  SalesPreset,
 } from "../interfaces/index";
 
 // ─── Formatting helpers ────────────────────────────────────────────────────────
@@ -286,7 +282,7 @@ export const buildItemsCsv = (
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-export const SUBDEPT_DIMS: DimDef[] = [
+export const SUBDEPT_DIMS: MetricDef[] = [
   { key: "sale_date", label: "Date" },
   { key: "period", label: "Period" },
   { key: "sub_department", label: "Sub Dept #" },
@@ -300,7 +296,7 @@ export const SUBDEPT_METRICS: MetricDef[] = [
   { key: "total_tax", label: "Total Tax" },
 ];
 
-export const HOURLY_DIMS: DimDef[] = [
+export const HOURLY_DIMS: MetricDef[] = [
   { key: "sale_date", label: "Date" },
   { key: "period", label: "Period" },
   { key: "hour", label: "Hour" },
@@ -314,19 +310,14 @@ export const HOURLY_METRICS: MetricDef[] = [
   { key: "avg_item_price", label: "Avg Item Price" },
 ];
 
-export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
-  { value: "sum", label: "Sum" },
-  { value: "avg", label: "Avg" },
-  { value: "min", label: "Min" },
-  { value: "max", label: "Max" },
-  { value: "count", label: "Count" },
+/** Custom's two data sources. */
+export const SOURCES: { key: CustomSource; label: string }[] = [
+  { key: "subdept", label: "Sub Department" },
+  { key: "hourly", label: "Hourly" },
 ];
 
-export const PRESET_DATASETS: {
-  id: ExportDataset;
-  label: string;
-  description: string;
-}[] = [
+/** The presets for the week on screen. */
+export const WEEK_PRESETS: SalesPreset[] = [
   {
     id: "summary",
     label: "Weekly Summary",
@@ -349,11 +340,16 @@ export const PRESET_DATASETS: {
     description:
       "Hourly net sales, basket size, and avg item price (TY / LW / LY)",
   },
+];
+
+/** The presets with their own dates, which need not be the week's. */
+export const DATED_PRESETS: SalesPreset[] = [
   {
     id: "dailyrecap",
     label: "Items Sold",
     description:
       "Summary's item grid: one row per UPC with its totals for one date or a range",
+    note: "Pick dates",
   },
   // Offered only once the router is deployed — see FINANCIALS_READY. The
   // code around it stays, so turning it on is one constant.
@@ -364,26 +360,8 @@ export const PRESET_DATASETS: {
           label: "Financials",
           description:
             "Daily POS records by bin — qty, weight and sales, exactly as the register holds them",
+          note: "Pick dates",
         },
       ]
     : []),
 ];
-
-export const SEV_CHIP: { sev: ItemSev; label: string; activeClass: string }[] =
-  [
-    {
-      sev: "critical",
-      label: "Critical",
-      activeClass: "bg-brand_danger border-brand_danger text-custom-white",
-    },
-    {
-      sev: "watch",
-      label: "Watch",
-      activeClass: "bg-amber-500 border-amber-500 text-custom-white",
-    },
-    {
-      sev: "healthy",
-      label: "Healthy",
-      activeClass: "bg-emerald-600 border-emerald-600 text-custom-white",
-    },
-  ];
