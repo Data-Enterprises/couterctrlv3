@@ -1,10 +1,10 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
-import { usePeriods, useSideNames, useStoreLabels, useWeekLoad } from "../../hooks/report";
+import { useSideNames, useStoreLabels, useWeekLoad } from "../../hooks/report";
 
 // Utils
-import { rangeLabel, spanOf } from "../../utils/weeks";
+import { plural } from "../../utils/lists";
 
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
@@ -17,38 +17,35 @@ interface ReportHeaderProps {
   onOpenSearch: () => void;
 }
 
-/** The report's navy header: whose figures these are and the two lists. One store has no list beside it, so the controls sit here. */
+/** The report's navy header: whose figures these are, the two lists and the export. One store has no list beside it, so the controls sit here. */
 const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
-  const { searched, store } = useItemCompsCtx();
-  const periods = usePeriods();
+  const { searched, store, storeCount } = useItemCompsCtx();
   const names = useSideNames();
   const labels = useStoreLabels();
   const { state } = useWeekLoad();
   const [exporting, setExporting] = useState<boolean>(false);
+  // A group is named by whoever made it, so the store count says what the name is.
+  const group = `${searched?.name}${storeCount ? ` | ${plural(storeCount, "store")}` : ""}`;
 
   return (
-    <div className="bg-brand_navy px-4 py-3 flex-shrink-0">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <p className="text-custom-white text-[14px] font-bold leading-tight truncate">{(store && labels[store]) ?? searched?.name}</p>
-        <span className="text-custom-white text-[14px] font-bold truncate">
-          {names.A} vs {names.B}
-        </span>
-        <span className="justify-self-end flex" data-help="export">
-          {state.now === "in" && (
-            <PopupTipButton label="Export CSV" onClick={() => setExporting(true)}>
-              <ArrowDownTrayIcon className="w-4 h-4" />
-            </PopupTipButton>
-          )}
-        </span>
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 h-12 px-4 bg-brand_navy flex-shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        {!searched?.group && <ReportControls onOpenSearch={onOpenSearch} />}
+        <p className="text-custom-white text-[14px] font-bold leading-tight truncate">
+          {(store && labels[store]) ?? (searched?.group ? group : searched?.name)}
+        </p>
       </div>
-      {!searched?.group && (
-        <div className="flex items-center gap-2 cc-navy-header-row">
-          <ReportControls onOpenSearch={onOpenSearch} />
-          <div className="flex-1" />
-          <span className="cc-navy-title text-[13px]">{rangeLabel(spanOf(periods.now))}</span>
-          <ComingSoonHelp />
-        </div>
-      )}
+      <span className="cc-navy-title text-[14px] truncate">
+        {names.A} vs {names.B}
+      </span>
+      <span className="justify-self-end flex items-center gap-2" data-help="export">
+        {!searched?.group && <ComingSoonHelp />}
+        {state.now === "in" && (
+          <PopupTipButton label="Export CSV" onClick={() => setExporting(true)}>
+            <ArrowDownTrayIcon className="w-4 h-4" />
+          </PopupTipButton>
+        )}
+      </span>
       {exporting && <CompsExport onClose={() => setExporting(false)} />}
     </div>
   );

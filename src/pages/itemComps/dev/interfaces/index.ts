@@ -117,6 +117,20 @@ export interface ReceiptLoad {
   done: boolean;
 }
 
+/** One figure in a row of them: what it is, what it is now, and one line on how it moved. */
+export interface Figure {
+  key: string;
+  label: string;
+  value: string;
+  sub: string;
+  /** Goes before `sub`, green up and red down. */
+  change?: { text: string; up: boolean };
+  /** The list it is about, as a dot by its label. */
+  side?: Side;
+  /** Hover text, where the line can't say it all. */
+  tip?: string;
+}
+
 /** What one of the search card's two boxes holds. `file` is the CSV its UPCs came from. */
 export interface BoxText {
   text: string;

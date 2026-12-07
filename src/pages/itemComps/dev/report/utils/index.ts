@@ -6,8 +6,7 @@ import { WEEKS } from "../../utils/weeks";
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CompMetric, CompTab } from "../../../../../interfaces/itemComps";
-import type { ByPeriod, LoadState, SideSums, WeekLoad } from "../../interfaces";
-import type { Figure, FigureTag } from "../interfaces";
+import type { ByPeriod, Figure, LoadState, SideSums, WeekLoad } from "../../interfaces";
 
 export const TABS: { key: CompTab; label: string }[] = [
   { key: "movement", label: "Movement" },
@@ -17,21 +16,21 @@ export const TABS: { key: CompTab; label: string }[] = [
   { key: "vendors", label: "Vendors" },
 ];
 
-/** "Prior $22,000", or that it is still loading or didn't load. */
+/** "vs prior $22,000", or that it is still loading or didn't load. */
 const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
-  `Prior ${prior === "in" ? was : prior === "loading" ? "loading" : "didn't load"}`;
+  prior === "in" ? `vs prior ${was}` : prior === "loading" ? "Prior loading" : "Prior didn't load";
 
 /** The change on the weeks before, once they are in and there is something to compare against. */
-const tagsOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): FigureTag[] =>
-  prior === "in" && change !== null ? [{ text: `Prior ${signed1(change)}${unit}`, up: change >= 0 }] : [];
+const changeOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): Figure["change"] =>
+  prior === "in" && change !== null ? { text: `${signed1(change)}${unit}`, up: change >= 0 } : undefined;
 
 /** A total and what it did, for one list or both. */
 const totalFigure = (key: string, label: string, sums: ByPeriod<number>, state: ByPeriod<LoadState>, metric: CompMetric): Figure => ({
   key,
   label,
-  sub: wasLine(state, amount(sums.prior, metric)),
   value: sums.now === 0 ? "No sales" : amount(sums.now, metric),
-  tags: tagsOf(state, changePct(sums.now, sums.prior), "%"),
+  change: changeOf(state, changePct(sums.now, sums.prior), "%"),
+  sub: wasLine(state, amount(sums.prior, metric)),
 });
 
 const each = (lists: ByPeriod<SideSums>, get: (s: SideSums) => number): ByPeriod<number> => ({
@@ -39,30 +38,32 @@ const each = (lists: ByPeriod<SideSums>, get: (s: SideSums) => number): ByPeriod
   prior: get(lists.prior),
 });
 
-const shareFigure = (lists: ByPeriod<SideSums>, state: ByPeriod<LoadState>, metric: CompMetric): Figure => {
+const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
+
+const shareFigure = (lists: ByPeriod<SideSums>, state: ByPeriod<LoadState>, metric: CompMetric, names: Record<Side, string>): Figure => {
   const now = shareOfA(lists.now, metric);
   const prior = shareOfA(lists.prior, metric);
-  const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
-  const only = valueOf(lists.now.A, metric) > 0 ? "Only A" : valueOf(lists.now.B, metric) > 0 ? "Only B" : "—";
+  const only = valueOf(lists.now.A, metric) > 0 ? `Only ${names.A}` : valueOf(lists.now.B, metric) > 0 ? `Only ${names.B}` : "—";
   return {
     key: "share",
-    label: "A's share",
-    sub: wasLine(state, pct(prior)),
+    label: `${names.A}'s share`,
     value: now === null ? only : pct(now),
-    tags: now === null ? [] : tagsOf(state, prior === null ? null : now - prior, " pts"),
+    change: changeOf(state, now === null || prior === null ? null : now - prior, " pts"),
+    sub: wasLine(state, pct(prior)),
   };
 };
 
-const marginFigure = ({ A, B }: SideSums): Figure => {
-  const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
+/** Each list's margin. A deal's vendor funding isn't recorded, so a list sold mostly on deal can read below zero. */
+const marginFigure = ({ A, B }: SideSums, names: Record<Side, string>): Figure => {
   const sales = A.sales + B.sales;
   const costless = sales > 0 ? Math.round((1 - (A.costed + B.costed) / sales) * 100) : 0;
+  const none = A.costed + B.costed <= 0;
   return {
     key: "margin",
     label: "Margin",
-    sub: A.costed + B.costed <= 0 ? "No recorded cost" : costless > 0 ? `No cost on ${costless}% of sales` : "On recorded cost",
-    value: A.costed + B.costed <= 0 ? "—" : `A ${pct(marginOf(A))} | B ${pct(marginOf(B))}`,
-    tags: [],
+    value: none ? "—" : `${pct(marginOf(A))} | ${pct(marginOf(B))}`,
+    sub: none ? "No recorded cost" : `${names.A} | ${names.B}, on recorded cost`,
+    tip: none ? undefined : `On recorded cost, before vendor funding${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
   };
 };
 
@@ -72,9 +73,9 @@ export const figuresOf = (lists: ByPeriod<SideSums>, { state }: WeekLoad, metric
   return [
     totalFigure("A", `${names.A} ${what}`, each(lists, (s) => valueOf(s.A, metric)), state, metric),
     totalFigure("B", `${names.B} ${what}`, each(lists, (s) => valueOf(s.B, metric)), state, metric),
-    shareFigure(lists, state, metric),
+    shareFigure(lists, state, metric, names),
     totalFigure("both", "Both lists", each(lists, (s) => bothOf(s, metric)), state, metric),
-    marginFigure(lists.now),
+    marginFigure(lists.now, names),
   ];
 };
 

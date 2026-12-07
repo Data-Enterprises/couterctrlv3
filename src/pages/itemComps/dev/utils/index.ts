@@ -12,3 +12,15 @@ export const METRIC_CHOICES: { value: CompMetric; label: string }[] = [
 
 /** The rule under a list's name, in its colour. */
 export const SIDE_RULE: Record<Side, string> = { A: "border-brand_navy", B: "border-compare_b" };
+
+/** A card on the report: what each part of a tab sits in. */
+export const CARD = "rounded-lg border border-line_field bg-brand_paper";
+
+/** A table's heading row inside a card. */
+export const TABLE_HEAD = "rounded-md bg-fill_muted cc-caps text-[11px]";
+
+/** A bar that belongs to neither list. */
+export const NEUTRAL_BAR = "bg-brand_slate/50";
+
+/** Text in the colour of its direction. */
+export const changeText = (up: boolean) => (up ? "text-delta_positive_text" : "text-delta_negative_text");

@@ -39,11 +39,11 @@ const ListPill = ({ side }: ListPillProps) => {
         aria-label={`Change List ${side}`}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 max-w-full pl-1 pr-2 py-1 rounded-full border border-line_field bg-custom-white whitespace-nowrap"
+        className="flex items-center gap-2 max-w-full h-[30px] pl-1.5 pr-2 rounded-full border border-brand_line_2 hover:border-brand_slate bg-custom-white whitespace-nowrap"
       >
         <ListBadge side={side} />
-        <span className="truncate text-[13px] font-bold text-content">{names[side]}</span>
-        <span className="text-[11.5px] text-content">{plural(codes[side].size, "item")}</span>
+        <span className="truncate text-[13px] font-semibold text-content">{names[side]}</span>
+        <span className="text-[12px] text-content">{plural(codes[side].size, "item")}</span>
         <ChevronDownIcon className="w-4 h-4 flex-shrink-0 text-content" />
       </button>
       {open && (

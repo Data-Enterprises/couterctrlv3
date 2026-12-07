@@ -1,63 +1,24 @@
 // Hooks
 import { useState } from "react";
-import { useItemCompsCtx } from "../hooks";
-import { useReport, useSideNames, useWeekLoad } from "../hooks/report";
-
-// Utils
-import { SIDES } from "../utils";
-import { BUCKETS, bridgeOf, bridgeScale, bucketItems } from "./utils";
 
 // Interfaces
 import type { Bucket } from "../interfaces";
 
 // Components
-import Carousel from "../../../../components-dev/Carousel";
-import Bridge from "./components/Bridge";
-import BucketHead from "./components/BucketHead";
-import BucketSlide from "./components/BucketSlide";
-import WeekCards from "./components/WeekCards";
+import MovedItems from "./components/MovedItems";
+import WeekChart from "./components/WeekChart";
+import WhatMoved from "./components/WhatMoved";
 
-/** Who is winning and why: each week, how each list got here from the weeks before, and the items behind each step. */
+/** Who is winning and why: what moved each list, the weeks, and the items behind the step picked. */
 const Movement = () => {
-  const { metric } = useItemCompsCtx();
-  const [bucket, setBucket] = useState<Bucket>("more");
-  const { items } = useReport();
-  const { state } = useWeekLoad();
-  const names = useSideNames();
-
-  const bridges = { A: bridgeOf(items, "A", metric), B: bridgeOf(items, "B", metric) };
-  const scale = bridgeScale([bridges.A, bridges.B]);
-  const open = bucketItems(items, bucket, metric);
-  // Sorting an item needs the weeks before.
-  const ready = state.prior === "in";
-
+  const [step, setStep] = useState<Bucket>("more");
   return (
-    <div className="cc-scroll flex flex-col">
-      <WeekCards />
-      <div className="grid grid-cols-2 divide-x divide-line_hair border-b border-line_hair flex-shrink-0" data-help="bridges">
-        {SIDES.map((side) => (
-          <Bridge key={side} side={side} name={names[side]} sums={bridges[side]} scale={scale} state={state.prior} picked={bucket} onPick={setBucket} />
-        ))}
+    <div className="cc-scroll flex flex-col gap-4 p-4">
+      <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-4 flex-shrink-0">
+        <WhatMoved step={step} onPick={setStep} />
+        <WeekChart />
       </div>
-      {/* Keeps room for the items on a short screen, where the tab scrolls instead. */}
-      <div className="flex-1 min-h-[240px]">
-        <Carousel
-          bare
-          fill
-          helpAnchor="movers"
-          at={BUCKETS.findIndex((b) => b.key === bucket)}
-          onAt={(i) => setBucket(BUCKETS[i].key)}
-          above={ready ? <BucketHead bucket={bucket} items={open} names={names} /> : null}
-          slides={BUCKETS.map((b) => {
-            const rows = ready ? bucketItems(items, b.key, metric) : [];
-            return {
-              label: b.tab,
-              count: ready ? rows.length : undefined,
-              body: <BucketSlide items={rows} ready={ready} />,
-            };
-          })}
-        />
-      </div>
+      <MovedItems step={step} />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bridgeBars, bridgeOf, bridgeScale, bucketItems } from "@/pages/itemComps/dev/movement/utils";
+import { bridgeOf, bucketItems, CHART, chartOf, shortAmount, stepWidth } from "@/pages/itemComps/dev/movement/utils";
 import type { CompItem } from "@/pages/itemComps/dev/interfaces";
 
 const sum = (sales: number) => ({ sales, units: sales, costed: 0, cogs: 0 });
@@ -18,23 +18,37 @@ describe("the bridge", () => {
     expect(b.prior + Object.values(b.steps).reduce((t, v) => t + v, 0)).toBe(b.now);
   });
 
-  it("keeps every bar inside the chart, each step starting where the last one ended", () => {
+  it("draws both lists' steps on one scale, the biggest filling its half", () => {
     const b = bridgeOf(items, "A", "sales");
-    const bars = bridgeBars(b, bridgeScale([b]));
-    bars.forEach((x) => {
-      expect(x.bottom).toBeGreaterThanOrEqual(0);
-      expect(x.bottom + x.height).toBeLessThanOrEqual(100);
-    });
-    expect(bars[1].bottom).toBeCloseTo(bars[0].bottom + bars[0].height);
-  });
-
-  it("draws a list that didn't move", () => {
-    const flat = bridgeOf([item("same", 100, 100)], "A", "sales");
-    bridgeBars(flat, bridgeScale([flat])).forEach((x) => expect(Number.isFinite(x.height)).toBe(true));
+    const other = bridgeOf([{ ...item("b", 200, 100), side: "B" }], "B", "sales");
+    expect(stepWidth(100, [b, other])).toBe(100);
+    expect(stepWidth(b.steps.less, [b, other])).toBe(40);
+    expect(stepWidth(0, [bridgeOf([], "A", "sales")])).toBe(0);
   });
 
   it("lists a step's items, biggest change first", () => {
     const more = bucketItems([item("small", 11, 10), item("big", 90, 10)], "more", "sales");
     expect(more.map((i) => i.code)).toEqual(["big", "small"]);
+  });
+});
+
+describe("the week chart", () => {
+  const inside = (y: number) => y >= CHART.top && y <= CHART.bottom;
+
+  it("puts both lists on one scale, with a higher week higher up", () => {
+    const plot = chartOf({ A: [22900, 24300, 23450, 23550], B: [17100, 16700, 15550, 16450] });
+    expect([...plot.y.A, ...plot.y.B].every(inside)).toBe(true);
+    expect(plot.y.A[1]).toBeLessThan(plot.y.A[0]);
+    expect(plot.ticks.map((t) => t.value)).toContain(20000);
+  });
+
+  it("keeps the two names apart when the lists end level, and draws a week with no sales", () => {
+    const plot = chartOf({ A: [10, 10], B: [10, 10] });
+    expect(Math.abs(plot.ends.A - plot.ends.B)).toBeGreaterThanOrEqual(30);
+    expect(chartOf({ A: [0, 0], B: [0, 0] }).y.A.every(inside)).toBe(true);
+  });
+
+  it("shortens an axis figure", () => {
+    expect([shortAmount(24000, "sales"), shortAmount(2500, "qty"), shortAmount(900, "sales")]).toEqual(["$24k", "2.5k", "$900"]);
   });
 });
