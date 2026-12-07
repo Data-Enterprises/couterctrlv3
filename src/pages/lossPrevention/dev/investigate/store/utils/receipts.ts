@@ -23,10 +23,10 @@ export const storeReceipts = (f: StoreFacts): Board => {
   const rate = (label: string, a: number, b: number) => ({ label, a, b, aText: a.toFixed(1), bText: b.toFixed(1), hot: a > b * 1.5 && a - b >= 0.5 });
 
   const rows = [
-    boardRow("all", `Every ${noun(type, 1)}`, "the whole week", `${count(f.nA)} receipts`, figure(f.sizeA, metric), "navy", false),
+    boardRow("all", `Every ${noun(type, 1)}`, "the whole week", `${many(f.nA, "receipt")}`, figure(f.sizeA, metric), "navy", false),
     ...windows.map((w, i) => {
       const l = windowLabel(w);
-      return boardRow(w.key, l.label, l.detail, `${count(w.events.length)} receipts`, figure(w.amount, metric), i < 2 ? "red" : "amber");
+      return boardRow(w.key, l.label, l.detail, `${many(w.events.length, "receipt")}`, figure(w.amount, metric), i < 2 ? "red" : "amber");
     }),
   ];
 
@@ -35,7 +35,7 @@ export const storeReceipts = (f: StoreFacts): Board => {
       key: "all",
       label: `Every ${noun(type, 1)}`,
       claim: `Every ${noun(type, 1)} this week`,
-      sub: `${count(f.nA)} receipts, ${figure(f.sizeA, metric)}`,
+      sub: `${many(f.nA, "receipt")}, ${figure(f.sizeA, metric)}`,
       blocks: [grid(gridRows(A.week, f.aroundA), true)],
     },
     ...windows.map((w) => {
@@ -46,7 +46,7 @@ export const storeReceipts = (f: StoreFacts): Board => {
         key: w.key,
         label: l.label,
         claim: `${l.label}, ${l.detail.replace(" | ", " on ")}`,
-        sub: `${count(w.events.length)} receipts and ${figure(w.amount, metric)} ${verb}.`,
+        sub: `${many(w.events.length, "receipt")} and ${figure(w.amount, metric)} ${verb}.`,
         blocks: [
           {
             kind: "pair" as const,
@@ -89,8 +89,8 @@ export const storeReceipts = (f: StoreFacts): Board => {
     claim: windows.length
       ? `${count(windows.length)} ${windows.length === 1 ? "window holds" : "windows hold"} ${pct(inWindows, f.nA)} of the week’s ${n}.`
       : `No stretch of ${n} stands out; every receipt is in the grid.`,
-    fig: windows.length ? figure(windowsSize, metric) : `${count(f.nA)} receipts`,
-    figSub: windows.length ? `${verb} in ${many(windows.length, "window")} | ${count(inWindows)} receipts` : "this week",
+    fig: windows.length ? figure(windowsSize, metric) : `${many(f.nA, "receipt")}`,
+    figSub: windows.length ? `${verb} in ${many(windows.length, "window")} | ${many(inWindows, "receipt")}` : "this week",
     figHot: windows.length > 0,
     rowsTitle: "Windows to look at",
     rows,

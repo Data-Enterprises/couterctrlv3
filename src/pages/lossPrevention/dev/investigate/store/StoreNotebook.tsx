@@ -12,7 +12,7 @@ import { downloadCsv, rowsToCsv } from "../../../../../utils/csvExport";
 import { weekLabelOf } from "../../utils/days";
 import { DISCLAIMER, fileSafe } from "../../utils/csv";
 import { typeLabel } from "../../utils/lines";
-import { count } from "../utils";
+import { many } from "../utils";
 import { RECEIPT_HEAD, receiptCsvRows } from "../utils/csv";
 import { evidenceCsv } from "../utils/evidence";
 import { storeFacts } from "./utils/facts";
@@ -111,7 +111,7 @@ const StoreNotebook = ({ data, waiting }: StoreNotebookProps) => {
         steps={[
           { key: "summary", title: "Summary", answer: summary.checks ? summary.checks.slice(1, 2).concat(summary.checks.slice(4, 5)).map((c) => c.a.split(" | ")[0]).join(" | ") : null },
           { key: "where", title: "Where", answer: where.rows.filter((r) => r.mark !== "grey").map((r) => r.detail).join(", ") || "spread" },
-          { key: "receipts", title: "Receipts", answer: `${count(facts.nA)} receipts, ${count(facts.windows.length)} windows` },
+          { key: "receipts", title: "Receipts", answer: `${many(facts.nA, "receipt")}, ${many(facts.windows.length, "window")}` },
           { key: "handoff", title: "Hand-off", answer: lists ? `${handoff.fig} on ${lists} ${lists === 1 ? "list" : "lists"}` : "No lists" },
         ]}
       />

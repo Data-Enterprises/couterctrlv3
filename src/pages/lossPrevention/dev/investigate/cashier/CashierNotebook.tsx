@@ -113,7 +113,7 @@ const CashierNotebook = ({ data, cashier, name, history, fromStore, waiting }: C
         tab={tab}
         onTab={setTab}
         steps={[
-          { key: "summary", title: "Summary", answer: (summary.checks ?? []).filter((c) => c.state === "look").map((c) => c.q.replace(/\?$/, "")).slice(0, 2).join(" | ") || "Near their usual" },
+          { key: "summary", title: "Summary", answer: (summary.checks ?? []).filter((c) => c.state === "look").map((c) => c.flag).slice(0, 2).join(" | ") || "Nothing stands out" },
           { key: "when", title: "When", answer: when.rows[1] ? `${when.rows[1].label}, ${when.rows[1].detail.split(" | ")[0]}` : "No window stands out" },
           { key: "what", title: "Where and what", answer: what.rows.filter((r) => r.mark !== "grey").map((r) => r.detail).join(", ") || "Nothing stands out" },
           { key: "handoff", title: "Hand-off", answer: lists ? `${handoff.fig} on ${lists} ${lists === 1 ? "list" : "lists"}` : "No lists" },

@@ -59,12 +59,12 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
   const onList = new Set([...coachIds, ...footage.map((e) => e.saleId), ...pricingEvents.map((e) => e.saleId), ...laneEvents.map((e) => e.saleId)]);
   const noOne = f.own.filter((e) => !onList.has(e.saleId));
   const windowsText = windows.map((w) => `${dayText(w.day)} ${hoursText(w.from, w.to)}, lane ${w.lane}`).join("\n");
-  const pointsText = points.map((p, i) => `${i + 1}. ${p.point} (${p.events.length} receipts)`).join("\n");
+  const pointsText = points.map((p, i) => `${i + 1}. ${p.point} (${many(p.events.length, "receipt")})`).join("\n");
 
   const rows = [
     boardRow("coaching", "Coaching", points.length ? `${count(points.length)} ${points.length === 1 ? "point" : "points"} to talk through` : "nothing to talk through", "Their manager", points.length ? `${count(coaching.length)} rec.` : "", points.length ? "red" : "grey", false),
     boardRow("footage", "Footage", windows.length ? `${many(windows.length, "window")} to pull` : "no window stands out", "LP / Security", windows.length ? `${count(footage.length)} rec.` : "", windows.length ? "red" : "grey", false),
-    boardRow("pricing", "Pricing", priceRows.length ? priceRows[0].label : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${count(priceRows.length)} items` : "", priceRows.length ? "amber" : "grey", false),
+    boardRow("pricing", "Pricing", priceRows.length ? priceRows[0].label : "nothing repeats or is overridden", "Pricing", priceRows.length ? `${many(priceRows.length, "item")}` : "", priceRows.length ? "amber" : "grey", false),
     boardRow("equipment", "Equipment", laneStands ? `${lane.label.toLowerCase()}: scanner and drawer` : "no lane stands out", "Equipment", laneStands ? `${count(laneEvents.length)} rec.` : "", laneStands ? "amber" : "grey", false),
     boardRow("followup", "Follow-up", "open this again in two weeks", "", "", "grey", false),
     boardRow("noone", "No one", "receipts that fit their usual pattern", "", `${count(noOne.length)} rec.`, "grey", false),
@@ -85,7 +85,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
               cols: "coaching",
               head: ["", "Receipts", figureHead(metric)],
               right: [1, 2],
-              rows: [...points.map((p) => ({ cells: [{ t: p.point, b: true }, count(p.events.length), figure(sumOf(p.events, metric), metric)] })), totalRow(`${count(points.length)} points`, count(coaching.length), figure(sumOf(coaching, metric), metric))],
+              rows: [...points.map((p) => ({ cells: [{ t: p.point, b: true }, count(p.events.length), figure(sumOf(p.events, metric), metric)] })), totalRow(`${many(points.length, "point")}`, count(coaching.length), figure(sumOf(coaching, metric), metric))],
             },
           ]
         : [],
@@ -169,7 +169,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
     {
       key: "noone",
       label: "No one",
-      claim: `${count(noOne.length)} receipts fit their usual pattern`,
+      claim: `${many(noOne.length, "receipt")} ${noOne.length === 1 ? "fits" : "fit"} their usual pattern`,
       sub: "",
       blocks: [
         {
@@ -193,7 +193,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
 
   return {
     claim: points.length ? "A coaching conversation is the place to start." : "Nothing here needs a conversation.",
-    fig: `${count(onList.size)} receipts`,
+    fig: `${many(onList.size, "receipt")}`,
     figSub: `of their ${count(f.own.length)} are on someone’s list | ${count(noOne.length)} fit their usual pattern`,
     figHot: onList.size > 0,
     rowsTitle: "Who gets a list",

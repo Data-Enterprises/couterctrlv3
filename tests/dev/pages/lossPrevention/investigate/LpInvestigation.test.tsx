@@ -181,5 +181,7 @@ describe("LP Investigate", () => {
     expect(screen.getAllByText("Dana R.").length).toBeGreaterThan(0);
     expect(screen.getByText("Really theirs?")).toBeTruthy();
     expect(screen.getByText("Where and what")).toBeTruthy();
+    // Seven voids: the step says there are too few, not the question they failed.
+    expect(screen.getByText("Too few to go on | Above their usual")).toBeTruthy();
   });
 });

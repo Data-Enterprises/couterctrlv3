@@ -76,25 +76,28 @@ export const cashierSummary = (f: CashierFacts): Board => {
   const weeksWith = f.weeks.slice(0, -1).filter((w) => w.length > 0).length;
 
   const checks: Check[] = [
-    { q: "Really theirs?", a: f.overlaps ? `Check | ${count(f.overlaps)} overlapping ${f.overlaps === 1 ? "login" : "logins"}` : "Yes | no overlapping logins", state: f.overlaps ? "look" : "clear" },
+    { q: "Really theirs?", a: f.overlaps ? `Check | ${count(f.overlaps)} overlapping ${f.overlaps === 1 ? "login" : "logins"}` : "Yes | no overlapping logins", state: f.overlaps ? "look" : "clear", flag: "Check the logins" },
     {
       q: "New or in training?",
       a: f.training
         ? `Training | ${count(f.training)} training ${f.training === 1 ? "receipt" : "receipts"} this week`
         : `No training receipts | ${weeksWith ? `${n} in ${weeksWith} of the weeks before` : `no ${n} the weeks before`}`,
       state: f.training ? "look" : "clear",
+      flag: "In training",
     },
-    { q: "Enough to go on?", a: enough ? `Yes | ${count(nOwn)} ${n}` : `No | ${count(nOwn)} ${noun(type, nOwn)}`, state: enough ? "clear" : "look" },
+    { q: "Enough to go on?", a: enough ? `Yes | ${count(nOwn)} ${n}` : `No | ${count(nOwn)} ${noun(type, nOwn)}`, state: enough ? "clear" : "look", flag: "Too few to go on" },
     {
       q: "Normal for them?",
       // Up, but by too little to say it of a person: the figures, and no flag.
       a: notNormal ? `No | ${against}` : higher ? `Too little to tell | ${against}` : change! <= -NOT_NORMAL_PCT ? `Yes | under their usual ${figure(f.usualSize, metric)}` : `Yes | near their usual ${figure(f.usualSize, metric)}`,
       state: notNormal ? "look" : "clear",
+      flag: "Above their usual",
     },
     {
       q: "Against their colleagues?",
       a: `${f.rank === 1 ? "Most" : `${f.rank} of ${f.cashiers}`} | ${count(nOwn)} vs ${middleText} the middle cashier`,
       state: aboveMiddle ? "look" : "clear",
+      flag: "Above their colleagues",
     },
     type === "Backup"
       ? { q: "Money?", a: "Can’t tell | no payment on a Backup", state: "clear" }
@@ -106,6 +109,7 @@ export const cashierSummary = (f: CashierFacts): Board => {
               ? `Yes | ${many(f.money.out.n, "time")}`
               : `Yes | ${type === "Refunded" ? `${count(f.money.out.n)} ${noun(type, f.money.out.n)}` : many(f.money.out.n, "time")}, ${money(f.money.out.amount)}`,
           state: f.money.out.n ? "look" : "clear",
+          flag: type === "No Sale" ? "Beside a void" : type === "Refunded" ? "Money paid back" : "Money out near them",
         },
   ];
 

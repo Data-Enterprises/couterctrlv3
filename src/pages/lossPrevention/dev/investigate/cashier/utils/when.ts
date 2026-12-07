@@ -23,10 +23,10 @@ export const cashierWhen = (f: CashierFacts): Board => {
   const bands = ownBands(f);
 
   const rows = [
-    boardRow("all", `Every ${noun(type, 1)}`, "the whole week", `${count(f.own.length)} receipts`, figure(f.size, metric), "navy", false),
+    boardRow("all", `Every ${noun(type, 1)}`, "the whole week", `${many(f.own.length, "receipt")}`, figure(f.size, metric), "navy", false),
     ...windows.map((w, i) => {
       const l = windowLabel(w);
-      return boardRow(w.key, l.label, l.detail, `${count(w.events.length)} receipts`, figure(w.amount, metric), i < 2 ? "red" : "amber");
+      return boardRow(w.key, l.label, l.detail, `${many(w.events.length, "receipt")}`, figure(w.amount, metric), i < 2 ? "red" : "amber");
     }),
   ];
 
@@ -35,7 +35,7 @@ export const cashierWhen = (f: CashierFacts): Board => {
       key: "all",
       label: `Every ${noun(type, 1)}`,
       claim: `Every ${noun(type, 1)} of theirs this week`,
-      sub: `${count(f.own.length)} receipts, ${figure(f.size, metric)}`,
+      sub: `${many(f.own.length, "receipt")}, ${figure(f.size, metric)}`,
       blocks: [grid(gridRows(f.own, f.around), false)],
     },
     ...windows.map((w) => {

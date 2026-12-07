@@ -55,6 +55,8 @@ export interface Check {
   q: string;
   a: string;
   state: "look" | "clear";
+  /** What the step's line under its name says when this points somewhere to look. */
+  flag?: string;
 }
 
 /** A row's dot: red is the lead, amber worth a look, grey nothing to do, navy a whole set. */
