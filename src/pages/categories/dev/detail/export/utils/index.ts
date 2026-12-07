@@ -22,7 +22,9 @@ import {
 
 // Interfaces
 import type { CatItem, CatSalesHourly } from "../../../../../../interfaces";
-import type { CustomSource, GradedSev, MetricSelection } from "../interfaces";
+import type { Severity } from "../../../../../../utils/severity";
+import type { MetricPick, PickOption } from "../../../../../../components-dev/export/interfaces";
+import type { CustomSource } from "../interfaces";
 
 export const netSales = (m: CatItem) => m.total_sales - m.total_tax;
 export const itemCogs = (m: CatItem) =>
@@ -190,7 +192,7 @@ export const buildItemsGradedCsv = (
   items: { tw: CatItem[]; lw: CatItem[]; ly: CatItem[] },
   threshold: number,
   gradingMetric: ItemGradingMetric,
-  sevs: Set<GradedSev>,
+  sevs: Set<Severity>,
 ) => {
   const headers = [
     "Product Code",
@@ -330,20 +332,10 @@ export const ITEM_METRICS = [
   { key: "total_tax", label: "Total Tax" },
 ];
 
-export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
-  { value: "sum", label: "Sum" },
-  { value: "avg", label: "Avg" },
-  { value: "min", label: "Min" },
-  { value: "max", label: "Max" },
-  { value: "count", label: "Count" },
-];
-
 export const freshMetrics = () =>
-  new Map<string, MetricSelection>(
+  new Map<string, MetricPick>(
     ITEM_METRICS.map((m) => [m.key, { fn: "sum" as AggFn, enabled: false }]),
   );
-
-export const PREVIEW_ROWS = 5;
 
 export const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
@@ -352,31 +344,9 @@ export const fmtDate = (d: string) =>
     year: "numeric",
   });
 
-/** The graded-items filter chips, coloured when picked. */
-export const SEV_CHIP: {
-  sev: GradedSev;
-  label: string;
-  activeClass: string;
-}[] = [
-  {
-    sev: "critical",
-    label: "Critical",
-    activeClass: "bg-brand_danger border-brand_danger text-custom-white",
-  },
-  {
-    sev: "watch",
-    label: "Watch",
-    activeClass: "bg-amber-500 border-amber-500 text-custom-white",
-  },
-  {
-    sev: "healthy",
-    label: "Healthy",
-    activeClass: "bg-emerald-600 border-emerald-600 text-custom-white",
-  },
+/** The weeks a custom export can read. */
+export const SOURCES: PickOption<CustomSource>[] = [
+  { key: "tw", label: "This Week" },
+  { key: "lw", label: "Last Week" },
+  { key: "ly", label: "Last Year" },
 ];
-
-export const SOURCE_LABEL: Record<CustomSource, string> = {
-  tw: "This Week",
-  lw: "Last Week",
-  ly: "Last Year",
-};

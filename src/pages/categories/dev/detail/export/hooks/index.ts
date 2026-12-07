@@ -3,6 +3,11 @@ import { useMemo, useState } from "react";
 
 // Utils
 import {
+  customSummary,
+  datasetSummary,
+  withAll,
+} from "../../../../../../components-dev/export/utils";
+import {
   fmtNum,
   rowsToCsv,
   downloadCsv,
@@ -27,12 +32,13 @@ import {
 
 // Interfaces
 import type { ItemGradingMetric } from "../../../../../../utils/itemMargins";
+import type { Severity } from "../../../../../../utils/severity";
+import type { ExportMode } from "../../../../../../components-dev/export/interfaces";
 import type {
   CategoryExportProps,
+  CategoryPreset,
   CustomSource,
   ExportPreset,
-  GradedSev,
-  ModalMode,
 } from "../interfaces";
 
 /**
@@ -55,14 +61,14 @@ export const useCategoryExport = ({
   selectedDay,
 }: CategoryExportProps) => {
   // Nothing is preselected — same as every other export modal here.
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   // Empty means the whole week. Seeded from the panel so the file matches the
   // screen by default, but retargetable without leaving the modal.
   const [exportDays, setExportDays] = useState<Set<string>>(
     () => new Set(selectedDay ? [selectedDay] : []),
   );
   const [selected, setSelected] = useState<Set<ExportPreset>>(new Set());
-  const [itemSevs, setItemSevs] = useState<Set<GradedSev>>(new Set());
+  const [itemSevs, setItemSevs] = useState<Set<Severity>>(new Set());
   const [source, setSource] = useState<CustomSource>("tw");
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
   const [metrics, setMetrics] = useState(freshMetrics);
@@ -151,20 +157,14 @@ export const useCategoryExport = ({
       return next;
     });
 
-  // Picking a severity chip activates the graded preset, and clearing them all
-  // deactivates it, so the checkbox and the chips can never disagree.
-  const toggleItemSev = (sev: GradedSev) => {
-    const next = new Set(itemSevs);
-    if (next.has(sev)) next.delete(sev);
-    else next.add(sev);
-    setItemSevs(next);
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (next.size > 0) n.add("items_graded");
-      else n.delete("items_graded");
-      return n;
+  // The grades only filter: clearing the last one leaves the preset ticked.
+  const toggleItemSev = (sev: Severity) =>
+    setItemSevs((prev) => {
+      const next = new Set(prev);
+      if (next.has(sev)) next.delete(sev);
+      else next.add(sev);
+      return next;
     });
-  };
 
   const flatRows = useMemo<AggRow[]>(
     () =>
@@ -221,37 +221,65 @@ export const useCategoryExport = ({
     return { aggRows: display, columns: cols };
   }, [flatRows, groupBy, metrics]);
 
-  const presetDatasets: {
-    id: ExportPreset;
-    label: string;
-    description: string;
-    disabled: boolean;
-  }[] = [
+  const basis = `${gradingMetric} at ${itemThreshold}%`;
+  const noItems = "Select a category to export its items";
+  const presetGroups: { title: string; presets: CategoryPreset[] }[] = [
     {
-      id: "categories",
-      label: "Category Performance",
-      description: orderedDays.length
-        ? "Every category with sales in the selected days, graded against last week and last year"
-        : `All ${rows.length} categories, graded, with last week and last year`,
-      disabled: rows.length === 0,
+      title: "Every category",
+      presets: [
+        {
+          id: "categories",
+          label: "Category Performance",
+          description: orderedDays.length
+            ? "Every category with sales in the selected days, graded against last week and last year"
+            : "Graded, with last week and last year",
+          note: orderedDays.length
+            ? "Per category"
+            : `${rows.length.toLocaleString()} rows`,
+          disabled: rows.length === 0,
+        },
+      ],
     },
     {
-      id: "items",
-      label: "Items Report",
-      description: hasItems
-        ? `Net sales, qty, COGS and margin % per item in ${categoryName}`
-        : "Select a category to export its items",
-      disabled: !hasItems,
-    },
-    {
-      id: "hours",
-      label: "Hourly Breakdown",
-      description: hasHours
-        ? `Every hour in ${categoryName}, against the same hour LW and LY`
-        : "Open the Hours tab first — hourly data loads on demand",
-      disabled: !hasHours,
+      title: categoryName,
+      presets: [
+        {
+          id: "items",
+          label: "Items Report",
+          description: hasItems
+            ? "Net sales, qty, COGS and margin %"
+            : noItems,
+          note: "Per item",
+          disabled: !hasItems,
+        },
+        {
+          id: "items_graded",
+          label: "Items Graded",
+          description: hasItems
+            ? `TY vs LW vs LY, graded on ${basis}`
+            : noItems,
+          note: "Per item",
+          disabled: !hasItems,
+        },
+        {
+          id: "hours",
+          label: "Hourly Breakdown",
+          description: hasHours
+            ? "Every hour against the same hour LW and LY"
+            : "Open the Hours tab first. Hourly data loads on demand",
+          note: "Per hour",
+          disabled: !hasHours,
+        },
+      ],
     },
   ];
+  // What will be in the file: a graded dataset with no grade left is not.
+  const chosen = presetGroups
+    .flatMap((g) => g.presets)
+    .filter(
+      (p) =>
+        selected.has(p.id) && (p.id !== "items_graded" || itemSevs.size > 0),
+    );
 
   const safeName = `${storeName}_${categoryName}`.replace(/[^a-z0-9]/gi, "_");
   // The filename names the scope, so a week pull and a Tuesday pull don't land
@@ -297,31 +325,15 @@ export const useCategoryExport = ({
     onClose();
   };
 
-  const togglePreset = (id: ExportPreset) =>
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-
-  // Ticking graded items with no chips picked picks all three; unticking it
-  // clears them, so the checkbox and the chips agree.
-  const toggleGradedItems = () => {
-    const checking = !selected.has("items_graded");
-    if (checking) {
-      if (itemSevs.size === 0)
-        setItemSevs(new Set(["critical", "watch", "healthy"]));
-    } else {
-      setItemSevs(new Set());
-    }
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (checking) n.add("items_graded");
-      else n.delete("items_graded");
-      return n;
-    });
+  // Ticking graded items with no grade picked starts it on all three.
+  const pick = (next: Set<ExportPreset>) => {
+    const ticked = next.has("items_graded") && !selected.has("items_graded");
+    if (ticked && itemSevs.size === 0)
+      setItemSevs(new Set(["critical", "watch", "healthy"]));
+    setSelected(next);
   };
+  const openIds = (presets: CategoryPreset[]) =>
+    presets.filter((p) => !p.disabled).map((p) => p.id);
 
   return {
     mode,
@@ -330,14 +342,18 @@ export const useCategoryExport = ({
     setExportDays,
     toggleDay,
     scopeNote,
-    presetDatasets,
+    presetGroups,
     selected,
-    togglePreset,
-    toggleGradedItems,
+    togglePreset: (id: ExportPreset) =>
+      pick(withAll(selected, [id], !selected.has(id))),
+    allOn: (presets: CategoryPreset[]) =>
+      openIds(presets).length > 0 &&
+      openIds(presets).every((id) => selected.has(id)),
+    pickAll: (presets: CategoryPreset[], on: boolean) =>
+      pick(withAll(selected, openIds(presets), on)),
     itemSevs,
     toggleItemSev,
     hasItems,
-    gradingMetric,
     source,
     switchSource,
     groupBy,
@@ -347,7 +363,14 @@ export const useCategoryExport = ({
     setMetricFn,
     aggRows,
     columns,
-    handlePresetDownload,
-    handleCustomDownload,
+    summary:
+      mode === "custom"
+        ? customSummary(columns.length, aggRows.length)
+        : datasetSummary(chosen.map((p) => p.label)),
+    canDownload:
+      mode === "custom"
+        ? columns.length > 0 && aggRows.length > 0
+        : chosen.length > 0,
+    download: mode === "custom" ? handleCustomDownload : handlePresetDownload,
   };
 };
