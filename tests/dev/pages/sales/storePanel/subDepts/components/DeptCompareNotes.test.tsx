@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import ConcentratedNote from "@/pages/sales/dev/storePanel/subDepts/components/ConcentratedNote";
 import HashNote from "@/pages/sales/dev/storePanel/subDepts/components/HashNote";
-import NotComparedNote from "@/pages/sales/dev/storePanel/subDepts/components/NotComparedNote";
 import type { ReportRow } from "@/pages/sales/dev/utils/deptReport";
 
 /*
- * The department comparison's notes: where the gap sits, the departments only
- * one store carries, and what both leave out of net sales.
+ * The department comparison's notes: where the gap sits and what both leave
+ * out of net sales. The departments only one store carries are the shared
+ * OnlyOneStoreNote, tested with the library.
  */
 
 const dept = (name: string, gap = 0) => ({ name, gap }) as unknown as ReportRow;
@@ -23,22 +23,6 @@ describe("the department comparison's notes", () => {
       />,
     );
     expect(text(container)).toMatch(/departments hold \$500\.00 of the \$550\.00 behind · 1 other holds the rest\./);
-  });
-
-  it("names the departments only one store carries, by store", () => {
-    const { container } = render(
-      <NotComparedNote
-        onlyMine={[dept("Floral")]}
-        onlyTheirs={[dept("Fuel"), dept("Pharmacy")]}
-        onlyMineTotal={120}
-        onlyTheirsTotal={900}
-        compareStoreName="TUPELO"
-      />,
-    );
-    const t = text(container);
-    expect(t).toMatch(/1 only here worth \$120\.00 · 2 only at TUPELO worth \$900\.00\./);
-    expect(t).toMatch(/Only here: Floral/);
-    expect(t).toMatch(/Only at TUPELO: Fuel, Pharmacy/);
   });
 
   it("says what both stores leave out of net sales", () => {

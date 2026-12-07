@@ -19,6 +19,10 @@ interface DayCardStripProps {
   /** Basis for the all-week card's delta, same contract as DayCardEntry. */
   weekDeltaBasis?: string;
   higherIsWorse?: boolean;
+  /** How a change prints after its arrow; Sales-style "+12.34%" when left out. */
+  formatDelta?: (pct: number) => string;
+  /** Three rows instead of four: the short day and the date on one line ("Mon 11/16"), and the week card shows its range alone. */
+  dayOnDateLine?: boolean;
 }
 
 /**
@@ -43,6 +47,8 @@ const DayCardStrip = ({
   onSelect,
   weekDeltaBasis,
   higherIsWorse = true,
+  dayOnDateLine = false,
+  formatDelta = formatPct,
 }: DayCardStripProps) => {
   if (days.length === 0) return null;
 
@@ -55,7 +61,7 @@ const DayCardStrip = ({
   const deltaText = (delta: number | null, basis?: string) =>
     delta === null
       ? "—"
-      : `${delta > 0 ? "▲" : "▼"} ${formatPct(delta)}${basis ? ` ${basis}` : ""}`;
+      : `${delta > 0 ? "▲" : "▼"} ${formatDelta(delta)}${basis ? ` ${basis}` : ""}`;
 
   const md = (iso: string) => {
     const d = new Date(iso + "T12:00:00");
@@ -75,12 +81,18 @@ const DayCardStrip = ({
         }`}
       >
         <div className="flex flex-col items-center justify-center gap-0.5 py-2 px-1 bg-custom-white">
-          <div className="text-[9px] cc-caps-strong">
-            All Week
-          </div>
-          <div className="text-[12px] font-bold text-content leading-none">
-            {weekRange}
-          </div>
+          {dayOnDateLine ? (
+            <div className="text-[12px] font-bold text-content leading-none">{weekRange}</div>
+          ) : (
+            <>
+              <div className="text-[9px] cc-caps-strong">
+                All Week
+              </div>
+              <div className="text-[12px] font-bold text-content leading-none">
+                {weekRange}
+              </div>
+            </>
+          )}
           <div className="text-[12px] font-bold text-content mt-1">{weekValue}</div>
           <div className={`text-[11px] font-semibold ${deltaClass(weekDelta)}`}>
             {deltaText(weekDelta, weekDeltaBasis)}
@@ -108,12 +120,20 @@ const DayCardStrip = ({
               </span>
             )}
             <div className="flex flex-col items-center justify-center gap-0.5 py-2 px-1 bg-custom-white">
-              <div className="text-[9px] cc-caps-strong">
-                {label ?? date.toLocaleDateString("en-US", { weekday: "long" })}
-              </div>
-              <div className="text-[12px] font-bold text-content leading-none">
-                {subLabel ?? md(iso)}
-              </div>
+              {dayOnDateLine ? (
+                <div className="text-[12px] font-bold text-content leading-none">
+                  {label ?? date.toLocaleDateString("en-US", { weekday: "short" })} {subLabel ?? md(iso)}
+                </div>
+              ) : (
+                <>
+                  <div className="text-[9px] cc-caps-strong">
+                    {label ?? date.toLocaleDateString("en-US", { weekday: "long" })}
+                  </div>
+                  <div className="text-[12px] font-bold text-content leading-none">
+                    {subLabel ?? md(iso)}
+                  </div>
+                </>
+              )}
               <div className="text-[12px] font-bold text-content mt-1">
                 {value}
                 {valueNote && (

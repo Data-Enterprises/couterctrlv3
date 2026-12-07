@@ -1,4 +1,5 @@
 // Interfaces
+import type { ReactNode } from "react";
 import type { ItemSeverity } from "../../utils/itemMargins";
 import type { SubDeptMargin } from "../../interfaces";
 import type { ItemReportHandoff } from "../../features/dev/devItemReportSlice";
@@ -116,4 +117,15 @@ export interface CriticalHandoffInput {
    *  Without it the same department yields different lists on different days
    *  and nothing on screen explains the change. */
   basisLabel: string;
+}
+
+/** One carousel slide: its tab label, an optional count and its body. */
+export interface Slide {
+  label: string;
+  /** Printed in the tab. A zero is worth saying — an empty deliveries list
+   *  is the finding, not a missing section. */
+  count?: number;
+  body: ReactNode;
+  /** Drawn just after this slide's tab while it is the slide showing: a control only this slide has. */
+  tabAction?: ReactNode;
 }

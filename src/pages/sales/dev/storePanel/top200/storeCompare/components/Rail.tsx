@@ -132,7 +132,7 @@ const Rail = ({
             {/* The points live here, not on the strip: the row the reader
                 just clicked already carries the same figure, and twice on one
                 screen is once too many. */}
-            <p className={`text-[12.5px] leading-snug ${cta.text}`}>
+            <p className={`text-[13.5px] leading-snug ${cta.text}`}>
               <span className="font-bold tabular-nums">
                 {row.only !== null ? "≥ " : ""}
                 {metric === "sales"
@@ -147,7 +147,7 @@ const Rail = ({
             </p>
 
             {row.only !== null && (
-              <p className={`text-[12.5px] leading-snug mt-1.5 ${cta.text}`}>
+              <p className={`text-[13.5px] leading-snug mt-1.5 ${cta.text}`}>
                 Not in <b>{missingName}&rsquo;s top 200</b>
                 {absentLoading && " — asking…"}
                 {!absentLoading && sold && (
@@ -169,7 +169,7 @@ const Rail = ({
             )}
 
             {row.unitsDisagree && (
-              <p className={`text-[12.5px] leading-snug mt-1.5 ${cta.text}`}>
+              <p className={`text-[13.5px] leading-snug mt-1.5 ${cta.text}`}>
                 <b>These stores ring this code differently</b> — one on the
                 scale, one as a pack. The amounts are not comparable; sales and
                 share still are.

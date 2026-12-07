@@ -1,16 +1,19 @@
 // Utils
 import { severityDotClass } from "../../../../../../utils/severity";
-import { COMPARE_NOTE_TONE, money, word } from "../utils";
+import { COMPARE_NOTE_TONE } from "../../../../../../components-dev/compare/utils";
+import { money, word } from "../utils";
 
 // Interfaces
 import type { buildReport, hashTotals } from "../../../utils/deptReport";
 
 // Components
+import CompareHead from "../../../../../../components-dev/compare/CompareHead";
+import OnlyOneStoreNote from "../../../../../../components-dev/compare/OnlyOneStoreNote";
+import PileBar from "../../../../../../components-dev/compare/PileBar";
 import CtaStrip from "../../../../../../components-dev/CtaStrip";
 import PageInfoButton from "../../../../../../components-dev/PageInfoButton";
 import ConcentratedNote from "./ConcentratedNote";
 import HashNote from "./HashNote";
-import NotComparedNote from "./NotComparedNote";
 
 interface DeptCompareHeaderProps {
   report: ReturnType<typeof buildReport>;
@@ -50,30 +53,22 @@ const DeptCompareHeader = ({
   const hashShown = hash !== null && (hash.mine !== 0 || hash.theirs !== 0);
 
   return (
-    /* Back, the headline and the counterpart on one line. They were two rows,
-       the first of which was a 28px band holding four words and a question
-       mark — most of it whitespace nobody was reading. */
-    <div className="flex-shrink-0 px-4 pt-2.5 pb-3 border-b-2 border-brand_navy/20">
-      <div className="flex items-center gap-2.5">
-        {/* Named, not just pointed. A bare chevron is a direction, and the one
-            question a reader has on a drill-down is what going back lands
-            them on. */}
-        <button
-          onClick={onBack}
-          title="Back to all stores"
-          className="flex-shrink-0 h-6 px-2 inline-flex items-center gap-1 rounded-md border border-brand_navy/25 text-[12px] font-bold text-content hover:bg-bkg transition-colors"
-        >
-          <span className="text-[13px] leading-none">{"‹"}</span>
-          Back
-        </button>
-
-        {/* The net first. It is the figure the Stores tab sent the reader here
-            with, and it used to arrive third in a row of three, in the
-            smallest type on the screen -- under a headline about a shortfall
-            the reader had not been shown the size of. A store $118K behind in
-            one set of departments and $117K ahead in another is NOT $73K down,
-            and the old headline read as though it were. */}
-        <p className="min-w-0 flex-1 text-[16.5px] font-bold leading-snug text-content truncate">
+    <CompareHead
+      onBack={onBack}
+      vsName={compareStoreName}
+      right={
+        <PageInfoButton
+          page="sales"
+          variant="light"
+          title="How a department is checked"
+          className="flex-shrink-0 -my-1"
+        />
+      }
+      headline={
+        /* The net first: it is the figure the Compare tab sent the reader here
+           with. A store $118K behind in one set of departments and $117K ahead
+           in another is not $73K down. */
+        <p className="text-[16.5px] font-bold leading-snug text-content truncate">
           {netGap < 0 ? (
             <>
               Behind by{" "}
@@ -88,40 +83,37 @@ const DeptCompareHeader = ({
             <>Level with {compareStoreName}</>
           )}
         </p>
-
-        <span className="flex-shrink-0 text-[11.5px] text-content/95 truncate max-w-[220px]">
-          vs {compareStoreName}
-        </span>
-        <PageInfoButton
-          page="sales"
-          variant="light"
-          title="How a department is checked"
-          className="flex-shrink-0 -my-1"
-        />
-      </div>
-
+      }
+    >
       {underTotal > 0 && (
         /* The two piles the net is made of, both written where they are drawn.
            One bar split into "5 departments / 21 others" was a share of the
            behind pile -- a percentage of a figure the reader had not been
            given. */
-        <span className="flex h-6 rounded-md overflow-hidden bg-bkg mt-2.5 text-[11.5px] font-semibold">
-          <span
-            className={`flex items-center px-2.5 text-custom-white whitespace-nowrap overflow-hidden ${severityDotClass.critical}`}
-            style={{
-              width: `${Math.max(12, (underTotal / (underTotal + overTotal)) * 100)}%`,
-            }}
-          >
-            <span className="truncate">{money(underTotal)} behind</span>
-          </span>
-          {overTotal > 0 && (
-            <span
-              className={`flex items-center px-2.5 text-custom-white whitespace-nowrap overflow-hidden flex-1 ${severityDotClass.healthy}`}
-            >
-              <span className="truncate">{money(overTotal)} ahead</span>
-            </span>
-          )}
-        </span>
+        <PileBar
+          className="mt-2.5"
+          segments={[
+            {
+              key: "behind",
+              label: `${money(underTotal)} behind`,
+              share: underTotal / (underTotal + overTotal),
+              minPct: 12,
+              tone: `text-custom-white ${severityDotClass.critical}`,
+            },
+            ...(overTotal > 0
+              ? [
+                  {
+                    key: "ahead",
+                    label: `${money(overTotal)} ahead`,
+                    share: 0,
+                    minPct: 0,
+                    tone: `text-custom-white ${severityDotClass.healthy}`,
+                    grow: true,
+                  },
+                ]
+              : []),
+          ]}
+        />
       )}
 
       {/*
@@ -180,7 +172,7 @@ const DeptCompareHeader = ({
             /* Capped and scrollable: naming every department means this can run
                long on a pair of stores that share little, and the overlay must
                not reach past the panel it is laid over. */
-            <span className="flex flex-col gap-2 text-[13px] leading-snug max-h-[45vh] overflow-y-auto">
+            <span className="flex flex-col gap-2 text-[14px] leading-snug max-h-[45vh] overflow-y-auto">
               {concentrated && (
                 <ConcentratedNote
                   shown={shown}
@@ -189,11 +181,12 @@ const DeptCompareHeader = ({
                 />
               )}
               {notComparedShown && (
-                <NotComparedNote
-                  onlyMine={onlyMine}
-                  onlyTheirs={onlyTheirs}
-                  onlyMineTotal={onlyMineTotal}
-                  onlyTheirsTotal={onlyTheirsTotal}
+                <OnlyOneStoreNote
+                  what="departments only one store carries"
+                  onlyMine={onlyMine.map((r) => r.name)}
+                  onlyTheirs={onlyTheirs.map((r) => r.name)}
+                  mineWorth={money(onlyMineTotal)}
+                  theirsWorth={money(onlyTheirsTotal)}
                   compareStoreName={compareStoreName}
                 />
               )}
@@ -204,7 +197,7 @@ const DeptCompareHeader = ({
           }
         />
       )}
-    </div>
+    </CompareHead>
   );
 };
 

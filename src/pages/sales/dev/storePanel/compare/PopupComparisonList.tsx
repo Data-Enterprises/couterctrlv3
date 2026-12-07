@@ -1,7 +1,6 @@
 // Hooks
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useAppDispatch } from "../../../../../hooks";
-import { useTriStateSort } from "../../../../../utils/useTriStateSort";
 import { useSalesCtx } from "../../hooks";
 
 // Redux
@@ -17,16 +16,14 @@ import {
   compareForView,
   type ComparisonRow,
 } from "../../utils/storeComparison";
-import { PERF_SORT_HEADER } from "../../../../../components-dev/utils";
-import { COLS, GRID_MIN, HEAD } from "./utils";
+import { COLS, GRID_MIN } from "./utils";
 
 // Interfaces
 import type { Col } from "./interfaces";
 import type { LedgerRowData } from "../../interfaces";
 
 // Components
-import SortHeader from "../../../../../components-dev/SortHeader";
-import StoreColFilter from "../../components/StoreColFilter";
+import ComparePicker from "../../../../../components-dev/compare/ComparePicker";
 
 interface PopupComparisonListProps {
   rows: LedgerRowData[];
@@ -55,7 +52,6 @@ const PopupComparisonList = ({
   openStoreName,
 }: PopupComparisonListProps) => {
   const { selectedDate, gradingMetric, counterpart } = useSalesCtx();
-  const { sort, handleSort, applySort } = useTriStateSort<Col>();
   const dispatch = useAppDispatch();
   const fmt = metricFormat(gradingMetric === "qty");
   const group = useMemo(
@@ -108,34 +104,6 @@ const PopupComparisonList = ({
   const others = group.rows
     .filter((r) => keyOf(r) !== keyOf(open))
     .sort((a, b) => tyGap(a) - tyGap(b));
-
-  /**
-   * Searching the list for one store.
-   *
-   * Narrows which stores are listed, not what the open store is measured
-   * against — every gap on screen is still this store against that one, and
-   * the figures do not move when the list does.
-   */
-  const [storeFilter, setStoreFilter] = useState("");
-  const searched = useMemo(() => {
-    const q = storeFilter.trim().toLowerCase();
-    if (!q) return others;
-    return others.filter(
-      (r) =>
-        r.storeName.toLowerCase().includes(q) ||
-        r.storeNumber.toLowerCase().includes(q),
-    );
-  }, [others, storeFilter]);
-
-  const sorted = applySort(searched, (row, col) =>
-    col === "theirsTy"
-      ? row.ty
-      : col === "tyGap"
-        ? tyGap(row)
-        : col === "lwGap"
-          ? lwGap(row)
-          : lyGap(row),
-  );
 
   const nameOf = (r: ComparisonRow) =>
     applyStoreNumberToName(r.storeName, r.storeNumber, r.storeNumbersForId);
@@ -200,9 +168,9 @@ const PopupComparisonList = ({
   );
 
   return (
-    <div className="h-full overflow-auto thin-scrollbar">
-      <div style={{ minWidth: GRID_MIN }}>
-        <p className="px-2 py-2 text-[12px] text-content/95 border-b border-line_hair">
+    <ComparePicker<ComparisonRow, Col>
+      intro={
+        <>
           How{" "}
           <span className="font-semibold text-content">{openStoreName}</span>{" "}
           <span className="font-semibold text-content tabular-nums">
@@ -210,76 +178,40 @@ const PopupComparisonList = ({
           </span>{" "}
           stands against each store — ahead in green, behind in red. Pick one to
           compare department by department.
-        </p>
-
-        <div className={HEAD} style={{ gridTemplateColumns: COLS }}>
-          <span className="min-w-0 flex items-center">
-            <StoreColFilter value={storeFilter} onApply={setStoreFilter} />
-          </span>
-          <SortHeader
-            col="theirsTy"
-            label="Store TY"
-            sort={sort}
-            onSort={handleSort}
-            className={`${PERF_SORT_HEADER} justify-start min-w-0`}
-          />
-          {/* Each one is this store's movement against the open store's, over
-              the same comparison. */}
-          <SortHeader
-            col="tyGap"
-            label="vs TY"
-            sort={sort}
-            onSort={handleSort}
-            className={`${PERF_SORT_HEADER} justify-start`}
-          />
-          <SortHeader
-            col="lwGap"
-            label="vs LW"
-            sort={sort}
-            onSort={handleSort}
-            className={`${PERF_SORT_HEADER} justify-start`}
-          />
-          <SortHeader
-            col="lyGap"
-            label="vs LY"
-            sort={sort}
-            onSort={handleSort}
-            className={`${PERF_SORT_HEADER} justify-start`}
-          />
-        </div>
-
-        {sorted.map((r) => (
-          <div
-            key={keyOf(r)}
-            role="button"
-            tabIndex={0}
-            onClick={() => pick(r)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                pick(r);
-              }
-            }}
-            title={`Compare ${openStoreName} against ${nameOf(r)}, department by department`}
-            className={`grid gap-2.5 items-center px-2 py-[7px] border-b last:border-b-0 hover:bg-fill_soft cursor-pointer text-[13px] text-content ${
-              counterpart?.storeid === r.storeid &&
-              counterpart?.storeNumber === r.storeNumber
-                ? "cc-row-selected"
-                : "border-brand_navy/15 even:bg-row_stripe"
-            }`}
-            style={{ gridTemplateColumns: COLS }}
-          >
-            {cells(r)}
-          </div>
-        ))}
-
-        {sorted.length === 0 && (
-          <div className="px-3 py-6 text-center text-[12.5px] text-content/95">
-            No other stores in this search.
-          </div>
-        )}
-      </div>
-    </div>
+        </>
+      }
+      rows={others}
+      keyOf={keyOf}
+      searchOf={(r) => [r.storeName, r.storeNumber]}
+      // Each gap is this store's movement against the open store's, over the
+      // same comparison.
+      columns={[
+        { col: "theirsTy", label: "Store TY", className: "justify-start min-w-0" },
+        { col: "tyGap", label: "vs TY", className: "justify-start" },
+        { col: "lwGap", label: "vs LW", className: "justify-start" },
+        { col: "lyGap", label: "vs LY", className: "justify-start" },
+      ]}
+      sortValue={(row, col) =>
+        col === "theirsTy"
+          ? row.ty
+          : col === "tyGap"
+            ? tyGap(row)
+            : col === "lwGap"
+              ? lwGap(row)
+              : lyGap(row)
+      }
+      gridCols={COLS}
+      minWidth={GRID_MIN}
+      cells={cells}
+      isPicked={(r) =>
+        counterpart?.storeid === r.storeid &&
+        counterpart?.storeNumber === r.storeNumber
+      }
+      onPick={pick}
+      rowTitle={(r) =>
+        `Compare ${openStoreName} against ${nameOf(r)}, department by department`
+      }
+    />
   );
 };
 

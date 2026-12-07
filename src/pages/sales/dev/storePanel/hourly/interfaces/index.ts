@@ -32,16 +32,3 @@ export type HourCta = { text: string; severity: Severity | null };
 
 /** One day on the hour's week chart. */
 export type WeekHourDay = { label: string; tw: number; lw: number; ly: number };
-
-/** One hour of the side-by-side: both stores' figures and their gaps. */
-export interface Row {
-  hour: number;
-  label: string;
-  /** The open store's hour. */
-  a: number;
-  /** The counterpart's. */
-  b: number;
-  tyDiff: number;
-  lwDiff: number;
-  lyDiff: number;
-}

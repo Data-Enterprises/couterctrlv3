@@ -19,9 +19,9 @@ import {
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/20/solid";
-import Block from "./Block";
-import Measure from "./Measure";
-import Tile from "./Tile";
+import Block from "../../../../../../components-dev/compare/Block";
+import Measure from "../../../../../../components-dev/compare/Measure";
+import Tile from "../../../../../../components-dev/compare/Tile";
 
 interface DetailProps {
   row: ReportRow;
@@ -132,7 +132,7 @@ const Detail = ({ row, us, them, day: picked, onInvestigate }: DetailProps) => {
           <div
             className={`absolute top-full left-0 right-0 z-20 px-4 py-2.5 border-b shadow-lg ${cta.bg} ${cta.border}`}
           >
-            <p className={`text-[12.5px] leading-snug ${cta.text}`}>
+            <p className={`text-[13.5px] leading-snug ${cta.text}`}>
               <span className="font-bold">{row.chain.says.lead}</span>
               {row.chain.says.tail}
             </p>
@@ -159,7 +159,7 @@ const Detail = ({ row, us, them, day: picked, onInvestigate }: DetailProps) => {
                   />
                 </span>
                 <div
-                  className={`flex justify-between gap-4 text-[11.5px] mt-1 ${cta.text}`}
+                  className={`flex justify-between gap-4 text-[12.5px] mt-1 ${cta.text}`}
                 >
                   <span>
                     {row.weighed ? "Weight" : "Units"}{" "}
@@ -181,7 +181,7 @@ const Detail = ({ row, us, them, day: picked, onInvestigate }: DetailProps) => {
                 there is a different job from one that opened this week, and
                 it belongs with the rest of what is true of the gap rather
                 than in a card of its own beside the stores. */}
-            <p className={`text-[11.5px] mt-2 ${cta.text}`}>
+            <p className={`text-[12.5px] mt-2 ${cta.text}`}>
               {againstWeek(
                 picked ? "the same day last week" : "last week",
                 row.lwGap,

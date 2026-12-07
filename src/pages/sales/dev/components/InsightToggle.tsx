@@ -69,7 +69,7 @@ const InsightToggle = ({
         <div
           className={`absolute top-full left-0 right-0 z-20 px-3 py-2 border-b shadow-lg ${c.bg} ${c.border}`}
         >
-          <span className={`text-[11px] leading-relaxed ${c.text}`}>
+          <span className={`text-[12px] leading-relaxed ${c.text}`}>
             {cta.text}
           </span>
         </div>
