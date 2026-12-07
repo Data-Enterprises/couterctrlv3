@@ -1,6 +1,6 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
-import { useCarts, useReceiptLoad } from "../hooks/receipts";
+import { useReceiptLoad } from "../hooks/receipts";
 
 // Redux
 import { retryReceipts, setReceiptRun } from "../../../../features/dev/devItemCompsSlice";
@@ -13,10 +13,9 @@ import { WEEKS } from "../utils/weeks";
 const ReceiptProgress = () => {
   const { dispatch, receiptRun } = useItemCompsCtx();
   const load = useReceiptLoad();
-  const { sums } = useCarts();
   const stopped = receiptRun === "stopped";
   const text = load.done
-    ? plural(load.read, "receipt")
+    ? `${plural(load.read, "receipt")} read`
     : [
         stopped ? "Stopped" : load.planned ? "Newest week first" : "Finding the receipts",
         ...(load.planned
@@ -28,12 +27,12 @@ const ReceiptProgress = () => {
     <>
       <div
         data-help="receipts"
-        className="flex items-center gap-3 h-10 px-4 border-b border-brand_navy/15 bg-fill_soft text-[12px] font-medium text-content flex-shrink-0"
+        className="flex items-center gap-3 min-h-6 text-[12px] text-content flex-shrink-0"
       >
-        <span className="flex-shrink-0">{text}</span>
-        <span className="flex-1 h-1.5 rounded-full overflow-hidden bg-fill_track">
+        <span className="font-semibold whitespace-nowrap">{text}</span>
+        <span className="flex-1 max-w-[220px] h-1 rounded-full overflow-hidden bg-fill_track">
           <span
-            className={`block h-full ${load.done ? "bg-brand_slate" : "bg-brand_navy"}`}
+            className={`block h-full ${load.done ? "bg-row_selected_border" : "bg-brand_navy"}`}
             style={{ width: `${load.total ? (load.read / load.total) * 100 : 0}%` }}
           />
         </span>
@@ -41,15 +40,15 @@ const ReceiptProgress = () => {
           <button
             type="button"
             onClick={() => dispatch(setReceiptRun(stopped ? "on" : "stopped"))}
-            className="cc-btn-outline bg-custom-white px-2.5 py-0.5 text-[11px] flex-shrink-0"
+            className="cc-btn-outline rounded-md px-2.5 py-0.5 flex-shrink-0"
           >
             {stopped ? "Load the rest" : "Stop"}
           </button>
         )}
-        <span className="flex-shrink-0">{plural(sums.both, "cart")} held both lists</span>
+        <span className="truncate">Last {WEEKS} weeks | a cart with deal and regular items counts as a deal cart</span>
       </div>
       {(load.missing > 0 || load.lostWeek) && (
-        <div role="status" className="mx-4 mt-2.5 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
+        <div role="status" className="cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
           <span className="flex-1">
             {load.lostWeek ? "Some weeks' receipts" : plural(load.missing, "receipt")} didn't load. They are left out of every figure here.
           </span>

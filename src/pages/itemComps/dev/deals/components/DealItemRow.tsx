@@ -1,11 +1,13 @@
 // Utils
-import { plural } from "../../utils/lists";
+import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
+import { amount } from "../../utils/format";
+import { partOf } from "../utils";
 
 // Interfaces
 import type { DealItem } from "../interfaces";
 
 // Components
-import ListBadge from "../../../../../components-dev/compare/ListBadge";
+import SideDot from "../../components/SideDot";
 
 interface DealItemRowProps {
   item: DealItem;
@@ -13,22 +15,28 @@ interface DealItemRowProps {
   onPick: () => void;
 }
 
-/** An item in Deals' list, with how many prices it sold at and how many were deals. */
+/** An item in Deals' list: its deal sales, and how much of its sales they were. */
 const DealItemRow = ({ item, selected, onPick }: DealItemRowProps) => (
   <button
     type="button"
     aria-pressed={selected}
     onClick={onPick}
-    className={`w-full flex items-center gap-2.5 pl-2.5 pr-3 py-2 text-left border-l-2 border-b border-b-brand_navy/15 transition-colors ${
+    className={`w-full flex flex-col gap-1.5 pl-2.5 pr-3 py-2.5 text-left text-content tabular-nums border-l-2 border-b border-b-line_hair transition-colors ${
       selected ? "cc-row-selected" : "border-transparent hover:bg-fill_soft"
     }`}
   >
-    <ListBadge side={item.side} />
-    <span className="flex-1 min-w-0">
-      <span className="block truncate text-[13px] font-medium text-content">{item.name}</span>
-      <span className="block text-[12px] text-content/95">
-        {plural(item.prices.length, "price")} | {item.prices.filter((p) => p.kind === "deal").length} deal
+    <span className="w-full flex items-center gap-2 text-[13px] font-semibold">
+      <SideDot side={item.side} />
+      <span className="flex-1 truncate" title={item.name}>
+        {item.name}
       </span>
+      <span>{amount(item.deal.sales, "sales")}</span>
+    </span>
+    <span className="w-full flex items-center gap-2 pl-[18px]">
+      <span className="flex-1 h-1.5 rounded-full overflow-hidden bg-fill_track">
+        <span className={`block h-full ${SIDE_FILL[item.side]}`} style={{ width: `${(item.deal.sales / item.sales) * 100}%` }} />
+      </span>
+      <span className="w-[38px] text-right text-[12px]">{partOf(item.deal.sales, item.sales)}</span>
     </span>
   </button>
 );

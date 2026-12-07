@@ -54,14 +54,12 @@ const ReceiptGate = ({ onOpenSearch, children }: ReceiptGateProps) => {
     );
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
+    <div className="cc-scroll flex flex-col gap-4 p-4">
       <ReceiptProgress />
       {read ? (
         children
       ) : done ? (
-        <div className="flex-1 min-h-0 p-4">
-          <EmptyPrompt title="No receipts" description="None of the receipts read held either list" />
-        </div>
+        <EmptyPrompt title="No receipts" description="None of the receipts read held either list" />
       ) : (
         <SkeletonRows label="Loading receipts" rows={8} figures={4} />
       )}

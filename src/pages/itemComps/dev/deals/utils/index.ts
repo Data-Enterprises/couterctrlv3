@@ -1,18 +1,19 @@
 // Utils
+import { formatCurrency2 } from "../../../../../utils";
+import { amount } from "../../utils/format";
+import { plural } from "../../utils/lists";
 import { sideOf } from "../../utils/report";
 import { commonest, regularPrices, soldAs } from "../../utils/prices";
 import { priceLabel } from "../../utils/priceTypes";
 
 // Interfaces
 import type { CompRow } from "../../../../../interfaces/itemComps";
-import type { PairCodes, Sum } from "../../interfaces";
+import type { Figure, PairCodes, Sum } from "../../interfaces";
 import type { DealItem, DealPrice } from "../interfaces";
 
-/** A price row: price, type, units, sales, off regular, and profit where there is a cost. */
-export const PRICE_COLS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,2fr)] gap-2.5 items-center px-2";
-export const PRICE_COLS_NO_COST =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] gap-2.5 items-center px-2";
+/** A price row: price, type, units as a bar and a number, sales, off regular, and profit where there is a cost. */
+export const PRICE_COLS = "grid grid-cols-[58px_minmax(72px,0.6fr)_minmax(0,1.4fr)_84px_58px_112px] gap-2.5 items-center px-2";
+export const PRICE_COLS_NO_COST = "grid grid-cols-[58px_minmax(72px,0.6fr)_minmax(0,1.4fr)_84px_58px] gap-2.5 items-center px-2";
 
 /** Prices this close are one price: a cent or two is rounding on a multi-buy or a weighed pack. */
 const SAME_PRICE = 0.02;
@@ -133,3 +134,37 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
 
 /** A part as a whole percent of the total. */
 export const partOf = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—");
+
+/** The open item's four figures. */
+export const dealFigures = ({ regular, cost, deal, dealOff, units, sales, costed, cogs, prices }: DealItem): Figure[] => {
+  const average = deal.sales / deal.units;
+  const deals = prices.filter((p) => p.kind === "deal").length;
+  const range = regular && regular.high > regular.low ? `Regular price ${formatCurrency2(regular.low)} to ${formatCurrency2(regular.high)} across stores` : undefined;
+  return [
+    {
+      key: "regular",
+      label: "Regular price",
+      value: regular ? formatCurrency2(regular.price) : "—",
+      sub: !regular ? "No regular price on record" : cost === null ? "No recorded cost" : `Recorded cost ${formatCurrency2(cost)}`,
+      tip: range,
+    },
+    {
+      key: "average",
+      label: "Avg deal price",
+      value: formatCurrency2(average),
+      sub: dealOff === null ? plural(deals, "deal price") : `${Math.round(dealOff)}% below regular`,
+    },
+    {
+      key: "deal",
+      label: "Sold on deal",
+      value: partOf(deal.units, units),
+      sub: `${amount(deal.units, "qty")} of ${plural(Math.round(units), "unit")} | ${amount(deal.sales, "sales")} of ${amount(sales, "sales")}`,
+    },
+    {
+      key: "profit",
+      label: "Profit",
+      value: costed ? amount(costed - cogs, "sales") : "—",
+      sub: costed ? "On recorded cost, before vendor funding" : "No cost is recorded for this item",
+    },
+  ];
+};

@@ -29,7 +29,7 @@ const Figures = ({ figures, className, ready = true, help }: FiguresProps) => (
         {ready ? (
           <>
             <span className="truncate text-[18px] leading-7 font-bold tabular-nums">{f.value}</span>
-            <span className="truncate text-[12px] tabular-nums">
+            <span className="text-[12px] tabular-nums">
               {f.change && <span className={`font-bold ${changeText(f.change.up)}`}>{f.change.text} </span>}
               {f.sub}
             </span>

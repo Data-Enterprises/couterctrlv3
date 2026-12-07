@@ -59,7 +59,7 @@ describe("reading receipts", () => {
 
   it("reads each week's receipts, newest first, and keeps them when A and B are swapped", async () => {
     const store = draw(false, 1);
-    expect(await screen.findByText("4 receipts")).toBeInTheDocument();
+    expect(await screen.findByText("4 receipts read")).toBeInTheDocument();
     expect(api.list.mock.calls[0][2]).toEqual(["10-2026-11-29"]);
     act(() => void store.dispatch(swapCompSides()));
     await waitFor(() => expect(Object.values(store.getState().dev.itemComps.receiptParts)[0][0].B.all.carts).toBe(1));
@@ -71,7 +71,7 @@ describe("reading receipts", () => {
     expect(screen.getByText("This group has 64 stores")).toBeInTheDocument();
     expect(api.lookup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Load baskets" }));
-    expect(await screen.findByText("4 receipts")).toBeInTheDocument();
+    expect(await screen.findByText("4 receipts read")).toBeInTheDocument();
   });
 
   it("tries a failed read once more, then leaves it out and says so", async () => {
@@ -83,7 +83,7 @@ describe("reading receipts", () => {
 
     api.list.mockImplementation(good);
     fireEvent.click(screen.getAllByRole("button", { name: "Retry" }).at(-1)!);
-    expect(await screen.findByText("4 receipts")).toBeInTheDocument();
+    expect(await screen.findByText("4 receipts read")).toBeInTheDocument();
     expect(api.list).toHaveBeenCalledTimes(6);
   });
 });

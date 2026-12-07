@@ -7,23 +7,25 @@ import { usePairCodes, usePeriods, useSideNames } from "../hooks/report";
 import { setCompDealItem } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
-import { SIDES } from "../utils";
+import { CARD, SIDES } from "../utils";
 import { dealItems } from "./utils";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
 
 // Components
+import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
+import Segments from "../components/Segments";
 import DealDetail from "./components/DealDetail";
 import DealItemRow from "./components/DealItemRow";
 
-/** What each price did: the items on the left, and every price the open one sold at on the right. */
+/** What each price did: the items sold on deal on the left, and every price the open one sold at on the right. */
 const Deals = () => {
   const { dispatch, weekRows, names, store, dealItem } = useItemCompsCtx();
   const periods = usePeriods();
   const codes = usePairCodes();
   const sideNames = useSideNames();
-  const [side, setSide] = useState<Side | null>(null);
+  const [side, setSide] = useState<Side | "both">("both");
   const items = useMemo(
     () =>
       dealItems(
@@ -35,27 +37,24 @@ const Deals = () => {
     [periods, weekRows, codes, names, store],
   );
 
-  const shown = items.filter((i) => !side || i.side === side);
+  const shown = items.filter((i) => side === "both" || i.side === side);
   const open = shown.find((i) => i.code === dealItem) ?? shown[0];
-  const choices = [{ value: null, label: "Both lists" }, ...SIDES.map((s) => ({ value: s, label: sideNames[s] }))];
 
   return (
-    <div className="flex-1 min-h-0 flex">
-      <div className="w-[340px] flex-shrink-0 flex flex-col min-h-0 border-r border-line_hair" data-help="deal-items">
-        <div className="flex items-center gap-1.5 h-10 px-3 border-b border-brand_navy/15 bg-fill_soft flex-shrink-0">
-          {choices.map((c) => (
-            <button
-              key={c.label}
-              type="button"
-              aria-pressed={side === c.value}
-              onClick={() => setSide(c.value)}
-              className={`cc-chip-btn text-[11px] truncate border ${
-                side === c.value ? "bg-brand_navy border-brand_navy text-custom-white" : "bg-custom-white border-brand_line_2 text-content"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
+    <div className="flex-1 min-h-0 flex gap-4 p-4">
+      <div className={`w-[28%] min-w-[230px] max-w-[300px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden text-content ${CARD}`} data-help="deal-items">
+        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-line_field flex-shrink-0">
+          <span className="flex-1 whitespace-nowrap text-[14px] font-bold">Items on deal</span>
+          <Segments
+            label="Which list"
+            options={[{ value: "both", label: "Both" }, ...SIDES.map((s) => ({ value: s, label: sideNames[s] }))]}
+            value={side}
+            onPick={setSide}
+          />
+        </div>
+        <div className="flex justify-between px-3 py-1.5 cc-caps text-[11px] flex-shrink-0">
+          <span>Item</span>
+          <span>Deal sales | share</span>
         </div>
         <div className="cc-scroll">
           {shown.map((i) => (
@@ -66,7 +65,7 @@ const Deals = () => {
       {open ? (
         <DealDetail item={open} />
       ) : (
-        <div className="flex-1 flex items-center justify-center text-[13px] font-medium text-content">No sales in these weeks</div>
+        <EmptyPrompt className="flex-1" title="No deals" description="Nothing here sold under its regular price in these weeks" />
       )}
     </div>
   );

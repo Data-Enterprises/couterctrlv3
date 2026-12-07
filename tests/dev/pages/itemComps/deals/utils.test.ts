@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dealItems } from "@/pages/itemComps/dev/deals/utils";
+import { dealFigures, dealItems } from "@/pages/itemComps/dev/deals/utils";
 import { priceKind } from "@/pages/itemComps/dev/utils/priceTypes";
 import type { CompRow } from "@/interfaces/itemComps";
 
@@ -76,6 +76,13 @@ describe("an item's prices", () => {
     const item = one(row("SALE", 5, 400), row("REG", 9.99, 4), ...odd);
     expect(item.prices.map((p) => [p.price, p.type])).toEqual([[9.99, "Regular"], [5, "Sale"], [null, "40 other prices"]]);
     expect(item.prices.reduce((t, p) => t + p.units, 0)).toBe(item.units);
+  });
+
+  it("sums the item up: its regular price, the average deal, how much went on deal", () => {
+    const figures = dealFigures(one(row("REG", 10, 25, { posted: 10 }), row("SALE", 5, 75, { posted: 10 })));
+    expect(figures.map((f) => f.value)).toEqual(["$10.00", "$5.00", "75%", "-$75"]);
+    expect(figures[1].sub).toBe("50% below regular");
+    expect(figures[2].sub).toBe("75 of 100 units | $375 of $625");
   });
 
   it("has no cost to show when none is recorded", () => {
