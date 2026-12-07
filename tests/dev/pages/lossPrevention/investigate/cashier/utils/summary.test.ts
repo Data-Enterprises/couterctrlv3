@@ -127,6 +127,18 @@ describe("LP Investigate's cashier steps", () => {
     expect(boxes.kind === "pair" && boxes.boxes.map((b) => b.stats.map((s) => s.label))).toEqual(Array(2).fill(["Receipts", "Rung", "Money after", "No Sale beside"]));
   });
 
+  it("marks a day, time, lane or item only when it stands out, and never reds a grey row", () => {
+    // A week like their usual: one void on each of two days, as in both weeks before, on the lane the others use too.
+    const days = (w: number[]) => w.map((d, i) => line(700 + d * 10 + i, { sale_date: `2026-11-${String(d).padStart(2, "0")}`, product_code: `0${d}`, product_description: `ITEM ${d}` }));
+    const other = line(800, { cashier_number: 20, cashier_name: "Kim P." });
+    const side = sideOf(27, "027 - IGA GLASGOW KY", [...days([16, 17]), other], days([2, 3, 9, 10]), [], "Voided");
+    const quiet = cashierSummary(cashierFacts({ ...data, mine: side, theirs: side }, "12", "Dana R.", []));
+    expect(quiet.rows.map((r) => [r.key, r.mark, r.figHot])).toEqual(["money", "days", "hours", "lane", "items"].map((k) => [k, "grey", false]));
+    expect(JSON.stringify([quiet.slides.slice(1), quiet.lower])).not.toContain('"hot":true');
+
+    expect(Object.fromEntries(cashierSummary(f).rows.map((r) => [r.key, r.mark]))).toEqual({ money: "grey", days: "red", hours: "red", lane: "red", items: "amber" });
+  });
+
   it("never calls the cashier he or she", () => {
     const text = JSON.stringify([cashierSummary(f), cashierHandoff(f, [], "2026-11-22")]);
     expect(text).not.toMatch(/\b(her|hers|she|him|his|he)\b/i);

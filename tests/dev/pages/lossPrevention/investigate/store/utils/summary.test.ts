@@ -75,6 +75,12 @@ describe("LP Investigate's store steps", () => {
     expect(s.rows[0].key).toBe("bigger");
   });
 
+  it("shows nothing in red when this store rang less than the other", () => {
+    const s = storeSummary(storeFacts({ ...data, mine: data.theirs, theirs: data.mine }), inputs);
+    expect(s.rows.map((r) => [r.mark, r.figHot])).toEqual([["grey", false], ["grey", false]]);
+    expect(JSON.stringify(s.lower[1])).not.toContain('"hot":true');
+  });
+
   it("does not hold when the lines disagree with the weekly totals", () => {
     expect(storeSummary(f, { ...inputs, reported: 900 }).verdict).toBe("doesnt");
   });

@@ -5,13 +5,10 @@ import { RECEIPT_HEAD, receiptCsvRows } from "../../utils/csv";
 import { overridesOf, sumOf, trainingReceipts } from "../../utils/events";
 import { BANDS, bandLabel, bandOf } from "../../utils/shares";
 import { count, dayText, hoursText, many, noun, VERB } from "../../utils";
+import { REPEAT_MIN, type CashierFacts } from "./facts";
 
 // Interfaces
 import type { Board, BoardAction, Check, LpEvent, Slide } from "../../interfaces";
-import type { CashierFacts } from "./facts";
-
-/** An item on at least this many of their events goes to pricing. */
-const PRICING_MIN = 3;
 
 /**
  * Cashier Hand-off: a coaching conversation is the place to start. A list per owner (the points to talk through,
@@ -19,7 +16,7 @@ const PRICING_MIN = 3;
  * the receipts that fit their usual pattern on no list. Nothing here says what they did or why.
  */
 export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): Board => {
-  const { metric, type, name, windows } = f;
+  const { metric, type, name, windows, othersOnLane, laneStands } = f;
   const n = noun(type);
   // The type's own word on the pricing list, as the store's.
   const verb = VERB[type] ?? "rung";
@@ -46,7 +43,7 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
   const footage = [...new Map(windows.flatMap((w) => w.events).map((e) => [e.saleId, e])).values()];
   const itemsOf = new Map<string, { label: string; events: LpEvent[] }>();
   f.own.forEach((e) => e.items.forEach((i) => i.code && itemsOf.set(i.code, { label: i.label, events: [...(itemsOf.get(i.code)?.events ?? []), e] })));
-  const pricing = [...itemsOf.entries()].filter(([, v]) => v.events.length >= PRICING_MIN).sort((a, b) => b[1].events.length - a[1].events.length).slice(0, 5);
+  const pricing = [...itemsOf.entries()].filter(([, v]) => v.events.length >= REPEAT_MIN).sort((a, b) => b[1].events.length - a[1].events.length).slice(0, 5);
   const pricingEvents = [...new Map(pricing.flatMap(([, v]) => v.events).map((e) => [e.saleId, e])).values()];
   // Their price overrides this week: normally a wrong shelf price or an out-of-date tag, so they go to pricing.
   const overrides = overridesOf(f.S.allWeek, trainingReceipts(f.S.allWeek), f.cashier).slice(0, 10);
@@ -55,8 +52,6 @@ export const cashierHandoff = (f: CashierFacts, found: Check[], week: string): B
     ...overrides.filter((x) => !pricing.some(([code]) => code === x.code)).map((x) => ({ code: x.code, label: x.label, voided: 0, overridden: x.lines })),
   ];
   const lane = f.lanes[0];
-  const othersOnLane = f.othersLanes.find((o) => o.key === lane?.key)?.share ?? 0;
-  const laneStands = !!lane && lane.share - othersOnLane >= 10;
   const laneEvents = laneStands ? lane.events : [];
 
   const onList = new Set([...coachIds, ...footage.map((e) => e.saleId), ...pricingEvents.map((e) => e.saleId), ...laneEvents.map((e) => e.saleId)]);

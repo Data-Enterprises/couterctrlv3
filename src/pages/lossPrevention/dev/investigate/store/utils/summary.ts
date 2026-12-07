@@ -89,12 +89,14 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
           ? `${A.short} rang more ${n} than ${B.short}, in line with its bigger sales.`
           : `${A.short} rang more ${n} than ${B.short} this week.`;
 
+  // The side that carries the gap is red, the other amber; one that is no more than the other store's is grey.
+  const markOf = (key: "more" | "bigger", by: number) => (by <= 0 ? "grey" : lead === key ? "red" : "amber");
   const rows =
     metric === "qty"
-      ? [boardRow("more", `More ${n}`, `${count(f.nA)} against ${count(f.nB)}`, "all of it", signed(f.gap, metric))]
+      ? [boardRow("more", `More ${n}`, `${count(f.nA)} against ${count(f.nB)}`, "all of it", signed(f.gap, metric), markOf("more", f.gap))]
       : [
-          boardRow("bigger", `Bigger ${n}`, `${money(f.avgA)} against ${money(f.avgB)} each`, f.gap > 0 ? `${pct(Math.max(0, f.bigger), f.gap)} of it` : "", signed(f.bigger, metric), lead === "bigger" ? "red" : "amber"),
-          boardRow("more", `More ${n}`, `${count(f.nA)} against ${count(f.nB)}`, f.gap > 0 ? `${pct(Math.max(0, f.more), f.gap)} of it` : "", signed(f.more, metric), lead === "more" ? "red" : "amber"),
+          boardRow("bigger", `Bigger ${n}`, `${money(f.avgA)} against ${money(f.avgB)} each`, f.gap > 0 ? `${pct(Math.max(0, f.bigger), f.gap)} of it` : "", signed(f.bigger, metric), markOf("bigger", f.bigger)),
+          boardRow("more", `More ${n}`, `${count(f.nA)} against ${count(f.nB)}`, f.gap > 0 ? `${pct(Math.max(0, f.more), f.gap)} of it` : "", signed(f.more, metric), markOf("more", f.more)),
         ].sort((a) => (a.key === lead ? -1 : 1));
 
   // The weeks: the two before and this one, at both stores.
@@ -104,7 +106,7 @@ export const storeSummary = (f: StoreFacts, inp: SummaryInputs): Board => {
   const theirsWeeks = [sumOf(f.usualB[0], metric), sumOf(f.usualB[1], metric), f.sizeB];
   const weekRows = (withTheirs: boolean) =>
     weekStarts.map((s, i) => ({
-      ...figureRow(weekLabel(s), mineWeeks[i], withTheirs ? theirsWeeks[i] : undefined, metric, i === 2, i === 2 ? "this week" : undefined),
+      ...figureRow(weekLabel(s), mineWeeks[i], withTheirs ? theirsWeeks[i] : undefined, metric, i === 2 && (withTheirs ? f.gap > 0 : isNew), i === 2 ? "this week" : undefined),
       tick: withTheirs ? undefined : f.usualSizeA,
     }));
 

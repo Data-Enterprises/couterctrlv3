@@ -5,7 +5,7 @@ import { count, dayText, hoursText, money, noun } from ".";
 // Interfaces
 import type { Around, BarRow, BoardRow, Cell, Evidence, GridRow, LpEvent, LpWindow, RowMark, TableRow } from "../interfaces";
 
-/** A finding card row. */
+/** A finding card row. A grey row stands out for nothing, so its figure is never red. */
 export const boardRow = (key: string, label: string, detail: string, share: string, fig: string, mark: RowMark = "red", figHot = true): BoardRow => ({
   key,
   label,
@@ -13,7 +13,7 @@ export const boardRow = (key: string, label: string, detail: string, share: stri
   share,
   fig,
   mark,
-  figHot,
+  figHot: figHot && mark !== "grey",
 });
 
 /** A figure in the type's measure: dollars, or a count. */

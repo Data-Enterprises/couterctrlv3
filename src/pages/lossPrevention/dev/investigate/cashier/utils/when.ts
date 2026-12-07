@@ -75,8 +75,8 @@ export const cashierWhen = (f: CashierFacts): Board => {
     rowsTitle: "Windows to look at",
     rows,
     lower: [
-      { key: "day", label: "By day", claim: "", sub: "", blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, (i) => days.now[i] > days.usual[i] * 1.5 && days.now[i] > 0, days.subs)] },
-      { key: "tod", label: "Time of day", claim: "", sub: "", blocks: [ownBars(f, `Their ${n} by time of day`, "Time of day", bands.labels, bands.now, bands.usual, (i) => bands.now[i] > bands.usual[i] * 1.5 && bands.now[i] > 0)] },
+      { key: "day", label: "By day", claim: "", sub: "", blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, days.subs)] },
+      { key: "tod", label: "Time of day", claim: "", sub: "", blocks: [ownBars(f, `Their ${n} by time of day`, "Time of day", bands.labels, bands.now, bands.usual)] },
     ],
     slides,
     defaultPick: lead?.key ?? "all",

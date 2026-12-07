@@ -3,10 +3,10 @@ import { boardRow, figure, receiptOf, totalRow } from "../../utils/board";
 import { aroundRates, isDeptKeyed } from "../../utils/events";
 import { slicesOf } from "../../utils/shares";
 import { count, counted, dayText, many, money, noun, pct } from "../../utils";
+import { REPEAT_MIN, type CashierFacts } from "./facts";
 
 // Interfaces
 import type { Board, LpEvent, Slide, TableRow } from "../../interfaces";
-import type { CashierFacts } from "./facts";
 
 /** Each item on a set of events, by its code, with the events it is on. */
 const itemSlices = (events: LpEvent[], metric: "amount" | "qty") =>
@@ -23,11 +23,11 @@ const itemSlices = (events: LpEvent[], metric: "amount" | "qty") =>
  * events against the store's other cashiers, per 100.
  */
 export const cashierWhat = (f: CashierFacts): Board => {
-  const { metric, type, name } = f;
+  const { metric, type, name, othersOnLane, laneStands } = f;
   const n = noun(type);
   const lane = f.lanes[0];
-  const othersOnLane = f.othersLanes.find((o) => o.key === lane?.key)?.share ?? 0;
   const items = itemSlices(f.own, metric);
+  const itemStands = !!items[0] && items[0].events.length >= REPEAT_MIN;
   const othersItems = itemSlices(f.others, metric);
   // One row per refund, however many of their events it came after; one on an event's own receipt keeps that event.
   const byRefund = new Map<string, { e: LpEvent; r: LpEvent }>();
@@ -48,8 +48,8 @@ export const cashierWhat = (f: CashierFacts): Board => {
   const rate = (label: string, a: number, b: number) => ({ label, a, b, aText: a.toFixed(1), bText: b.toFixed(1), hot: a > b * 1.5 && a - b >= 1 });
 
   const rows = [
-    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of theirs; others ${Math.round(othersOnLane)}%` : "", lane ? counted(lane.events.length, type) : "", lane && lane.share - othersOnLane >= 10 ? "red" : "grey", false),
-    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? counted(items[0].events.length, type) : "", items[0] ? figure(items[0].size, metric) : "", items[0] && items[0].events.length >= 3 ? "amber" : "grey"),
+    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of theirs; others ${Math.round(othersOnLane)}%` : "", lane ? counted(lane.events.length, type) : "", laneStands ? "red" : "grey", false),
+    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? counted(items[0].events.length, type) : "", items[0] ? figure(items[0].size, metric) : "", itemStands ? "amber" : "grey"),
     boardRow("refunds", "Refunds", deptKeyed ? `${count(deptKeyed)} keyed to a department` : "right after their events", many(refunds.length, "refund"), refunds.length ? money(refunds.reduce((s, x) => s + x.r.amount, 0)) : "", refunds.length ? "red" : "grey"),
     boardRow("discounts", "Discounts and coupons", "on their events", many(either, "receipt"), "", either ? "amber" : "grey", false),
   ];
@@ -72,7 +72,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
         {
           kind: "pair",
           boxes: [
-            { title: `${name} on ${lane?.label.toLowerCase() ?? "the lane"}`, tone: "mine", stats: [{ label: n[0].toUpperCase() + n.slice(1), value: count(lane?.events.length ?? 0), hot: true }, { label: "Of theirs", value: `${Math.round(lane?.share ?? 0)}%`, hot: true }] },
+            { title: `${name} on ${lane?.label.toLowerCase() ?? "the lane"}`, tone: "mine", stats: [{ label: n[0].toUpperCase() + n.slice(1), value: count(lane?.events.length ?? 0), hot: laneStands }, { label: "Of theirs", value: `${Math.round(lane?.share ?? 0)}%`, hot: laneStands }] },
             { title: `Others on ${lane?.label.toLowerCase() ?? "the lane"}`, tone: "theirs", stats: [{ label: n[0].toUpperCase() + n.slice(1), value: count(f.others.filter((e) => e.lane === lane?.key).length) }, { label: "Of theirs", value: `${Math.round(othersOnLane)}%` }] },
           ],
         },
@@ -86,7 +86,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
           firstHead: "Lane",
           rows: f.lanes.slice(0, 6).map((l, i) => {
             const theirs = f.othersLanes.find((o) => o.key === l.key)?.share ?? 0;
-            return { label: l.label, a: l.share, b: theirs, aText: `${Math.round(l.share)}%`, bText: `${Math.round(theirs)}%`, hot: i === 0 && l.share - theirs >= 10 };
+            return { label: l.label, a: l.share, b: theirs, aText: `${Math.round(l.share)}%`, bText: `${Math.round(theirs)}%`, hot: i === 0 && laneStands };
           }),
         },
       ],
@@ -102,7 +102,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
           cols: "items",
           head: ["Item", "UPC", "Theirs", "Others’"],
           right: [2, 3],
-          rows: items.slice(0, 8).map((it, i) => ({ cells: [{ t: it.label, b: true }, it.events[0]?.items[0]?.code ?? "", { t: count(it.events.length), hot: i === 0 }, count(othersItems.find((o) => o.key === it.key)?.events.length ?? 0)] })),
+          rows: items.slice(0, 8).map((it, i) => ({ cells: [{ t: it.label, b: true }, it.events[0]?.items[0]?.code ?? "", { t: count(it.events.length), hot: i === 0 && itemStands }, count(othersItems.find((o) => o.key === it.key)?.events.length ?? 0)] })),
         },
       ],
     },
@@ -144,8 +144,8 @@ export const cashierWhat = (f: CashierFacts): Board => {
   ];
 
   const standsOut = [
-    lane && lane.share - othersOnLane >= 10 ? lane.label : "",
-    items[0] && items[0].events.length >= 3 ? items[0].label : "",
+    laneStands ? lane.label : "",
+    itemStands ? items[0].label : "",
     refunds.length ? `${many(refunds.length, "refund")} right after` : "",
     either ? "discounts and coupons" : "",
   ].filter(Boolean);
@@ -157,7 +157,7 @@ export const cashierWhat = (f: CashierFacts): Board => {
       : "Nothing about the lane, items or refunds stands out.",
     fig: lane ? `${Math.round(lane.share)}%` : count(f.own.length),
     figSub: lane ? `of their ${n} on ${lane.label.toLowerCase()}, where the others ring ${Math.round(othersOnLane)}% of theirs` : `${n} this week`,
-    figHot: !!lane && lane.share - othersOnLane >= 10,
+    figHot: laneStands,
     rowsTitle: "What stands out",
     rows,
     lower: [
