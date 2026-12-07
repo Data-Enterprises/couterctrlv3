@@ -1,5 +1,6 @@
 // Utils
 import { sideOf } from "../../utils/report";
+import { commonest, regularPrices } from "../../utils/prices";
 import { priceKind, priceLabel } from "../../utils/priceTypes";
 
 // Interfaces
@@ -16,37 +17,11 @@ export const PRICE_COLS_NO_COST =
 /** Prices this close are one price: a cent or two is rounding on a multi-buy or a weighed pack. */
 const SAME_PRICE = 0.02;
 
-/** The register adds about 10% to the price on file at some stores. Under this it is only coupons and rounding. */
-const ADDS_AT_REGISTER = 1.05;
-
-/** The price types whose `price` is what was charged, not the regular price. */
-const POSTED_IS_PAID = new Set(["Regular", "Sale", "Managers Special", "Sale Override"]);
-
 const sumOf = (rows: CompRow[]): Sum =>
   rows.reduce(
     (t, r) => ({ sales: t.sales + r.sales, units: t.units + r.units, costed: t.costed + r.costed, cogs: t.cogs + r.cogs }),
     { sales: 0, units: 0, costed: 0, cogs: 0 },
   );
-
-/** What each store charges for each dollar on file, from its regular-price rows. */
-export const registerRates = (rows: CompRow[]): Map<string, number> => {
-  const sums = new Map<string, { paid: number; posted: number }>();
-  for (const r of rows) {
-    if (r.priceType !== "REG" || r.posted <= 0 || r.units <= 0) continue;
-    const s = sums.get(r.store) ?? { paid: 0, posted: 0 };
-    s.paid += r.sales;
-    s.posted += r.posted * r.units;
-    sums.set(r.store, s);
-  }
-  return new Map([...sums].map(([store, s]) => [store, s.paid / s.posted >= ADDS_AT_REGISTER ? s.paid / s.posted : 1]));
-};
-
-/** The price most units sold at. */
-const commonest = (pairs: { price: number; units: number }[]): number => {
-  const units = new Map<string, number>();
-  for (const p of pairs) units.set(p.price.toFixed(2), (units.get(p.price.toFixed(2)) ?? 0) + p.units);
-  return Number([...units].reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
-};
 
 /** One item's prices. `regularOf` gives the regular price a row was up against. */
 const pricesOf = (rows: CompRow[], regularOf: (r: CompRow) => number | null): DealPrice[] => {
@@ -83,7 +58,7 @@ const pricesOf = (rows: CompRow[], regularOf: (r: CompRow) => number | null): De
 
 /** Every compared item that sold in these weeks with the prices it sold at, biggest seller first. */
 export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string, string>, store: string | null): DealItem[] => {
-  const rates = registerRates(all);
+  const regularOf = regularPrices(all);
   const byCode = new Map<string, CompRow[]>();
   for (const r of all) {
     if (!sideOf(codes, r.code) || (store && r.store !== store)) continue;
@@ -94,17 +69,6 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
 
   return [...byCode]
     .map(([code, rows]): DealItem => {
-      // Where the price on file is the one charged, the regular price is what the item sold at off deal in that store.
-      const offDeal = new Map<string, { price: number; units: number }[]>();
-      for (const r of rows)
-        if (r.priceType === "Regular" && r.units > 0) offDeal.set(r.store, [...(offDeal.get(r.store) ?? []), { price: r.paid, units: r.units }]);
-      const atStore = new Map([...offDeal].map(([s, pairs]) => [s, commonest(pairs)]));
-      const regularOf = (r: CompRow) => {
-        if (POSTED_IS_PAID.has(r.priceType)) return atStore.get(r.store) ?? null;
-        if (priceKind(r.priceType) === "other" || r.posted <= 0) return null;
-        return Math.round(r.posted * (rates.get(r.store) ?? 1) * 100) / 100;
-      };
-
       const regulars = rows.flatMap((r) => {
         const price = regularOf(r);
         return price && r.units > 0 ? [{ price, units: r.units }] : [];
