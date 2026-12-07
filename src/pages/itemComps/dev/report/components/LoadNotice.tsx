@@ -10,8 +10,8 @@ import { loadNote } from "../utils";
 
 /** How far the weeks have loaded, or which didn't, with Retry. */
 const LoadNotice = () => {
-  const { dispatch, weeks } = useItemCompsCtx();
-  const note = loadNote(useWeekLoad(), weeks);
+  const { dispatch } = useItemCompsCtx();
+  const note = loadNote(useWeekLoad());
   if (!note) return null;
   return (
     <div role="status" className="mx-4 mt-2.5 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">

@@ -1,6 +1,7 @@
 // Utils
 import { amount, signed1 } from "../../utils/format";
 import { bothOf, changePct, marginOf, shareOfA, valueOf } from "../../utils/report";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -78,10 +79,10 @@ export const figuresOf = (lists: ByPeriod<SideSums>, { state }: WeekLoad, metric
 };
 
 /** What the load has to say, and whether Retry would help. Null once everything is in. */
-export const loadNote = ({ state, held, total }: WeekLoad, weeks: number): { text: string; retry: boolean } | null => {
-  if (state.now === "failed") return { text: `Some of the last ${weeks} weeks didn't load, so there are no totals yet.`, retry: true };
-  if (state.prior === "failed") return { text: `The prior ${weeks} weeks didn't load. Those figures are left out, not shown as zero.`, retry: true };
+export const loadNote = ({ state, held, total }: WeekLoad): { text: string; retry: boolean } | null => {
+  if (state.now === "failed") return { text: `Some of the last ${WEEKS} weeks didn't load, so there are no totals yet.`, retry: true };
+  if (state.prior === "failed") return { text: `The prior ${WEEKS} weeks didn't load. Those figures are left out, not shown as zero.`, retry: true };
   if (held === total) return null;
-  const what = state.now === "loading" ? `the last ${weeks} weeks` : "the weeks before";
+  const what = state.now === "loading" ? `the last ${WEEKS} weeks` : "the weeks before";
   return { text: `Loading ${what}: ${held} of ${total} weeks in`, retry: false };
 };

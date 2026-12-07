@@ -5,6 +5,7 @@ import { useItemCompsCtx } from "../../hooks";
 import { amount, signedAmount } from "../../utils/format";
 import { valueOf } from "../../utils/report";
 import { ITEM_COLS } from "../utils";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { CompItem } from "../../interfaces";
@@ -20,9 +21,9 @@ interface BucketSlideProps {
 
 /** One tab's items from both lists, biggest change first. */
 const BucketSlide = ({ items, ready }: BucketSlideProps) => {
-  const { metric, weeks } = useItemCompsCtx();
+  const { metric } = useItemCompsCtx();
   if (!ready)
-    return <p className="px-2 py-2 text-[12px] text-content">The items show once the prior {weeks} weeks are in.</p>;
+    return <p className="px-2 py-2 text-[12px] text-content">The items show once the prior {WEEKS} weeks are in.</p>;
   if (!items.length) return <p className="px-2 py-2 text-[12px] text-content">None in either list.</p>;
 
   return (

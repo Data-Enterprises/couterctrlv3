@@ -1,8 +1,6 @@
-// Hooks
-import { useItemCompsCtx } from "../../hooks";
-
 // Utils
 import { shorterForms } from "../utils";
+import { WEEKS } from "../../utils/weeks";
 
 interface NothingFoundProps {
   text: string;
@@ -11,12 +9,11 @@ interface NothingFoundProps {
 
 /** A search that found nothing, with shorter forms to try: receipts often cut names down (Folgers is FLGR). */
 const NothingFound = ({ text, onTry }: NothingFoundProps) => {
-  const { weeks } = useItemCompsCtx();
   const forms = shorterForms(text);
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center gap-1 pt-[72px] px-4 text-center text-content">
       <span className="text-[14px] font-semibold">
-        No items named "{text}" sold here in these {weeks} weeks or the {weeks} before
+        No items named "{text}" sold here in these {WEEKS} weeks or the {WEEKS} before
       </span>
       {forms.length > 0 && (
         <>

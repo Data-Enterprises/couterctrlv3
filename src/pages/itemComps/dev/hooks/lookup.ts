@@ -13,7 +13,7 @@ import { getProductLookup } from "../../../../api/lossPrevention";
 import { reasonOf } from "../../../../utils/serverError";
 import { SIDES } from "../utils";
 import { addedNote, codeSpellings, foundItems, matchUpcs } from "../utils/lists";
-import { compPeriods, searchScope, spanOf } from "../utils/weeks";
+import { compPeriods, searchScope, spanOf, WEEKS } from "../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -29,11 +29,11 @@ import type { BoxSearch, DayRange } from "../interfaces";
  * `at` is where to look: the page's own search, or the card's before it has become that.
  */
 export const useLookup = () => {
-  const { url, token, searched, weeks } = useItemCompsCtx();
+  const { url, token, searched } = useItemCompsCtx();
 
   return async (opts: { productCodes?: string[]; searchString?: string }, at: CompSearch | null = searched) => {
     if (!at) return null;
-    const periods = compPeriods(at.weekEnding, weeks);
+    const periods = compPeriods(at.weekEnding);
     const read = async (days: DayRange): Promise<ProductLookupProduct[]> => {
       const resp: ProductLookupResp = (
         await getProductLookup(url, token, days.start, days.end, at.group ? 1 : 0, at.id, at.group ? 0 : 1, opts)
@@ -44,9 +44,9 @@ export const useLookup = () => {
     const [now, prior] = await Promise.allSettled([read(spanOf(periods.now)), read(spanOf(periods.prior))]);
     if (now.status === "rejected") throw now.reason;
     return {
-      scope: searchScope(at, weeks),
+      scope: searchScope(at),
       items: foundItems(now.value, prior.status === "fulfilled" ? prior.value : []),
-      missing: prior.status === "rejected" ? [`The ${weeks} weeks before`] : [],
+      missing: prior.status === "rejected" ? [`The ${WEEKS} weeks before`] : [],
     };
   };
 };

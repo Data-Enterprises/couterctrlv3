@@ -1,7 +1,9 @@
 // Hooks
 import { useState } from "react";
-import { useItemCompsCtx } from "../../hooks";
 import { useNameSearch } from "../hooks";
+
+// Utils
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
@@ -22,7 +24,6 @@ interface ListEditorProps {
 
 /** The open list: its name, the searches that fill it, and the shown search's items to tick. */
 const ListEditor = ({ list }: ListEditorProps) => {
-  const { weeks } = useItemCompsCtx();
   const { busy, nothing, search, clearNothing } = useNameSearch(list.id);
   const [upcsOpen, setUpcsOpen] = useState<boolean>(false);
 
@@ -34,7 +35,7 @@ const ListEditor = ({ list }: ListEditorProps) => {
       {busy !== null ? (
         <SkeletonRows
           label={`Searching "${busy}"`}
-          progress={`Searching "${busy}" over ${weeks} weeks and the ${weeks} before`}
+          progress={`Searching "${busy}" over ${WEEKS} weeks and the ${WEEKS} before`}
         />
       ) : nothing !== null ? (
         <NothingFound text={nothing} onTry={search} />

@@ -6,6 +6,7 @@ import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { SIDE_RULE } from "../../utils";
 import { amount, signedAmount } from "../../utils/format";
 import { bridgeBars } from "../utils";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -28,10 +29,10 @@ interface BridgeProps {
 
 /** How one list got from the weeks before to these weeks, a bar for each step. A step opens its items. */
 const Bridge = ({ side, name, sums, scale, state, picked, onPick }: BridgeProps) => {
-  const { metric, weeks } = useItemCompsCtx();
+  const { metric } = useItemCompsCtx();
   const empty =
-    state === "loading" ? `Loading the prior ${weeks} weeks` : state === "failed" ? `The prior ${weeks} weeks didn't load` : !sums.prior && !sums.now ? "No sales" : "";
-  const bars = empty ? [] : bridgeBars(sums, scale, weeks);
+    state === "loading" ? `Loading the prior ${WEEKS} weeks` : state === "failed" ? `The prior ${WEEKS} weeks didn't load` : !sums.prior && !sums.now ? "No sales" : "";
+  const bars = empty ? [] : bridgeBars(sums, scale);
 
   return (
     <div className="min-w-0 px-4 py-2.5">

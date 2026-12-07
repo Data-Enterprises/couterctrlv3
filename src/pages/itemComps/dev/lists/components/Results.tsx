@@ -27,7 +27,7 @@ interface ResultsProps {
 
 /** The shown search's items, best sellers first, each ticked into the list or out of it. */
 const Results = ({ list, onAgain }: ResultsProps) => {
-  const { dispatch, lists, pair, searched, weeks } = useItemCompsCtx();
+  const { dispatch, lists, pair, searched } = useItemCompsCtx();
   const [all, setAll] = useState<boolean>(false);
   const search = list.searches.find((s) => s.label === list.shown);
   if (!search) return <EmptyPrompt title="No items yet" description="Search by name, or paste or upload UPCs" />;
@@ -41,7 +41,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
   return (
     <>
       <SearchNotes
-        elsewhere={searched && search.scope !== searchScope(searched, weeks) ? search.scope : null}
+        elsewhere={searched && search.scope !== searchScope(searched) ? search.scope : null}
         missing={search.missing}
         onAgain={search.kind === "name" ? () => onAgain(search.label) : undefined}
       />

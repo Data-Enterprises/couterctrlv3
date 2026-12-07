@@ -10,7 +10,6 @@ import { compPeriods, rangeLabel, spanOf } from "../../utils/weeks";
 // Components
 import BackButton from "../../../../../components-dev/BackButton";
 import ComingSoonHelp from "../../../../../components-dev/ComingSoonHelp";
-import WeeksToggle from "../../components/WeeksToggle";
 
 interface ShelfHeaderProps {
   onOpenSearch: () => void;
@@ -18,7 +17,7 @@ interface ShelfHeaderProps {
 
 /** The shelf's navy header: how many lists, the store or group and weeks they search, and + New list. */
 const ShelfHeader = ({ onOpenSearch }: ShelfHeaderProps) => {
-  const { dispatch, searched, weeks, lists } = useItemCompsCtx();
+  const { dispatch, searched, lists } = useItemCompsCtx();
   return (
     <div className="cc-navy-panel-header">
       <div className="flex items-center gap-2 min-h-[26px]">
@@ -27,7 +26,7 @@ const ShelfHeader = ({ onOpenSearch }: ShelfHeaderProps) => {
         <div className="flex-1" />
         {searched && (
           <span className="cc-navy-title text-[13px] truncate">
-            {searched.name} | {rangeLabel(spanOf(compPeriods(searched.weekEnding, weeks).now))}
+            {searched.name} | {rangeLabel(spanOf(compPeriods(searched.weekEnding).now))}
           </span>
         )}
       </div>
@@ -42,7 +41,6 @@ const ShelfHeader = ({ onOpenSearch }: ShelfHeaderProps) => {
         >
           + New list
         </button>
-        <WeeksToggle />
         <div className="flex-1" />
         <span className="text-[11px] text-custom-white font-medium">Session only</span>
         <ComingSoonHelp />

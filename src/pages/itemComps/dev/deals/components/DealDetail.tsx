@@ -1,5 +1,5 @@
-// Hooks
-import { useItemCompsCtx } from "../../hooks";
+// Utils
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { DealItem } from "../interfaces";
@@ -15,7 +15,6 @@ interface DealDetailProps {
 
 /** The open item: its regular price and cost, how much of it went on deal, and each price it sold at. */
 const DealDetail = ({ item }: DealDetailProps) => {
-  const { weeks } = useItemCompsCtx();
   return (
     <div className="flex-1 min-w-0 min-h-0 flex flex-col" data-help="deal-prices">
       <div className="flex items-center gap-2 h-10 px-4 border-b border-brand_navy/15 bg-fill_soft flex-shrink-0">
@@ -23,7 +22,7 @@ const DealDetail = ({ item }: DealDetailProps) => {
         <span className="truncate text-[13px] font-bold text-content">{item.name}</span>
         <span className="text-[12px] text-content tabular-nums">{item.code}</span>
         <div className="flex-1" />
-        <span className="text-[12px] font-medium text-content whitespace-nowrap">Last {weeks} weeks</span>
+        <span className="text-[12px] font-medium text-content whitespace-nowrap">Last {WEEKS} weeks</span>
       </div>
       <DealFigures item={item} />
       {item.costed === 0 && (

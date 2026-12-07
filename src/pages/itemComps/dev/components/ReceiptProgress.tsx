@@ -7,10 +7,11 @@ import { retryReceipts, setReceiptRun } from "../../../../features/dev/devItemCo
 
 // Utils
 import { plural } from "../utils/lists";
+import { WEEKS } from "../utils/weeks";
 
 /** How many receipts are in, Stop and Load the rest, and any that didn't load. */
 const ReceiptProgress = () => {
-  const { dispatch, weeks, receiptRun } = useItemCompsCtx();
+  const { dispatch, receiptRun } = useItemCompsCtx();
   const load = useReceiptLoad();
   const { sums } = useCarts();
   const stopped = receiptRun === "stopped";
@@ -19,7 +20,7 @@ const ReceiptProgress = () => {
     : [
         stopped ? "Stopped" : load.planned ? "Newest week first" : "Finding the receipts",
         ...(load.planned
-          ? [`${load.weeks} of ${weeks} weeks in`, `${load.read.toLocaleString("en-US")} of ${plural(load.total, "receipt")}`]
+          ? [`${load.weeks} of ${WEEKS} weeks in`, `${load.read.toLocaleString("en-US")} of ${plural(load.total, "receipt")}`]
           : []),
       ].join(" | ");
 

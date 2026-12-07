@@ -19,7 +19,6 @@ import type {
   CompVendorRow,
   CompView,
   CompWeek,
-  CompWeeks,
   ListSearch,
   ReceiptBatch,
   ReceiptRun,
@@ -29,7 +28,6 @@ interface DevItemCompsState {
   /** What was searched, kept apart from the search bar, which other pages move. */
   searched: CompSearch | null;
   view: CompView;
-  weeks: CompWeeks;
   /** The lists, for this session. They outlive a new search. */
   lists: CompList[];
   /** How many lists were ever made, so an id is never used twice. */
@@ -44,7 +42,7 @@ interface DevItemCompsState {
   storeSort: CompStoreSort;
   /** The item open in Deals, by code. Null opens the biggest seller. */
   dealItem: string | null;
-  /** Item sales by week ending, so moving between 4 and 6 weeks reads only the weeks not held. */
+  /** Item sales by week ending. */
   weekRows: Record<string, CompWeek>;
   failedWeeks: string[];
   /** Goes up to read the failed weeks again. */
@@ -103,7 +101,6 @@ const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searche
 const initialState: DevItemCompsState = {
   searched: null,
   view: "lists",
-  weeks: 4,
   lists: [emptyList(1), emptyList(2)],
   made: 2,
   editing: "list-1",
@@ -133,9 +130,6 @@ const devItemCompsSlice = createSlice({
     },
     setCompView: (state, action: PayloadAction<CompView>) => {
       state.view = action.payload;
-    },
-    setCompWeeks: (state, action: PayloadAction<CompWeeks>) => {
-      state.weeks = action.payload;
     },
     /** A new empty list, open in the editor. It takes A or B when one is free. */
     addCompList: (state) => {
@@ -304,7 +298,6 @@ const devItemCompsSlice = createSlice({
 export const {
   startComps,
   setCompView,
-  setCompWeeks,
   addCompList,
   renameCompList,
   removeCompList,

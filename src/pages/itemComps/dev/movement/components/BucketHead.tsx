@@ -6,6 +6,7 @@ import { copyToClipboard } from "../../../../../components-dev/utils";
 import { SIDES } from "../../utils";
 import { plural } from "../../utils/lists";
 import { bucketLine, ITEM_COLS } from "../utils";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -14,12 +15,11 @@ import type { Bucket, CompItem } from "../../interfaces";
 interface BucketHeadProps {
   bucket: Bucket;
   items: CompItem[];
-  weeks: number;
   names: Record<Side, string>;
 }
 
 /** What the open tab lists, a copy button for each list's UPCs, and the columns. */
-const BucketHead = ({ bucket, items, weeks, names }: BucketHeadProps) => {
+const BucketHead = ({ bucket, items, names }: BucketHeadProps) => {
   const toast = useToast();
   const copy = (side: Side) => {
     const codes = items.filter((i) => i.side === side).map((i) => i.code);
@@ -32,7 +32,7 @@ const BucketHead = ({ bucket, items, weeks, names }: BucketHeadProps) => {
   return (
     <>
       <div className="flex items-center gap-1.5 pb-2">
-        <span className="flex-1 text-[13px] font-semibold text-content">{bucketLine(bucket, items.length, weeks)}</span>
+        <span className="flex-1 text-[13px] font-semibold text-content">{bucketLine(bucket, items.length)}</span>
         {SIDES.map((side) => (
           <button
             key={side}
@@ -49,8 +49,8 @@ const BucketHead = ({ bucket, items, weeks, names }: BucketHeadProps) => {
         <span />
         <span>Item</span>
         <span>UPC</span>
-        <span className="text-right">Last {weeks} weeks</span>
-        <span className="text-right">Prior {weeks} weeks</span>
+        <span className="text-right">Last {WEEKS} weeks</span>
+        <span className="text-right">Prior {WEEKS} weeks</span>
         <span className="text-right">Change</span>
       </div>
     </>

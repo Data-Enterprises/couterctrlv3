@@ -30,7 +30,7 @@ describe("the export", () => {
   });
 
   it("builds custom rows from the compared items only", () => {
-    const periods = compPeriods("2026-12-05", 4);
+    const periods = compPeriods("2026-12-05");
     const row = { store: "s", priceType: "REG", posted: 1, paid: 1, vendorId: "", vendorName: "", units: 1, sales: 1, costed: 0, cogs: 0 };
     const weeks = { "2026-12-05": { codes: [], rows: [{ ...row, code: "1" }, { ...row, code: "other" }] } };
     const rows = customRows(weeks, periods, state("in"), codes, lists, {}, { s: "STORE" }, null);

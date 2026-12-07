@@ -13,7 +13,7 @@ import {
 import { compPeriods } from "@/pages/itemComps/dev/utils/weeks";
 import type { CompRow, CompWeek } from "@/interfaces/itemComps";
 
-const periods = compPeriods("2026-12-05", 4);
+const periods = compPeriods("2026-12-05");
 const codes = { A: new Set(["a1", "a2", "a3", "a4", "a5"]), B: new Set(["b1"]), shared: 0 };
 const all = [...codes.A, ...codes.B];
 

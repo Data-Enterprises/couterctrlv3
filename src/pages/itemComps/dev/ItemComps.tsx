@@ -21,7 +21,7 @@ import ListBox from "./components/ListBox";
 import Lists from "./lists/Lists";
 import Report from "./report/Report";
 
-/** Item Comps: two lists of items against each other over the last 4 or 6 weeks. */
+/** Item Comps: two lists of items against each other over the last 4 weeks. */
 const ItemComps = () => {
   const { dispatch, searched, view } = useItemCompsCtx();
   const cardSearch = useCardSearch();

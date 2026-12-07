@@ -1,6 +1,7 @@
 // Utils
 import { plural } from "../../utils/lists";
 import { bucketOf, valueOf } from "../../utils/report";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -25,9 +26,6 @@ const STEPS: { key: Bucket; label: string }[] = [
 
 /** An item row: its list, name, UPC, these weeks, before, change. */
 export const ITEM_COLS = "grid grid-cols-[18px_minmax(0,1fr)_110px_90px_90px_84px] gap-2.5 items-center px-2";
-
-/** The week cards' columns. */
-export const WEEK_COLS: Record<4 | 6, string> = { 4: "grid-cols-4", 6: "grid-cols-6" };
 
 /** A list's steps from the weeks before to these weeks. */
 export const bridgeOf = (items: CompItem[], side: Side, metric: CompMetric): BridgeSums => {
@@ -68,7 +66,7 @@ export const bridgeScale = (bridges: BridgeSums[]): BridgeScale => {
 };
 
 /** A list's six bars: the weeks before, the four steps, these weeks. */
-export const bridgeBars = (b: BridgeSums, { lo, hi }: BridgeScale, weeks: number): BridgeBar[] => {
+export const bridgeBars = (b: BridgeSums, { lo, hi }: BridgeScale): BridgeBar[] => {
   const y = (v: number) => ((v - lo) / (hi - lo)) * 100;
   const bar = (key: BridgeBar["key"], step: Bucket | null, label: string, value: number, from: number, to: number): BridgeBar => ({
     key,
@@ -80,9 +78,9 @@ export const bridgeBars = (b: BridgeSums, { lo, hi }: BridgeScale, weeks: number
   });
   const at = heights(b);
   return [
-    bar("prior", null, `Prior ${weeks} weeks`, b.prior, lo, b.prior),
+    bar("prior", null, `Prior ${WEEKS} weeks`, b.prior, lo, b.prior),
     ...STEPS.map((s, i) => bar(s.key, s.key, s.label, b.steps[s.key], at[i], at[i + 1])),
-    bar("now", null, `Last ${weeks} weeks`, b.now, lo, b.now),
+    bar("now", null, `Last ${WEEKS} weeks`, b.now, lo, b.now),
   ];
 };
 
@@ -93,12 +91,12 @@ export const bucketItems = (items: CompItem[], bucket: Bucket, metric: CompMetri
 };
 
 /** "38 items selling more than the 4 weeks before". */
-export const bucketLine = (bucket: Bucket, count: number, weeks: number) => {
+export const bucketLine = (bucket: Bucket, count: number) => {
   const what: Record<Bucket, string> = {
-    more: `selling more than the ${weeks} weeks before`,
-    less: `selling less than the ${weeks} weeks before`,
-    new: `new in the last ${weeks} weeks`,
-    stopped: `that stopped selling in the last ${weeks} weeks`,
+    more: `selling more than the ${WEEKS} weeks before`,
+    less: `selling less than the ${WEEKS} weeks before`,
+    new: `new in the last ${WEEKS} weeks`,
+    stopped: `that stopped selling in the last ${WEEKS} weeks`,
   };
   return `${count ? plural(count, "item") : "No items"} ${what[bucket]}`;
 };

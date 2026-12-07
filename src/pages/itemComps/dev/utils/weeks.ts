@@ -2,20 +2,23 @@
 import { shiftIsoDay } from "../../../../utils/dates";
 
 // Interfaces
-import type { CompSearch, CompWeeks } from "../../../../interfaces/itemComps";
+import type { CompSearch } from "../../../../interfaces/itemComps";
 import type { CompPeriods, DayRange } from "../interfaces";
 
-/** `count` whole weeks, the last one ending on `weekEnding`, oldest first. */
-const weeksEnding = (weekEnding: string, count: number): DayRange[] =>
-  Array.from({ length: count }, (_, i) => {
-    const end = shiftIsoDay(weekEnding, -7 * (count - 1 - i));
+/** How many weeks the report covers, and how many before them it compares with. */
+export const WEEKS = 4;
+
+/** The report's number of whole weeks, the last one ending on `weekEnding`, oldest first. */
+const weeksEnding = (weekEnding: string): DayRange[] =>
+  Array.from({ length: WEEKS }, (_, i) => {
+    const end = shiftIsoDay(weekEnding, -7 * (WEEKS - 1 - i));
     return { start: shiftIsoDay(end, -6), end };
   });
 
 /** The weeks behind every comparison: the report's own, and the same number before them. */
-export const compPeriods = (weekEnding: string, weeks: CompWeeks): CompPeriods => ({
-  now: weeksEnding(weekEnding, weeks),
-  prior: weeksEnding(shiftIsoDay(weekEnding, -7 * weeks), weeks),
+export const compPeriods = (weekEnding: string): CompPeriods => ({
+  now: weeksEnding(weekEnding),
+  prior: weeksEnding(shiftIsoDay(weekEnding, -7 * WEEKS)),
 });
 
 /** A period's first and last day. */
@@ -28,10 +31,5 @@ const monthDay = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}`;
 export const rangeLabel = ({ start, end }: DayRange) => `${monthDay(start)} - ${monthDay(end)}`;
 
 /** The store or group and weeks a search ran on, to tell when its units and carts are from somewhere else. */
-export const searchScope = (s: CompSearch, weeks: CompWeeks) =>
-  `${s.name} | ${weeks} weeks to ${monthDay(s.weekEnding)}/${s.weekEnding.slice(0, 4)}`;
-
-export const WEEK_CHOICES: { value: CompWeeks; label: string }[] = [
-  { value: 4, label: "4 wks" },
-  { value: 6, label: "6 wks" },
-];
+export const searchScope = (s: CompSearch) =>
+  `${s.name} | ${WEEKS} weeks to ${monthDay(s.weekEnding)}/${s.weekEnding.slice(0, 4)}`;

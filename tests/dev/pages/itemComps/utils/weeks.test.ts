@@ -3,19 +3,11 @@ import { compPeriods, rangeLabel, spanOf } from "@/pages/itemComps/dev/utils/wee
 
 describe("the report's weeks", () => {
   it("covers 4 weeks to the week ending and the 4 before", () => {
-    const p = compPeriods("2026-12-05", 4);
+    const p = compPeriods("2026-12-05");
     expect(p.now.map((w) => w.end)).toEqual(["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"]);
     expect(spanOf(p.now)).toEqual({ start: "2026-11-08", end: "2026-12-05" });
     // No day is missed or counted twice between the two, across the clock change.
     expect(spanOf(p.prior)).toEqual({ start: "2026-10-11", end: "2026-11-07" });
-  });
-
-  it("shares its recent weeks between 4 and 6, so only the older ones are new", () => {
-    const four = compPeriods("2026-12-05", 4);
-    const six = compPeriods("2026-12-05", 6);
-    const ends = (p: typeof four) => [...p.now, ...p.prior].map((w) => w.end);
-    const held = new Set(ends(four));
-    expect(ends(six).filter((e) => !held.has(e))).toHaveLength(4);
   });
 
   it("labels a range by month and day", () => {

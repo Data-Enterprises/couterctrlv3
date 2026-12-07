@@ -20,7 +20,7 @@ describe("the bridge", () => {
 
   it("keeps every bar inside the chart, each step starting where the last one ended", () => {
     const b = bridgeOf(items, "A", "sales");
-    const bars = bridgeBars(b, bridgeScale([b]), 4);
+    const bars = bridgeBars(b, bridgeScale([b]));
     bars.forEach((x) => {
       expect(x.bottom).toBeGreaterThanOrEqual(0);
       expect(x.bottom + x.height).toBeLessThanOrEqual(100);
@@ -30,7 +30,7 @@ describe("the bridge", () => {
 
   it("draws a list that didn't move", () => {
     const flat = bridgeOf([item("same", 100, 100)], "A", "sales");
-    bridgeBars(flat, bridgeScale([flat]), 4).forEach((x) => expect(Number.isFinite(x.height)).toBe(true));
+    bridgeBars(flat, bridgeScale([flat])).forEach((x) => expect(Number.isFinite(x.height)).toBe(true));
   });
 
   it("lists a step's items, biggest change first", () => {

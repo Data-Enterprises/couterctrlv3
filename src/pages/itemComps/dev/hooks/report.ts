@@ -20,9 +20,7 @@ const selectCodes = createSelector([(s: RootState) => comps(s).lists, (s: RootSt
 
 const selectAllCodes = createSelector([selectCodes], (codes) => [...codes.A, ...codes.B]);
 
-const selectPeriods = createSelector([(s: RootState) => comps(s).searched?.weekEnding ?? "", (s: RootState) => comps(s).weeks], (end, weeks) =>
-  compPeriods(end, weeks),
-);
+const selectPeriods = createSelector([(s: RootState) => comps(s).searched?.weekEnding ?? ""], compPeriods);
 
 const selectReport = createSelector(
   [weekRows, selectPeriods, selectCodes, (s: RootState) => comps(s).names, (s: RootState) => comps(s).store],

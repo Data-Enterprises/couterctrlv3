@@ -15,13 +15,13 @@ import { createRequestQueue } from "../../../../utils/requestQueue";
 import { missingCodes } from "../utils/report";
 import { compactRows } from "../utils/rows";
 
-/** Four weeks at a time, so a group's 8 or 12 don't all reach the server together. */
+/** Four weeks at a time, so a group's 8 don't all reach the server together. */
 const queue = createRequestQueue({ concurrency: 4 });
 
 /**
  * Reads item sales a week at a time: the report's weeks first, newest first, then
- * the weeks before. Only what isn't held is asked for, so swapping a list in or going
- * from 4 to 6 weeks reads just the difference.
+ * the weeks before. Only what isn't held is asked for, so swapping a list in
+ * reads just the difference.
  */
 export const useLoadWeeks = () => {
   const { dispatch, url, token, searched, weekTry } = useItemCompsCtx();

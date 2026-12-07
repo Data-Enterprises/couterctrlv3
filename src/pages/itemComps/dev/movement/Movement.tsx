@@ -19,7 +19,7 @@ import WeekCards from "./components/WeekCards";
 
 /** Who is winning and why: each week, how each list got here from the weeks before, and the items behind each step. */
 const Movement = () => {
-  const { metric, weeks } = useItemCompsCtx();
+  const { metric } = useItemCompsCtx();
   const [bucket, setBucket] = useState<Bucket>("more");
   const { items } = useReport();
   const { state } = useWeekLoad();
@@ -47,7 +47,7 @@ const Movement = () => {
           helpAnchor="movers"
           at={BUCKETS.findIndex((b) => b.key === bucket)}
           onAt={(i) => setBucket(BUCKETS[i].key)}
-          above={ready ? <BucketHead bucket={bucket} items={open} weeks={weeks} names={names} /> : null}
+          above={ready ? <BucketHead bucket={bucket} items={open} names={names} /> : null}
           slides={BUCKETS.map((b) => {
             const rows = ready ? bucketItems(items, b.key, metric) : [];
             return {
