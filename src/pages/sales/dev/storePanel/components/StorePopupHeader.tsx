@@ -15,7 +15,7 @@ import {
   ArrowDownTrayIcon,
   ClipboardDocumentListIcon,
 } from "@heroicons/react/20/solid";
-import PopupTipButton from "./PopupTipButton";
+import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 
 interface StorePopupHeaderProps {
   selection: StoreSelection;

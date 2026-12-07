@@ -1,11 +1,11 @@
 // Hooks
-import { useCursorTip } from "../../../../../components-dev/tooltip/useCursorTip";
+import { useCursorTip } from "./tooltip/useCursorTip";
 
 // Interfaces
 import type { ReactNode } from "react";
 
 // Components
-import CursorTip from "../../../../../components-dev/tooltip/CursorTip";
+import CursorTip from "./tooltip/CursorTip";
 
 interface PopupTipButtonProps {
   label: string;

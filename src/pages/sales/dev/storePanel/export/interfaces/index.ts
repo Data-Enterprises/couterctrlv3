@@ -15,10 +15,6 @@ export type ItemSev = "critical" | "watch" | "healthy";
 export type ModalMode = "presets" | "custom";
 export type CustomSource = "subdept" | "hourly";
 
-export interface DimDef {
-  key: string;
-  label: string;
-}
 export interface MetricDef {
   key: string;
   label: string;
