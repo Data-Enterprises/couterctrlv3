@@ -1,11 +1,8 @@
 // Utils
-import {
-  fmtNum,
-  rowsToCsv,
-  type AggFn,
-} from "../../../../../../utils/csvExport";
+import { fmtNum, rowsToCsv } from "../../../../../../utils/csvExport";
 
 // Interfaces
+import type { MetricPick } from "../../../../../../components-dev/export/interfaces";
 import type {
   ReceiverDetailsItem,
   ReceiverDetailsTotals,
@@ -14,9 +11,7 @@ import type {
   DimDef,
   MappedColumn,
   MetricDef,
-  ModalMode,
   ActiveMetric,
-  MetricSelection,
 } from "../interfaces";
 
 export const buildDetailsCsv = (
@@ -88,18 +83,6 @@ export const METRICS: MetricDef[] = [
   { key: "gm", label: "GM" },
 ];
 
-export const AGG_OPTIONS: { value: AggFn; label: string }[] = [
-  { value: "sum", label: "Sum" },
-  { value: "avg", label: "Avg" },
-  { value: "min", label: "Min" },
-  { value: "max", label: "Max" },
-  { value: "count", label: "Count" },
-];
-
-export const PREVIEW_ROWS = 5;
-
-export const modalModes: ModalMode[] = ["presets", "custom"];
-
 export const mapColumns = (
   dims: DimDef[],
   metrics: ActiveMetric[],
@@ -114,7 +97,7 @@ export const mapColumns = (
   return [...activeDims, ...activeMetrics];
 };
 
-export const defaultMetrics = new Map<string, MetricSelection>([
+export const defaultMetrics = new Map<string, MetricPick>([
   ["cases", { fn: "sum", enabled: false }],
   ["units", { fn: "sum", enabled: false }],
   ["ucost", { fn: "avg", enabled: false }],

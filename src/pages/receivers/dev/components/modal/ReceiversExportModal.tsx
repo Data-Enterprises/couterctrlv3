@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react";
 
 // Utils
+import { customSummary } from "../../../../../components-dev/export/utils";
 import {
   DIMS,
   METRICS,
@@ -19,17 +20,21 @@ import {
 } from "../../../../../utils/csvExport";
 
 // Interfaces
-import type { ModalMode, MetricSelection, ActiveMetric } from "./interfaces";
+import type {
+  ExportMode,
+  MetricPick,
+} from "../../../../../components-dev/export/interfaces";
+import type { ActiveMetric } from "./interfaces";
 import type {
   ReceiverDetailsItem,
   ReceiverDetailsTotals,
 } from "../../../../../interfaces";
 
 // Components
-import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
-import ModalHeader from "./components/ModalHeader";
-import ModalPresetMode from "./components/ModalPresetMode";
-import ModalCustomMode from "./components/ModalCustomMode";
+import CustomBuilder from "../../../../../components-dev/export/CustomBuilder";
+import ExportGroup from "../../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../../components-dev/export/PresetOption";
 
 interface ReceiversExportModalProps {
   onClose: () => void;
@@ -50,12 +55,12 @@ const ReceiversExportModal = ({
   details,
   totals,
 }: ReceiversExportModalProps) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
 
   // Custom builder state — no default selections
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
   const [metrics, setMetrics] =
-    useState<Map<string, MetricSelection>>(defaultMetrics);
+    useState<Map<string, MetricPick>>(defaultMetrics);
 
   const toggleGroupBy = (key: string) =>
     setGroupBy((prev) => {
@@ -137,56 +142,55 @@ const ReceiversExportModal = ({
     onClose();
   };
 
-  const canCustomDownload = columns.length > 0 && aggRows.length > 0;
+  const custom = mode === "custom";
+  const lineCount = `${details.length.toLocaleString()} ${details.length === 1 ? "row" : "rows"}`;
 
   return (
-    <ExportModalShell
+    <ExportWindow
+      subtitle={`${vendorName} | Invoice ${invoiceId} | Ref #${referenceNumber}`}
       onClose={onClose}
-      storageKey="export-modal:receivers:v2"
       mode={mode}
+      onMode={setMode}
+      summary={
+        custom
+          ? customSummary(columns.length, aggRows.length)
+          : details.length
+            ? `Line Items, ${lineCount}`
+            : "No line items to export"
+      }
+      disabled={custom ? !columns.length || !aggRows.length : !details.length}
+      onDownload={custom ? handleCustomDownload : handlePresetDownload}
     >
-      {/* Header */}
-      <ModalHeader
-        vendorName={vendorName}
-        referenceNumber={referenceNumber}
-        mode={mode}
-        setMode={setMode}
-        onClose={onClose}
-      />
-
-      {/* ── PRESETS MODE ── */}
-      {mode === "presets" && (
-        <ModalPresetMode
-          onClose={onClose}
-          vendorName={vendorName}
-          invoiceId={invoiceId}
-          referenceNumber={referenceNumber}
-          details={details}
-          totals={totals}
-          handlePresetDownload={handlePresetDownload}
-        />
-      )}
-
-      {/* ── CUSTOM MODE ── */}
-      {mode === "custom" && (
-        <ModalCustomMode
-          canCustomDownload={canCustomDownload}
-          onClose={onClose}
-          vendorName={vendorName}
-          invoiceId={invoiceId}
-          referenceNumber={referenceNumber}
-          details={details}
-          toggleGroupBy={toggleGroupBy}
-          toggleMetric={toggleMetric}
-          setMetricFn={setMetricFn}
+      {custom ? (
+        <CustomBuilder
+          dims={DIMS}
           groupBy={groupBy}
-          metrics={metrics}
-          aggRows={aggRows}
+          onGroupBy={toggleGroupBy}
+          metrics={METRICS}
+          picks={metrics}
+          onMetric={toggleMetric}
+          onMetricFn={setMetricFn}
           columns={columns}
-          handleCustomDownload={handleCustomDownload}
+          rows={aggRows}
         />
+      ) : (
+        <ExportGroup title="Data">
+          {/* The one dataset there is, so it is always picked. */}
+          <PresetOption
+            radio
+            checked
+            onToggle={() => {}}
+            label="Line Items"
+            description={
+              totals
+                ? `With a totals row | Cases ${totals.cases} | Units ${totals.units}`
+                : "Every line on the receiver"
+            }
+            note={lineCount}
+          />
+        </ExportGroup>
       )}
-    </ExportModalShell>
+    </ExportWindow>
   );
 };
 
