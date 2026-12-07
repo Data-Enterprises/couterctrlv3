@@ -8,7 +8,7 @@ import { PRESET_DATASETS } from "./utils/index";
 import type { DayDot } from "../../../../../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../../components-dev/modals/ExportModalHeader";
 import PresetOption from "../../../../../components-dev/modals/PresetOption";
 import ItemsSoldDates from "./components/ItemsSoldDates";
@@ -119,11 +119,10 @@ const SalesExportModal = ({
   });
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:sales:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={mode}
     >
       {/* Header */}
       <ExportModalHeader
@@ -136,7 +135,7 @@ const SalesExportModal = ({
       {/* ── PRESETS MODE ── */}
       {mode === "presets" && (
         <>
-          <div className="px-4 pt-4 pb-2 space-y-3">
+          <div className="px-4 pt-4 pb-2 space-y-3 overflow-y-auto thin-scrollbar">
             <p className="text-[11px] text-content uppercase tracking-wide font-medium">
               Select data to include
             </p>
@@ -245,7 +244,7 @@ const SalesExportModal = ({
       {/* ── CUSTOM MODE ── */}
       {mode === "custom" && (
         <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             {/* Left: config panel */}
             <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
               {/* Source */}
@@ -279,7 +278,7 @@ const SalesExportModal = ({
           />
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

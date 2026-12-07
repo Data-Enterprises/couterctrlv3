@@ -18,7 +18,7 @@ import type { TransactionListItem } from "../../../../interfaces";
 import type { ExplorerLens } from "../../../../features/dev/devCashiersSlice";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import PresetChoices from "./components/PresetChoices";
 import CustomConfig from "./components/CustomConfig";
@@ -114,11 +114,10 @@ const CashiersExportModal = ({
   };
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:cashiers:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={mode}
     >
       <ExportModalHeader
         subtitle={`${scopeLabel} — ${exception} · ${dateRange}`}
@@ -162,7 +161,7 @@ const CashiersExportModal = ({
 
       {mode === "custom" && (
         <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             <CustomConfig
               lineCount={exceptionRows.length}
               groupBy={groupBy}
@@ -180,7 +179,7 @@ const CashiersExportModal = ({
           />
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

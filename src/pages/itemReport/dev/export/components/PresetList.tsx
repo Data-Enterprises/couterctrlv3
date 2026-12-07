@@ -31,7 +31,7 @@ const PresetList = ({
   canDownload,
   onDownload,
 }: PresetListProps) => (
-  <div className="p-4">
+  <div className="p-4 overflow-y-auto thin-scrollbar">
     <p className="text-[11px] text-content/95 uppercase tracking-wide font-medium mb-2">
       Who is this for?
     </p>

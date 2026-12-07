@@ -5,7 +5,7 @@ import { useVendorExport } from "./hooks";
 import type { VendorExportProps } from "./interfaces";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import DayPills from "./components/DayPills";
 import PresetOption from "./components/PresetOption";
@@ -40,11 +40,10 @@ const VendorExportModal = (props: VendorExportProps) => {
   );
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:vendors:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={x.mode}
     >
       <ExportModalHeader
         subtitle={`${vendorName} · ${storeName}`}
@@ -144,7 +143,7 @@ const VendorExportModal = (props: VendorExportProps) => {
 
       {x.mode === "custom" && (
         <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
               <SourcePicker
                 source={x.source}
@@ -176,7 +175,7 @@ const VendorExportModal = (props: VendorExportProps) => {
           />
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

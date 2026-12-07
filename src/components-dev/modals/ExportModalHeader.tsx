@@ -30,13 +30,14 @@ const ExportModalHeader = ({
       <p
         className={
           subtitleSize === "lg"
-            ? "text-custom-white text-[12px] truncate"
+            ? "text-custom-white text-[12px] text-balance"
             : subtitleSize === "md"
-              ? "text-custom-white text-[11px] mt-0.5 truncate"
-              : "text-custom-white text-[10px] mt-0.5 truncate"
+              ? "text-custom-white text-[11px] mt-0.5 text-balance"
+              : "text-custom-white text-[10px] mt-0.5 text-balance"
         }
       >
-        {subtitle}
+        {/* A bar stays at the end of its line when this wraps. */}
+        {subtitle.replaceAll(" | ", "\u00a0| ")}
       </p>
     </div>
     <div className="cc-segment-navy">

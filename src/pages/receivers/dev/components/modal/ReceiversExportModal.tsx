@@ -26,7 +26,7 @@ import type {
 } from "../../../../../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
 import ModalHeader from "./components/ModalHeader";
 import ModalPresetMode from "./components/ModalPresetMode";
 import ModalCustomMode from "./components/ModalCustomMode";
@@ -140,11 +140,10 @@ const ReceiversExportModal = ({
   const canCustomDownload = columns.length > 0 && aggRows.length > 0;
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:receivers:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={mode}
     >
       {/* Header */}
       <ModalHeader
@@ -187,7 +186,7 @@ const ReceiversExportModal = ({
           handleCustomDownload={handleCustomDownload}
         />
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

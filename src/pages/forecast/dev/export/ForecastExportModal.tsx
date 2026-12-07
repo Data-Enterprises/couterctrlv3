@@ -7,7 +7,7 @@ import { COLS, CUSTOM_CHECKBOX, CUSTOM_RADIO, SECTION_LABEL } from "./utils";
 import { getStoreName } from "../../../../utils";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import ExportFooter from "../../../../components-dev/modals/ExportFooter";
 import TierScope from "./components/TierScope";
@@ -39,11 +39,10 @@ const ForecastExportModal = ({ onClose }: ForecastExportModalProps) => {
   );
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:forecast:v2"
-      defaultWidth={1140}
-      defaultHeight={760}
+      mode={x.mode}
     >
       <ExportModalHeader
         subtitle={`${scopeLabel} · 90 days ending ${search.singleDate}`}
@@ -88,7 +87,7 @@ const ForecastExportModal = ({ onClose }: ForecastExportModalProps) => {
       {/* ── CUSTOM ── */}
       {x.mode === "custom" && (
         <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
               <div>
                 <p className={SECTION_LABEL}>Rows</p>
@@ -155,7 +154,7 @@ const ForecastExportModal = ({ onClose }: ForecastExportModalProps) => {
           />
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

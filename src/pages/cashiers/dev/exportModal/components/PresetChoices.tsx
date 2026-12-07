@@ -10,7 +10,7 @@ interface PresetChoicesProps {
 
 /** Presets mode: tick the datasets to put in the file. */
 const PresetChoices = ({ choices, selected, onToggle }: PresetChoicesProps) => (
-  <div className="px-4 pt-4 pb-2 space-y-3">
+  <div className="px-4 pt-4 pb-2 space-y-3 overflow-y-auto thin-scrollbar">
     <p className="text-[11px] text-content/95 uppercase tracking-wide font-medium">
       Select data to include
     </p>

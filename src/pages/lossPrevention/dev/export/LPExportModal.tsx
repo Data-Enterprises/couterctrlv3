@@ -13,7 +13,7 @@ import type { TxScope } from "./interfaces";
 import ExportFooter from "../../../../components-dev/modals/ExportFooter";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import PresetOption from "../../../../components-dev/modals/PresetOption";
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import CustomExport from "../components/CustomExport";
 import ChoiceChips from "./components/ChoiceChips";
 
@@ -26,7 +26,7 @@ const LPExportModal = ({ onClose }: LPExportModalProps) => {
   const ex = useLPExport(onClose);
 
   return (
-    <ResizableModalShell onClose={onClose} storageKey="export-modal:lp:v3" defaultWidth={1140} defaultHeight={960}>
+    <ExportModalShell onClose={onClose} storageKey="export-modal:lp:v3" mode={ex.mode}>
       <ExportModalHeader subtitle={ex.subtitle} mode={ex.mode} onMode={ex.setMode} onClose={onClose} />
 
       {ex.mode === "presets" ? (
@@ -75,7 +75,7 @@ const LPExportModal = ({ onClose }: LPExportModalProps) => {
           onDownload={ex.downloadCustom}
         />
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

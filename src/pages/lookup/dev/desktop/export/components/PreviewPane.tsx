@@ -26,7 +26,7 @@ const PreviewPane = ({
 }: PreviewPaneProps) => (
   <div className="p-3.5 flex flex-col">
     <p className="text-[10px] cc-caps mb-2">Preview</p>
-    <div className="border border-line_hair rounded-md overflow-hidden">
+    <div className="border border-line_hair rounded-md overflow-x-auto">
       <table className="w-full text-[11px]">
         <thead>
           <tr className="bg-fill_soft border-b border-line_hair">

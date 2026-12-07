@@ -12,7 +12,7 @@ import type { ServerPricePoint } from "../../../../api/pricePoints";
 import type { TransactionListItem } from "../../../../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import PresetsPane from "./components/PresetsPane";
 import CustomConfig from "./components/CustomConfig";
@@ -73,11 +73,10 @@ const InventoryExportModal = ({
   });
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey={`export-modal:price-opt-${pageSlug}:v1`}
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={ex.mode}
     >
       <ExportModalHeader
         subtitle={`${storeName} · ${dateLabel}`}
@@ -96,7 +95,7 @@ const InventoryExportModal = ({
           onDownload={ex.handleDownload}
         />
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: "220px 1fr" }}>
+        <div className="grid grid-cols-[220px_minmax(0,1fr)] overflow-y-auto thin-scrollbar">
           <CustomConfig
             presets={ex.presets}
             available={ex.available}
@@ -116,7 +115,7 @@ const InventoryExportModal = ({
           />
         </div>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

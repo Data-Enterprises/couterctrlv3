@@ -11,7 +11,7 @@ import type { ModalMode } from "../../interfaces";
 import type { CouponItem } from "../../../../../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../../components-dev/modals/ExportModalHeader";
 import StoreFilter from "./components/StoreFilter";
 import RecordsChoice from "./components/RecordsChoice";
@@ -82,11 +82,10 @@ const CouponsExportModal = ({
   );
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:coupons:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={mode}
     >
       <ExportModalHeader
         subtitle={subtitle}
@@ -97,7 +96,7 @@ const CouponsExportModal = ({
 
       {mode === "presets" && (
         <>
-          <div className="px-4 pt-4 pb-2 space-y-4">
+          <div className="px-4 pt-4 pb-2 space-y-4 overflow-y-auto thin-scrollbar">
             {storeFilter}
             <RecordsChoice
               showCaption={!isMultiStore}
@@ -119,7 +118,7 @@ const CouponsExportModal = ({
 
       {mode === "custom" && (
         <>
-          <div className="grid grid-cols-[220px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[220px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
               {storeFilter}
               <CustomFields
@@ -145,7 +144,7 @@ const CouponsExportModal = ({
           />
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

@@ -97,9 +97,9 @@ const ResizableModalShell = ({
     >
       <div
         ref={boxRef}
-        // Never taller than the viewport it sits in — the backdrop's p-4 is
-        // the 2rem. Only ever reduces the chosen height, never raises it.
-        style={{ width, maxHeight: `min(${height}px, calc(100vh - 2rem))` }}
+        // Never wider or taller than the viewport it sits in — the backdrop's
+        // p-4 is the 2rem. Only ever reduces the chosen size, never raises it.
+        style={{ width, maxWidth: "calc(100vw - 2rem)", maxHeight: `min(${height}px, calc(100vh - 2rem))` }}
         className={`relative cc-panel shadow-xl ${className}`}
         onClick={(e) => e.stopPropagation()}
       >

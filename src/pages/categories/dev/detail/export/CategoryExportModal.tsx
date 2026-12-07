@@ -5,7 +5,7 @@ import { useCategoryExport } from "./hooks";
 import type { CategoryExportProps } from "./interfaces";
 
 // Components
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../../components-dev/modals/ExportModalHeader";
 import DayScopePicker from "./components/DayScopePicker";
 import PresetOption from "./components/PresetOption";
@@ -30,11 +30,10 @@ const CategoryExportModal = (props: CategoryExportProps) => {
   const x = useCategoryExport(props);
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:categories:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={x.mode}
     >
       <ExportModalHeader
         subtitle={`${categoryName} · ${storeName}`}
@@ -97,7 +96,7 @@ const CategoryExportModal = (props: CategoryExportProps) => {
 
       {x.mode === "custom" && (
         <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
               <SourcePicker
                 source={x.source}
@@ -141,7 +140,7 @@ const CategoryExportModal = (props: CategoryExportProps) => {
           />
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

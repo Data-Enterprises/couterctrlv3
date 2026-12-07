@@ -3,6 +3,7 @@ import { PRICED_UNITS_LABEL } from "../../utils/pricedUnits";
 
 // Interfaces
 import type { RowMetricKey } from "../../utils/itemMargins";
+import type { ExportMode } from "../interfaces";
 
 /** Served straight from `public/`, so this is a path and not a fetch. */
 export const DOC = "/coming-soon.html";
@@ -18,6 +19,12 @@ export const GLYPH: Record<"navy" | "light", string> = {
   navy: "w-3.5 h-3.5",
   light: "w-5 h-5",
 };
+
+/** An export window's width on each side: the Presets list, and Custom with its preview. */
+export const EXPORT_WIDTH: Record<ExportMode, number> = { presets: 620, custom: 1140 };
+
+/** The tallest an export window grows before its contents scroll; a shorter screen caps it sooner. */
+export const EXPORT_HEIGHT = 960;
 
 /** How many rows a custom export's preview shows. */
 export const PREVIEW_ROWS = 5;

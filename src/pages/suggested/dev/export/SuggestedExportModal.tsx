@@ -35,7 +35,7 @@ import type {
 import type { MetricSelection, ModalMode, PresetId } from "../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import { XMarkIcon, ArrowDownTrayIcon } from "@heroicons/react/20/solid";
 
 interface SuggestedExportModalProps {
@@ -320,11 +320,10 @@ ${buildActionsCsv(items, notSelling, cycleDays)}`,
   ];
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:suggested:v1"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={mode}
     >
       {/* Header */}
       <div className="cc-phone-header">
@@ -363,7 +362,7 @@ ${buildActionsCsv(items, notSelling, cycleDays)}`,
       {/* ── PRESETS MODE ── */}
       {mode === "presets" && (
         <>
-          <div className="px-4 pt-4 pb-2 space-y-3">
+          <div className="px-4 pt-4 pb-2 space-y-3 overflow-y-auto thin-scrollbar">
             <p className="text-[11px] text-content/95 uppercase tracking-wide font-medium">
               Select data to include
             </p>
@@ -412,7 +411,7 @@ ${buildActionsCsv(items, notSelling, cycleDays)}`,
       {/* ── CUSTOM MODE ── */}
       {mode === "custom" && (
         <>
-          <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
+          <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
             <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
               <div>
                 <p className="text-[10px] cc-caps mb-2">
@@ -574,7 +573,7 @@ ${buildActionsCsv(items, notSelling, cycleDays)}`,
           </div>
         </>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

@@ -5,7 +5,7 @@ import { useItemReportExport } from "./hooks";
 import type { SheetRow, ReceiptLine } from "../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import ExportFilters from "./components/ExportFilters";
 import PresetList from "./components/PresetList";
@@ -61,11 +61,10 @@ const ItemReportExportModal = ({
   const custom = ex.mode === "custom";
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:item-report:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={ex.mode}
     >
       <ExportModalHeader
         subtitle={`${storeName} · ${dateLabel}`}
@@ -113,10 +112,7 @@ const ItemReportExportModal = ({
           onDownload={ex.handleDownload}
         />
       ) : (
-        <div
-          className="grid flex-1 min-h-0"
-          style={{ gridTemplateColumns: "220px 1fr" }}
-        >
+        <div className="grid grid-cols-[220px_minmax(0,1fr)] flex-1 min-h-0">
           <CustomColumns
             source={ex.source}
             onSource={ex.setSource}
@@ -133,7 +129,7 @@ const ItemReportExportModal = ({
           />
         </div>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

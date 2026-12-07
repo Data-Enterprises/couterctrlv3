@@ -8,7 +8,7 @@ import type { QueueItem } from "../../../../../features/dev/devItemLookupSlice";
 
 // Components
 import { XMarkIcon } from "@heroicons/react/20/solid";
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../../components-dev/modals/ExportModalShell";
 import PresetsPane from "./components/PresetsPane";
 import CustomConfig from "./components/CustomConfig";
 import PreviewPane from "./components/PreviewPane";
@@ -44,11 +44,10 @@ const LookupExportModal = ({
   });
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={onClose}
       storageKey="export-modal:item-lookup:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={ex.mode}
     >
       <div className="cc-phone-header">
         <p className="cc-navy-title text-[13px]">Export CSV</p>
@@ -82,7 +81,7 @@ const LookupExportModal = ({
           onDownload={ex.handleDownload}
         />
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: "200px 1fr" }}>
+        <div className="grid grid-cols-[200px_minmax(0,1fr)] overflow-y-auto thin-scrollbar">
           <CustomConfig
             source={ex.source}
             onSource={ex.setSource}
@@ -99,7 +98,7 @@ const LookupExportModal = ({
           />
         </div>
       )}
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 

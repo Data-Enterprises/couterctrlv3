@@ -6,7 +6,7 @@ import type { CouponItem } from "../../../../interfaces";
 
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportModalShell from "../../../../components-dev/modals/ExportModalShell";
 import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
 import PresetsPane from "./components/PresetsPane";
 import CustomConfig from "./components/CustomConfig";
@@ -26,11 +26,10 @@ const CpnSalesExportModal = ({ storeCoupons }: CpnSalesExportModalProps) => {
   const x = useCpnSalesExport(storeCoupons);
 
   return (
-    <ResizableModalShell
+    <ExportModalShell
       onClose={x.close}
       storageKey="export-modal:coupon-sales:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={x.mode}
       closeOnBackdrop={false}
     >
       <ExportModalHeader
@@ -50,7 +49,7 @@ const CpnSalesExportModal = ({ storeCoupons }: CpnSalesExportModalProps) => {
       )}
 
       {x.mode === "custom" && (
-        <div className="grid grid-cols-[200px_1fr] divide-x divide-line_hair flex-1 min-h-0">
+        <div className="grid grid-cols-[200px_minmax(0,1fr)] divide-x divide-line_hair flex-1 min-h-0">
           <CustomConfig
             scope={x.scope}
             onScope={x.setScope}
@@ -84,7 +83,7 @@ const CpnSalesExportModal = ({ storeCoupons }: CpnSalesExportModalProps) => {
           </button>
         </div>
       </div>
-    </ResizableModalShell>
+    </ExportModalShell>
   );
 };
 
