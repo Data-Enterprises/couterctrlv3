@@ -18,13 +18,13 @@ interface VendorRowProps {
   top: number;
   /** False until the weeks before are in. */
   priorIn: boolean;
-  /** The one list the table is about, which colours every bar and needs no badges. */
+  /** The one list the table is about, which colours every bar. */
   side?: Side;
   /** Opens a row that stands for several vendors. */
   onOpen?: () => void;
 }
 
-/** One vendor: the lists it supplies, its sales, share and change, and its margin where that can be trusted. */
+/** One vendor: its sales in the colour of the list it supplies, its share and change, and its margin where that can be trusted. Badges mark one that supplies both. */
 const VendorRow = ({ vendor, total, top, priorIn, side, onOpen }: VendorRowProps) => {
   const margin = vendorMargin(vendor);
   const change = priorIn ? vsPrior(vendor.sales, vendor.prior) : undefined;
@@ -40,7 +40,7 @@ const VendorRow = ({ vendor, total, top, priorIn, side, onOpen }: VendorRowProps
           <span className="truncate font-semibold" title={vendor.name}>
             {vendor.name}
           </span>
-          {!side && vendor.lists.map((s) => <ListBadge key={s} side={s} />)}
+          {!side && vendor.lists.length > 1 && vendor.lists.map((s) => <ListBadge key={s} side={s} />)}
         </span>
       )}
       <span className="h-2.5">

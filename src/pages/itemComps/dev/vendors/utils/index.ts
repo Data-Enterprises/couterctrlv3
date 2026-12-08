@@ -15,7 +15,7 @@ import type { Change, DayRange, Figure, PairCodes, PairRow, WeekPair } from "../
 import type { VendorKind, VendorSums } from "../interfaces";
 
 /** A vendor row: name and lists, sales as a bar and a figure, share, change, margin. */
-export const VENDOR_COLS = "grid grid-cols-[minmax(176px,1.6fr)_minmax(0,1fr)_78px_48px_62px_52px] gap-2.5 items-center px-2";
+export const VENDOR_COLS = "grid grid-cols-[minmax(152px,1.2fr)_minmax(0,1fr)_78px_48px_62px_52px] gap-2.5 items-center px-2";
 
 /** How many vendors are listed before the rest share a row. */
 const TOP_VENDORS = 20;
