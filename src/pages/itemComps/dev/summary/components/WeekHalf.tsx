@@ -10,7 +10,7 @@ import { weekPairs } from "../../utils/report";
 import type { WeekSums } from "../../interfaces";
 
 // Components
-import WeekColumns from "../../components/WeekColumns";
+import WeekColumns from "./WeekColumns";
 
 interface WeekHalfProps {
   label: string;

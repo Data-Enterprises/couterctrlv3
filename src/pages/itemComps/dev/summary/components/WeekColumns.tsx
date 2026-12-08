@@ -1,18 +1,18 @@
 // Hooks
-import { useCursorTip } from "../../../../components-dev/tooltip/useCursorTip";
-import { useSideNames } from "../hooks/report";
+import { useCursorTip } from "../../../../../components-dev/tooltip/useCursorTip";
+import { useSideNames } from "../../hooks/report";
 
 // Utils
-import { SIDE_FILL } from "../../../../components-dev/compare/utils";
-import { columnShare, SIDES } from "../utils";
-import { plain } from "../utils/readouts";
-import { rangeLabel } from "../utils/weeks";
+import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
+import { columnShare, SIDES } from "../../utils";
+import { plain } from "../../utils/readouts";
+import { rangeLabel } from "../../utils/weeks";
 
 // Interfaces
-import type { Readout, WeekPair } from "../interfaces";
+import type { Readout, WeekPair } from "../../interfaces";
 
 // Components
-import ReadoutTip from "./ReadoutTip";
+import ReadoutTip from "../../components/ReadoutTip";
 
 interface WeekColumnsProps {
   weeks: WeekPair[];
