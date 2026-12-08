@@ -56,6 +56,36 @@ describe("a week's rows", () => {
     expect(of({ avg_unit_price: 2.5, net_sales: 25 })).toMatchObject({ costed: 25 });
   });
 
+  it("takes a discount rung on its own line off the item, and never names the item after it", () => {
+    const { rows, names } = compactRows([
+      day({ product_description: "DC Pepsi", qty: 0, net_sales: -15, cost: 0, price: 0, avg_unit_price: undefined }),
+      day({ qty: 10, net_sales: 50, avg_unit_price: 5, cost: 3 }),
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ units: 10, sales: 35, costed: 35, cogs: 30, paid: 5 });
+    expect(names).toEqual({ "4900002891": "COKE 12PK" });
+  });
+
+  it("splits a day's discount over the prices it sold at, and leaves other days alone", () => {
+    const { rows } = compactRows([
+      day({ sale_date: "2026-12-01", net_sales: 75, avg_unit_price: 5 }),
+      day({ sale_date: "2026-12-01", net_sales: 25, avg_unit_price: 4, cost: 0 }),
+      day({ sale_date: "2026-12-01", qty: 0, net_sales: -20, avg_unit_price: undefined }),
+      day({ sale_date: "2026-12-02", net_sales: 60, avg_unit_price: 6 }),
+    ]);
+    expect(rows.map((r) => [r.sales, r.costed])).toEqual([[60, 60], [20, 0], [60, 60]]);
+  });
+
+  it("keeps days with a cost apart from days without", () => {
+    const { rows } = compactRows([day({ cost: 3 }), day({ cost: 0 })]);
+    expect(rows.map((r) => [r.units, r.cogs])).toEqual([[10, 30], [10, 0]]);
+  });
+
+  it("takes a weighed return back by the pound", () => {
+    const { rows } = compactRows([day({ qty: -1, weight: -2.5, net_sales: -10, cost: 1, avg_unit_price: 10 })]);
+    expect(rows[0]).toMatchObject({ units: -2.5, cogs: -2.5, paid: 4 });
+  });
+
   it("reads nulls as nothing and a weighed item by the pound", () => {
     const blank = null as unknown as number;
     const { rows } = compactRows([day({ net_cost: blank, case_size: blank, weight: 2.5, qty: 1, cost: 1 })]);
