@@ -3,6 +3,7 @@ import { useAppSelector } from "../../../../hooks";
 
 // Utils
 import { createSelector } from "@reduxjs/toolkit";
+import { combinedStoreName } from "../../../../utils/storeIdentity";
 import { dealItems } from "../utils/deals";
 import { storeLabels } from "../utils/format";
 import { pairCodes, pairNames } from "../utils/lists";
@@ -46,6 +47,19 @@ const selectLoad = createSelector([weekRows, (s: RootState) => comps(s).failedWe
 const selectLabels = createSelector([(s: RootState) => comps(s).stores, (s: RootState) => s.user.assignedStores], storeLabels);
 
 const selectNames = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], pairNames);
+
+/** What was searched, by name. A storeid that is two shops names both, because its figures are both. */
+const selectPlace = createSelector([(s: RootState) => comps(s).searched, (s: RootState) => comps(s).stores], (searched, stores) =>
+  !searched || searched.group
+    ? (searched?.name ?? "")
+    : combinedStoreName(
+        searched.name,
+        Object.values(stores).flatMap((s) => (s.storeid === searched.id ? [s.number] : [])),
+      ),
+);
+
+/** The store or group searched, by name. */
+export const usePlace = () => useAppSelector(selectPlace);
 
 /** The two lists' names. */
 export const useSideNames = () => useAppSelector(selectNames);

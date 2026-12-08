@@ -1,7 +1,7 @@
 // Hooks
 import { useMemo, useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
-import { usePairCodes, usePeriods, useReport, useSideNames, useStoreLabels, useStoreSums, useWeekLoad } from "../../hooks/report";
+import { usePairCodes, usePeriods, usePlace, useReport, useSideNames, useStoreLabels, useStoreSums, useWeekLoad } from "../../hooks/report";
 
 // Utils
 import { aggregateRows, downloadCsv, rowsToCsv, type AggFn } from "../../../../../utils/csvExport";
@@ -15,12 +15,13 @@ import type { Preset, Sheet, StoreRows } from "../interfaces";
 
 /** The export window's choices and the files they make. */
 export const useCompsExport = (onClose: () => void) => {
-  const { searched, store, weekRows, names } = useItemCompsCtx();
+  const { store, weekRows, names } = useItemCompsCtx();
+  const searchedName = usePlace();
   const [mode, setMode] = useState<ExportMode>("presets");
   const [picked, setPicked] = useState<Set<Preset>>(new Set<Preset>(["items"]));
   const [storeRows, setStoreRows] = useState<StoreRows>("each");
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set(["period", "list"]));
-  const [picks, setPicks] = useState<Map<string, MetricPick>>(new Map(METRICS.map((m) => [m.key, { fn: "sum", enabled: m.key !== "cost" }])));
+  const [picks, setPicks] = useState<Map<string, MetricPick>>(new Map(METRICS.map((m) => [m.key, { fn: "sum", enabled: m.key === "sales" || m.key === "units" }])));
   const codes = usePairCodes();
   const listNames = useSideNames();
   const labels = useStoreLabels();
@@ -46,9 +47,10 @@ export const useCompsExport = (onClose: () => void) => {
       ).map((r) => Object.fromEntries(columns.map((c) => [c.key, typeof r[c.key] === "number" ? Math.round(Number(r[c.key]) * 100) / 100 : String(r[c.key] ?? "")])))
     : [];
 
-  const place = (store && labels[store]) || searched?.name || "";
+  const place = (store && labels[store]) || searchedName;
   const range = rangeLabel(spanOf(periods.now));
-  const sold = stores.filter((s) => bothOf(s.lists.now, "sales") !== 0).map((s) => ({ name: labels[s.key] ?? s.key, lists: s.lists }));
+  // One that sold only in the weeks before still counts in the prior total.
+  const sold = stores.filter((s) => bothOf(s.lists.now, "sales") !== 0 || bothOf(s.lists.prior, "sales") !== 0).map((s) => ({ name: labels[s.key] ?? s.key, lists: s.lists }));
 
   const sheets: Record<Preset, () => { sheet: Sheet; name: string }> = {
     upcsA: () => ({ sheet: upcSheet(codes.A), name: fileName("upcs", listNames.A) }),
@@ -58,8 +60,8 @@ export const useCompsExport = (onClose: () => void) => {
       name: fileName("item-comps", listNames.A, "vs", listNames.B, place, range),
     }),
     stores: () => ({
-      sheet: storeSheet(storeRows === "each" ? sold : [{ name: searched?.name ?? "", lists: addUp(stores) }], listNames, state),
-      name: fileName("item-comps-stores", listNames.A, "vs", listNames.B, searched?.name ?? "", range),
+      sheet: storeSheet(storeRows === "each" ? sold : [{ name: searchedName, lists: addUp(stores) }], listNames, state),
+      name: fileName("item-comps-stores", listNames.A, "vs", listNames.B, searchedName, range),
     }),
   };
 

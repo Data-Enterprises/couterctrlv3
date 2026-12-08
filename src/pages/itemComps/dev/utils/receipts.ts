@@ -36,7 +36,8 @@ export const planOf = (ids: string[], end: string): ReceiptBatch[] => {
 
 /**
  * Adds a page of lines to the carts they belong to; a receipt can run over two pages.
- * The receipt is `sale_id`: these lines carry no `transaction_id`.
+ * The receipt is `sale_id` at its shop: these lines carry no `transaction_id`, and two
+ * shops on one storeid can share an id.
  *
  * Spend is `total_sales` less its tax: the server's `net_sales` takes coupons off
  * twice. A line with no code is a payment, not an item. Food Giant rings weighed
@@ -54,11 +55,12 @@ export const addLines = (
   for (const l of lines) {
     const code = normalizeProductCode(l.product_code);
     if (!code || (code === MONEY_ORDER.code && companyOf(l.storeid) === MONEY_ORDER.company)) continue;
-    let cart = carts.get(l.sale_id);
     const store = storeKey(l.storeid, l.store_number);
+    const key = `${store}|${l.sale_id}`;
+    let cart = carts.get(key);
     if (!cart) {
       cart = { store, items: 0, spend: 0, codes: new Set(), kinds: { A: new Set(), B: new Set() } };
-      carts.set(l.sale_id, cart);
+      carts.set(key, cart);
     }
     const items = l.qty || Math.sign(l.weight ?? 0);
     cart.items += items;

@@ -1,7 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
-import { usePeriods, useWeekLoad } from "../../hooks/report";
+import { usePeriods, usePlace, useWeekLoad } from "../../hooks/report";
 
 // Redux
 import { setCompView } from "../../../../../features/dev/devItemCompsSlice";
@@ -28,6 +28,7 @@ interface ReportHeaderProps {
 const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
   const { dispatch, searched } = useItemCompsCtx();
   const periods = usePeriods();
+  const place = usePlace();
   const { state } = useWeekLoad();
   const [exporting, setExporting] = useState<boolean>(false);
 
@@ -60,7 +61,7 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
       {searched && !searched.group && (
         <div className="flex items-center gap-2 mt-2.5 cc-navy-header-row">
           <ReportControls onOpenSearch={onOpenSearch} />
-          <span className="flex-1 truncate cc-navy-title text-[13px]">{searched.name}</span>
+          <span className="flex-1 truncate cc-navy-title text-[13px]">{place}</span>
           <ComingSoonHelp />
         </div>
       )}

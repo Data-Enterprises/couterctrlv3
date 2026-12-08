@@ -1,7 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
-import { useSideNames, useStoreLabels } from "../../hooks/report";
+import { usePlace, useSideNames, useStoreLabels } from "../../hooks/report";
 
 // Redux
 import { setNoWarehouse } from "../../../../../features/dev/devItemCompsSlice";
@@ -30,6 +30,7 @@ const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
   const { dispatch, searched, store, noWarehouse } = useItemCompsCtx();
   const slides = slideNames(useSideNames());
   const labels = useStoreLabels();
+  const place = usePlace();
   const [at, setAt] = useState<number>(0);
   const total = combined(vendors).sales;
 
@@ -45,7 +46,7 @@ const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
           <div className="flex items-center gap-3 text-[12px]">
             <Checkbox checked={noWarehouse} onChange={(on) => dispatch(setNoWarehouse(on))} label="Leave out the warehouse" />
             <span className="flex-1 truncate text-right tabular-nums">
-              {store ? labels[store] : searched?.group ? "Whole group" : searched?.name} | {amount(total, "sales")}
+              {store ? labels[store] : searched?.group ? "Whole group" : place} | {amount(total, "sales")}
             </span>
           </div>
         }

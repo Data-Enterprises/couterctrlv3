@@ -27,6 +27,7 @@ export const DIMS = [
 export const METRICS = [
   { key: "sales", label: "Net sales" },
   { key: "units", label: "Units" },
+  { key: "costed", label: "Net sales with a cost" },
   { key: "cost", label: "Recorded cost" },
 ];
 
@@ -128,6 +129,7 @@ export const customRows = (
               vendor: r.vendorName || "No vendor name",
               sales: r.sales,
               units: r.units,
+              costed: r.costed,
               cost: r.cogs,
             },
           ];
