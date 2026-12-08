@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addCompWeek, addListSearch, setCompStore, setCompTab, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
+import { addCompWeek, addListSearch, failCompWeek, setCompStore, setCompTab, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
 import Report from "@/pages/itemComps/dev/report/Report";
 
 const api = vi.hoisted(() => ({ lookup: vi.fn(), list: vi.fn() }));
@@ -26,7 +26,9 @@ const line = (sale_id: string, product_code: string) => ({
   total_rounded_tax: 0,
 });
 
-const draw = (group: boolean, storeCount: number) => {
+const WEEKS = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"];
+
+const draw = (group: boolean, storeCount: number, weeks = WEEKS) => {
   const store = setupStore();
   store.dispatch(startComps({ group, id: 10, name: "Marketing", weekEnding: "2026-12-05" }));
   ["1", "2"].forEach((code, i) =>
@@ -37,7 +39,7 @@ const draw = (group: boolean, storeCount: number) => {
       }),
     ),
   );
-  for (const end of ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"])
+  for (const end of weeks)
     store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount }));
   store.dispatch(setCompTab("baskets"));
   render(
@@ -73,6 +75,15 @@ describe("reading receipts", () => {
     act(() => void store.dispatch(swapCompSides()));
     await waitFor(() => expect(Object.values(store.getState().dev.itemComps.receiptParts)[0][0].B.all.carts).toBe(1));
     expect(api.list).toHaveBeenCalledTimes(4);
+  });
+
+  it("waits for every week of item sales, which say what a deal is", async () => {
+    const store = draw(false, 1, WEEKS.slice(1));
+    act(() => void store.dispatch(failCompWeek(WEEKS[0])));
+    expect(screen.getByText("No receipts yet")).toBeInTheDocument();
+    expect(api.lookup).not.toHaveBeenCalled();
+    act(() => void store.dispatch(addCompWeek({ end: WEEKS[0], week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount: 1 })));
+    await allRead(store);
   });
 
   it("asks before reading a group of more than 50 stores", async () => {

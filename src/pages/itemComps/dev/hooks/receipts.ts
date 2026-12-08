@@ -38,14 +38,14 @@ const twice = async <T,>(read: () => Promise<T>, signal: AbortSignal): Promise<T
  * Reads every receipt that held either list, for Summary, Baskets and Bought with. It finds
  * them all first, so the total is known, then reads them newest week first, a store
  * at a time. Each is added up and dropped. Stopping, or leaving the page, keeps what
- * is in, and it carries on from there. It waits for the item sales, which hold the
- * regular prices that tell a deal from the rest.
+ * is in, and it carries on from there. It waits for every week of the item sales, which
+ * hold the regular prices that tell a deal from the rest.
  */
 export const useLoadReceipts = () => {
   const { dispatch, url, token, searched, receiptRun, receiptTry } = useItemCompsCtx();
   const codes = usePairCodes();
   const { now } = usePeriods();
-  const waiting = useWeekLoad().state.now === "loading";
+  const ready = useWeekLoad().state.now === "in";
 
   useEffect(() => {
     dispatch(matchReceipts({ A: [...codes.A].sort().join(), B: [...codes.B].sort().join() }));
@@ -54,7 +54,7 @@ export const useLoadReceipts = () => {
   useEffect(() => {
     // Read fresh: the effect above may just have emptied it.
     const state = () => dispatch((_, getState) => getState().dev.itemComps);
-    if (!searched || waiting || state().receiptRun !== "on") return;
+    if (!searched || !ready || state().receiptRun !== "on") return;
     const user = dispatch((_, getState) => getState().user);
     const companyOf = (storeid: number) => user.assignedStores.find((s) => s.storeid === storeid)?.company ?? user.company;
     const newest = [...now].reverse();
@@ -118,7 +118,7 @@ export const useLoadReceipts = () => {
       live = false;
       queue.abortAll();
     };
-  }, [dispatch, url, token, searched, codes, now, waiting, receiptRun, receiptTry]);
+  }, [dispatch, url, token, searched, codes, now, ready, receiptRun, receiptTry]);
 };
 
 /** Starts the receipts for a tab that shows them: by itself for one store or a group up to the limit. True when a bigger group has to be asked about first. */

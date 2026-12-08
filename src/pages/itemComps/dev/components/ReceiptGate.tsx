@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { useItemCompsCtx } from "../hooks";
 import { useReceiptLoad, useStartReceipts } from "../hooks/receipts";
+import { useWeekLoad } from "../hooks/report";
 
 // Redux
 import { setReceiptRun } from "../../../../features/dev/devItemCompsSlice";
@@ -21,7 +22,15 @@ const ReceiptGate = ({ onOpenSearch, children }: ReceiptGateProps) => {
   const { dispatch, storeCount } = useItemCompsCtx();
   const ask = useStartReceipts();
   const { read, done, missing, lostWeek } = useReceiptLoad();
+  const lostSales = useWeekLoad().state.now === "failed";
 
+  // The receipts take their regular prices from the item sales.
+  if (lostSales && !read)
+    return (
+      <div className="flex-1 min-h-0 p-4">
+        <EmptyPrompt title="No receipts yet" description="Retry the weeks that didn't load" />
+      </div>
+    );
   if (ask)
     return (
       <div className="flex-1 flex items-center justify-center p-4">
