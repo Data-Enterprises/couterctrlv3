@@ -10,7 +10,7 @@ import { setCompStore, setCompStoreSort } from "../../../../features/dev/devItem
 import { PERF_SORT_HEADER } from "../../../../components-dev/utils";
 import { SIDES } from "../utils";
 import { plural } from "../utils/lists";
-import { addUp } from "../utils/report";
+import { addUp, bothOf } from "../utils/report";
 import { sortedStores, STORE_COLS } from "./utils";
 
 // Components
@@ -35,6 +35,8 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
   const { state } = useWeekLoad();
   const group = addUp(stores);
   const shown = sortedStores(stores, labels, filter, storeSort, metric);
+  // The store picked can sell neither list once they are changed. It keeps a row, so what is showing has a name.
+  const unsold = store !== null && !stores.some((s) => s.key === store && bothOf(s.lists.now, metric) !== 0);
   const sort = { col: storeSort, dir: "desc" as const };
 
   return (
@@ -77,6 +79,7 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
           {state.now === "in" && (
             <>
               <StoreRow name="Whole group" strong sides={group.now} selected={!store} onPick={() => dispatch(setCompStore(null))} />
+              {unsold && <StoreRow name={labels[store]} sides={addUp([]).now} selected onPick={() => dispatch(setCompStore(store))} />}
               {shown.map((s) => (
                 <StoreRow
                   key={s.key}

@@ -33,7 +33,7 @@ const Report = ({ onOpenSearch }: ReportProps) => {
   return (
     <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">
       <div className="flex gap-4 h-[calc(100vh-5rem)]">
-        {searched?.group && <StoreList onOpenSearch={onOpenSearch} />}
+        {searched?.group && <StoreList key={searched.id} onOpenSearch={onOpenSearch} />}
         <section className="cc-panel shadow-lg flex-1 min-w-0">
           <ReportHeader onOpenSearch={onOpenSearch} />
           <FigureStrip />

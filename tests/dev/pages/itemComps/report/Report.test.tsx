@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addListSearch, setCompTab, startComps } from "@/features/dev/devItemCompsSlice";
+import { addListSearch, setCompStore, setCompTab, startComps, tickListItems } from "@/features/dev/devItemCompsSlice";
 import Report from "@/pages/itemComps/dev/report/Report";
 
 const actions = vi.hoisted(() => vi.fn());
@@ -91,6 +91,15 @@ describe("the report", () => {
 
     fireEvent.click(slides.getByRole("button", { name: "Previous" }));
     expect(steps.getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps a row for the store picked when it sold neither list", async () => {
+    actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
+    const store = draw();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    act(() => void store.dispatch(setCompStore("102|102")));
+    act(() => void store.dispatch(tickListItems({ id: "list-1", codes: ["1"], on: false })));
+    expect(screen.getByRole("button", { name: /^STORE 102/, pressed: true })).toHaveTextContent("No sales");
   });
 
   it("leaves the weeks before out when they didn't load, and asks for only those weeks again", async () => {
