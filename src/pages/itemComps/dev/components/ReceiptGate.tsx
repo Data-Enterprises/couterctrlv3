@@ -20,7 +20,7 @@ interface ReceiptGateProps {
 const ReceiptGate = ({ onOpenSearch, children }: ReceiptGateProps) => {
   const { dispatch, storeCount } = useItemCompsCtx();
   const ask = useStartReceipts();
-  const { read, done } = useReceiptLoad();
+  const { read, done, missing, lostWeek } = useReceiptLoad();
 
   if (ask)
     return (
@@ -49,7 +49,7 @@ const ReceiptGate = ({ onOpenSearch, children }: ReceiptGateProps) => {
       {read ? (
         children
       ) : done ? (
-        <EmptyPrompt title="No receipts" description="None of the receipts read held either list" />
+        <EmptyPrompt title="No receipts" description={missing || lostWeek ? "Retry the ones that didn't load" : "No receipt held either list in these weeks"} />
       ) : (
         <SkeletonRows label="Loading receipts" rows={8} figures={4} />
       )}

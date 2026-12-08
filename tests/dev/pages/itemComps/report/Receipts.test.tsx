@@ -121,6 +121,13 @@ describe("reading receipts", () => {
     expect(screen.getByText("Nothing leans to Pepsi by a point or more")).toBeInTheDocument();
   });
 
+  it("doesn't say no receipt held the lists when none of them loaded", async () => {
+    api.lookup.mockReset().mockRejectedValue(new Error("504"));
+    draw(false, 1);
+    expect(await screen.findByText("Retry the ones that didn't load")).toBeInTheDocument();
+    expect(screen.queryByText(/No receipt held/)).not.toBeInTheDocument();
+  });
+
   it("tries a failed read once more, then leaves it out and says so", async () => {
     const good = api.list.getMockImplementation()!;
     api.list.mockImplementation((u, t, ids: string[]) => (ids[0] === "10-2026-11-29" ? Promise.reject(new Error("504")) : good(u, t, ids)));
