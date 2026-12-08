@@ -1,6 +1,6 @@
 // Interfaces
 import type { CartSums } from "../../../../../interfaces/itemComps";
-import type { BasketSums, Change } from "../../interfaces";
+import type { Change } from "../../interfaces";
 
 /** One list's carts at a deal price, or at the regular one. */
 export interface CartGroup {
@@ -23,10 +23,4 @@ export interface CartMeasure {
   show: (v: number) => string;
   /** Deal carts less regular ones. */
   gap: (v: number) => Change;
-}
-
-/** One store's carts. */
-export interface CartStore {
-  key: string;
-  sums: BasketSums;
 }

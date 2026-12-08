@@ -14,7 +14,7 @@ import { ITEM_ACTIONS_MAX_CODES } from "../../../../api/subMargins";
 import { inBatches } from "../../../../utils/paging";
 import { createRequestQueue } from "../../../../utils/requestQueue";
 import { regularAt } from "../utils/prices";
-import { addLines, basketSums, partsOf, planOf, receiptLoad, tallyCarts } from "../utils/receipts";
+import { addLines, basketSums, partsOf, planOf, receiptLoad, storeParts, tallyCarts, weekParts } from "../utils/receipts";
 
 // Interfaces
 import type { ProductLookupResp, TransactionListItem } from "../../../../interfaces";
@@ -128,12 +128,18 @@ export const useReceiptLoad = () => {
   return useMemo(() => receiptLoad(receiptPlan, receiptParts, failedReceipts, now), [receiptPlan, receiptParts, failedReceipts, now]);
 };
 
-/** The carts read so far, for the store picked or the whole group. */
+/** The carts read so far, for the store picked or the whole group: all together, by week, and on a whole group by store. */
 export const useCarts = () => {
-  const { receiptPlan, receiptParts, store } = useItemCompsCtx();
+  const { searched, receiptPlan, receiptParts, failedReceipts, store } = useItemCompsCtx();
   const { now } = usePeriods();
+  const wholeGroup = !!searched?.group && !store;
   return useMemo(() => {
     const parts = partsOf(receiptPlan, receiptParts, now, store);
-    return { parts, sums: basketSums(parts) };
-  }, [receiptPlan, receiptParts, now, store]);
+    return {
+      parts,
+      sums: basketSums(parts),
+      weeks: weekParts(receiptPlan, receiptParts, failedReceipts, now, store),
+      stores: wholeGroup ? storeParts(parts) : null,
+    };
+  }, [receiptPlan, receiptParts, failedReceipts, now, store, wholeGroup]);
 };

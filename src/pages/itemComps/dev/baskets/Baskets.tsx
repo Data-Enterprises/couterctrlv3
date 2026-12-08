@@ -1,11 +1,11 @@
 // Hooks
 import { useState } from "react";
+import { useCarts } from "../hooks/receipts";
 import { useSideNames } from "../hooks/report";
-import { useBaskets } from "./hooks";
 
 // Utils
 import { CARD } from "../utils";
-import { basketFigures, dealGap, MEASURES } from "./utils";
+import { basketFigures, cartWeeks, dealGap, MEASURES } from "./utils";
 
 // Interfaces
 import type { MeasureKey } from "./interfaces";
@@ -19,7 +19,7 @@ import CartSlide from "./components/CartSlide";
 
 /** Whether a deal brings a bigger cart: the gaps and the weeks on the left, the carts behind the gap picked on the right. */
 const Baskets = () => {
-  const { sums, weeks, stores } = useBaskets();
+  const { sums, weeks, stores } = useCarts();
   const names = useSideNames();
   const [picked, setPicked] = useState<MeasureKey>("spend");
 
@@ -37,7 +37,7 @@ const Baskets = () => {
             onPick={setPicked}
             rows={MEASURES.map((m) => ({ key: m.key, label: m.label, sub: m.sub, values: { A: dealGap(m, sums.A), B: dealGap(m, sums.B) } }))}
           />
-          <WeekChart sub="carts" metric="qty" weeks={weeks} />
+          <WeekChart sub="carts" metric="qty" weeks={cartWeeks(weeks)} />
         </div>
         <div className={`flex-1 min-w-0 overflow-hidden ${CARD}`}>
           <Carousel

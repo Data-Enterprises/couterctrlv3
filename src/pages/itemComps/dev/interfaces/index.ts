@@ -1,6 +1,6 @@
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { CartSums } from "../../../../interfaces/itemComps";
+import type { CartPart, CartSums } from "../../../../interfaces/itemComps";
 import type { PriceKind } from "../utils/priceTypes";
 
 /** A run of days, both ends included, as yyyy-mm-dd. */
@@ -111,6 +111,20 @@ export interface WeekPair {
   days: DayRange;
   /** Null until it is in, drawn as a dash. */
   values: Record<Side, number | null>;
+}
+
+/** One week's carts. */
+export interface WeekParts {
+  days: DayRange;
+  /** Null until all of the week is read. */
+  parts: CartPart[] | null;
+}
+
+/** One store's carts. */
+export interface StoreParts {
+  key: string;
+  parts: CartPart[];
+  sums: BasketSums;
 }
 
 /** How far the receipts have got. */

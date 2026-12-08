@@ -5,8 +5,8 @@ import { useSideNames } from "../../hooks/report";
 import { cartGroups } from "../utils";
 
 // Interfaces
-import type { BasketSums } from "../../interfaces";
-import type { CartMeasure, CartStore } from "../interfaces";
+import type { BasketSums, StoreParts } from "../../interfaces";
+import type { CartMeasure } from "../interfaces";
 
 // Components
 import CartColumns from "./CartColumns";
@@ -16,7 +16,7 @@ interface CartSlideProps {
   measure: CartMeasure;
   sums: BasketSums;
   /** Null when one store is showing. */
-  stores: CartStore[] | null;
+  stores: StoreParts[] | null;
 }
 
 /** One measure of the four sets of carts, then the same at every store of a group. */

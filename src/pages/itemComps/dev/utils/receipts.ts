@@ -11,7 +11,7 @@ import { storeKey } from "./rows";
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { TransactionListItem } from "../../../../interfaces";
 import type { CartPart, CartSums, ListCarts, ReceiptBatch } from "../../../../interfaces/itemComps";
-import type { BasketSums, Cart, DayRange, PairCodes, ReceiptLoad } from "../interfaces";
+import type { BasketSums, Cart, DayRange, PairCodes, ReceiptLoad, StoreParts, WeekParts } from "../interfaces";
 
 /** Above this many stores, reading every receipt is asked about first. */
 export const MANY_STORES = 50;
@@ -124,6 +124,31 @@ export const partsOf = (
     .flatMap((d) => plan[d.end] ?? [])
     .flatMap((b) => parts[b.key] ?? [])
     .filter((p) => !store || p.store === store);
+
+/** Each week's parts. Null while a week is still being read, or its receipts weren't found, so part of one never reads as a slow week. */
+export const weekParts = (
+  plan: Record<string, ReceiptBatch[]>,
+  parts: Record<string, CartPart[]>,
+  failed: string[],
+  now: DayRange[],
+  store: string | null,
+): WeekParts[] =>
+  now.map((days) => {
+    const load = receiptLoad(plan, parts, failed, [days]);
+    return { days, parts: load.done && !load.lostWeek ? partsOf(plan, parts, [days], store) : null };
+  });
+
+/** Every store's own parts, added up, most carts first. */
+export const storeParts = (parts: CartPart[]): StoreParts[] => {
+  const byStore = new Map<string, CartPart[]>();
+  for (const p of parts) {
+    const held = byStore.get(p.store);
+    if (held) held.push(p);
+    else byStore.set(p.store, [p]);
+  }
+  const count = ({ sums }: StoreParts) => sums.A.all.carts + sums.B.all.carts - sums.both;
+  return [...byStore].map(([key, own]) => ({ key, parts: own, sums: basketSums(own) })).sort((a, b) => count(b) - count(a));
+};
 
 /** Every part together. */
 export const basketSums = (parts: CartPart[]): BasketSums => {

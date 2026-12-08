@@ -6,11 +6,12 @@ import { SIDES, TABLE_HEAD } from "../../utils";
 import { cartGroups, measured, STORE_COLS } from "../utils";
 
 // Interfaces
-import type { CartMeasure, CartStore } from "../interfaces";
+import type { StoreParts } from "../../interfaces";
+import type { CartMeasure } from "../interfaces";
 
 interface CartStoresProps {
   measure: CartMeasure;
-  stores: CartStore[];
+  stores: StoreParts[];
 }
 
 /** The four sets of carts at every store. It scrolls under its own headings. */

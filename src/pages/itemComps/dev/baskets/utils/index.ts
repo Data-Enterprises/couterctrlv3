@@ -3,13 +3,13 @@ import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { formatCurrency2 } from "../../../../../utils";
 import { SIDES } from "../../utils";
 import { amount, changeIn, signed1 } from "../../utils/format";
-import { basketSums, partsOf, receiptLoad } from "../../utils/receipts";
+import { basketSums } from "../../utils/receipts";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { CartPart, CartSums, ReceiptBatch } from "../../../../../interfaces/itemComps";
-import type { BasketSums, Change, DayRange, Figure, WeekPair } from "../../interfaces";
-import type { CartGroup, CartMeasure, CartStore } from "../interfaces";
+import type { CartSums } from "../../../../../interfaces/itemComps";
+import type { BasketSums, Change, Figure, WeekPair, WeekParts } from "../../interfaces";
+import type { CartGroup, CartMeasure } from "../interfaces";
 
 /** A store row: its name, then the four sets of carts. */
 export const STORE_COLS = "grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
@@ -93,29 +93,9 @@ export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Fi
   ];
 };
 
-/** Each week's carts. A week still being read has none yet, so part of one never reads as a slow week. */
-export const cartWeeks = (
-  plan: Record<string, ReceiptBatch[]>,
-  parts: Record<string, CartPart[]>,
-  failed: string[],
-  now: DayRange[],
-  store: string | null,
-): WeekPair[] =>
-  now.map((days) => {
-    const load = receiptLoad(plan, parts, failed, [days]);
-    if (!load.done || load.lostWeek) return { days, values: { A: null, B: null } };
-    const sums = basketSums(partsOf(plan, parts, [days], store));
-    return { days, values: { A: sums.A.all.carts, B: sums.B.all.carts } };
+/** How many carts had each list, by week. */
+export const cartWeeks = (weeks: WeekParts[]): WeekPair[] =>
+  weeks.map(({ days, parts }) => {
+    const sums = parts && basketSums(parts);
+    return { days, values: { A: sums && sums.A.all.carts, B: sums && sums.B.all.carts } };
   });
-
-/** Every store's carts, most carts first. */
-export const cartStores = (parts: CartPart[]): CartStore[] => {
-  const byStore = new Map<string, CartPart[]>();
-  for (const p of parts) {
-    const held = byStore.get(p.store);
-    if (held) held.push(p);
-    else byStore.set(p.store, [p]);
-  }
-  const count = ({ sums }: CartStore) => sums.A.all.carts + sums.B.all.carts - sums.both;
-  return [...byStore].map(([key, own]) => ({ key, sums: basketSums(own) })).sort((a, b) => count(b) - count(a));
-};
