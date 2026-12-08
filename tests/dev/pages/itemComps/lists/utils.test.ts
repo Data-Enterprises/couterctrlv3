@@ -72,7 +72,18 @@ describe("a box on the search card", () => {
 });
 
 describe("the pair", () => {
-  it("counts an item in both lists for A only", () => {
+  it("counts an item in both lists for the smaller one, so one brand can be compared with part of it", () => {
+    const of = (a: CompList, b: CompList) => pairCodes([a, b], { A: "a", B: "b" });
+    const zero = of(list("a", ["1", "2", "3"]), list("b", ["3"]));
+    expect([[...zero.A], [...zero.B]]).toEqual([["1", "2"], ["3"]]);
+    expect(pairNote(zero)).toBe("1 item is in both lists. It counts for List B only.");
+    // Two that never sold don't make a list the bigger one.
+    const b = list("b", ["1", "8", "9"]);
+    b.searches[0].items.slice(1).forEach((i) => (i.name = "No sales"));
+    expect([...of(list("a", ["1", "2"]), b).A]).toEqual(["2"]);
+  });
+
+  it("counts it for A when they are the same size", () => {
     const codes = pairCodes([list("a", ["1", "2"]), list("b", ["2", "3"])], { A: "a", B: "b" });
     expect([...codes.A]).toEqual(["1", "2"]);
     expect([...codes.B]).toEqual(["3"]);
@@ -96,7 +107,7 @@ describe("the pair", () => {
 
   it("says why two lists can't be compared", () => {
     expect(pairNote(pairCodes([], { A: null, B: null }))).toBe("List A needs items | List B needs items");
-    expect(pairNote(pairCodes([list("a", ["1"]), list("b", ["1"])], { A: "a", B: "b" }))).toBe("Every item in List B is also in List A");
+    expect(pairNote(pairCodes([list("a", ["1"]), list("b", ["1"])], { A: "a", B: "b" }))).toBe("Both lists have the same items");
   });
 });
 

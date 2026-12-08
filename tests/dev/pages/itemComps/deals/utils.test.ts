@@ -4,7 +4,7 @@ import { dealStores, dealWeeks } from "@/pages/itemComps/dev/deals/utils/detail"
 import { dealItems, pricedItems } from "@/pages/itemComps/dev/utils/deals";
 import type { CompRow } from "@/interfaces/itemComps";
 
-const codes = { A: new Set(["a"]), B: new Set(["b"]), shared: 0 };
+const codes = { A: new Set(["a"]), B: new Set(["b"]), shared: 0, keeper: "A" as const };
 const row = (priceType: string, paid: number, units: number, over: Partial<CompRow> = {}): CompRow => ({
   code: "a",
   store: "1|001",

@@ -14,21 +14,17 @@ export const EDIT_BTN =
   "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";
 
 /** What stops A and B being compared, or that some items are in both. Empty when there is nothing to say. */
-export const pairNote = ({ A, B, shared }: PairCodes): string => {
+export const pairNote = ({ A, B, shared, keeper }: PairCodes): string => {
+  if (shared && !B.size) return "Both lists have the same items";
   const short = [
     A.size ? "" : "List A needs items",
-    // Every one of B's items can be A's.
-    B.size
-      ? ""
-      : shared
-        ? "Every item in List B is also in List A"
-        : "List B needs items",
+    B.size ? "" : "List B needs items",
   ].filter(Boolean);
   if (short.length) return short.join(" | ");
   if (!shared) return "";
   return shared === 1
-    ? "1 item is in both lists. It counts for List A only."
-    : `${shared} items are in both lists. They count for List A only.`;
+    ? `1 item is in both lists. It counts for List ${keeper} only.`
+    : `${shared} items are in both lists. They count for List ${keeper} only.`;
 };
 
 /** What a paste is called in its list. Each gets a label of its own, because a search with the same label is replaced. */

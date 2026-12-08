@@ -4,7 +4,7 @@ import { compPeriods } from "@/pages/itemComps/dev/utils/weeks";
 import type { CompItem, LoadState } from "@/pages/itemComps/dev/interfaces";
 
 const sum = (sales: number) => ({ sales, units: sales / 2, costed: 0, cogs: 0 });
-const codes = { A: new Set(["1", "3"]), B: new Set(["2"]), shared: 0 };
+const codes = { A: new Set(["1", "3"]), B: new Set(["2"]), shared: 0, keeper: "A" as const };
 const lists = { A: "Coke", B: "Pepsi" };
 const item: CompItem = { code: "1", name: "COKE", side: "A", sums: { now: sum(30), prior: sum(20) } };
 const state = (prior: LoadState) => ({ now: "in", prior }) as const;

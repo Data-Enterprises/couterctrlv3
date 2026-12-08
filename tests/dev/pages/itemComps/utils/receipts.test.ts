@@ -3,7 +3,7 @@ import { addLines, basketSums, planOf, receiptLoad, tallyCarts } from "@/pages/i
 import type { TransactionListItem } from "@/interfaces";
 import type { Cart } from "@/pages/itemComps/dev/interfaces";
 
-const codes = { A: new Set(["1"]), B: new Set(["2"]), shared: 0 };
+const codes = { A: new Set(["1"]), B: new Set(["2"]), shared: 0, keeper: "A" as const };
 const line = (sale_id: string, product_code: string, over: Partial<TransactionListItem> = {}) =>
   ({
     sale_id,

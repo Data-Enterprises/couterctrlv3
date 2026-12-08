@@ -18,12 +18,13 @@ export interface CompPeriods {
 /** Which of the two periods a figure is from. */
 export type Period = keyof CompPeriods;
 
-/** The codes being compared. One in both lists is A's. */
+/** The codes being compared. One in both lists counts for the smaller list only. */
 export interface PairCodes {
   A: Set<string>;
   B: Set<string>;
-  /** How many of B's items A took. */
+  /** How many were in both, and the list they count for. */
   shared: number;
+  keeper: Side;
 }
 
 /** What some rows add up to. Margin is worked out on `costed`, the sales that have a cost. */

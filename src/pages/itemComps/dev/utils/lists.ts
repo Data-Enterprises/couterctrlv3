@@ -110,12 +110,32 @@ export const pairNames = (
     : { A, B };
 };
 
-/** The two lists' codes, with an item in both counted for A only. */
+/**
+ * The two lists' codes. An item in both counts for the smaller list, so "coke zero"
+ * against "coke" is Zero against the rest. Items that never sold don't make a list
+ * bigger, and A keeps them when the two are the same size.
+ */
 export const pairCodes = (lists: CompList[], pair: CompPair): PairCodes => {
+  const unsold = new Set(
+    lists.flatMap((l) =>
+      l.searches.flatMap((s) =>
+        s.items.filter((i) => i.name === NO_SALES).map((i) => i.code),
+      ),
+    ),
+  );
+  const size = (codes: Set<string>) =>
+    [...codes].filter((c) => !unsold.has(c)).length;
   const A = chosenCodes(lists.find((l) => l.id === pair.A));
-  const all = chosenCodes(lists.find((l) => l.id === pair.B));
-  const B = new Set([...all].filter((c) => !A.has(c)));
-  return { A, B, shared: all.size - B.size };
+  const B = chosenCodes(lists.find((l) => l.id === pair.B));
+  const without = (codes: Set<string>, others: Set<string>) =>
+    new Set([...codes].filter((c) => !others.has(c)));
+  const keeper: Side = size(B) < size(A) ? "B" : "A";
+  return {
+    A: keeper === "A" ? A : without(A, B),
+    B: keeper === "B" ? B : without(B, A),
+    shared: A.size - without(A, B).size,
+    keeper,
+  };
 };
 
 /** "1 item", "38 items". */
