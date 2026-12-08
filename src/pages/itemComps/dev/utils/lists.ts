@@ -41,6 +41,10 @@ export const foundItems = (now: ProductLookupProduct[], before: ProductLookupPro
     .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name));
 };
 
+/** Whether 11 digits are a printed UPC that lost its leading zero, as Excel does: the last one checks the rest. */
+const lostItsZero = (upc: string) =>
+  upc.length === 11 && [...upc].reduce((t, d, i) => t + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0;
+
 /**
  * How a printed UPC may be stored, likeliest first: as given, without its leading
  * zeros, and without its check digit. The sales say which one is real.
@@ -48,7 +52,7 @@ export const foundItems = (now: ProductLookupProduct[], before: ProductLookupPro
 export const codeSpellings = (upc: string): string[] => {
   const bare = upc.replace(/^0+/, "") || upc;
   const spellings = [upc, bare];
-  if (upc.length >= 12) spellings.push(bare.slice(0, -1));
+  if (upc.length >= 12 || lostItsZero(upc)) spellings.push(bare.slice(0, -1));
   return [...new Set(spellings)];
 };
 

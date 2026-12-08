@@ -50,6 +50,11 @@ describe("pasted UPCs", () => {
     expect(codeSpellings("4011")).toEqual(["4011"]);
   });
 
+  it("finds one that lost its leading zero in Excel, but only when its check digit is right", () => {
+    expect(codeSpellings("49000028904")).toEqual(["49000028904", "4900002890"]);
+    expect(codeSpellings("49000028905")).toEqual(["49000028905"]);
+  });
+
   it("keeps the spelling that sold, and one that never sold as No sales", () => {
     const sold = [{ code: "4900002891", name: "COKE 12PK", units: 5, carts: 4 }];
     expect(matchUpcs(["049000028911", "4011"], sold)).toEqual([
