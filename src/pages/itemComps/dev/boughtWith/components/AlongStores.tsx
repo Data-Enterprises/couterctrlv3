@@ -24,7 +24,7 @@ const AlongStores = ({ stores }: AlongStoresProps) => {
     <div className="cc-scroll">
       <div className={`${STORE_COLS} sticky top-0 z-10 h-7 ${TABLE_HEAD}`}>
         <span>Store</span>
-        <span className="truncate">Share of carts</span>
+        <span className="truncate">Share of baskets</span>
         {SIDES.map((side) => (
           <span key={side} className="truncate text-right" title={names[side]}>
             {names[side]}
@@ -42,7 +42,7 @@ const AlongStores = ({ stores }: AlongStoresProps) => {
             ))}
           </span>
           {SIDES.map((side) => (
-            <span key={side} className="text-right" title={`${amount(s.held[side], "qty")} of ${amount(s.carts[side], "qty")} ${names[side]} carts`}>
+            <span key={side} className="text-right" title={`${amount(s.held[side], "qty")} of ${amount(s.carts[side], "qty")} ${names[side]} baskets`}>
               {shareText(s.share[side])}
             </span>
           ))}

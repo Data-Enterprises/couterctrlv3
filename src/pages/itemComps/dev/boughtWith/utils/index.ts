@@ -42,7 +42,7 @@ export const itemFigures = (item: AlongItem, sums: BasketSums, names: Record<Sid
   return [
     ...SIDES.map((side) => ({
       key: side,
-      label: `${names[side]} carts`,
+      label: `${names[side]} baskets`,
       side,
       value: shareText(item.share[side]),
       sub: `${amount(item.carts[side], "qty")} of ${amount(sums[side].all.carts, "qty")}`,
@@ -51,7 +51,7 @@ export const itemFigures = (item: AlongItem, sums: BasketSums, names: Record<Sid
       key: "lean",
       label: "Leans",
       value: leanText(item.share, names),
-      sub: lean ? times || `Only in ${names[lean.side]} carts` : empty ? `No ${names[empty]} carts to compare` : "Under a point apart",
+      sub: lean ? times || `Only in ${names[lean.side]} baskets` : empty ? `No ${names[empty]} baskets to compare` : "Under a point apart",
     },
   ];
 };
@@ -70,7 +70,7 @@ export const alongFigures = (items: AlongItem[], sums: BasketSums, names: Record
           label: "Most common",
           side,
           value: top?.name ?? "—",
-          sub: top ? `${shareText(top.share[side])} of ${names[side]} carts` : "Nothing else in these carts",
+          sub: top ? `${shareText(top.share[side])} of ${names[side]} baskets` : "Nothing else in these baskets",
           tip: top?.name,
         },
         {

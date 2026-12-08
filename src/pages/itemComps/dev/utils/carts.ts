@@ -17,11 +17,11 @@ const moneyGap = (v: number): Change => {
 
 /** What is measured on each set of carts, a slide each. Fewer small carts is neither good nor bad, so its gap has no colour. */
 export const MEASURES: CartMeasure[] = [
-  { key: "spend", label: "Average spend", sub: "per cart", of: each((c) => c.spend), show: formatCurrency2, gap: moneyGap },
-  { key: "items", label: "Average items", sub: "per cart", of: each((c) => c.items), show: (v) => v.toFixed(1), gap: (v) => changeIn(v, "") },
+  { key: "spend", label: "Average spend", sub: "per basket", of: each((c) => c.spend), show: formatCurrency2, gap: moneyGap },
+  { key: "items", label: "Average items", sub: "per basket", of: each((c) => c.items), show: (v) => v.toFixed(1), gap: (v) => changeIn(v, "") },
   {
     key: "small",
-    label: "Small carts",
+    label: "Small baskets",
     sub: "1 to 3 items",
     of: each((c) => c.small * 100),
     show: (v) => `${v.toFixed(1)}%`,

@@ -33,7 +33,7 @@ export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Fi
       return [
         {
           key: side,
-          label: `${names[side]} carts`,
+          label: `${names[side]} baskets`,
           side,
           value: amount(all.carts, "qty"),
           sub: all.carts ? `${formatCurrency2(all.spend / all.carts)} average` : "None in these receipts",
@@ -43,8 +43,8 @@ export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Fi
           label: `${names[side]} on deal`,
           side,
           value: all.carts ? `${Math.round((deal.carts / all.carts) * 100)}%` : "—",
-          sub: `${amount(deal.carts, "qty")} carts`,
-          tip: "A cart with deal and regular items counts as a deal cart",
+          sub: `${amount(deal.carts, "qty")} baskets`,
+          tip: "A basket with deal and regular items counts as a deal basket",
         },
       ];
     }),
@@ -52,7 +52,7 @@ export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Fi
       key: "both",
       label: "Had both",
       value: amount(sums.both, "qty"),
-      sub: carts ? `${((sums.both / carts) * 100).toFixed(1)}% of carts` : "—",
+      sub: carts ? `${((sums.both / carts) * 100).toFixed(1)}% of baskets` : "—",
     },
   ];
 };

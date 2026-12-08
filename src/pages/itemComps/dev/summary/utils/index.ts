@@ -63,10 +63,10 @@ export const basketsCard = (parts: CartPart[], sums: BasketSums, names: Record<s
   const items = alongItems(parts, sums, names);
   return {
     hero: both((s) => dealGap(spend, sums[s])?.text ?? "—"),
-    heroSub: "spent in a deal cart vs a regular one",
+    heroSub: "spent in a deal basket vs a regular one",
     rows: [
-      { label: "Average cart", values: both((s) => plain(measured(spend, sums[s].all))) },
-      { label: "Carts", values: both((s) => plain(amount(sums[s].all.carts, "qty"))) },
+      { label: "Average basket", values: both((s) => plain(measured(spend, sums[s].all))) },
+      { label: "Baskets", values: both((s) => plain(amount(sums[s].all.carts, "qty"))) },
     ],
     caption: "Bought with, leans most",
     tops: both((s) => {

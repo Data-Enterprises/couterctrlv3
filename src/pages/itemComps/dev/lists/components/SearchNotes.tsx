@@ -14,7 +14,7 @@ const SearchNotes = ({ elsewhere, missing, onAgain }: SearchNotesProps) => {
     <div className="mx-4 my-2 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-medium flex-shrink-0">
       <span className="flex-1">
         {elsewhere
-          ? `Units and carts are from ${elsewhere}.`
+          ? `Units and baskets are from ${elsewhere}.`
           : `${missing.join(" and ")} didn't search, so an item that only sold then may be missing.`}
       </span>
       {onAgain && (

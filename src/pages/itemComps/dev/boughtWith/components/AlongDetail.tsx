@@ -37,7 +37,7 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
       label: "By week",
       body: (
         <div className="flex-1 min-h-[120px] flex flex-col text-[12px]">
-          <WeekColumns weeks={byWeek} what="Share of carts" show={shareText} />
+          <WeekColumns weeks={byWeek} what="Share of baskets" show={shareText} />
         </div>
       ),
     },

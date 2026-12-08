@@ -28,8 +28,8 @@ const AlongList = ({ items, open, sort, onSort, onPick }: AlongListProps) => {
   return (
     <div className={`w-[44%] max-w-[400px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden ${CARD}`} data-help="along-items">
       <div className="flex items-baseline gap-2 px-3.5 pt-2.5">
-        <span className="whitespace-nowrap text-[14px] font-bold">In the same carts</span>
-        <span className="truncate text-[12px]">share of each list's carts</span>
+        <span className="whitespace-nowrap text-[14px] font-bold">In the same baskets</span>
+        <span className="truncate text-[12px]">share of each list's baskets</span>
       </div>
       <div className="flex px-3.5 pt-2 pb-1">
         <Segments

@@ -34,7 +34,7 @@ describe("bought with", () => {
   it("gives the open item's carts beside its shares, and how it leans", () => {
     const figures = (i: number) => itemFigures(items[i], total, names).map((f) => [f.value, f.sub]);
     expect(figures(0)).toEqual([["20.0%", "20 of 100"], ["20.0%", "8 of 40"], ["Even", "Under a point apart"]]);
-    expect(figures(2)[2]).toEqual(["Pepsi +15.0 pts", "Only in Pepsi carts"]);
+    expect(figures(2)[2]).toEqual(["Pepsi +15.0 pts", "Only in Pepsi baskets"]);
     expect(itemFigures({ ...items[0], share: { A: 5, B: 2 } }, total, names)[2].sub).toBe("2.5 times as often");
   });
 
@@ -44,16 +44,16 @@ describe("bought with", () => {
     expect(itemFigures(bread, basketSums(only), names).map((f) => [f.value, f.sub])).toEqual([
       ["20.0%", "10 of 50"],
       ["—", "0 of 0"],
-      ["—", "No Pepsi carts to compare"],
+      ["—", "No Pepsi baskets to compare"],
     ]);
   });
 
   it("leads with the carts holding both, then each list's most common item and the one leaning furthest to it", () => {
     expect(alongFigures(items, total, names).map((f) => [f.value, f.sub])).toEqual([
       ["5", "5.0% of Coke | 12.5% of Pepsi"],
-      ["Bread", "20.0% of Coke carts"],
+      ["Bread", "20.0% of Coke baskets"],
       ["Chips", "Coke +5.0 pts"],
-      ["Bread", "20.0% of Pepsi carts"],
+      ["Bread", "20.0% of Pepsi baskets"],
       ["Ice", "Pepsi +15.0 pts"],
     ]);
   });

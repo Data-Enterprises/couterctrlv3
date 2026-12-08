@@ -41,7 +41,7 @@ const BoughtWith = () => {
           <EmptyPrompt
             className="flex-1"
             title="No items"
-            description={sort === "common" ? "Nothing else was in these carts" : `Nothing leans to ${names[sort]} by a point or more`}
+            description={sort === "common" ? "Nothing else was in these baskets" : `Nothing leans to ${names[sort]} by a point or more`}
           />
         )}
       </div>

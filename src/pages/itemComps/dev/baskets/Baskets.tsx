@@ -31,14 +31,14 @@ const Baskets = () => {
         {/* Scrolls on a short window; the padding leaves room for the cards' shadows. */}
         <div className="w-[320px] -m-2 p-2 flex-shrink-0 flex flex-col gap-4 overflow-y-auto thin-scrollbar">
           <PairCard
-            title="Deal carts"
-            sub="vs regular carts"
+            title="Deal baskets"
+            sub="vs regular baskets"
             helpAnchor="deal-carts"
             picked={picked}
             onPick={setPicked}
             rows={MEASURES.map((m) => ({ key: m.key, label: m.label, sub: m.sub, values: { A: dealGap(m, sums.A), B: dealGap(m, sums.B) } }))}
           />
-          <WeekChart sub="carts" metric="qty" weeks={cartWeeks(weeks)} />
+          <WeekChart sub="baskets" metric="qty" weeks={cartWeeks(weeks)} />
         </div>
         <div className={`flex-1 min-w-0 overflow-hidden ${CARD}`}>
           <Carousel

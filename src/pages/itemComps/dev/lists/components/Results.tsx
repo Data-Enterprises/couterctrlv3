@@ -54,7 +54,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
         <span>{search.kind === "name" ? `Results for "${search.label}"` : search.label}</span>
         <span>UPC</span>
         <span className="text-right">Units</span>
-        <span className="text-right">Carts</span>
+        <span className="text-right">Baskets</span>
       </div>
       <div className="cc-scroll px-4 pt-0.5 pb-2" data-help="results">
         {rows.map((item) => (

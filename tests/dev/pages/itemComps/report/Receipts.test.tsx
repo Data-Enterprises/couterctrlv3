@@ -101,10 +101,10 @@ describe("reading receipts", () => {
     const slides = document.querySelector<HTMLElement>("[data-help=cart-slides]")!;
     expect(within(slides).getAllByText("Store")).toHaveLength(3);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Small carts\s*1 to 3 items/ }));
-    expect(within(slides).getByRole("button", { name: "Small carts" })).toHaveAttribute("aria-current", "true");
+    fireEvent.click(screen.getByRole("button", { name: /^Small baskets\s*1 to 3 items/ }));
+    expect(within(slides).getByRole("button", { name: "Small baskets" })).toHaveAttribute("aria-current", "true");
     fireEvent.click(within(slides).getByRole("button", { name: "Average items" }));
-    expect(screen.getByRole("button", { name: /^Average items\s*per cart/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^Average items\s*per basket/ })).toHaveAttribute("aria-pressed", "true");
 
     act(() => void store.dispatch(setCompStore("10|010")));
     expect(within(slides).queryByText("Store")).not.toBeInTheDocument();

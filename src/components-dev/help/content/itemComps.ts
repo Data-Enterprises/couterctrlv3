@@ -5,7 +5,7 @@ import type { HelpContent } from "../helpTypes";
 export const ITEM_COMPS_HELP: HelpContent = {
   screen: "Item Comps",
   purpose:
-    "Two lists of items against each other, such as one brand against another: which sold more, what the deals did, how big the carts were, what else was in them, and who supplies them.",
+    "Two lists of items against each other, such as one brand against another: which sold more, what the deals did, how big the baskets were, what else was in them, and who supplies them.",
 
   guides: [
     {
@@ -123,8 +123,8 @@ export const ITEM_COMPS_HELP: HelpContent = {
     },
     {
       id: "baskets",
-      title: "See if a deal brings a bigger cart",
-      desc: "Baskets: deal carts against regular carts",
+      title: "See if a deal brings a bigger basket",
+      desc: "Baskets: deal baskets against regular baskets",
       steps: [
         {
           title: "Let the receipts load",
@@ -132,36 +132,36 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "receipts",
         },
         {
-          title: "Compare deal carts with regular ones",
-          pre: "How much more or less each list's deal carts spent, how many more items they had, and how many were small carts. Click a row to open it on the right.",
+          title: "Compare deal baskets with regular ones",
+          pre: "How much more or less each list's deal baskets spent, how many more items they had, and how many were small baskets. Click a row to open it on the right.",
           anchor: "deal-carts",
         },
         {
-          title: "See the carts behind it",
-          pre: "Each list's deal and regular carts side by side, and on a whole group every store under them.",
+          title: "See the baskets behind it",
+          pre: "Each list's deal and regular baskets side by side, and on a whole group every store under them.",
           anchor: "cart-slides",
         },
       ],
       issues: [
         {
-          q: "Did the deal cause the bigger cart?",
+          q: "Did the deal cause the bigger basket?",
           a: "Not necessarily. Shoppers on a big trip may be the ones who look for deals.",
         },
       ],
     },
     {
       id: "bought-with",
-      title: "Find what else is in the cart",
+      title: "Find what else is in the basket",
       desc: "Bought with: other items in the same receipts",
       steps: [
         {
           title: "Choose the order",
-          pre: "Most common puts the items in the most carts first. The two Leans buttons show only items found more often with that list, by a point or more.",
+          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more.",
           anchor: "along-items",
         },
         {
           title: "Open an item",
-          pre: "Click one for its share of each list's carts, the number of carts behind it, and the same by week and, on a whole group, by store.",
+          pre: "Click one for its share of each list's baskets, the number of baskets behind it, and the same by week and, on a whole group, by store.",
           anchor: "along-item",
         },
       ],
@@ -250,7 +250,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           options: [
             { label: "The name found nothing, or too little", result: "name" },
             { label: "A UPC reads No sales", result: "no-sales" },
-            { label: "Units and carts are from somewhere else", result: "elsewhere" },
+            { label: "Units and baskets are from somewhere else", result: "elsewhere" },
             { label: "Compare can't be clicked", result: "compare" },
           ],
         },
@@ -349,7 +349,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           id: "dash",
           tone: "ok",
           badge: "Nothing to work it out from",
-          title: "There were no deal carts, or no regular ones",
+          title: "There were no deal baskets, or no regular ones",
           why: "In Week by week, a dash means that week's receipts aren't all in yet.",
           todo: [],
         },
@@ -443,18 +443,18 @@ export const ITEM_COMPS_HELP: HelpContent = {
       anchor: "deal-slides",
     },
     {
-      term: "Deal cart, regular cart",
-      def: "A cart is one receipt. It is a deal cart when any of the list's items in it was on deal, even if others were at the regular price. Spend is the whole cart, before tax.",
+      term: "Deal basket, regular basket",
+      def: "A basket is one receipt. It is a deal basket when any of the list's items in it was on deal, even if others were at the regular price. Spend is the whole basket, before tax.",
       anchor: "deal-carts",
     },
     {
-      term: "Small cart",
-      def: "A cart of 1 to 3 items.",
+      term: "Small basket",
+      def: "A basket of 1 to 3 items.",
       anchor: "deal-carts",
     },
     {
       term: "Leans",
-      def: "How many more points of one list's carts had an item than the other's. Under a point reads Even.",
+      def: "How many more points of one list's baskets had an item than the other's. Under a point reads Even.",
       anchor: "along-items",
     },
     {

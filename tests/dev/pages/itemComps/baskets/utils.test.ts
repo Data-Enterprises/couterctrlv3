@@ -20,7 +20,7 @@ describe("baskets", () => {
     const figures = basketFigures(sums, names);
     expect(figures.map((f) => f.value)).toEqual(["100", "60%", "10", "0%", "3"]);
     // 107 carts: the 3 with both are counted once.
-    expect(figures.map((f) => f.sub)).toEqual(["$60.00 average", "60 carts", "$30.00 average", "0 carts", "2.8% of carts"]);
+    expect(figures.map((f) => f.sub)).toEqual(["$60.00 average", "60 baskets", "$30.00 average", "0 baskets", "2.8% of baskets"]);
   });
 
   it("averages over the carts, with a dash where there are none", () => {
