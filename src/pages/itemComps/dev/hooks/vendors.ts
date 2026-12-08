@@ -38,15 +38,20 @@ export const useLoadVendors = () => {
     for (const days of [...prior, ...now].reverse()) {
       if (held[days.end]) continue;
       queue
-        .enqueue(days.end, async () => {
-          const { data } = await getRollup(url, token, {
-            by: "vendor",
-            startDate: days.start,
-            endDate: days.end,
-            useGroups: searched.group ? 1 : 0,
-            singleStore: searched.group ? 0 : 1,
-            searchValue: searched.id,
-          });
+        .enqueue(days.end, async (signal) => {
+          const { data } = await getRollup(
+            url,
+            token,
+            {
+              by: "vendor",
+              startDate: days.start,
+              endDate: days.end,
+              useGroups: searched.group ? 1 : 0,
+              singleStore: searched.group ? 0 : 1,
+              searchValue: searched.id,
+            },
+            signal,
+          );
           if (data.error) throw new Error(data.msg ?? "The vendors didn't load");
           return data.rows ?? [];
         })

@@ -132,6 +132,34 @@ describe("reading receipts", () => {
     expect(screen.getByText("Nothing leans to Pepsi by a point or more")).toBeInTheDocument();
   });
 
+  it("takes a batch of only returns as empty, not as one that didn't load", async () => {
+    const good = api.list.getMockImplementation()!;
+    const none = { error: 1, msg: "No records returned" };
+    api.list.mockImplementation((u, t, ids: string[]) => {
+      if (ids[0] === "10-2026-11-29") return Promise.resolve({ data: none });
+      if (ids[0] === "10-2026-11-22") return Promise.reject({ response: { status: 400, data: none } });
+      return good(u, t, ids);
+    });
+    const store = draw(false, 1);
+    await allRead(store);
+    expect(store.getState().dev.itemComps.failedReceipts).toEqual([]);
+    expect(api.list).toHaveBeenCalledTimes(4);
+  });
+
+  it("keeps an updated search's receipts when the report is left and opened again", async () => {
+    const store = draw(false, 1);
+    await allRead(store);
+    act(() => {
+      store.dispatch(startComps({ group: false, id: 11, name: "Oak", weekEnding: "2026-12-05" }));
+      for (const end of WEEKS) store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount: 1 }));
+      store.dispatch(setCompTab("baskets"));
+    });
+    await allRead(store);
+    expect(store.getState().dev.itemComps.receiptCodes).toEqual({ A: "1", B: "2" });
+    act(() => void store.dispatch(swapCompSides()));
+    expect(Object.keys(store.getState().dev.itemComps.receiptParts)).toHaveLength(4);
+  });
+
   it("doesn't say no receipt held the lists when none of them loaded", async () => {
     api.lookup.mockReset().mockRejectedValue(new Error("504"));
     draw(false, 1);

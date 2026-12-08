@@ -215,6 +215,7 @@ export const getProductLookup = async (
   searchValue: number,
   singleStore: number,
   opts: { productCodes?: string[]; searchString?: string },
+  signal?: AbortSignal,
 ) => {
   const json = await axios({
     method: "POST",
@@ -232,6 +233,7 @@ export const getProductLookup = async (
       ...(opts.productCodes ? { productCodes: opts.productCodes } : {}),
       ...(opts.searchString ? { searchString: opts.searchString } : {}),
     },
+    signal,
   });
   return json;
 };
@@ -243,6 +245,7 @@ export const getTransactionList = async (
   page: number = 1,
   sale_type: string,
   search_string: string = "",
+  signal?: AbortSignal,
 ) => {
   const json = await axios({
     method: "POST",
@@ -257,6 +260,7 @@ export const getTransactionList = async (
       page,
       search_string,
     },
+    signal,
   });
   return json;
 };

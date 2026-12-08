@@ -53,6 +53,7 @@ export const getRollup = (
     /** Narrow to one department; omitted or 0 is every department. */
     sub_department?: number;
   },
+  signal?: AbortSignal,
 ) =>
   axios<RollupResp>({
     method: "POST",
@@ -62,4 +63,5 @@ export const getRollup = (
     },
     url: url + "subs/rollup",
     data: body,
+    signal,
   });

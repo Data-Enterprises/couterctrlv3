@@ -13,6 +13,7 @@ import { ITEM_ACTIONS_MAX_CODES } from "../../../../api/subMargins";
 // Utils
 import { inBatches } from "../../../../utils/paging";
 import { createRequestQueue } from "../../../../utils/requestQueue";
+import { reasonOf } from "../../../../utils/serverError";
 import { regularAt } from "../utils/prices";
 import { addLines, basketSums, MANY_STORES, partsOf, planOf, receiptLoad, storeParts, tallyCarts, weekParts } from "../utils/receipts";
 
@@ -23,6 +24,9 @@ import type { Cart, DayRange } from "../interfaces";
 
 /** Four reads at a time, the most the server was tested with. */
 const queue = createRequestQueue({ concurrency: 4 });
+
+/** A batch with only returns has no sale lines, which the server answers as an error. It is an empty batch, not a failure. */
+const isEmpty = (msg: string | undefined) => /no records/i.test(msg ?? "");
 
 /** Runs a read, and once more if it fails. */
 const twice = async <T,>(read: () => Promise<T>, signal: AbortSignal): Promise<T> => {
@@ -47,9 +51,10 @@ export const useLoadReceipts = () => {
   const { now } = usePeriods();
   const ready = useWeekLoad().state.now === "in";
 
+  // A new search forgets the codes too, so it is told them again.
   useEffect(() => {
     dispatch(matchReceipts({ A: [...codes.A].sort().join(), B: [...codes.B].sort().join() }));
-  }, [dispatch, codes]);
+  }, [dispatch, codes, searched]);
 
   useEffect(() => {
     // Read fresh: the effect above may just have emptied it.
@@ -67,12 +72,12 @@ export const useLoadReceipts = () => {
         .enqueue(days.end, (signal) =>
           twice(async () => {
             const ids: string[] = [];
-            for (const batch of inBatches([...codes.A, ...codes.B], ITEM_ACTIONS_MAX_CODES)) {
+            for (const productCodes of inBatches([...codes.A, ...codes.B], ITEM_ACTIONS_MAX_CODES)) {
+              const { group, id } = searched;
               const resp: ProductLookupResp = (
-                await getProductLookup(url, token, days.start, days.end, searched.group ? 1 : 0, searched.id, searched.group ? 0 : 1, {
-                  productCodes: batch,
-                })
+                await getProductLookup(url, token, days.start, days.end, group ? 1 : 0, id, group ? 0 : 1, { productCodes }, signal)
               ).data;
+              if (signal.aborted) break;
               if (resp.error) throw new Error(resp.msg ?? "The receipts weren't found");
               ids.push(...(resp.transaction_ids ?? []));
             }
@@ -91,7 +96,10 @@ export const useLoadReceipts = () => {
             const carts = new Map<string, Cart>();
             const names: Record<string, string> = {};
             for (let page = 1, pages = 1; page <= pages && !signal.aborted; page++) {
-              const { data } = await getTransactionList(url, token, batch.ids, page, "Sale", "");
+              const { data } = await getTransactionList(url, token, batch.ids, page, "Sale", "", signal).catch((err) => ({
+                data: { error: 1, msg: reasonOf(err) },
+              }));
+              if (data.error && isEmpty(data.msg)) break;
               if (data.error) throw new Error(data.msg ?? "The receipts didn't load");
               pages = data.total_pages ?? 1;
               addLines(carts, names, (data.transactions ?? []) as TransactionListItem[], codes, companyOf, regular);
