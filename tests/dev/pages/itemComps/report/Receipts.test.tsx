@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addCompWeek, addListSearch, setCompTab, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
+import { addCompWeek, addListSearch, setCompStore, setCompTab, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
 import Report from "@/pages/itemComps/dev/report/Report";
 
 const api = vi.hoisted(() => ({ lookup: vi.fn(), list: vi.fn() }));
@@ -80,6 +80,22 @@ describe("reading receipts", () => {
     expect(api.lookup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Load baskets" }));
     await allRead(store);
+  });
+
+  it("opens the slide of the gap picked, and lists the stores only for a whole group", async () => {
+    Element.prototype.scrollTo = vi.fn();
+    const store = draw(true, 2);
+    await allRead(store);
+    const slides = document.querySelector<HTMLElement>("[data-help=cart-slides]")!;
+    expect(within(slides).getAllByText("Store")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Small carts\s*1 to 3 items/ }));
+    expect(within(slides).getByRole("button", { name: "Small carts" })).toHaveAttribute("aria-current", "true");
+    fireEvent.click(within(slides).getByRole("button", { name: "Average items" }));
+    expect(screen.getByRole("button", { name: /^Average items\s*per cart/ })).toHaveAttribute("aria-pressed", "true");
+
+    act(() => void store.dispatch(setCompStore("10|010")));
+    expect(within(slides).queryByText("Store")).not.toBeInTheDocument();
   });
 
   it("tries a failed read once more, then leaves it out and says so", async () => {

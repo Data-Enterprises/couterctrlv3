@@ -1,22 +1,23 @@
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { formatCurrency2 } from "../../../../../utils";
-import { amount } from "../../utils/format";
 import { SIDES } from "../../utils";
+import { amount, changeIn, signed1 } from "../../utils/format";
+import { basketSums, partsOf, receiptLoad } from "../../utils/receipts";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { CartSums } from "../../../../../interfaces/itemComps";
-import type { BasketSums, Figure } from "../../interfaces";
-import type { CartGroup, CartMeasure } from "../interfaces";
+import type { CartPart, CartSums, ReceiptBatch } from "../../../../../interfaces/itemComps";
+import type { BasketSums, Change, DayRange, Figure, WeekPair } from "../../interfaces";
+import type { CartGroup, CartMeasure, CartStore } from "../interfaces";
 
-/** A row of the figures table. */
-export const SPLIT_COLS = "grid grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
+/** A store row: its name, then the four sets of carts. */
+export const STORE_COLS = "grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
 
 /** Regular-price carts in a paler shade of their list's colour. */
 const REGULAR_FILL: Record<Side, string> = { A: "bg-brand_navy/50", B: "bg-compare_b/50" };
 
-/** The four sets of carts every chart and the table show, in order. */
+/** The four sets of carts, in the order they are drawn. */
 export const cartGroups = (sums: BasketSums, names: Record<Side, string>): CartGroup[] =>
   SIDES.flatMap((side) => [
     { key: `${side}-deal`, label: `${names[side]} deal`, fill: SIDE_FILL[side], sums: sums[side].deal },
@@ -25,17 +26,25 @@ export const cartGroups = (sums: BasketSums, names: Record<Side, string>): CartG
 
 const each = (total: (c: CartSums) => number) => (c: CartSums) => (c.carts ? total(c) / c.carts : null);
 
-const COUNT: CartMeasure = { title: "Carts", sub: "", of: (c) => c.carts, show: (v) => v.toLocaleString("en-US") };
+/** A gap in dollars, with no direction when it rounds to nothing. */
+const moneyGap = (v: number): Change => {
+  const text = formatCurrency2(Math.abs(v));
+  return text === formatCurrency2(0) ? { text, up: null } : { text: `${v > 0 ? "+" : "-"}${text}`, up: v > 0 };
+};
 
-/** What is charted about each set of carts. */
-export const CHARTS: CartMeasure[] = [
-  { title: "Average spend", sub: "per cart", of: each((c) => c.spend), show: formatCurrency2 },
-  { title: "Average items", sub: "per cart", of: each((c) => c.items), show: (v) => v.toFixed(1) },
-  { title: "Small carts", row: "Carts with 1 to 3 items", sub: "share with 1 to 3 items", of: each((c) => c.small * 100), show: (v) => `${v.toFixed(1)}%` },
+/** What is measured on each set of carts, a slide each. Fewer small carts is neither good nor bad, so its gap has no colour. */
+export const MEASURES: CartMeasure[] = [
+  { key: "spend", label: "Average spend", sub: "per cart", of: each((c) => c.spend), show: formatCurrency2, gap: moneyGap },
+  { key: "items", label: "Average items", sub: "per cart", of: each((c) => c.items), show: (v) => v.toFixed(1), gap: (v) => changeIn(v, "") },
+  {
+    key: "small",
+    label: "Small carts",
+    sub: "1 to 3 items",
+    of: each((c) => c.small * 100),
+    show: (v) => `${v.toFixed(1)}%`,
+    gap: (v) => ({ text: `${signed1(v)} pts`, up: null }),
+  },
 ];
-
-/** The table's rows: how many carts, then the charts' own figures. */
-export const ROWS: CartMeasure[] = [COUNT, ...CHARTS];
 
 /** A measure as text, with a dash where there are no carts to work it out on. */
 export const measured = (m: CartMeasure, sums: CartSums) => {
@@ -43,31 +52,70 @@ export const measured = (m: CartMeasure, sums: CartSums) => {
   return v === null ? "—" : m.show(v);
 };
 
-/** How much more, or less, a list's deal carts spend than its regular ones. */
-const gapFigure = (side: Side, name: string, { deal, regular }: BasketSums[Side]): Figure => {
-  const on = deal.carts ? deal.spend / deal.carts : null;
-  const off = regular.carts ? regular.spend / regular.carts : null;
-  const base = { key: `${side}-gap`, label: `${name} deal carts spend`, side, tip: "A cart with deal and regular items counts as a deal cart" };
-  if (on === null || !off) return { ...base, value: "—", sub: on === null ? "No deal carts" : "No regular carts to compare with" };
-  const gap = on - off;
-  return {
-    ...base,
-    value: `${gap >= 0 ? "+" : "-"}${formatCurrency2(Math.abs(gap))}`,
-    sub: `${Math.abs(Math.round((gap / off) * 100))}% ${gap >= 0 ? "more" : "less"} than ${name} regular carts`,
-  };
+/** How far a list's deal carts are from its regular ones. Null unless it has both. */
+export const dealGap = (m: CartMeasure, { deal, regular }: BasketSums[Side]): Change | null => {
+  const on = m.of(deal);
+  const off = m.of(regular);
+  return on === null || off === null ? null : m.gap(on - off);
 };
 
-/** The four figures: each list's carts, then what a deal did to their spend. */
-export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Figure[] => [
-  ...SIDES.map((side): Figure => {
-    const { all, deal } = sums[side];
-    return {
-      key: side,
-      label: `${names[side]} carts`,
-      side,
-      value: amount(all.carts, "qty"),
-      sub: all.carts ? `${Math.round((deal.carts / all.carts) * 100)}% on deal | ${formatCurrency2(all.spend / all.carts)} average` : "None in these receipts",
-    };
-  }),
-  ...SIDES.map((side) => gapFigure(side, names[side], sums[side])),
-];
+/** Each list's carts and how many had it on deal, then the carts that had both. */
+export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Figure[] => {
+  // A cart with both lists is in each one's count.
+  const carts = sums.A.all.carts + sums.B.all.carts - sums.both;
+  return [
+    ...SIDES.flatMap((side): Figure[] => {
+      const { all, deal } = sums[side];
+      return [
+        {
+          key: side,
+          label: `${names[side]} carts`,
+          side,
+          value: amount(all.carts, "qty"),
+          sub: all.carts ? `${formatCurrency2(all.spend / all.carts)} average` : "None in these receipts",
+        },
+        {
+          key: `${side}-deal`,
+          label: `${names[side]} on deal`,
+          side,
+          value: all.carts ? `${Math.round((deal.carts / all.carts) * 100)}%` : "—",
+          sub: `${amount(deal.carts, "qty")} carts`,
+          tip: "A cart with deal and regular items counts as a deal cart",
+        },
+      ];
+    }),
+    {
+      key: "both",
+      label: "Had both",
+      value: amount(sums.both, "qty"),
+      sub: carts ? `${((sums.both / carts) * 100).toFixed(1)}% of carts` : "—",
+    },
+  ];
+};
+
+/** Each week's carts. A week still being read has none yet, so part of one never reads as a slow week. */
+export const cartWeeks = (
+  plan: Record<string, ReceiptBatch[]>,
+  parts: Record<string, CartPart[]>,
+  failed: string[],
+  now: DayRange[],
+  store: string | null,
+): WeekPair[] =>
+  now.map((days) => {
+    const load = receiptLoad(plan, parts, failed, [days]);
+    if (!load.done || load.lostWeek) return { days, values: { A: null, B: null } };
+    const sums = basketSums(partsOf(plan, parts, [days], store));
+    return { days, values: { A: sums.A.all.carts, B: sums.B.all.carts } };
+  });
+
+/** Every store's carts, most carts first. */
+export const cartStores = (parts: CartPart[]): CartStore[] => {
+  const byStore = new Map<string, CartPart[]>();
+  for (const p of parts) {
+    const held = byStore.get(p.store);
+    if (held) held.push(p);
+    else byStore.set(p.store, [p]);
+  }
+  const count = ({ sums }: CartStore) => sums.A.all.carts + sums.B.all.carts - sums.both;
+  return [...byStore].map(([key, own]) => ({ key, sums: basketSums(own) })).sort((a, b) => count(b) - count(a));
+};

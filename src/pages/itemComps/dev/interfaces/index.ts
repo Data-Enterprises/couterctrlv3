@@ -109,7 +109,8 @@ export interface PairRow<K extends string> {
 /** One week of the week chart. */
 export interface WeekPair {
   days: DayRange;
-  values: Record<Side, number>;
+  /** Null until it is in, drawn as a dash. */
+  values: Record<Side, number | null>;
 }
 
 /** How far the receipts have got. */
