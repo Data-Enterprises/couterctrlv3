@@ -4,7 +4,11 @@ import { useToast } from "../../../../components/toasts/hooks/useToast";
 import { useCardSearch, useItemCompsCtx } from ".";
 
 // Redux
-import { addListSearch, renameCompList, startComps } from "../../../../features/dev/devItemCompsSlice";
+import {
+  addListSearch,
+  renameCompList,
+  startComps,
+} from "../../../../features/dev/devItemCompsSlice";
 
 // API
 import { getProductLookup } from "../../../../api/lossPrevention";
@@ -12,12 +16,20 @@ import { getProductLookup } from "../../../../api/lossPrevention";
 // Utils
 import { reasonOf } from "../../../../utils/serverError";
 import { SIDES } from "../utils";
-import { addedNote, codeSpellings, foundItems, matchUpcs } from "../utils/lists";
+import {
+  addedNote,
+  codeSpellings,
+  foundItems,
+  matchUpcs,
+} from "../utils/lists";
 import { compPeriods, searchScope, spanOf, WEEKS } from "../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { ProductLookupProduct, ProductLookupResp } from "../../../../interfaces";
+import type {
+  ProductLookupProduct,
+  ProductLookupResp,
+} from "../../../../interfaces";
 import type { CompSearch } from "../../../../interfaces/itemComps";
 import type { BoxSearch, DayRange } from "../interfaces";
 
@@ -32,22 +44,40 @@ import type { BoxSearch, DayRange } from "../interfaces";
 export const useLookup = () => {
   const { dispatch, url, token, searched } = useItemCompsCtx();
 
-  return async (opts: { productCodes?: string[]; searchString?: string }, at: CompSearch | null = searched) => {
+  return async (
+    opts: { productCodes?: string[]; searchString?: string },
+    at: CompSearch | null = searched,
+  ) => {
     if (!at) return null;
     const periods = compPeriods(at.weekEnding);
     const read = async (days: DayRange): Promise<ProductLookupProduct[]> => {
       const resp: ProductLookupResp = (
-        await getProductLookup(url, token, days.start, days.end, at.group ? 1 : 0, at.id, at.group ? 0 : 1, opts)
+        await getProductLookup(
+          url,
+          token,
+          days.start,
+          days.end,
+          at.group ? 1 : 0,
+          at.id,
+          at.group ? 0 : 1,
+          opts,
+        )
       ).data;
       if (resp.error) throw new Error(resp.msg ?? "The search failed");
       return resp.products ?? [];
     };
-    const [now, prior] = await Promise.allSettled([read(spanOf(periods.now)), read(spanOf(periods.prior))]);
+    const [now, prior] = await Promise.allSettled([
+      read(spanOf(periods.now)),
+      read(spanOf(periods.prior)),
+    ]);
     if (dispatch((_, getState) => getState().app.token) !== token) return null;
     if (now.status === "rejected") throw now.reason;
     return {
       scope: searchScope(at),
-      items: foundItems(now.value, prior.status === "fulfilled" ? prior.value : []),
+      items: foundItems(
+        now.value,
+        prior.status === "fulfilled" ? prior.value : [],
+      ),
       missing: prior.status === "rejected" ? [`The ${WEEKS} weeks before`] : [],
     };
   };
@@ -57,7 +87,10 @@ export const useLookup = () => {
 export const useUpcLookup = () => {
   const lookup = useLookup();
   return async (upcs: string[], at?: CompSearch) => {
-    const found = await lookup({ productCodes: [...new Set(upcs.flatMap(codeSpellings))] }, at);
+    const found = await lookup(
+      { productCodes: [...new Set(upcs.flatMap(codeSpellings))] },
+      at,
+    );
     return found && { ...found, items: matchUpcs(upcs, found.items) };
   };
 };
@@ -88,7 +121,11 @@ export const useBuildLists = () => {
     setBuilding(true);
     const run = ++latest;
     const answers = await Promise.allSettled(
-      asked.map(({ search }) => (search.kind === "upcs" ? upcLookup(search.upcs, at) : lookup({ searchString: search.label }, at))),
+      asked.map(({ search }) =>
+        search.kind === "upcs"
+          ? upcLookup(search.upcs, at)
+          : lookup({ searchString: search.label }, at),
+      ),
     );
     setBuilding(false);
     if (run !== latest) return;
@@ -96,7 +133,9 @@ export const useBuildLists = () => {
     answers.forEach((answer, i) => {
       const { side, search } = asked[i];
       if (answer.status === "rejected")
-        toast.error(`${search.kind === "upcs" ? `List ${side}'s UPCs` : `"${search.label}"`} didn't search: ${reasonOf(answer.reason)}`);
+        toast.error(
+          `${search.kind === "upcs" ? `List ${side}'s UPCs` : `"${search.label}"`} didn't search: ${reasonOf(answer.reason)}`,
+        );
     });
     if (!answers.some((a) => a.status === "fulfilled" && a.value)) return;
 
@@ -104,7 +143,12 @@ export const useBuildLists = () => {
     answers.forEach((answer, i) => {
       const { side, id, search } = asked[i];
       if (!id || answer.status === "rejected" || !answer.value) return;
-      dispatch(addListSearch({ id, search: { label: search.label, kind: search.kind, ...answer.value } }));
+      dispatch(
+        addListSearch({
+          id,
+          search: { label: search.label, kind: search.kind, ...answer.value },
+        }),
+      );
       if (search.kind === "upcs") {
         dispatch(renameCompList({ id, name: search.name }));
         toast.success(`List ${side}: ${addedNote(answer.value.items)}`);
