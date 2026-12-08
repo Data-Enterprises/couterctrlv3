@@ -59,8 +59,6 @@ interface DevItemCompsState {
   vendorTry: number;
   /** Leave the warehouse out of the vendor list and its shares. */
   noWarehouse: boolean;
-  /** The vendors ticked to add together. */
-  vendorPicks: string[];
   receiptRun: ReceiptRun;
   /** The two lists' codes the receipts were read for. */
   receiptCodes: { A: string; B: string };
@@ -94,7 +92,6 @@ const emptySales = {
   storeCount: 0,
   vendorWeeks: {},
   failedVendorWeeks: [],
-  vendorPicks: [],
   ...emptyReceipts,
 };
 
@@ -262,14 +259,6 @@ const devItemCompsSlice = createSlice({
     setNoWarehouse: (state, action: PayloadAction<boolean>) => {
       state.noWarehouse = action.payload;
     },
-    toggleVendorPick: (state, action: PayloadAction<string>) => {
-      const at = state.vendorPicks.indexOf(action.payload);
-      if (at < 0) state.vendorPicks.push(action.payload);
-      else state.vendorPicks.splice(at, 1);
-    },
-    clearVendorPicks: (state) => {
-      state.vendorPicks = [];
-    },
     /** The lists showing now. Swapped ones keep their receipts, turned round; different ones start over. */
     matchReceipts: (state, action: PayloadAction<{ A: string; B: string }>) => {
       const { A, B } = action.payload;
@@ -330,8 +319,6 @@ export const {
   startVendorWeeks,
   retryVendorWeeks,
   setNoWarehouse,
-  toggleVendorPick,
-  clearVendorPicks,
   matchReceipts,
   setReceiptRun,
   planReceipts,

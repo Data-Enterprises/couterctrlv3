@@ -11,7 +11,7 @@ import { getRollup } from "../../../../../api/rollup";
 
 // Utils
 import { createRequestQueue } from "../../../../../utils/requestQueue";
-import { compactVendors, listVendors, vendorSums } from "../utils";
+import { compactVendors, listVendors, supplierWeeks, vendorSums } from "../utils";
 
 // Interfaces
 import type { DayRange, LoadState } from "../../interfaces";
@@ -55,7 +55,7 @@ export const useLoadVendors = () => {
 
 /** The vendors for the store picked or the whole group, and how many of the report's weeks are in. */
 export const useVendors = () => {
-  const { vendorWeeks, failedVendorWeeks, weekRows, store } = useItemCompsCtx();
+  const { vendorWeeks, failedVendorWeeks, weekRows, store, noWarehouse } = useItemCompsCtx();
   const { now, prior } = usePeriods();
   const codes = usePairCodes();
 
@@ -78,9 +78,14 @@ export const useVendors = () => {
       ),
     [now, prior, vendorWeeks, supplied, store],
   );
+  const counted = useMemo(() => vendors.filter((v) => !noWarehouse || v.kind !== "warehouse"), [vendors, noWarehouse]);
+  const weeks = useMemo(() => supplierWeeks(vendorWeeks, now, counted, store), [vendorWeeks, now, counted, store]);
   const lost = (weeks: DayRange[]) => weeks.some((d) => failedVendorWeeks.includes(d.end) && !vendorWeeks[d.end]);
   return {
     vendors,
+    /** The vendors without the warehouse, unless it is asked for, and what each list's sold by week. */
+    counted,
+    weeks,
     held: now.filter((d) => vendorWeeks[d.end]).length,
     total: now.length,
     failed: lost(now),

@@ -2,19 +2,20 @@
 import { type RollupRow } from "../../../../../api/rollup";
 import { countedRows } from "../../../../../utils/hashSubs";
 import { SIDES } from "../../utils";
-import { amount, changeIn } from "../../utils/format";
+import { amount, changeIn, shortAmount } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { changePct, sideOf } from "../../utils/report";
 import { storeKey } from "../../utils/rows";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CompRow, CompVendorRow } from "../../../../../interfaces/itemComps";
-import type { Figure, PairCodes } from "../../interfaces";
+import type { Change, DayRange, Figure, PairCodes, PairRow, WeekPair } from "../../interfaces";
 import type { VendorKind, VendorSums } from "../interfaces";
 
-/** A vendor row: tick, name, lists, sales as a bar and a figure, share, change, margin. */
-export const VENDOR_COLS = "grid grid-cols-[18px_minmax(0,1fr)_42px_minmax(0,1.1fr)_54px_64px_56px] gap-3 items-center px-2";
+/** A vendor row: name and lists, sales as a bar and a figure, share, change, margin. */
+export const VENDOR_COLS = "grid grid-cols-[minmax(176px,1.6fr)_minmax(0,1fr)_78px_48px_62px_52px] gap-2.5 items-center px-2";
 
 /** How many vendors are listed before the rest share a row. */
 const TOP_VENDORS = 20;
@@ -85,6 +86,48 @@ export const vendorSums = (
 export const combined = (vendors: VendorSums[]) =>
   vendors.reduce((t, v) => ({ sales: t.sales + v.sales, cogs: t.cogs + v.cogs, prior: t.prior + v.prior }), { sales: 0, cogs: 0, prior: 0 });
 
+/** The vendors that supply a list. One that supplies both is in each. */
+export const suppliersOf = (vendors: VendorSums[], side: Side) => vendors.filter((v) => v.lists.includes(side));
+
+/** What each list's vendors sold week by week, everything they sell. */
+export const supplierWeeks = (
+  vendorWeeks: Record<string, CompVendorRow[]>,
+  now: DayRange[],
+  vendors: VendorSums[],
+  store: string | null,
+): WeekPair[] => {
+  const keys = { A: new Set(suppliersOf(vendors, "A").map((v) => v.key)), B: new Set(suppliersOf(vendors, "B").map((v) => v.key)) };
+  return now.map((days) => {
+    const values = { A: 0, B: 0 };
+    for (const r of vendorWeeks[days.end] ?? [])
+      for (const side of SIDES) if ((!store || r.store === store) && keys[side].has(vendorKey(r.id, r.name))) values[side] += r.sales;
+    return { days, values };
+  });
+};
+
+/** Each list's vendors added together, against each other. A brand is often split across several local bottlers. */
+export const supplierRows = (vendors: VendorSums[], priorIn: boolean): PairRow<string>[] => {
+  const total = combined(vendors).sales;
+  const row = (key: string, label: string, sub: string, of: (sum: ReturnType<typeof combined>) => Change | null): PairRow<string> => {
+    const value = (side: Side) => {
+      const own = suppliersOf(vendors, side);
+      return own.length ? of(combined(own)) : null;
+    };
+    return { key, label, sub, values: { A: value("A"), B: value("B") } };
+  };
+  const plain = (text: string): Change => ({ text, up: null });
+  return [
+    // A million or more is cut short: in full it is wider than its column.
+    row("sales", "Sales", "all they sell", (s) => plain(Math.abs(s.sales) < 999500 ? amount(s.sales, "sales") : shortAmount(s.sales, "sales"))),
+    row("change", "Change", `vs prior ${WEEKS} weeks`, (s) => (priorIn ? (vsPrior(s.sales, s.prior) ?? null) : null)),
+    row("share", "Share", "of all vendors", (s) => (total > 0 ? plain(shareOf(s.sales, total)) : null)),
+    row("margin", "Margin", "recorded cost", (s) => plain(vendorMargin(s).text)),
+  ];
+};
+
+/** Part of the total as a percent. */
+export const shareOf = (sales: number, total: number) => (total > 0 ? `${((sales / total) * 100).toFixed(1)}%` : "—");
+
 /** The rows to list, and the small vendors the last row stands for. The lists' own vendors always get a row; sales with no vendor go last. */
 export const vendorRows = (vendors: VendorSums[], all: boolean): { shown: VendorSums[]; rest: VendorSums[]; unnamed: VendorSums | undefined } => {
   const named = vendors.filter((v) => v.kind !== "none");
@@ -99,13 +142,10 @@ export const vsPrior = (now: number, prior: number) => {
   return change === null ? undefined : changeIn(change, "%");
 };
 
-/** The three figures: what direct vendors sold, how many of them supply the lists, and the biggest of those. */
-export const vendorFigures = (vendors: VendorSums[], names: Record<Side, string>, priorIn: boolean): Figure[] => {
+/** The three figures: what direct vendors sold, then how many of them supply each list and the biggest. */
+export const vendorFigures = (vendors: VendorSums[], names: Record<Side, string>): Figure[] => {
   const of = (kind: VendorKind) => combined(vendors.filter((v) => v.kind === kind)).sales;
   const left = [of("warehouse") && `warehouse ${amount(of("warehouse"), "sales")}`, of("none") && `no-vendor ${amount(of("none"), "sales")}`].filter(Boolean);
-  const lists = vendors.filter((v) => v.kind === "direct" && v.lists.length);
-  const supply = SIDES.map((s) => `${lists.filter((v) => v.lists.includes(s)).length} ${names[s]}`).join(", ");
-  const top = lists[0];
   return [
     {
       key: "direct",
@@ -113,20 +153,17 @@ export const vendorFigures = (vendors: VendorSums[], names: Record<Side, string>
       value: amount(of("direct"), "sales"),
       sub: left.length ? `${left.join(" and ")} not counted` : "Every vendor here delivers direct",
     },
-    {
-      key: "lists",
-      label: "Vendors supplying your lists",
-      value: plural(lists.length, "vendor"),
-      sub: lists.length ? `${amount(combined(lists).sales, "sales")} | ${supply}` : "None deliver them direct",
-    },
-    {
-      key: "top",
-      label: "Largest list vendor",
-      value: top?.name ?? "—",
-      change: top && priorIn ? vsPrior(top.sales, top.prior) : undefined,
-      sub: top ? `${amount(top.sales, "sales")}${priorIn && top.prior > 0 ? ` | vs prior ${amount(top.prior, "sales")}` : ""}` : "",
-      tip: top?.name,
-    },
+    ...SIDES.map((side): Figure => {
+      const own = suppliersOf(vendors, side).filter((v) => v.kind === "direct");
+      return {
+        key: side,
+        label: `${names[side]}'s vendors`,
+        side,
+        value: plural(own.length, "vendor"),
+        sub: own.length ? `Largest: ${own[0].name}` : "None deliver it direct",
+        tip: own.map((v) => v.name).join(", "),
+      };
+    }),
   ];
 };
 

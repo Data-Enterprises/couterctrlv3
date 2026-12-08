@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactVendors, vendorFigures, vendorKey, vendorMargin, vendorRows, vendorSums, vsPrior } from "@/pages/itemComps/dev/vendors/utils";
+import { compactVendors, supplierRows, supplierWeeks, vendorFigures, vendorKey, vendorMargin, vendorRows, vendorSums, vsPrior } from "@/pages/itemComps/dev/vendors/utils";
 import type { RollupRow } from "@/api/rollup";
 
 const row = (key: string, name: string, net_sales: number, over: object = {}) =>
@@ -41,12 +41,32 @@ describe("vendors", () => {
 
   it("counts only vendors that deliver direct, and says what it left out", () => {
     const now = compactVendors([row("9", "AWG", 500), row("7", "Clark Beverage", 50), row("", "", 10)]);
-    const vendors = vendorSums(now, compactVendors([row("7", "Clark Beverage", 40)]), clark, null);
-    const [direct, lists, top] = vendorFigures(vendors, names, true);
+    const [direct, coke, pepsi] = vendorFigures(vendorSums(now, [], clark, null), names);
     expect(direct).toMatchObject({ value: "$50", sub: "warehouse $500 and no-vendor $10 not counted" });
-    expect(lists).toMatchObject({ value: "1 vendor", sub: "$50 | 1 Coke, 0 Pepsi" });
-    expect(top).toMatchObject({ value: "Clark Beverage", sub: "$50 | vs prior $40", change: { text: "+25.0%", up: true } });
-    expect(vendorFigures(vendors, names, false)[2].change).toBeUndefined();
+    expect(coke).toMatchObject({ label: "Coke's vendors", value: "1 vendor", sub: "Largest: Clark Beverage" });
+    expect(pepsi).toMatchObject({ value: "0 vendors", sub: "None deliver it direct" });
+  });
+
+  it("adds each list's vendors together, against each other", () => {
+    const two = { A: new Set([...clark.A, vendorKey("6", "Valley Coke")]), B: new Set<string>() };
+    const now = compactVendors([row("7", "Clark Beverage", 50), row("6", "Valley Coke", 30), row("5", "Frito Lay", 120)]);
+    const vendors = vendorSums(now, compactVendors([row("7", "Clark Beverage", 40)]), two, null);
+    const values = (priorIn: boolean) => supplierRows(vendors, priorIn).map((r) => r.values.A?.text);
+    expect(values(true)).toEqual(["$80", "+100.0%", "40.0%", "50.0%"]);
+    expect(values(false)[1]).toBeUndefined();
+    expect(supplierRows(vendors, true).every((r) => r.values.B === null)).toBe(true);
+  });
+
+  it("gives what each list's vendors sold by week, at the store picked", () => {
+    const days = (end: string) => ({ start: end, end });
+    const weeks = {
+      w1: compactVendors([row("7", "Clark Beverage", 50), row("5", "Frito Lay", 9)]),
+      w2: compactVendors([row("7", "Clark Beverage", 20), row("7", "Clark Beverage", 5, { storeid: 2 })]),
+    };
+    const vendors = vendorSums([...weeks.w1, ...weeks.w2], [], clark, null);
+    const of = (store: string | null) => supplierWeeks(weeks, [days("w1"), days("w2")], vendors, store).map((w) => [w.values.A, w.values.B]);
+    expect(of(null)).toEqual([[50, 0], [25, 0]]);
+    expect(of("1|001")).toEqual([[50, 0], [20, 0]]);
   });
 
   it("calls a change that rounds to nothing neither up nor down", () => {
