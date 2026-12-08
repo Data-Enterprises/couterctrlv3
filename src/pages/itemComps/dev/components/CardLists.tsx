@@ -64,6 +64,7 @@ const CardLists = ({
   return (
     <div
       className="flex flex-col gap-3"
+      data-help="card-lists"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         if (!e.dataTransfer.files.length) return;

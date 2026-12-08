@@ -35,10 +35,7 @@ const ListBox = ({
 }: ListBoxProps) => {
   const id = useId();
   return (
-    <div
-      className="flex flex-col gap-1"
-      data-help={`list-${side.toLowerCase()}`}
-    >
+    <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5 text-[13px] font-medium text-content">
         <ListBadge side={side} />
         <label htmlFor={id}>List {side}</label>

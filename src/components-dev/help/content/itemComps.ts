@@ -9,8 +9,44 @@ export const ITEM_COMPS_HELP: HelpContent = {
 
   guides: [
     {
+      id: "card",
+      title: "Search for two lists",
+      desc: "The search card: names, UPCs, or names within a CSV",
+      steps: [
+        {
+          title: "Fill in List A and List B",
+          pre: "Type an item name in each, or paste UPCs. Put commas between names to search several for one list, up to 10. A box takes names or UPCs, not both.",
+          anchor: "card-lists",
+        },
+        {
+          title: "Use only the items in a CSV",
+          pre: "Optional. Click",
+          chip: "Only use UPCs from a CSV",
+          post: "and choose one file for both lists, or drop it on them. Then type a name in each list: it gets the items with that name that are in the file. The × takes the file out.",
+          anchor: "card-file",
+        },
+        {
+          title: "Find the items",
+          pre: "Press",
+          chip: "Find the items",
+          post: ". Your lists open once both have items that sold here.",
+          see: "If not, the card stays as you typed it, with the reason under the list.",
+        },
+      ],
+      issues: [
+        {
+          q: "Can each list have its own file?",
+          a: "Not on the card. Paste each file's UPCs into its list, or open Edit lists and use Paste or upload UPCs on each one.",
+        },
+        {
+          q: "Can I use a file exported from this page?",
+          a: "Yes. If it has both lists, their names fill in and each one gets its own items back.",
+        },
+      ],
+    },
+    {
       id: "lists",
-      title: "Build the two lists",
+      title: "Change what is in a list",
       desc: "By item name, pasted UPCs or a CSV",
       steps: [
         {
@@ -265,6 +301,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "What do you see?",
           options: [
             { label: "The name found nothing, or too little", result: "name" },
+            { label: "The search card won't take my CSV", result: "file" },
             { label: "A UPC reads No sales", result: "no-sales" },
             { label: "Units and baskets are from somewhere else", result: "elsewhere" },
             { label: "Compare can't be clicked", result: "compare" },
@@ -279,6 +316,17 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "The register may shorten it",
           why: "The search looks for what you typed in the name the store rings. Folgers is often FLGR.",
           todo: ["Try one of the shorter forms it offers, or type one of your own.", "Or add the UPCs instead."],
+        },
+        {
+          id: "file",
+          tone: "warn",
+          badge: "Check the file",
+          title: "It has to be a CSV with whole UPCs",
+          why: "An Excel file can't be read. Excel also shortens long UPCs to something like 4.9E+10, and the rest of the number is lost when it saves a CSV.",
+          todo: [
+            "In Excel, format the UPC column as a number with no decimals.",
+            "Use Save As, choose CSV, then pick that file.",
+          ],
         },
         {
           id: "no-sales",
@@ -301,7 +349,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "warn",
           badge: "Nothing to compare",
           title: "One of the lists is empty",
-          why: "An item in both lists counts for List A only, so List B is also empty when everything in it is in List A.",
+          why: "An item in both lists counts for the smaller one, so a list is also empty when both have the same items.",
           todo: ["Read the note over the button: it says which list.", "Tick or add items, or choose another list with the A and B buttons."],
         },
       ],
