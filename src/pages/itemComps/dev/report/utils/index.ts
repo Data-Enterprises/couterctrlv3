@@ -9,6 +9,7 @@ import type { CompMetric, CompTab } from "../../../../../interfaces/itemComps";
 import type { ByPeriod, Figure, LoadState, SideSums, WeekLoad } from "../../interfaces";
 
 export const TABS: { key: CompTab; label: string }[] = [
+  { key: "summary", label: "Summary" },
   { key: "movement", label: "Movement" },
   { key: "deals", label: "Deals" },
   { key: "baskets", label: "Baskets" },

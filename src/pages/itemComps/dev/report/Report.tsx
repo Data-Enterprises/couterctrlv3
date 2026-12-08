@@ -11,6 +11,7 @@ import ReceiptGate from "../components/ReceiptGate";
 import Deals from "../deals/Deals";
 import Movement from "../movement/Movement";
 import StoreList from "../storeList/StoreList";
+import Summary from "../summary/Summary";
 import Vendors from "../vendors/Vendors";
 import FigureStrip from "./components/FigureStrip";
 import LoadNotice from "./components/LoadNotice";
@@ -38,6 +39,11 @@ const Report = ({ onOpenSearch }: ReportProps) => {
           <FigureStrip />
           <ReportTabs />
           <LoadNotice />
+          {tab === "summary" && (
+            <WeeksGate ownSkeleton>
+              <Summary />
+            </WeeksGate>
+          )}
           {(tab === "movement" || tab === "deals") && <WeeksGate>{tab === "movement" ? <Movement /> : <Deals />}</WeeksGate>}
           {(tab === "baskets" || tab === "boughtWith") && (
             <ReceiptGate onOpenSearch={onOpenSearch}>{tab === "baskets" ? <Baskets /> : <BoughtWith />}</ReceiptGate>

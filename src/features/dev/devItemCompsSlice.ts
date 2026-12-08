@@ -105,7 +105,7 @@ const initialState: DevItemCompsState = {
   editing: "list-1",
   pair: { A: "list-1", B: "list-2" },
   metric: "sales",
-  tab: "movement",
+  tab: "summary",
   storeSort: "share",
   dealItem: null,
   alongItem: null,
@@ -123,10 +123,11 @@ const devItemCompsSlice = createSlice({
   name: "devItemComps",
   initialState,
   reducers: {
-    /** A search: the lists, the screen and the tab stay; the last search's sales go. */
+    /** A search opens on Summary. The lists and the screen stay; the last search's sales go. */
     startComps: (state, action: PayloadAction<CompSearch>) => {
       Object.assign(state, emptySales);
       state.searched = action.payload;
+      state.tab = "summary";
     },
     setCompView: (state, action: PayloadAction<CompView>) => {
       state.view = action.payload;

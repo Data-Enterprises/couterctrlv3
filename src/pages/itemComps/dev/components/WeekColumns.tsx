@@ -15,12 +15,14 @@ interface WeekColumnsProps {
   show: (v: number) => string;
   /** A value short enough to sit on its column. Left out, it is shown in full. */
   short?: (v: number) => string;
+  /** The top of the scale, when two charts share one. Left out, it is the tallest here. */
+  top?: number;
 }
 
 /** Both lists week by week, a pair of columns each, on one scale from zero, filling the height given. */
-const WeekColumns = ({ weeks, show, short = show }: WeekColumnsProps) => {
+const WeekColumns = ({ weeks, show, short = show, top }: WeekColumnsProps) => {
   const names = useSideNames();
-  const most = Math.max(...weeks.flatMap((w) => SIDES.map((s) => w.values[s] ?? 0)));
+  const most = top ?? Math.max(...weeks.flatMap((w) => SIDES.map((s) => w.values[s] ?? 0)));
   const text = (value: number | null) => (value === null ? "—" : show(value));
 
   return (

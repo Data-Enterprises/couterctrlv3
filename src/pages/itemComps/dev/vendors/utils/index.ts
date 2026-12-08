@@ -1,6 +1,6 @@
 // Utils
 import { SIDES } from "../../utils";
-import { amount, shortAmount } from "../../utils/format";
+import { amount, fitAmount } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { combined, shareOf, suppliersOf, vsPrior } from "../../utils/vendors";
 import { WEEKS } from "../../utils/weeks";
@@ -27,8 +27,7 @@ export const supplierRows = (vendors: VendorSums[], priorIn: boolean): PairRow<s
   };
   const plain = (text: string): Change => ({ text, up: null });
   return [
-    // A million or more is cut short: in full it is wider than its column.
-    row("sales", "Sales", "all they sell", (s) => plain(Math.abs(s.sales) < 999500 ? amount(s.sales, "sales") : shortAmount(s.sales, "sales"))),
+    row("sales", "Sales", "all they sell", (s) => plain(fitAmount(s.sales, "sales"))),
     row("change", "Change", `vs prior ${WEEKS} weeks`, (s) => (priorIn ? (vsPrior(s.sales, s.prior) ?? null) : null)),
     row("share", "Share", "of all vendors", (s) => (total > 0 ? plain(shareOf(s.sales, total)) : null)),
     row("margin", "Margin", "recorded cost", (s) => plain(vendorMargin(s).text)),

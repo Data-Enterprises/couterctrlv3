@@ -1,14 +1,13 @@
 // Hooks
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { usePairCodes, usePeriods, useSideNames } from "../hooks/report";
+import { useDealItems, useSideNames } from "../hooks/report";
 
 // Redux
 import { setCompDealItem } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { CARD, SIDES } from "../utils";
-import { dealItems } from "../utils/deals";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -21,21 +20,10 @@ import DealItemRow from "./components/DealItemRow";
 
 /** What the deals did: the items sold on deal on the left, and the open one by week, price and store on the right. */
 const Deals = () => {
-  const { dispatch, weekRows, names, store, dealItem } = useItemCompsCtx();
-  const periods = usePeriods();
-  const codes = usePairCodes();
+  const { dispatch, dealItem } = useItemCompsCtx();
   const sideNames = useSideNames();
   const [side, setSide] = useState<Side | "both">("both");
-  const items = useMemo(
-    () =>
-      dealItems(
-        periods.now.flatMap((d) => weekRows[d.end]?.rows ?? []),
-        codes,
-        names,
-        store,
-      ),
-    [periods, weekRows, codes, names, store],
-  );
+  const items = useDealItems();
 
   const shown = items.filter((i) => side === "both" || i.side === side);
   const open = shown.find((i) => i.code === dealItem) ?? shown[0];

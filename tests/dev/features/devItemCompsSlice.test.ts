@@ -4,6 +4,7 @@ import reducer, {
   addListSearch,
   removeCompList,
   setCompSide,
+  setCompTab,
   startComps,
 } from "@/features/dev/devItemCompsSlice";
 import { resetAppSlice } from "@/features/appSlice";
@@ -19,6 +20,11 @@ describe("the Item Comps slice", () => {
 
   it("keeps its own copy of what was searched", () => {
     expect(reducer(fresh(), startComps(search)).searched).toEqual(search);
+  });
+
+  it("opens every search on Summary", () => {
+    const s = reducer(reducer(fresh(), startComps(search)), setCompTab("deals"));
+    expect(reducer(s, startComps(search)).tab).toBe("summary");
   });
 
   it("empties on sign-out", () => {

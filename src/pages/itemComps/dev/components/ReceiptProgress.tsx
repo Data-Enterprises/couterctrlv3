@@ -9,6 +9,9 @@ import { retryReceipts, setReceiptRun } from "../../../../features/dev/devItemCo
 import { plural } from "../utils/lists";
 import { WEEKS } from "../utils/weeks";
 
+// Components
+import ReceiptBar from "./ReceiptBar";
+
 /** How many receipts are in, with Stop and Load the rest, until they all are. Any that didn't load are said for as long as they are missing. */
 const ReceiptProgress = () => {
   const { dispatch, receiptRun } = useItemCompsCtx();
@@ -24,9 +27,7 @@ const ReceiptProgress = () => {
       {!load.done && (
         <div data-help="receipts" className="flex items-center gap-3 px-4 py-2 border-b border-line_hair text-[12px] text-content flex-shrink-0">
           <span className="font-semibold whitespace-nowrap">{text}</span>
-          <span className="flex-1 h-1 rounded-full overflow-hidden bg-fill_track">
-            <span className="block h-full bg-brand_navy" style={{ width: `${load.total ? (load.read / load.total) * 100 : 0}%` }} />
-          </span>
+          <ReceiptBar read={load.read} total={load.total} />
           <button
             type="button"
             onClick={() => dispatch(setReceiptRun(stopped ? "on" : "stopped"))}

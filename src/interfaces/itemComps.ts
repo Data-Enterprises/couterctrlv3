@@ -51,7 +51,7 @@ export type CompView = "lists" | "report";
 export type CompMetric = "sales" | "qty";
 
 /** The report's tabs. */
-export type CompTab = "movement" | "deals" | "baskets" | "boughtWith" | "vendors";
+export type CompTab = "summary" | "movement" | "deals" | "baskets" | "boughtWith" | "vendors";
 
 /** How the store list is ordered: List A's share of the two, or the two together. */
 export type CompStoreSort = "share" | "total";

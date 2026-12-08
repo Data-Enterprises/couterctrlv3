@@ -9,6 +9,7 @@ import Report from "@/pages/itemComps/dev/report/Report";
 const actions = vi.hoisted(() => vi.fn());
 const rollup = vi.hoisted(() => vi.fn());
 vi.mock("@/api/rollup", () => ({ getRollup: rollup }));
+vi.mock("@/api/lossPrevention", () => ({ getProductLookup: () => new Promise(() => {}), getTransactionList: vi.fn() }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: actions }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
@@ -79,6 +80,7 @@ describe("the report", () => {
   it("lists the items behind the step picked in What moved", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
+    fireEvent.click(screen.getByRole("button", { name: "Open Movement" }));
     expect(await screen.findByText("Coke 1 | Pepsi 1 items")).toBeInTheDocument();
     const [steps, slides] = ["bridges", "movers"].map((h) => within(document.querySelector<HTMLElement>(`[data-help="${h}"]`)!));
     expect(steps.getByRole("button", { name: /^Selling more/ })).toHaveAttribute("aria-pressed", "true");
@@ -93,7 +95,8 @@ describe("the report", () => {
 
   it("leaves the weeks before out when they didn't load, and asks for only those weeks again", async () => {
     actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? Promise.reject(new Error("504")) : Promise.resolve(answer(start))));
-    draw();
+    const store = draw();
+    act(() => void store.dispatch(setCompTab("movement")));
     expect(await screen.findByText(/^The prior 4 weeks didn't load. Those figures/)).toBeInTheDocument();
     expect(screen.getAllByText("Prior didn't load")).toHaveLength(4);
     expect(screen.queryByText(/vs prior (?!4 weeks)/)).not.toBeInTheDocument();

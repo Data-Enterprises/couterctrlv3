@@ -3,6 +3,7 @@ import { useAppSelector } from "../../../../hooks";
 
 // Utils
 import { createSelector } from "@reduxjs/toolkit";
+import { dealItems } from "../utils/deals";
 import { storeLabels } from "../utils/format";
 import { listName, pairCodes } from "../utils/lists";
 import { buildReport, buildStores, weekLoad } from "../utils/report";
@@ -25,6 +26,17 @@ const selectPeriods = createSelector([(s: RootState) => comps(s).searched?.weekE
 const selectReport = createSelector(
   [weekRows, selectPeriods, selectCodes, (s: RootState) => comps(s).names, (s: RootState) => comps(s).store],
   buildReport,
+);
+
+const selectDealItems = createSelector(
+  [weekRows, selectPeriods, selectCodes, (s: RootState) => comps(s).names, (s: RootState) => comps(s).store],
+  (weeks, periods, codes, names, store) =>
+    dealItems(
+      periods.now.flatMap((d) => weeks[d.end]?.rows ?? []),
+      codes,
+      names,
+      store,
+    ),
 );
 
 const selectGroupReport = createSelector([weekRows, selectPeriods, selectCodes], buildStores);
@@ -55,6 +67,9 @@ export const usePeriods = () => useAppSelector(selectPeriods);
 
 /** The figures for the store picked, or the whole group. */
 export const useReport = () => useAppSelector(selectReport);
+
+/** The items that sold on deal, at the store picked or the whole group, most deal sales first. */
+export const useDealItems = () => useAppSelector(selectDealItems);
 
 /** Every store's figures. */
 export const useStoreSums = () => useAppSelector(selectGroupReport);

@@ -22,6 +22,9 @@ export const shortAmount = (v: number, metric: CompMetric) => {
   return `${v < 0 ? "-" : ""}${metric === "qty" ? "" : "$"}${Number(short)}${letter}`;
 };
 
+/** An amount in full, or short from a million, which is wider than its column. */
+export const fitAmount = (v: number, metric: CompMetric) => (Math.abs(v) < 999500 ? amount(v, metric) : shortAmount(v, metric));
+
 /** A change, always with its sign. */
 export const signedAmount = (v: number, metric: CompMetric) => `${v >= 0 ? "+" : "-"}${amount(Math.abs(v), metric)}`;
 
