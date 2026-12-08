@@ -30,14 +30,13 @@ const queue = createRequestQueue({ concurrency: 2 });
 
 /**
  * Reads every vendor's sales a week to a call, newest first: the report's weeks, then
- * the weeks before for the change. It goes on whichever tab is open, once the item
- * sales are in, so it never slows them down.
+ * the weeks before for the change. It goes on whichever tab is open, once the report's
+ * weeks of item sales are in, so it never holds them up.
  */
 export const useLoadVendors = () => {
   const { dispatch, url, token, searched, vendorTry } = useItemCompsCtx();
   const { now, prior } = usePeriods();
-  const { state } = useWeekLoad();
-  const waiting = state.now === "loading" || state.prior === "loading";
+  const waiting = useWeekLoad().state.now === "loading";
 
   useEffect(() => {
     if (!searched || waiting) return;

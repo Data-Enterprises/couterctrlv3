@@ -136,10 +136,11 @@ describe("the report", () => {
     expect(actions).toHaveBeenCalledTimes(4);
   });
 
-  it("reads the vendors once the item sales are in, whichever tab is open", async () => {
+  it("reads the vendors once the last 4 weeks of item sales are in, whichever tab is open", async () => {
     let finish = () => {};
     const held = new Promise<void>((r) => (finish = r));
-    actions.mockImplementation((_u, _t, start: string) => held.then(() => answer(start)));
+    // The weeks before never answer, and don't hold the vendors up.
+    actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? new Promise(() => {}) : held.then(() => answer(start))));
     const store = draw();
     await waitFor(() => expect(actions).toHaveBeenCalled());
     expect(rollup).not.toHaveBeenCalled();
