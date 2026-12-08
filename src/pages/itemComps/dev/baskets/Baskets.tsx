@@ -46,7 +46,13 @@ const Baskets = () => {
               values: { A: dealGap(m, sums.A), B: dealGap(m, sums.B) },
             }))}
           />
-          <WeekChart sub="baskets" metric="qty" weeks={cartWeeks(weeks)} />
+          {/* Only the last weeks' receipts are read. */}
+          <WeekChart
+            sub="baskets"
+            metric="qty"
+            weeks={{ now: cartWeeks(weeks), prior: [] }}
+            prior="in"
+          />
         </div>
         <div className={`flex-1 min-w-0 overflow-hidden ${CARD}`}>
           <Carousel

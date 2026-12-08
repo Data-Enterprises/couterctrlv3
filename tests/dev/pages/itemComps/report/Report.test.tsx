@@ -98,6 +98,22 @@ describe("the report", () => {
     expect(steps.getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("draws a line for each list, the last 4 weeks first and then all 8, and reads a week out under the mouse", async () => {
+    let finish = () => {};
+    const held = new Promise<void>((r) => (finish = r));
+    actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? held : Promise.resolve()).then(() => answer(start)));
+    const store = draw();
+    act(() => void store.dispatch(setCompTab("movement")));
+    const chart = await screen.findByRole("img", { name: /^Coke by week: —, —, —, —, \$110, \$110, \$110, \$110\. Pepsi/ });
+    finish();
+    await waitFor(() => expect(chart).toHaveAccessibleName("Coke by week: $60, $60, $60, $60, $110, $110, $110, $110. Pepsi by week: $50, $50, $50, $50, $50, $50, $50, $50"));
+    const weeks = chart.querySelector(".grid-cols-8")!.children;
+    expect(weeks).toHaveLength(8);
+    fireEvent.mouseMove(weeks[0]);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("10/11 - 10/17");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Net sales$60$50");
+  });
+
   it("opens its own help panel, which can point at the page's figures", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();

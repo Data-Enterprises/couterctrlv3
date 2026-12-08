@@ -15,7 +15,7 @@ import type { AlongItem } from "../../interfaces";
 // Components
 import Carousel from "../../../../../components-dev/Carousel";
 import Figures from "../../components/Figures";
-import WeekColumns from "../../components/WeekColumns";
+import ListLines from "../../components/ListLines";
 import AlongStores from "./AlongStores";
 
 interface AlongDetailProps {
@@ -44,10 +44,13 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
       label: "By week",
       body: (
         <div className="flex-1 min-h-[120px] flex flex-col text-[12px]">
-          <WeekColumns
-            weeks={byWeek}
+          {/* Only the last weeks' receipts are read. */}
+          <ListLines
+            weeks={{ now: byWeek, prior: [] }}
+            prior="in"
             what="Share of baskets"
             show={shareText}
+            tick={(v) => `${Number(v.toFixed(2))}%`}
           />
         </div>
       ),

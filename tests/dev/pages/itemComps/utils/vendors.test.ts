@@ -38,16 +38,20 @@ describe("vendor totals", () => {
     ]);
   });
 
-  it("gives what each list's vendors sold by week, at the store picked", () => {
+  it("gives what each list's vendors sold by week in both periods, at the store picked, a renamed one included", () => {
     const days = (end: string) => ({ start: end, end });
     const weeks = {
       w1: compactVendors([row("7", "Clark Beverage", 50), row("5", "Frito Lay", 9)]),
       w2: compactVendors([row("7", "Clark Beverage", 20), row("7", "Clark Beverage", 5, { storeid: 2 })]),
+      p1: compactVendors([row("7", "Clark Bev", 30), row("5", "Frito Lay", 9)]),
     };
-    const vendors = vendorSums([...weeks.w1, ...weeks.w2], [], clark, null);
-    const of = (store: string | null) => supplierWeeks(weeks, [days("w1"), days("w2")], vendors, store).map((w) => [w.values.A, w.values.B]);
-    expect(of(null)).toEqual([[50, 0], [25, 0]]);
-    expect(of("1|001")).toEqual([[50, 0], [20, 0]]);
+    const vendors = vendorSums([...weeks.w1, ...weeks.w2], weeks.p1, clark, null);
+    const of = (store: string | null) => {
+      const { now, prior } = supplierWeeks(weeks, { now: [days("w1"), days("w2")], prior: [days("p1")] }, vendors, store);
+      return [...prior, ...now].map((w) => [w.values.A, w.values.B]);
+    };
+    expect(of(null)).toEqual([[30, 0], [50, 0], [25, 0]]);
+    expect(of("1|001")).toEqual([[30, 0], [50, 0], [20, 0]]);
   });
 
   it("calls a change that rounds to nothing neither up nor down", () => {

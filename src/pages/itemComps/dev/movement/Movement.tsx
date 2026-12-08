@@ -1,7 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useReport, useWeekReadouts } from "../hooks/report";
+import { useReport, useWeekLoad, useWeekReadouts } from "../hooks/report";
 
 // Utils
 import { weekPairs } from "../utils/report";
@@ -19,6 +19,7 @@ const Movement = () => {
   const { metric } = useItemCompsCtx();
   const { weeks } = useReport();
   const readouts = useWeekReadouts();
+  const { state } = useWeekLoad();
   const [step, setStep] = useState<Bucket>("more");
 
   return (
@@ -29,7 +30,11 @@ const Movement = () => {
         <WeekChart
           sub={metric === "qty" ? "units" : "net sales"}
           metric={metric}
-          weeks={weekPairs(weeks.now, metric)}
+          weeks={{
+            now: weekPairs(weeks.now, metric),
+            prior: weekPairs(weeks.prior, metric),
+          }}
+          prior={state.prior}
           readouts={readouts}
         />
       </div>

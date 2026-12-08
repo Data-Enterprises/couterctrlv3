@@ -109,8 +109,8 @@ export const useVendors = () => {
     [vendors, noWarehouse],
   );
   const weeks = useMemo(
-    () => supplierWeeks(vendorWeeks, now, counted, store),
-    [vendorWeeks, now, counted, store],
+    () => supplierWeeks(vendorWeeks, { now, prior }, counted, store),
+    [vendorWeeks, now, prior, counted, store],
   );
   const lost = (weeks: DayRange[]) =>
     weeks.some((d) => failedVendorWeeks.includes(d.end) && !vendorWeeks[d.end]);

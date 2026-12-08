@@ -9,7 +9,14 @@ import { CASE_COST, storeKey } from "./rows";
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { CompRow, CompVendorRow } from "../../../../interfaces/itemComps";
-import type { DayRange, PairCodes, VendorSums, WeekPair } from "../interfaces";
+import type {
+  ByPeriod,
+  CompPeriods,
+  DayRange,
+  PairCodes,
+  VendorSums,
+  WeekPair,
+} from "../interfaces";
 
 /** The one row for every sale with no vendor. */
 const NO_VENDOR = "none";
@@ -73,7 +80,23 @@ export const listVendors = (
   return keys;
 };
 
-/** Every vendor, biggest first, with what it sold in the weeks before. A store that has renamed one since keeps its id, so the id finds it. */
+/** A row's vendor as it is called in the report's weeks. A store that has renamed one since keeps its id, so the id finds it. */
+const keyNow = (rows: CompVendorRow[]) => {
+  const named = new Set(
+    rows.map((r) => `${r.store}|${vendorKey(r.id, r.name)}`),
+  );
+  const byId = new Map(
+    rows.map((r) => [`${r.store}|${r.id}`, vendorKey(r.id, r.name)]),
+  );
+  return (r: CompVendorRow) => {
+    const own = vendorKey(r.id, r.name);
+    return named.has(`${r.store}|${own}`)
+      ? own
+      : (byId.get(`${r.store}|${r.id}`) ?? own);
+  };
+};
+
+/** Every vendor, biggest first, with what it sold in the weeks before. */
 export const vendorSums = (
   rows: CompVendorRow[],
   before: CompVendorRow[],
@@ -81,18 +104,10 @@ export const vendorSums = (
   store: string | null,
 ): VendorSums[] => {
   const sums = new Map<string, VendorSums>();
-  const named = new Set(
-    rows.map((r) => `${r.store}|${vendorKey(r.id, r.name)}`),
-  );
-  const byId = new Map(
-    rows.map((r) => [`${r.store}|${r.id}`, vendorKey(r.id, r.name)]),
-  );
+  const keyOf = keyNow(rows);
   const add = (r: CompVendorRow, now: boolean) => {
     if (store && r.store !== store) return;
-    const own = vendorKey(r.id, r.name);
-    const key = named.has(`${r.store}|${own}`)
-      ? own
-      : (byId.get(`${r.store}|${r.id}`) ?? own);
+    const key = keyOf(r);
     const held = sums.get(key) ?? {
       key,
       name: key === NO_VENDOR ? "No vendor name" : r.name,
@@ -143,28 +158,29 @@ export const combined = (vendors: VendorSums[]) =>
 export const suppliersOf = (vendors: VendorSums[], side: Side) =>
   vendors.filter((v) => v.lists.includes(side));
 
-/** What each list's vendors sold week by week, everything they sell. */
+/** What each list's vendors sold week by week, everything they sell, in both periods. */
 export const supplierWeeks = (
   vendorWeeks: Record<string, CompVendorRow[]>,
-  now: DayRange[],
+  periods: CompPeriods,
   vendors: VendorSums[],
   store: string | null,
-): WeekPair[] => {
+): ByPeriod<WeekPair[]> => {
+  const keyOf = keyNow(periods.now.flatMap((d) => vendorWeeks[d.end] ?? []));
   const keys = {
     A: new Set(suppliersOf(vendors, "A").map((v) => v.key)),
     B: new Set(suppliersOf(vendors, "B").map((v) => v.key)),
   };
-  return now.map((days) => {
+  const pairOf = (days: DayRange): WeekPair => {
     const values = { A: 0, B: 0 };
-    for (const r of vendorWeeks[days.end] ?? [])
+    for (const r of vendorWeeks[days.end] ?? []) {
+      if (store && r.store !== store) continue;
+      const key = keyOf(r);
       for (const side of SIDES)
-        if (
-          (!store || r.store === store) &&
-          keys[side].has(vendorKey(r.id, r.name))
-        )
-          values[side] += r.sales;
+        if (keys[side].has(key)) values[side] += r.sales;
+    }
     return { days, values };
-  });
+  };
+  return { now: periods.now.map(pairOf), prior: periods.prior.map(pairOf) };
 };
 
 /** Part of the total as a percent. */

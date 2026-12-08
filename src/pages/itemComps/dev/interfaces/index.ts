@@ -113,6 +113,22 @@ export interface WeekPair {
   values: Record<Side, number | null>;
 }
 
+/** One line of the line chart, in its colour. */
+export interface ChartLine {
+  name: string;
+  /** Its dots and its key, then the line itself. */
+  fill: string;
+  stroke: string;
+}
+
+/** One week of the line chart, with a value for each line: null where there is none. */
+export interface ChartWeek {
+  days: DayRange;
+  values: (number | null)[];
+  /** A figure under the week, over its date. */
+  under?: string;
+}
+
 /** One week's carts. */
 export interface WeekParts {
   days: DayRange;

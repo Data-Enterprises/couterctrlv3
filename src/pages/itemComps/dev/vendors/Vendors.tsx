@@ -62,7 +62,12 @@ const Vendors = () => {
             {/* Scrolls on a short window; the padding leaves room for the cards' shadows. */}
             <div className="w-[320px] -m-2 p-2 flex-shrink-0 flex flex-col gap-4 overflow-y-auto thin-scrollbar">
               <BehindLists vendors={counted} priorIn={prior === "in"} />
-              <WeekChart sub="vendor sales" metric="sales" weeks={weeks} />
+              <WeekChart
+                sub="vendor sales"
+                metric="sales"
+                weeks={weeks}
+                prior={prior}
+              />
             </div>
             <VendorSlides vendors={counted} priorIn={prior === "in"} />
           </div>
