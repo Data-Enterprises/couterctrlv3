@@ -38,6 +38,16 @@ describe("bought with", () => {
     expect(itemFigures({ ...items[0], share: { A: 5, B: 2 } }, total, names)[2].sub).toBe("2.5 times as often");
   });
 
+  it("leans nowhere when only one list has carts", () => {
+    const only: CartPart[] = [{ store: "1", A: held(50, { x1: 10 }), B: held(0, {}), both: 0 }];
+    const [bread] = alongItems(only, basketSums(only), { x1: "Bread" });
+    expect(itemFigures(bread, basketSums(only), names).map((f) => [f.value, f.sub])).toEqual([
+      ["20.0%", "10 of 50"],
+      ["—", "0 of 0"],
+      ["—", "No Pepsi carts to compare"],
+    ]);
+  });
+
   it("leads with the carts holding both, then each list's most common item and the one leaning furthest to it", () => {
     expect(alongFigures(items, total, names).map((f) => [f.value, f.sub])).toEqual([
       ["5", "5.0% of Coke | 12.5% of Pepsi"],

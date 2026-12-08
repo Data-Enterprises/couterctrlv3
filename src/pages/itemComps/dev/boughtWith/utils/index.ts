@@ -16,8 +16,9 @@ export const STORE_COLS = "grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_56px_56
 /** A share as text, with a dash where there are no carts to work it out on. */
 export const shareText = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 
-/** "Coke +5.1 pts", or "Even". */
+/** "Coke +5.1 pts", or "Even". A dash when only one list has carts. */
 export const leanText = (share: AlongItem["share"], names: Record<Side, string>) => {
+  if (share.A === null || share.B === null) return "—";
   const lean = leanOf(share);
   return lean ? `${names[lean.side]} +${lean.by.toFixed(1)} pts` : "Even";
 };
@@ -36,19 +37,21 @@ export const alongIn = (parts: CartPart[], code: string): AlongCarts => {
 export const itemFigures = (item: AlongItem, sums: BasketSums, names: Record<Side, string>): Figure[] => {
   const lean = leanOf(item.share);
   const less = lean && item.share[lean.side === "A" ? "B" : "A"];
+  const empty = SIDES.find((s) => item.share[s] === null);
+  const times = lean && less ? `${((item.share[lean.side] ?? 0) / less).toFixed(1)} times as often` : "";
   return [
     ...SIDES.map((side) => ({
       key: side,
       label: `${names[side]} carts`,
       side,
-      value: shareText(sums[side].all.carts ? item.share[side] : null),
+      value: shareText(item.share[side]),
       sub: `${amount(item.carts[side], "qty")} of ${amount(sums[side].all.carts, "qty")}`,
     })),
     {
       key: "lean",
       label: "Leans",
       value: leanText(item.share, names),
-      sub: lean ? (less ? `${(item.share[lean.side] / less).toFixed(1)} times as often` : `Only in ${names[lean.side]} carts`) : "Under a point apart",
+      sub: lean ? times || `Only in ${names[lean.side]} carts` : empty ? `No ${names[empty]} carts to compare` : "Under a point apart",
     },
   ];
 };
@@ -59,7 +62,7 @@ export const alongFigures = (items: AlongItem[], sums: BasketSums, names: Record
   return [
     { key: "both", label: "Had both lists", value: amount(sums.both, "qty"), sub: `${part("A")} | ${part("B")}` },
     ...SIDES.flatMap((side): Figure[] => {
-      const top = items.reduce<AlongItem | undefined>((t, i) => (i.share[side] > (t?.share[side] ?? 0) ? i : t), undefined);
+      const top = items.reduce<AlongItem | undefined>((t, i) => ((i.share[side] ?? 0) > (t?.share[side] ?? 0) ? i : t), undefined);
       const [lean] = sortedAlong(items, side);
       return [
         {

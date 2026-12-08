@@ -72,7 +72,7 @@ describe("the Summary tab", () => {
     Element.prototype.scrollTo = vi.fn();
     api.rollup.mockReset().mockImplementation(() => ok({ rows: ["1", "2"].map((v) => ({ ...at, key: v, name: `Vendor ${v}`, net_sales: 100, cogs: 50 })) }));
     api.lookup.mockReset().mockImplementation((_u, _t, start: string) => ok({ transaction_ids: [`10-${start}`] }));
-    api.list.mockReset().mockImplementation((_u, _t, ids: string[]) => ok({ total_pages: 1, transactions: ids.flatMap((id) => [line(id, "1"), line(id, "3")]) }));
+    api.list.mockReset().mockImplementation((_u, _t, ids: string[]) => ok({ total_pages: 1, transactions: ids.flatMap((id) => [line(id, "1"), line(id, "3"), line(`${id}-b`, "2")]) }));
     api.actions.mockReset();
   });
 

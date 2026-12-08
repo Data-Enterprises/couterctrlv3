@@ -40,7 +40,7 @@ export type SideSums = Record<Side, Sum>;
 /** A figure for each period. */
 export type ByPeriod<T> = Record<Period, T>;
 
-/** Where an item stands against the weeks before. An item that sold in either period is in exactly one. */
+/** Where an item stands against the weeks before. An item that sold is in one at most: the same as before is in none. */
 export type Bucket = "more" | "less" | "new" | "stopped";
 
 /** One compared item, over the store picked or the whole group. */
@@ -224,7 +224,8 @@ export interface AlongItem {
   code: string;
   name: string;
   carts: Record<Side, number>;
-  share: Record<Side, number>;
+  /** Percent of each list's carts. Null for a list with no carts. */
+  share: Record<Side, number | null>;
 }
 
 /** How the items are listed: most common in either, or only those leaning to one list. */
