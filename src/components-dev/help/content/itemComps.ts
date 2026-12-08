@@ -382,8 +382,8 @@ export const ITEM_COMPS_HELP: HelpContent = {
           id: "units",
           tone: "ok",
           badge: "Use the report",
-          title: "Your lists counts every time an item was rung",
-          why: "That includes sales later refunded, so it can be a little higher. The report takes those out.",
+          title: "Your lists also counts voided lines",
+          why: "The item search counts lines that were voided at the register, so its units can be a little higher. The report leaves them out. Refunds come off both.",
           todo: [],
         },
         {
