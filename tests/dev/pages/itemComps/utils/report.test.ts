@@ -74,6 +74,13 @@ describe("the report", () => {
     expect(more.map((i) => i.code)).toEqual(["big", "small"]);
   });
 
+  it("counts an item that sold the same as neither more nor less", () => {
+    const sum = (sales: number) => ({ sales, units: 4, costed: 0, cogs: 0 });
+    const item = (now: number, prior: number): CompItem => ({ code: "x", name: "x", side: "A", sums: { now: sum(now), prior: sum(prior) } });
+    expect([bucketOf(item(0.1 + 0.2, 0.3), "sales"), bucketOf(item(9, 5), "qty")]).toEqual([null, null]);
+    expect([bucketOf(item(5.01, 5), "sales"), bucketOf(item(5, 5.01), "sales")]).toEqual(["more", "less"]);
+  });
+
   it("narrows to one store", () => {
     const one = buildReport(weeks, periods, codes, {}, "2|002");
     expect(one.lists.now.A.sales).toBe(0);

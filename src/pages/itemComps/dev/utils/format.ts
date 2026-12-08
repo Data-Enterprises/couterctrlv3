@@ -25,8 +25,11 @@ export const shortAmount = (v: number, metric: CompMetric) => {
 /** An amount in full, or short from a million, which is wider than its column. */
 export const fitAmount = (v: number, metric: CompMetric) => (Math.abs(v) < 999500 ? amount(v, metric) : shortAmount(v, metric));
 
-/** A change, always with its sign. */
-export const signedAmount = (v: number, metric: CompMetric) => `${v >= 0 ? "+" : "-"}${amount(Math.abs(v), metric)}`;
+/** A change with its sign, which one that rounds to nothing doesn't have. */
+export const signedAmount = (v: number, metric: CompMetric) => {
+  const size = Math.abs(v);
+  return `${Math.round(size) ? (v > 0 ? "+" : "-") : ""}${amount(size, metric)}`;
+};
 
 /** "+3.2", "-0.4", and "0.0" for anything that rounds to it. */
 export const signed1 = (v: number) => {

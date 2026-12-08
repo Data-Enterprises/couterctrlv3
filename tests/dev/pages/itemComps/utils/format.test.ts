@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { shortAmount } from "@/pages/itemComps/dev/utils/format";
+import { shortAmount, signedAmount } from "@/pages/itemComps/dev/utils/format";
+
+describe("a change", () => {
+  it("has a sign only when there is something to sign", () => {
+    expect([12, -12, 0.3, -0.3, 0].map((v) => signedAmount(v, "sales"))).toEqual(["+$12", "-$12", "$0", "$0", "$0"]);
+  });
+});
 
 describe("the week chart", () => {
   it("shortens the figure on a column", () => {

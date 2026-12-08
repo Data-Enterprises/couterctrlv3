@@ -147,9 +147,12 @@ export const marginOf = (sum: Sum) => (sum.costed > 0 ? ((sum.costed - sum.cogs)
 /** Whether there was anything to count. A return counts. */
 export const sold = (sum: Sum) => sum.sales !== 0 || sum.units !== 0;
 
-/** Sold in both periods: more or less. Only now: new. Only before: stopped. */
+/** Sold in both periods: more or less, or neither when they are the same to the cent. Only now: new. Only before: stopped. */
 export const bucketOf = ({ sums }: CompItem, metric: CompMetric): Bucket | null => {
-  if (sold(sums.now) && sold(sums.prior)) return valueOf(sums.now, metric) >= valueOf(sums.prior, metric) ? "more" : "less";
+  if (sold(sums.now) && sold(sums.prior)) {
+    const change = Math.round((valueOf(sums.now, metric) - valueOf(sums.prior, metric)) * 100);
+    return change ? (change > 0 ? "more" : "less") : null;
+  }
   if (sold(sums.now)) return "new";
   return sold(sums.prior) ? "stopped" : null;
 };

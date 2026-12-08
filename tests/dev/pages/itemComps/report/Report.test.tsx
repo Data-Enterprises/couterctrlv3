@@ -81,7 +81,7 @@ describe("the report", () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
     fireEvent.click(screen.getByRole("button", { name: "Open Movement" }));
-    expect(await screen.findByText("Coke 1 | Pepsi 1 items")).toBeInTheDocument();
+    expect(await screen.findByText("Coke 1 | Pepsi 0 items")).toBeInTheDocument();
     const [steps, slides] = ["bridges", "movers"].map((h) => within(document.querySelector<HTMLElement>(`[data-help="${h}"]`)!));
     expect(steps.getByRole("button", { name: /^Selling more/ })).toHaveAttribute("aria-pressed", "true");
 
