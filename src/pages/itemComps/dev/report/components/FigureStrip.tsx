@@ -17,7 +17,7 @@ const FigureStrip = () => {
 
   return (
     <Figures
-      help="figures"
+      helpAnchor="figures"
       figures={figuresOf(lists, load, metric, names)}
       ready={load.state.now === "in"}
     />

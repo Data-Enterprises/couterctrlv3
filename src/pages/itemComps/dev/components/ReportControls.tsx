@@ -22,7 +22,7 @@ const ReportControls = ({ onOpenSearch }: ReportControlsProps) => {
     <>
       <BackButton onClick={onOpenSearch} helpAnchor="search" />
       <div className="w-px h-4 bg-custom-white/15 flex-shrink-0" />
-      <NavySegments label="Figures" help="metric" options={METRIC_CHOICES} value={metric} onPick={(m) => dispatch(setCompMetric(m))} />
+      <NavySegments label="Figures" helpAnchor="metric" options={METRIC_CHOICES} value={metric} onPick={(m) => dispatch(setCompMetric(m))} />
     </>
   );
 };

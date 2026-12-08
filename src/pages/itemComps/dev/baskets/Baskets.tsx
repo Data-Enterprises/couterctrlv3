@@ -33,7 +33,7 @@ const Baskets = () => {
           <PairCard
             title="Deal carts"
             sub="vs regular carts"
-            help="deal-carts"
+            helpAnchor="deal-carts"
             picked={picked}
             onPick={setPicked}
             rows={MEASURES.map((m) => ({ key: m.key, label: m.label, sub: m.sub, values: { A: dealGap(m, sums.A), B: dealGap(m, sums.B) } }))}

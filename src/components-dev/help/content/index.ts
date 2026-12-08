@@ -8,6 +8,7 @@ import { DATA_EXPORT_HELP } from "./dataExport";
 import { FORECASTING_HELP } from "./forecasting";
 import { HELP_DESK_HELP } from "./helpDesk";
 import { ITEM_ACTIONS_HELP } from "./itemActions";
+import { ITEM_COMPS_HELP } from "./itemComps";
 import { ITEM_LOOKUP_HELP } from "./itemLookup";
 import { LOSS_PREVENTION_HELP } from "./lossPrevention";
 import { MARKDOWNS_HELP } from "./markdowns";
@@ -27,7 +28,7 @@ import { USER_MANAGEMENT_HELP } from "./userManagement";
 import { VENDORS_HELP } from "./vendors";
 
 // Interfaces
-import type { HelpPage } from "../../../constants/helpPages";
+import type { DevHelpPage } from "../../../constants/helpPages";
 import type { HelpContent } from "../helpTypes";
 
 /**
@@ -42,7 +43,7 @@ import type { HelpContent } from "../helpTypes";
  * carries it, and the content follows the DEV tree — which is the tree this
  * panel runs in, and which has moved ahead of prod on some screens.
  */
-export const HELP_CONTENT: Record<HelpPage, HelpContent> = {
+export const HELP_CONTENT: Record<DevHelpPage, HelpContent> = {
   admin: ADMIN_HELP,
   cashiers: CASHIERS_HELP,
   categories: CATEGORIES_HELP,
@@ -52,6 +53,7 @@ export const HELP_CONTENT: Record<HelpPage, HelpContent> = {
   forecasting: FORECASTING_HELP,
   "help-desk": HELP_DESK_HELP,
   "item-actions": ITEM_ACTIONS_HELP,
+  "item-comps": ITEM_COMPS_HELP,
   "item-lookup": ITEM_LOOKUP_HELP,
   "loss-prevention": LOSS_PREVENTION_HELP,
   markdowns: MARKDOWNS_HELP,
@@ -69,5 +71,5 @@ export const HELP_CONTENT: Record<HelpPage, HelpContent> = {
   vendors: VENDORS_HELP,
 };
 
-export const helpContentFor = (page: HelpPage): HelpContent | undefined =>
+export const helpContentFor = (page: DevHelpPage): HelpContent | undefined =>
   HELP_CONTENT[page];

@@ -64,6 +64,7 @@ describe("the report", () => {
     actions.mockReset();
     rollup.mockReset().mockResolvedValue({ data: { error: 0, rows: [] } });
     Element.prototype.scrollTo = vi.fn();
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
   it("adds the four weeks up, for the group and then for one store", async () => {
@@ -91,6 +92,17 @@ describe("the report", () => {
 
     fireEvent.click(slides.getByRole("button", { name: "Previous" }));
     expect(steps.getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("opens its own help panel, which can point at the page's figures", async () => {
+    actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
+    draw();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "About this view" }));
+    const panel = within(screen.getByRole("complementary", { name: "Help" }));
+    fireEvent.click(panel.getByText("See which list is ahead"));
+    expect(panel.getByText("Read the figures on top")).toBeInTheDocument();
+    expect(document.querySelector("iframe")).toBeNull();
   });
 
   it("keeps a row for the store picked when it sold neither list", async () => {

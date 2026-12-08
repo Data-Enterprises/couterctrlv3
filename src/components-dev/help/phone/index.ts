@@ -13,7 +13,7 @@ import { SUB_DEPT_MARGINS_PHONE_HELP } from "./subDeptMargins";
 import { VENDORS_PHONE_HELP } from "./vendors";
 
 // Interfaces
-import type { HelpPage } from "../../../constants/helpPages";
+import type { DevHelpPage } from "../../../constants/helpPages";
 import type { PhoneHelp } from "../helpTypes";
 
 /**
@@ -30,7 +30,7 @@ import type { PhoneHelp } from "../helpTypes";
  *
  * Written from the DEV tree, which is the tree these screens run in.
  */
-export const PHONE_HELP: Partial<Record<HelpPage, PhoneHelp>> = {
+export const PHONE_HELP: Partial<Record<DevHelpPage, PhoneHelp>> = {
   cashiers: CASHIERS_PHONE_HELP,
   categories: CATEGORIES_PHONE_HELP,
   "coupon-sales": COUPON_SALES_PHONE_HELP,
@@ -45,5 +45,5 @@ export const PHONE_HELP: Partial<Record<HelpPage, PhoneHelp>> = {
   vendors: VENDORS_PHONE_HELP,
 };
 
-export const phoneHelpFor = (page: HelpPage): PhoneHelp | undefined =>
+export const phoneHelpFor = (page: DevHelpPage): PhoneHelp | undefined =>
   PHONE_HELP[page];

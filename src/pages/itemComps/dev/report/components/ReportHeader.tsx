@@ -11,7 +11,7 @@ import { rangeLabel, spanOf, WEEKS } from "../../utils/weeks";
 
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
-import ComingSoonHelp from "../../../../../components-dev/ComingSoonHelp";
+import PageInfoButton from "../../../../../components-dev/PageInfoButton";
 import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 import ReportControls from "../../components/ReportControls";
 import CompsExport from "../../export/CompsExport";
@@ -62,7 +62,7 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
         <div className="flex items-center gap-2 mt-2.5 cc-navy-header-row">
           <ReportControls onOpenSearch={onOpenSearch} />
           <span className="flex-1 truncate cc-navy-title text-[13px]">{place}</span>
-          <ComingSoonHelp />
+          <PageInfoButton page="item-comps" />
         </div>
       )}
       {exporting && <CompsExport onClose={() => setExporting(false)} />}

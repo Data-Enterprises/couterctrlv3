@@ -38,3 +38,11 @@ export const HELP_PAGES = [
 ] as const;
 
 export type HelpPage = (typeof HELP_PAGES)[number];
+
+/**
+ * Screens with help in the dev library only, because prod has no such page yet. Promoting
+ * the library takes their help to prod; move the name up to `HELP_PAGES` then.
+ */
+export const DEV_HELP_PAGES = ["item-comps"] as const;
+
+export type DevHelpPage = HelpPage | (typeof DEV_HELP_PAGES)[number];

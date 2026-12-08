@@ -16,12 +16,12 @@ interface PairCardProps<K extends string> {
   onPick: (key: K) => void;
   /** False holds the rows' places until there is something to open. */
   ready?: boolean;
-  help: string;
+  helpAnchor: string;
 }
 
 /** A change for each list, a row each. The row picked is the slide showing beside it. */
-const PairCard = <K extends string>({ title, sub, rows, picked, onPick, ready = true, help }: PairCardProps<K>) => (
-  <div className={`flex-shrink-0 overflow-hidden text-content ${CARD}`} data-help={help}>
+const PairCard = <K extends string>({ title, sub, rows, picked, onPick, ready = true, helpAnchor }: PairCardProps<K>) => (
+  <div className={`flex-shrink-0 overflow-hidden text-content ${CARD}`} data-help={helpAnchor}>
     <div className="flex items-baseline gap-2 px-3.5 pt-2.5">
       <span className="text-[14px] font-bold">{title}</span>
       <span className="text-[12px]">{sub}</span>

@@ -38,7 +38,7 @@ const WhatMoved = ({ step, onPick }: WhatMovedProps) => {
     <PairCard
       title="What moved"
       sub={`vs prior ${WEEKS} weeks`}
-      help="bridges"
+      helpAnchor="bridges"
       ready={ready}
       picked={step}
       onPick={onPick}

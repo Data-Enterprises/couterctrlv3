@@ -5,11 +5,11 @@ import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import appReducer, { setIsMobile } from "@/features/appSlice";
 import navReducer from "@/features/navSlice";
-import { HELP_PAGES, type HelpPage } from "@/constants/helpPages";
+import { HELP_PAGES, type DevHelpPage } from "@/constants/helpPages";
 import { PHONE_HELP } from "@/components-dev/help/phone";
 import InfoModal from "@/components-dev/InfoModal";
 
-const show = (page: HelpPage, mobile: boolean) => {
+const show = (page: DevHelpPage, mobile: boolean) => {
   const store = configureStore({ reducer: { app: appReducer, nav: navReducer } });
   store.dispatch(setIsMobile(mobile));
   return render(

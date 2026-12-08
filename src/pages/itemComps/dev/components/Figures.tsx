@@ -12,12 +12,12 @@ interface FiguresProps {
   figures: Figure[];
   /** False draws bars in place of the values. */
   ready?: boolean;
-  help?: string;
+  helpAnchor?: string;
 }
 
 /** A KPI band, full width and centred like Sales': the label, the value with its change as a tag, and one line. */
-const Figures = ({ figures, ready = true, help }: FiguresProps) => (
-  <div data-help={help} className="grid grid-flow-col auto-cols-fr divide-x divide-line_hair border-b border-line_hair bg-fill_soft flex-shrink-0">
+const Figures = ({ figures, ready = true, helpAnchor }: FiguresProps) => (
+  <div data-help={helpAnchor} className="grid grid-flow-col auto-cols-fr divide-x divide-line_hair border-b border-line_hair bg-fill_soft flex-shrink-0">
     {figures.map((f) => (
       <div key={f.key} className="min-w-0 px-3 py-2 text-center text-content" title={f.tip}>
         <div className="flex items-center justify-center gap-1.5 text-[11px] cc-caps-strong">
