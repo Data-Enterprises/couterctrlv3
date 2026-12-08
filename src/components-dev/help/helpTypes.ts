@@ -53,6 +53,8 @@ export interface HelpGuide {
   title: string;
   desc: string;
   steps: HelpStep[];
+  /** Something to know on every step, such as the weeks a tab uses. */
+  note?: { title: string; text: string };
   /** The two or three ways it goes wrong, answered in place. */
   issues?: { q: string; a: string }[];
 }
