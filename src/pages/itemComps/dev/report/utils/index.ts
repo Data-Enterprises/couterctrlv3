@@ -144,7 +144,7 @@ export const figuresOf = (
   ];
 };
 
-/** What the load has to say, and whether Retry would help. Null once everything is in. */
+/** What the load has to say, and whether Retry would help. Null once the last weeks are in: the prior ones' places are held on every tab until they follow. */
 export const loadNote = ({
   state,
   held,
@@ -160,13 +160,10 @@ export const loadNote = ({
       text: `The prior ${WEEKS} weeks didn't load. Those figures are left out, not shown as zero.`,
       retry: true,
     };
-  if (held === total) return null;
-  const what =
-    state.now === "loading"
-      ? `the last ${WEEKS} weeks`
-      : `the prior ${WEEKS} weeks`;
-  return {
-    text: `Loading ${what}: ${held} of ${total} weeks in`,
-    retry: false,
-  };
+  return state.now === "loading"
+    ? {
+        text: `Loading the last ${WEEKS} weeks: ${held} of ${total} weeks in`,
+        retry: false,
+      }
+    : null;
 };

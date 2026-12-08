@@ -61,7 +61,10 @@ const draw = () => {
 
 /** Everything but the receipts, which never answer here. */
 const loaded = () =>
-  waitFor(() => expect(screen.queryAllByRole("status").filter((s) => s.textContent !== "Loading Baskets")).toEqual([]));
+  waitFor(() => {
+    expect(screen.queryAllByRole("status").filter((s) => s.textContent !== "Loading Baskets")).toEqual([]);
+    expect(screen.queryByText("Prior loading")).not.toBeInTheDocument();
+  });
 
 describe("the report", () => {
   beforeEach(() => {
