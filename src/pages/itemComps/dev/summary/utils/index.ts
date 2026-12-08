@@ -36,11 +36,12 @@ import type {
   Period,
   Readout,
   VendorSums,
+  WeekSums,
 } from "../../interfaces";
 import type { CardFigures, MoveFact } from "../interfaces";
 
-/** The columns of a week chart on its way, in percent of its height. */
-export const SKETCH_WEEKS = [52, 46, 58, 44, 62, 50, 56, 48];
+/** What Movement's facts are called, also shown while they load. */
+export const FACTS = ["Biggest gain", "Biggest drop", "New", "Stopped"];
 
 /** The same figure worked out for each list. */
 const both = <T>(of: (side: Side) => T): Record<Side, T> => ({
@@ -225,6 +226,7 @@ export const moveFacts = (
   items: CompItem[],
   metric: CompMetric,
 ): MoveFact[] => {
+  const [gain, drop, fresh, stopped] = FACTS;
   const movedBy = (list: CompItem[]): Change | null => {
     const by = list.reduce(
       (t, i) => t + valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric),
@@ -266,17 +268,15 @@ export const moveFacts = (
     };
   };
   return [
-    most("Biggest gain", "more"),
-    most("Biggest drop", "less"),
-    count("New", "new", "now", "last"),
-    count("Stopped", "stopped", "prior", "prior"),
+    most(gain, "more"),
+    most(drop, "less"),
+    count(fresh, "new", "now", "last"),
+    count(stopped, "stopped", "prior", "prior"),
   ];
 };
 
-/** The tallest column of either period, so both halves of the chart share a scale. */
-export const tallest = ({ weeks }: CompReport, metric: CompMetric) =>
+/** The tallest column of these weeks, so both halves of the chart share a scale. */
+export const tallest = (weeks: WeekSums[], metric: CompMetric) =>
   Math.max(
-    ...[...weeks.now, ...weeks.prior].flatMap((w) =>
-      SIDES.map((s) => valueOf(w.sums[s], metric)),
-    ),
+    ...weeks.flatMap((w) => SIDES.map((s) => valueOf(w.sums[s], metric))),
   );

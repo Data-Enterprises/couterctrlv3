@@ -105,6 +105,17 @@ describe("the Summary tab", () => {
     expect(screen.queryByText("Share of both lists")).not.toBeInTheDocument();
   });
 
+  it("draws the last 4 weeks while the prior 4 load", async () => {
+    draw(false, 1);
+    const real = api.actions.getMockImplementation()!;
+    api.actions.mockImplementation((...args: unknown[]) => ((args[2] as string) < "2026-11-08" ? new Promise(() => {}) : real(...args)));
+    expect(await card("Deals").findByText("40.0%")).toBeInTheDocument();
+    expect(card("Movement").getAllByRole("img")).toHaveLength(1);
+    expect(card("Movement").getByText("Prior 4 weeks")).toBeInTheDocument();
+    expect(card("Movement").getByText("Biggest gain")).toBeInTheDocument();
+    expect(card("Movement").getByRole("status")).toHaveTextContent("Loading Movement");
+  });
+
   it("asks before reading a big group's receipts, and can stop them", async () => {
     let finish = () => {};
     const held = new Promise<void>((r) => (finish = r));

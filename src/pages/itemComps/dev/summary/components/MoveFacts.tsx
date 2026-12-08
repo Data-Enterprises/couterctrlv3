@@ -6,7 +6,7 @@ import { useReport, useWeekLoad } from "../../hooks/report";
 // Utils
 import { changeText } from "../../utils";
 import { WEEKS } from "../../utils/weeks";
-import { moveFacts } from "../utils";
+import { FACTS, moveFacts } from "../utils";
 
 // Components
 import Bar from "../../../../../components-dev/skeleton/Bar";
@@ -31,10 +31,13 @@ const MoveFacts = () => {
     return (
       <div aria-busy="true" className="flex-1 flex flex-col">
         <SkeletonStatus label="Loading Movement" />
-        {["84%", "72%", "64%", "56%"].map((w) => (
-          <div key={w} className="flex-1 flex flex-col justify-center gap-1.5">
-            <Bar w="38%" h={9} />
-            <Bar w={w} h={12} />
+        {FACTS.map((label) => (
+          <div
+            key={label}
+            className="flex-1 flex flex-col justify-center gap-1 py-0.5 border-t border-brand_line first-of-type:border-t-0 leading-tight"
+          >
+            <span className="text-[12px]">{label}</span>
+            <Bar w="84%" h={13} />
           </div>
         ))}
       </div>

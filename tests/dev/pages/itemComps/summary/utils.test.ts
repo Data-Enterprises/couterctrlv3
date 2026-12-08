@@ -98,6 +98,6 @@ describe("Summary's cards", () => {
   });
 
   it("draws both periods' weeks on one scale", () => {
-    expect(tallest(report, "sales")).toBe(220);
+    expect(tallest([...report.weeks.now, ...report.weeks.prior], "sales")).toBe(220);
   });
 });
