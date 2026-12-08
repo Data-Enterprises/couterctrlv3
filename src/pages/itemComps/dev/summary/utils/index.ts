@@ -1,13 +1,24 @@
 // Utils
 import { SIDES } from "../../utils";
 import { alongItems, leanOf, sortedAlong } from "../../utils/along";
-import { dealGap, measured, MEASURES } from "../../utils/carts";
-import { partOf } from "../../utils/deals";
-import { amount, changeIn, fitAmount, signedAmount } from "../../utils/format";
+import { measured, MEASURES } from "../../utils/carts";
+import {
+  amount,
+  changeIn,
+  changeOf,
+  signedAmount,
+  weekly,
+} from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { plain } from "../../utils/readouts";
-import { bucketItems, changePct, sold, valueOf } from "../../utils/report";
-import { combined, shareOf, suppliersOf } from "../../utils/vendors";
+import { bucketItems, changePct, changePts, valueOf } from "../../utils/report";
+import {
+  combined,
+  shareOf,
+  sharePct,
+  suppliersOf,
+  vendorMoves,
+} from "../../utils/vendors";
 import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
@@ -16,18 +27,17 @@ import type { CartPart, CompMetric } from "../../../../../interfaces/itemComps";
 import type {
   BasketSums,
   Bucket,
+  ByPeriod,
   Change,
   CompItem,
   CompReport,
   DealItem,
+  LoadState,
   Period,
   Readout,
   VendorSums,
 } from "../../interfaces";
 import type { CardFigures, MoveFact } from "../interfaces";
-
-/** A line of a card: what it is, then each list. */
-export const LINE_COLS = "grid grid-cols-[minmax(0,1fr)_68px_68px] gap-2";
 
 /** The columns of a week chart on its way, in percent of its height. */
 export const SKETCH_WEEKS = [52, 46, 58, 44, 62, 50, 56, 48];
@@ -41,60 +51,71 @@ const both = <T>(of: (side: Side) => T): Record<Side, T> => ({
 /** How many items a count's tooltip names. */
 const NAMED = 6;
 
-/** How much of each list went on deal, and its biggest deal. `items` are the ones that had a deal. */
+/** What the figure was in the weeks before, or that they didn't load. */
+const wasText = (prior: LoadState, was: string) =>
+  prior === "failed" ? "prior didn't load" : `was ${was}`;
+
+/** What each list sold on deal in an average week, how much of its sales that was, and its biggest deal. `items` are the ones that had a deal, and `before` is every item in the weeks before. */
 export const dealsCard = (
   items: DealItem[],
+  before: Partial<Record<string, DealItem>>,
   report: CompReport,
   metric: CompMetric,
+  prior: LoadState,
 ): CardFigures => {
-  const own = both((s) => items.filter((i) => i.side === s));
-  const onDeal = both((s) =>
-    own[s].reduce((t, i) => t + valueOf(i.deal, metric), 0),
-  );
-  // Deals leaves out prices an item only came back at, so its items count here as they do there.
-  const dealt = new Map(items.map((i) => [i.code, i]));
-  const total = both((s) =>
-    report.items.reduce(
-      (t, i) =>
-        i.side === s ? t + valueOf(dealt.get(i.code) ?? i.sums.now, metric) : t,
+  const dealt = {
+    now: items,
+    prior: Object.values(before).filter((i) => i && i.deal.units > 0),
+  } as ByPeriod<DealItem[]>;
+  const sumsOf = (side: Side, period: Period) => {
+    // Deals leaves out prices an item only came back at, so its items count here as they do there.
+    const own = new Map(
+      dealt[period].filter((i) => i.side === side).map((i) => [i.code, i]),
+    );
+    const deal = [...own.values()].reduce(
+      (t, i) => t + valueOf(i.deal, metric),
       0,
-    ),
-  );
-  const what = metric === "qty" ? "units" : "sales";
-  return {
-    hero: both((s) => partOf(onDeal[s], total[s])),
-    heroSub: `of ${what} were on deal`,
-    rows: [
-      {
-        label: `Deal ${what}`,
-        values: both((s) => plain(fitAmount(onDeal[s], metric))),
-      },
-      {
-        label: "Items on deal",
-        values: both((s) =>
-          plain(
-            `${own[s].length} of ${report.items.filter((i) => i.side === s && sold(i.sums.now)).length}`,
-          ),
+    );
+    const all = report.items.reduce(
+      (t, i) =>
+        i.side === side
+          ? t + valueOf(own.get(i.code) ?? i.sums[period], metric)
+          : t,
+      0,
+    );
+    return { deal, all };
+  };
+  return both((side) => {
+    const [now, then] = [sumsOf(side, "now"), sumsOf(side, "prior")];
+    const [top] = items
+      .filter((i) => i.side === side)
+      .sort((a, b) => valueOf(b.deal, metric) - valueOf(a.deal, metric));
+    return {
+      value: weekly(now.deal, metric),
+      change: changeOf({ prior }, changePct(now.deal, then.deal), "%"),
+      was: wasText(prior, weekly(then.deal, metric)),
+      second: {
+        value: shareOf(now.deal, now.all),
+        words: `of ${metric === "qty" ? "units" : "sales"} on deal`,
+        change: changeOf(
+          { prior },
+          changePts(sharePct(now.deal, now.all), sharePct(then.deal, then.all)),
+          " pts",
         ),
       },
-    ],
-    caption: "Biggest deal",
-    tops: both((s) => {
-      const [top] = [...own[s]].sort(
-        (a, b) => valueOf(b.deal, metric) - valueOf(a.deal, metric),
-      );
-      return top
+      top: top
         ? {
+            word: "Top deal",
             name: top.name,
-            value: fitAmount(valueOf(top.deal, metric), metric),
+            value: weekly(valueOf(top.deal, metric), metric),
           }
-        : null;
-    }),
-    none: "No deals",
-  };
+        : null,
+      none: "No deals",
+    };
+  });
 };
 
-/** What a deal did to each list's carts, and what else leans to them. */
+/** Each list's average basket, how many there were, and what else leans to them. Only the report's weeks of receipts are read, so there is no change. */
 export const basketsCard = (
   parts: CartPart[],
   sums: BasketSums,
@@ -102,71 +123,53 @@ export const basketsCard = (
 ): CardFigures => {
   const [spend] = MEASURES;
   const items = alongItems(parts, sums, names);
-  return {
-    hero: both((s) => dealGap(spend, sums[s])?.text ?? "—"),
-    heroSub: "spent in a deal basket vs a regular one",
-    rows: [
-      {
-        label: "Average basket",
-        values: both((s) => plain(measured(spend, sums[s].all))),
+  return both((side) => {
+    const { all } = sums[side];
+    const [top] = sortedAlong(items, side);
+    const lean = top && leanOf(top.share);
+    return {
+      value: measured(spend, all),
+      second: {
+        value: amount(all.carts, "qty"),
+        words: all.carts === 1 ? "basket" : "baskets",
       },
-      {
-        label: "Baskets",
-        values: both((s) => plain(amount(sums[s].all.carts, "qty"))),
-      },
-    ],
-    caption: "Bought with, leans most",
-    tops: both((s) => {
-      const [top] = sortedAlong(items, s);
-      const lean = top && leanOf(top.share);
-      return lean
-        ? { name: top.name, value: `+${lean.by.toFixed(1)} pts` }
-        : null;
-    }),
-    none: "Nothing by a point or more",
-  };
+      top: lean
+        ? { word: "With", name: top.name, value: `${lean.by.toFixed(1)} pts` }
+        : null,
+      none: "Nothing leans to it by a point",
+    };
+  });
 };
 
-const vsPrior = (now: number, then: number) => {
-  const change = changePct(now, then);
-  return change === null ? undefined : changeIn(change, "%");
-};
-
-/** Everything each list's vendors sold, and the biggest of them. */
+/** Everything each list's vendors sold in an average week, their share of all vendor sales, and the biggest of them. */
 export const vendorsCard = (
   vendors: VendorSums[],
-  priorIn: boolean,
+  prior: LoadState,
 ): CardFigures => {
-  const own = both((s) => suppliersOf(vendors, s));
-  const sums = both((s) => combined(own[s]));
-  const total = combined(vendors).sales;
-  const line = (of: (side: Side) => Change | undefined) =>
-    both((s) => (own[s].length ? of(s) : undefined) ?? plain("—"));
-  return {
-    hero: both((s) =>
-      own[s].length ? fitAmount(sums[s].sales, "sales") : "—",
-    ),
-    heroSub: "sold by each list's vendors, all items",
-    rows: [
-      {
-        label: "Vs prior",
-        values: line((s) =>
-          priorIn ? vsPrior(sums[s].sales, sums[s].prior.sales) : undefined,
-        ),
+  const all = combined(vendors);
+  return both((side) => {
+    const own = suppliersOf(vendors, side);
+    const none = "None deliver it direct";
+    if (!own.length) return { value: "—", top: null, none };
+    const sums = combined(own);
+    const moves = vendorMoves(sums, all, prior);
+    return {
+      value: weekly(sums.sales, "sales"),
+      change: moves.sales,
+      was: wasText(prior, weekly(sums.prior.sales, "sales")),
+      second: {
+        value: shareOf(sums.sales, all.sales),
+        words: "of all vendor sales",
+        change: moves.share,
       },
-      {
-        label: "Vendor share",
-        values: line((s) => plain(shareOf(sums[s].sales, total))),
+      top: {
+        word: "Top",
+        name: own[0].name,
+        value: weekly(own[0].sales, "sales"),
       },
-    ],
-    caption: "Largest",
-    tops: both((s) =>
-      own[s].length
-        ? { name: own[s][0].name, value: fitAmount(own[s][0].sales, "sales") }
-        : null,
-    ),
-    none: "None deliver it direct",
-  };
+      none,
+    };
+  });
 };
 
 /** One item in both periods. */
@@ -222,7 +225,7 @@ export const moveFacts = (
   items: CompItem[],
   metric: CompMetric,
 ): MoveFact[] => {
-  const changeOf = (list: CompItem[]): Change | null => {
+  const movedBy = (list: CompItem[]): Change | null => {
     const by = list.reduce(
       (t, i) => t + valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric),
       0,
@@ -231,7 +234,7 @@ export const moveFacts = (
   };
   const most = (label: string, bucket: Bucket): MoveFact => {
     const [top] = bucketItems(items, bucket, metric);
-    const change = top ? changeOf([top]) : null;
+    const change = top ? movedBy([top]) : null;
     return change
       ? {
           label,
@@ -253,7 +256,7 @@ export const moveFacts = (
     return {
       label,
       name: plural(list.length, "item"),
-      change: changeOf(list),
+      change: movedBy(list),
       readout: namesReadout(
         `Sold only in the ${when} ${WEEKS} weeks`,
         list,

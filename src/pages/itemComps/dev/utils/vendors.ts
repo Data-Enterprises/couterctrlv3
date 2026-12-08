@@ -183,7 +183,7 @@ export const supplierWeeks = (
 };
 
 /** Part of the total, 0 to 100, or null with no total. */
-const sharePct = (sales: number, total: number) =>
+export const sharePct = (sales: number, total: number) =>
   total > 0 ? (sales / total) * 100 : null;
 
 /** Part of the total as a percent. */

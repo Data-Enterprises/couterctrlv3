@@ -15,44 +15,62 @@ const report: CompReport = {
 };
 
 describe("Summary's cards", () => {
-  it("says how much of each list went on deal, on the figure being shown", () => {
-    const deal = (code: string, sales: number, units: number, all = sum(0)) => ({ code, name: code, side: "A", ...all, deal: sum(sales, units) }) as DealItem;
-    const deals = [deal("up", 70, 10, sum(150, 30)), deal("new", 20, 20, sum(30, 30))];
-    const card = dealsCard(deals, report, "sales");
-    expect(card.hero).toEqual({ A: "50%", B: "0%" });
-    expect(card.rows.map((r) => [r.values.A.text, r.values.B.text])).toEqual([["$90", "$0"], ["2 of 2", "0 of 1"]]);
-    expect(card.tops).toEqual({ A: { name: "up", value: "$70" }, B: null });
+  it("says what each list sold on deal in an average week, and how much of its sales that was", () => {
+    const deal = (code: string, side: "A" | "B", sales: number, units: number, all = sum(0)) => ({ code, name: code, side, ...all, deal: sum(sales, units) }) as DealItem;
+    const deals = [deal("up", "A", 80, 10, sum(150, 30)), deal("new", "A", 28, 20, sum(30, 30))];
+    const before = { up: deal("up", "A", 40, 8, sum(100, 100)), down: deal("down", "B", 0, 0, sum(100)) };
+    const card = dealsCard(deals, before, report, "sales", "in");
+    expect(card.A).toEqual({
+      value: "$27",
+      change: { text: "+170.0%", up: true },
+      was: "was $10",
+      second: { value: "60.0%", words: "of sales on deal", change: { text: "+21.9 pts", up: true } },
+      top: { word: "Top deal", name: "up", value: "$20" },
+      none: "No deals",
+    });
+    // Nothing on deal then or now is no change, and there is no percent on nothing.
+    expect(card.B).toMatchObject({ value: "$0", change: undefined, was: "was $0", second: { value: "0.0%", change: { text: "0.0 pts", up: null } }, top: null });
 
-    const units = dealsCard(deals, report, "qty");
-    expect([units.hero.A, units.heroSub, units.tops.A]).toEqual(["50%", "of units were on deal", { name: "new", value: "20" }]);
-
-    // $30 sold on deal and $25 came back at the regular price: Deals leaves the return out, so this does too.
+    const units = dealsCard(deals, before, report, "qty", "in");
+    expect(units.A).toMatchObject({ value: "7.5", second: { words: "of units on deal" }, top: { name: "new", value: "5" } });
+    // An item whose sales were mostly returned counts as it does on Deals.
     const returned = { ...report, items: [item("back", "A", 5, 0)] };
-    expect(dealsCard([deal("back", 30, 30, sum(30))], returned, "sales").hero.A).toBe("100%");
+    expect(dealsCard([deal("back", "A", 30, 30, sum(30))], {}, returned, "sales", "in").A.second?.value).toBe("100.0%");
   });
 
-  it("sets each list's deal carts against its regular ones, and names what leans to it", () => {
+  it("waits for the prior weeks, and says when they didn't load", () => {
+    const at = (prior: "loading" | "failed") => dealsCard([], {}, report, "sales", prior).A;
+    expect([at("loading").change, at("loading").second?.change]).toEqual(["loading", "loading"]);
+    expect([at("failed").change, at("failed").was]).toEqual([undefined, "prior didn't load"]);
+  });
+
+  it("gives each list's average basket, and names what leans to it", () => {
     const carts = (n: number, spend: number) => ({ carts: n, items: n, spend, small: 0 });
     const part: CartPart = {
       store: "1",
       A: { all: carts(10, 400), deal: carts(5, 250), regular: carts(5, 150), codes: ["x"], counts: [5] },
-      B: { all: carts(4, 100), deal: carts(0, 0), regular: carts(4, 100), codes: [], counts: [] },
+      B: { all: carts(1, 25), deal: carts(0, 0), regular: carts(1, 25), codes: [], counts: [] },
       both: 1,
     };
     const card = basketsCard([part], basketSums([part]), { x: "BREAD" });
-    expect(card.hero).toEqual({ A: "+$20.00", B: "—" });
-    expect(card.rows.map((r) => r.values.A.text)).toEqual(["$40.00", "10"]);
-    expect(card.tops).toEqual({ A: { name: "BREAD", value: "+50.0 pts" }, B: null });
+    expect(card.A).toMatchObject({ value: "$40.00", second: { value: "10", words: "baskets" }, top: { word: "With", name: "BREAD", value: "50.0 pts" } });
+    expect(card.B).toMatchObject({ value: "$25.00", second: { value: "1", words: "basket" }, top: null });
+    // Only the last 4 weeks of receipts are read.
+    expect([card.A.change, card.A.was]).toEqual([undefined, undefined]);
   });
 
-  it("adds each list's vendors up, with no change until the weeks before are in", () => {
-    const vendor = (name: string, sales: number, lists: VendorSums["lists"]): VendorSums => ({ key: name, name, kind: "direct", sales, costed: 0, cogs: 0, prior: { sales: sales / 2, costed: 0, cogs: 0 }, lists });
-    const vendors = [vendor("North", 1500000, ["A"]), vendor("Other", 1000000, []), vendor("South", 500000, ["A"])];
-    const card = vendorsCard(vendors, true);
-    expect(card.hero).toEqual({ A: "$2M", B: "—" });
-    expect(card.rows.map((r) => [r.values.A, r.values.B.text])).toEqual([[{ text: "+100.0%", up: true }, "—"], [{ text: "66.7%", up: null }, "—"]]);
-    expect(card.tops).toEqual({ A: { name: "North", value: "$1.5M" }, B: null });
-    expect(vendorsCard(vendors, false).rows[0].values.A.text).toBe("—");
+  it("adds each list's vendors up for an average week, against the weeks before", () => {
+    const vendor = (name: string, sales: number, prior: number, lists: VendorSums["lists"]): VendorSums => ({ key: name, name, kind: "direct", sales, costed: 0, cogs: 0, prior: { sales: prior, costed: 0, cogs: 0 }, lists });
+    const vendors = [vendor("North", 1500, 800, ["A"]), vendor("Other", 1000, 1000, []), vendor("South", 500, 200, ["A"])];
+    expect(vendorsCard(vendors, "in").A).toMatchObject({
+      value: "$500",
+      change: { text: "+100.0%", up: true },
+      was: "was $250",
+      second: { value: "66.7%", words: "of all vendor sales", change: { text: "+16.7 pts", up: true } },
+      top: { word: "Top", name: "North", value: "$375" },
+    });
+    expect(vendorsCard(vendors, "in").B).toEqual({ value: "—", top: null, none: "None deliver it direct" });
+    expect(vendorsCard(vendors, "loading").A.change).toBe("loading");
   });
 
   it("names the biggest gain and drop, and counts what came and went", () => {

@@ -23,7 +23,7 @@ import ReceiptBar from "../../components/ReceiptBar";
 import StatCard from "./StatCard";
 
 /**
- * Baskets' answer, with Bought with's under it: what a deal did to the cart. It asks
+ * Baskets' answer, with Bought with's under it: the average basket each list is in. It asks
  * before reading a big group's receipts, and shows how far they are under the
  * skeleton. Part of them never reads as all of them, so the figures wait for the last one.
  */
@@ -62,11 +62,7 @@ const BasketsCard = () => {
     return (
       <StatCard
         {...card}
-        note={
-          lost
-            ? "some receipts didn't load"
-            : `${amount(sums.both, "qty")} had both`
-        }
+        note={lost ? "some receipts didn't load" : "average basket"}
       />
     );
   if (done)
@@ -112,7 +108,7 @@ const BasketsCard = () => {
     <StatCard
       {...card}
       progress={
-        <div className="flex flex-col gap-1.5 pt-2 text-[12px]">
+        <div className="flex flex-col gap-1.5 text-[12px]">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-[13px] font-semibold tabular-nums">
               {count}

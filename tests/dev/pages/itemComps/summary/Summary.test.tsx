@@ -79,8 +79,8 @@ describe("the Summary tab", () => {
   it("fills every card, and leaves the other tabs nothing to load", async () => {
     draw(false, 1);
     expect(card("Deals").getByRole("status")).toHaveTextContent("Loading Deals");
-    expect(await card("Deals").findByText("40%")).toBeInTheDocument();
-    expect(await card("Baskets").findByText("0 had both")).toBeInTheDocument();
+    expect(await card("Deals").findByText("40.0%")).toBeInTheDocument();
+    expect(await card("Baskets").findByText("average basket")).toBeInTheDocument();
     expect(card("Baskets").getByText("ITEM 3")).toBeInTheDocument();
     expect(await card("Vendors").findByText("Vendor 1")).toBeInTheDocument();
     expect(card("Movement").getByText("Prior 4 weeks")).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe("the Summary tab", () => {
 
   it("reads a week's figures out for both lists under the mouse", async () => {
     draw(false, 1);
-    await card("Deals").findByText("40%");
+    await card("Deals").findByText("40.0%");
     const [columns] = card("Movement").getAllByRole("img");
     expect(screen.queryByText("Share of both lists")).not.toBeInTheDocument();
     fireEvent.mouseMove(columns.firstElementChild!);
@@ -133,6 +133,6 @@ describe("the Summary tab", () => {
     fireEvent.click(vendors);
     fireEvent.click(baskets);
     expect(await card("Vendors").findByText("Vendor 1")).toBeInTheDocument();
-    expect(await card("Baskets").findByText("0 had both")).toBeInTheDocument();
+    expect(await card("Baskets").findByText("average basket")).toBeInTheDocument();
   });
 });
