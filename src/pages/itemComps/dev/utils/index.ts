@@ -26,3 +26,6 @@ export const changeText = (up: boolean | null) =>
 /** A change as a tag, in the colour of its direction. */
 export const changePill = (up: boolean | null) =>
   up === null ? "bg-fill_track text-content" : up ? "bg-delta_positive_bg text-delta_positive_text" : "bg-delta_negative_bg text-delta_negative_text";
+
+/** How much of the week chart's height a column takes, 0 to 1, beside the biggest week of either list. More returned than sold takes none. */
+export const columnShare = (value: number, most: number) => (value > 0 ? value / most : 0);

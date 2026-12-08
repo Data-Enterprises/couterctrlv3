@@ -1,5 +1,5 @@
 // Utils
-import { amount, changeIn } from "../../utils/format";
+import { amount, changeOf, wasLine } from "../../utils/format";
 import { bothOf, changePct, marginOf, shareOfA, valueOf } from "../../utils/report";
 import { WEEKS } from "../../utils/weeks";
 
@@ -15,14 +15,6 @@ export const TABS: { key: CompTab; label: string }[] = [
   { key: "boughtWith", label: "Bought with" },
   { key: "vendors", label: "Vendors" },
 ];
-
-/** "vs prior $22,000", or that it is still loading or didn't load. */
-const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
-  prior === "in" ? `vs prior ${was}` : prior === "loading" ? "Prior loading" : "Prior didn't load";
-
-/** The change on the weeks before, once they are in and there is something to compare against. */
-const changeOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): Figure["change"] =>
-  prior === "in" && change !== null ? changeIn(change, unit) : undefined;
 
 /** A total and what it did, for one list or both. */
 const totalFigure = (key: string, label: string, sums: ByPeriod<number>, state: ByPeriod<LoadState>, metric: CompMetric): Figure => ({

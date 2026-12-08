@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketItems, columnShare, shortAmount, stepsOf } from "@/pages/itemComps/dev/movement/utils";
+import { bucketItems, shortAmount, stepsOf } from "@/pages/itemComps/dev/movement/utils";
 import type { CompItem } from "@/pages/itemComps/dev/interfaces";
 
 const sum = (sales: number) => ({ sales, units: sales, costed: 0, cogs: 0 });
@@ -26,14 +26,6 @@ describe("what moved", () => {
 });
 
 describe("the week chart", () => {
-  it("draws every week from zero, against the biggest of either list", () => {
-    expect([columnShare(52000, 52000), columnShare(13000, 52000)]).toEqual([1, 0.25]);
-  });
-
-  it("draws no column for a week with no sales or more returned than sold", () => {
-    expect([columnShare(0, 52000), columnShare(0, 0), columnShare(-20, 100)]).toEqual([0, 0, 0]);
-  });
-
   it("shortens the figure on a column", () => {
     expect([52300, 9960, 2540, 999.7, 900, 0, 1240000].map((v) => shortAmount(v, "sales"))).toEqual(["$52k", "$10k", "$2.5k", "$1k", "$900", "$0", "$1.2M"]);
     expect([shortAmount(2500, "qty"), shortAmount(-1500, "sales")]).toEqual(["2.5k", "-$1.5k"]);

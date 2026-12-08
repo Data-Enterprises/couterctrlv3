@@ -38,9 +38,6 @@ export const bucketItems = (items: CompItem[], bucket: Bucket, metric: CompMetri
   return items.filter((i) => bucketOf(i, metric) === bucket).sort((a, b) => size(b) - size(a));
 };
 
-/** How much of the week chart's height a column takes, 0 to 1, beside the biggest week of either list. More returned than sold takes none. */
-export const columnShare = (value: number, most: number) => (value > 0 ? value / most : 0);
-
 /** An amount short enough to sit on a column: "$52k", "$2.5k", "900", "$1.2M". */
 export const shortAmount = (v: number, metric: CompMetric) => {
   const size = Math.abs(v);

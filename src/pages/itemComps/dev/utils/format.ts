@@ -4,7 +4,7 @@ import { applyStoreNumberToName, numbersByStoreId } from "../../../../utils/stor
 // Interfaces
 import type { Store } from "../../../../interfaces";
 import type { CompMetric, CompStore } from "../../../../interfaces/itemComps";
-import type { Change } from "../interfaces";
+import type { ByPeriod, Change, Figure, LoadState } from "../interfaces";
 
 /** A total as whole dollars, or whole units. */
 export const amount = (v: number, metric: CompMetric) => {
@@ -27,6 +27,14 @@ export const changeIn = (v: number, unit: string): Change => {
   const text = signed1(v);
   return { text: `${text}${unit}`, up: text === "0.0" ? null : v > 0 };
 };
+
+/** "vs prior $22,000", or that it is still loading or didn't load. */
+export const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
+  prior === "in" ? `vs prior ${was}` : prior === "loading" ? "Prior loading" : "Prior didn't load";
+
+/** The change on the weeks before, once they are in and there is something to compare against. */
+export const changeOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): Figure["change"] =>
+  prior === "in" && change !== null ? changeIn(change, unit) : undefined;
 
 /** Each shop's name as the user knows it, with two shops on one storeid told apart. */
 export const storeLabels = (stores: Record<string, CompStore>, assigned: Store[]): Record<string, string> => {

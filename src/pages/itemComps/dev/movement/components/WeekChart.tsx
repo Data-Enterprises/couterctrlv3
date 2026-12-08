@@ -4,11 +4,11 @@ import { useReport, useSideNames } from "../../hooks/report";
 
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
-import { CARD, SIDES } from "../../utils";
+import { CARD, columnShare, SIDES } from "../../utils";
 import { amount } from "../../utils/format";
 import { valueOf } from "../../utils/report";
 import { rangeLabel } from "../../utils/weeks";
-import { columnShare, shortAmount } from "../utils";
+import { shortAmount } from "../utils";
 
 /**
  * Both lists week by week, a pair of columns each, on one scale from zero, filling
