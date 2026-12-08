@@ -98,6 +98,28 @@ describe("reading receipts", () => {
     expect(within(slides).queryByText("Store")).not.toBeInTheDocument();
   });
 
+  it("opens the item picked in Bought with, and keeps it when the tab is left", async () => {
+    Element.prototype.scrollTo = vi.fn();
+    api.list.mockImplementation((_u, _t, ids: string[]) =>
+      Promise.resolve({ data: { error: 0, total_pages: 1, transactions: ids.flatMap((id) => [line(id, "1"), line(id, "3"), line(id, "4")]) } }),
+    );
+    const store = draw(true, 2);
+    await allRead(store);
+    act(() => void store.dispatch(setCompTab("boughtWith")));
+    const open = () => within(document.querySelector<HTMLElement>("[data-help=along-item]")!);
+    expect(open().getByText("ITEM 3")).toBeInTheDocument();
+    expect(open().getByRole("button", { name: /^By store/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^ITEM 4/ }));
+    expect(open().getByText("ITEM 4")).toBeInTheDocument();
+    act(() => void store.dispatch(setCompTab("baskets")));
+    act(() => void store.dispatch(setCompTab("boughtWith")));
+    expect(open().getByText("ITEM 4")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Leans Pepsi" }));
+    expect(screen.getByText("Nothing leans to Pepsi by a point or more")).toBeInTheDocument();
+  });
+
   it("tries a failed read once more, then leaves it out and says so", async () => {
     const good = api.list.getMockImplementation()!;
     api.list.mockImplementation((u, t, ids: string[]) => (ids[0] === "10-2026-11-29" ? Promise.reject(new Error("504")) : good(u, t, ids)));
