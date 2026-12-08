@@ -3,6 +3,7 @@ import { priceKind, type PriceKind } from "./priceTypes";
 
 // Interfaces
 import type { CompRow } from "../../../../interfaces/itemComps";
+import type { PairCodes } from "../interfaces";
 
 /** The register adds about 10% to the price on file at some stores. Under this it is only coupons and rounding. */
 const ADDS_AT_REGISTER = 1.05;
@@ -104,3 +105,15 @@ export const regularAt = (rows: CompRow[]): Map<string, number> => {
   }
   return new Map([...pairs].map(([key, p]) => [key, commonest(p)]));
 };
+
+/** The two lists' regular prices as the server takes them, `storeid|store_number|code` to a price. */
+export const listPrices = (
+  rows: CompRow[],
+  { A, B }: PairCodes,
+): Record<string, number> =>
+  Object.fromEntries(
+    [...regularAt(rows)].filter(([key]) => {
+      const code = key.slice(key.lastIndexOf("|") + 1);
+      return A.has(code) || B.has(code);
+    }),
+  );

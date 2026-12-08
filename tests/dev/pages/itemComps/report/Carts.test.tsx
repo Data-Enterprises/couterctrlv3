@@ -1,0 +1,191 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { setupStore } from "@/store";
+import { addCompWeek, addListSearch, failCompWeek, setCompStore, setCompTab, setCompView, startComps, swapCompSides, tickListItems } from "@/features/dev/devItemCompsSlice";
+import ItemComps from "@/pages/itemComps/dev/ItemComps";
+import type { BasketSearch } from "@/api/baskets";
+
+const api = vi.hoisted(() => ({ carts: vi.fn(), along: vi.fn() }));
+vi.mock("@/api/baskets", async (real) => ({ ...(await real<object>()), getBasketComparison: api.carts, getBoughtWith: api.along }));
+vi.mock("@/api/rollup", () => ({ getRollup: () => new Promise(() => {}) }));
+vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: () => new Promise(() => {}) }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
+}));
+
+const NOW = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"];
+const PRIOR = ["2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07"];
+const at = { storeid: 10, store_number: "010" };
+
+/** Coke is in 10 baskets a week at $40, and in 8 at $32 in the weeks before. Pepsi is in 5 at $20 throughout. */
+const answer = ({ endDate }: BasketSearch) => {
+  const now = endDate > "2026-11-07";
+  const sums = (baskets: number, each: number) => ({ baskets, items: baskets * 5, spend: baskets * each, small: 1 });
+  const list = (baskets: number, each: number) => ({ all: sums(baskets, each), deal: sums(baskets / 2, each + 5), regular: sums(baskets / 2, each - 5) });
+  return Promise.resolve({ data: { error: 0, stores: [{ ...at, both: 1, list_a: now ? list(10, 40) : list(8, 32), list_b: list(5, 20) }] } });
+};
+const others = () => Promise.resolve({ data: { error: 0, stores: [{ ...at, codes: ["3", "4"], in_a: [6, 4], in_b: [3, 2] }], names: { "3": "ITEM 3", "4": "ITEM 4" } } });
+
+const sold = (end: string, codes = ["1", "2"]) =>
+  addCompWeek({
+    end,
+    week: { codes, rows: codes.map((code) => ({ code, store: "10|010", priceType: "REG", posted: 5, paid: 5, units: 2, sales: 10 }) as never) },
+    stores: { "10|010": { storeid: 10, number: "010", name: "MAPLE" } },
+    names: {},
+    subs: {},
+    storeCount: 1,
+  });
+
+const draw = (group: boolean, weeks = [...NOW, ...PRIOR], listB = ["2"]) => {
+  const store = setupStore();
+  store.dispatch(startComps({ group, id: 10, name: "Marketing", weekEnding: "2026-12-05" }));
+  store.dispatch(setCompView("report"));
+  [["1"], listB].forEach((codes, i) =>
+    store.dispatch(
+      addListSearch({
+        id: `list-${i + 1}`,
+        search: { label: i ? "pepsi" : "coke", kind: "name", scope: "", missing: [], items: codes.map((code) => ({ code, name: code, units: 1, carts: 1 })) },
+      }),
+    ),
+  );
+  for (const end of weeks) store.dispatch(sold(end, ["1", ...listB]));
+  store.dispatch(setCompTab("baskets"));
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={["/item-comps"]}>
+        <ItemComps />
+      </MemoryRouter>
+    </Provider>,
+  );
+  return store;
+};
+
+const calls = () => [api.carts.mock.calls.length, api.along.mock.calls.length];
+const allIn = () => waitFor(() => expect(calls()).toEqual([8, 8]));
+const part = (help: string) => within(document.querySelector<HTMLElement>(`[data-help=${help}]`)!);
+const ends = (f: typeof api.carts) => f.mock.calls.map((c) => (c[2] as BasketSearch).endDate);
+
+describe("loading baskets", () => {
+  beforeEach(() => {
+    Element.prototype.scrollTo = vi.fn();
+    api.carts.mockReset().mockImplementation((_u, _t, body: BasketSearch) => answer(body));
+    api.along.mockReset().mockImplementation(others);
+  });
+
+  it("asks a week at a time: the last 4, the prior 4, then what else was in them", async () => {
+    draw(true);
+    await allIn();
+    const newest = [...NOW].reverse().concat([...PRIOR].reverse());
+    expect(ends(api.carts)).toEqual(newest);
+    expect(ends(api.along)).toEqual(newest);
+    expect(Math.min(...api.along.mock.invocationCallOrder)).toBeGreaterThan(Math.max(...api.carts.mock.invocationCallOrder));
+    expect(api.carts.mock.calls[0][2]).toEqual({
+      startDate: "2026-11-29",
+      endDate: "2026-12-05",
+      useGroups: 1,
+      singleStore: 0,
+      searchValue: 10,
+      list_a: ["1"],
+      list_b: ["2"],
+      regular_prices: { "10|010|1": 5, "10|010|2": 5 },
+    });
+    expect(api.along.mock.calls[0][2]).not.toHaveProperty("regular_prices");
+  });
+
+  it("shows each basket against the prior 4 weeks, and the deal gap with what it was", async () => {
+    draw(true);
+    await allIn();
+    const each = part("each-cart");
+    await waitFor(() => expect(each.getByRole("button", { name: /^Average spend/ })).toHaveTextContent("$40.00+25.0%$20.000.0%"));
+    expect(screen.getByText("Coke baskets").parentElement?.parentElement).toHaveTextContent("40+25.0% vs prior 32");
+    const block = part("cart-slides").getAllByText("Coke deal vs regular")[0].parentElement!.parentElement!;
+    expect(block).toHaveTextContent("+$10.00was +$10.00Deal$45.00+21.6%Regular$35.00+29.6%");
+  });
+
+  it("shows the last 4 weeks while the prior 4 weeks of sales load", async () => {
+    const store = draw(true, NOW);
+    expect(await screen.findByText("Coke baskets")).toBeInTheDocument();
+    expect(calls()).toEqual([4, 0]);
+    expect(screen.getAllByText("Prior loading").length).toBeGreaterThan(0);
+    act(() => PRIOR.forEach((end) => void store.dispatch(sold(end))));
+    await allIn();
+  });
+
+  it("waits for every week of item sales, which say what a deal is", async () => {
+    const store = draw(false, NOW.slice(1));
+    act(() => void store.dispatch(failCompWeek(NOW[0])));
+    expect(screen.getByText("No baskets yet")).toBeInTheDocument();
+    expect(api.carts).not.toHaveBeenCalled();
+    act(() => void store.dispatch(sold(NOW[0])));
+    await waitFor(() => expect(calls()).toEqual([4, 0]));
+  });
+
+  it("gets Bought with for the last 4 weeks when the prior 4 can't be had", async () => {
+    const store = draw(false, NOW);
+    act(() => void store.dispatch(failCompWeek(PRIOR[0])));
+    await waitFor(() => expect(calls()).toEqual([4, 4]));
+    act(() => void store.dispatch(setCompTab("boughtWith")));
+    expect((await screen.findAllByText("ITEM 3")).length).toBeGreaterThan(0);
+  });
+
+  it("keeps the baskets, turned round, when A and B are swapped, and asks again for other items", async () => {
+    const store = draw(false, undefined, ["2", "5"]);
+    await allIn();
+    await waitFor(() => expect(Object.keys(store.getState().dev.itemComps.alongWeeks)).toHaveLength(8));
+    act(() => void store.dispatch(swapCompSides()));
+    expect(store.getState().dev.itemComps.cartWeeks["2026-12-05"][0].B.all.carts).toBe(10);
+    expect(store.getState().dev.itemComps.alongWeeks["2026-12-05"][0].B).toEqual([6, 4]);
+    expect(calls()).toEqual([8, 8]);
+    act(() => void store.dispatch(tickListItems({ id: "list-2", codes: ["5"], on: false })));
+    await waitFor(() => expect(calls()).toEqual([16, 16]));
+    expect((api.carts.mock.calls[8][2] as BasketSearch).list_a).toEqual(["2"]);
+  });
+
+  it("says when a week didn't load, and asks for only that one again", async () => {
+    api.carts.mockImplementation((_u, _t, body: BasketSearch) => (body.endDate === "2026-11-28" ? Promise.resolve({ data: { error: 1, msg: "Nope" } }) : answer(body)));
+    draw(false);
+    expect(await screen.findByText("Some of the basket weeks didn't load, so there are no basket totals yet.")).toBeInTheDocument();
+    await waitFor(() => expect(calls()).toEqual([8, 7]));
+    api.carts.mockImplementation((_u, _t, body: BasketSearch) => answer(body));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Coke baskets")).toBeInTheDocument();
+    await waitFor(() => expect(calls()).toEqual([9, 8]));
+    expect(ends(api.along).at(-1)).toBe("2026-11-28");
+  });
+
+  it("says when the lists are too long to ask about", () => {
+    draw(false, undefined, Array.from({ length: 2000 }, (_, i) => `9${i}`));
+    expect(screen.getByText("Baskets takes up to 2,000 items in the two lists together. These have 2,001.")).toBeInTheDocument();
+    expect(api.carts).not.toHaveBeenCalled();
+  });
+
+  it("opens the slide of the measure picked, and lists the stores only for a whole group", async () => {
+    const store = draw(true);
+    await allIn();
+    const slides = part("cart-slides");
+    expect(slides.getAllByText("Store")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: /^Small baskets\s*1 to 3 items/ }));
+    expect(slides.getByRole("button", { name: "Small baskets" })).toHaveAttribute("aria-current", "true");
+    fireEvent.click(slides.getByRole("button", { name: "Average items" }));
+    expect(screen.getByRole("button", { name: /^Average items\s*per basket/ })).toHaveAttribute("aria-pressed", "true");
+    act(() => void store.dispatch(setCompStore("10|010")));
+    expect(slides.queryByText("Store")).not.toBeInTheDocument();
+  });
+
+  it("opens the item picked in Bought with, and keeps it when the tab is left", async () => {
+    const store = draw(true);
+    act(() => void store.dispatch(setCompTab("boughtWith")));
+    await screen.findByText("In the same baskets");
+    const open = () => part("along-item");
+    expect(open().getByText("ITEM 3")).toBeInTheDocument();
+    expect(open().getByRole("button", { name: /^By store/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^ITEM 4/ }));
+    act(() => void store.dispatch(setCompTab("baskets")));
+    act(() => void store.dispatch(setCompTab("boughtWith")));
+    expect(open().getByText("ITEM 4")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Leans Pepsi" }));
+    expect(screen.getByText("Nothing leans to Pepsi by a point or more")).toBeInTheDocument();
+  });
+});

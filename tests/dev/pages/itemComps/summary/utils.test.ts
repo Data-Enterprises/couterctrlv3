@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basketsCard, dealsCard, moveFacts, tallest, vendorsCard } from "@/pages/itemComps/dev/summary/utils";
-import { basketSums } from "@/pages/itemComps/dev/utils/receipts";
+import { alongItems } from "@/pages/itemComps/dev/utils/along";
+import { basketSums } from "@/pages/itemComps/dev/utils/carts";
 import type { CartPart } from "@/interfaces/itemComps";
 import type { CompItem, CompReport, DealItem, VendorSums } from "@/pages/itemComps/dev/interfaces";
 
@@ -44,19 +45,24 @@ describe("Summary's cards", () => {
     expect([at("failed").change, at("failed").was]).toEqual([undefined, "prior didn't load"]);
   });
 
-  it("gives each list's average basket, and names what leans to it", () => {
+  it("gives each list's average basket against the weeks before, and names what leans to it", () => {
     const carts = (n: number, spend: number) => ({ carts: n, items: n, spend, small: 0 });
-    const part: CartPart = {
-      store: "1",
-      A: { all: carts(10, 400), deal: carts(5, 250), regular: carts(5, 150), codes: ["x"], counts: [5] },
-      B: { all: carts(1, 25), deal: carts(0, 0), regular: carts(1, 25), codes: [], counts: [] },
-      both: 1,
-    };
-    const card = basketsCard([part], basketSums([part]), { x: "BREAD" });
-    expect(card.A).toMatchObject({ value: "$40.00", second: { value: "10", words: "baskets" }, top: { word: "With", name: "BREAD", value: "50.0 pts" } });
-    expect(card.B).toMatchObject({ value: "$25.00", second: { value: "1", words: "basket" }, top: null });
-    // Only the last 4 weeks of receipts are read.
-    expect([card.A.change, card.A.was]).toEqual([undefined, undefined]);
+    const list = (n: number, spend: number) => ({ all: carts(n, spend), deal: carts(0, 0), regular: carts(n, spend) });
+    const part = (a: number, spend: number): CartPart => ({ store: "1", A: list(a, spend), B: list(1, 25), both: 1 });
+    const sums = { now: basketSums([part(10, 400)]), prior: basketSums([part(8, 256)]) };
+    const items = alongItems({ now: [{ store: "1", codes: ["x"], A: [5], B: [0] }], prior: [] }, sums, { x: "BREAD" });
+    const card = basketsCard(sums, items, "in", "in");
+    expect(card.A).toMatchObject({
+      value: "$40.00",
+      change: { text: "+25.0%", up: true },
+      was: "was $32.00",
+      second: { value: "10", words: "baskets", change: { text: "+25.0%", up: true } },
+      top: { word: "With", name: "BREAD", value: "50.0 pts" },
+    });
+    expect(card.B).toMatchObject({ value: "$25.00", second: { value: "1", words: "basket" }, top: null, none: "Nothing leans to it by a point" });
+    // The figures don't wait for the weeks before or for Bought with.
+    expect(basketsCard(sums, [], "loading", "loading").A).toMatchObject({ value: "$40.00", change: "loading", top: "loading" });
+    expect(basketsCard(sums, [], "failed", "failed").A).toMatchObject({ was: "prior didn't load", top: null, none: "Bought with didn't load" });
   });
 
   it("adds each list's vendors up for an average week, against the weeks before", () => {

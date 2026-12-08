@@ -3,11 +3,11 @@ import { useSideNames } from "../../hooks/report";
 
 // Utils
 import { CARD, SIDES } from "../../utils";
-import { leanOf } from "../../utils/along";
-import { leanText, shareText } from "../utils";
+import { alongMoved } from "../../utils/along";
+import { listedLean, shareText } from "../utils";
 
 // Interfaces
-import type { AlongItem, AlongSort } from "../../interfaces";
+import type { AlongItem, AlongSort, LoadState } from "../../interfaces";
 
 // Components
 import PairButton from "../../components/PairButton";
@@ -16,6 +16,8 @@ import Segments from "../../components/Segments";
 
 interface AlongListProps {
   items: AlongItem[];
+  /** Whether the prior weeks are in, for each item's change. */
+  prior: LoadState;
   /** The code of the item showing beside it. */
   open: string | undefined;
   sort: AlongSort;
@@ -24,7 +26,14 @@ interface AlongListProps {
 }
 
 /** The items in the same carts, each with its share of both lists' carts and which it leans to. */
-const AlongList = ({ items, open, sort, onSort, onPick }: AlongListProps) => {
+const AlongList = ({
+  items,
+  prior,
+  open,
+  sort,
+  onSort,
+  onPick,
+}: AlongListProps) => {
   const names = useSideNames();
   return (
     <div
@@ -58,11 +67,12 @@ const AlongList = ({ items, open, sort, onSort, onPick }: AlongListProps) => {
             row={{
               key: i.code,
               label: i.name,
-              sub: `${leanOf(i.share) ? "Leans " : ""}${leanText(i.share, names)}`,
+              sub: listedLean(i.share, names),
               values: {
                 A: { text: shareText(i.share.A), up: null },
                 B: { text: shareText(i.share.B), up: null },
               },
+              changes: alongMoved(i, prior),
             }}
             selected={i.code === open}
             onPick={() => onPick(i.code)}

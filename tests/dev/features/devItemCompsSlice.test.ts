@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import reducer, {
+  addAlongWeek,
+  addCartWeek,
+  failCartWeek,
+  matchCarts,
+  retryCarts,
   addCompList,
   addCompWeek,
   addListSearch,
@@ -145,5 +150,32 @@ describe("sub departments", () => {
   it("reads them again for another search, and keeps what was unticked", () => {
     const s = reducer(noTobacco(), startComps(search));
     expect([s.subs, s.lists[0].offSubs, off(s)]).toEqual([{}, [], ["zyn"]]);
+  });
+});
+
+describe("the baskets", () => {
+  const sums = (carts: number) => ({ carts, items: 0, spend: 0, small: 0 });
+  const list = (carts: number) => ({ all: sums(carts), deal: sums(0), regular: sums(carts) });
+  const held = [
+    matchCarts({ A: "1", B: "2" }),
+    addCartWeek({ end: "2026-12-05", parts: [{ store: "10|010", A: list(6), B: list(3), both: 1 }] }),
+    addAlongWeek({ end: "2026-12-05", parts: [{ store: "10|010", codes: ["9"], A: [4], B: [2] }], names: { "9": "BREAD" } }),
+  ].reduce(reducer, reducer(fresh(), startComps(search)));
+
+  it("turns them round when the lists trade places", () => {
+    const s = reducer(held, matchCarts({ A: "2", B: "1" }));
+    expect(s.cartWeeks["2026-12-05"][0]).toMatchObject({ A: list(3), B: list(6), both: 1 });
+    expect(s.alongWeeks["2026-12-05"][0]).toMatchObject({ A: [2], B: [4] });
+  });
+
+  it("starts over for other items, and for a new search", () => {
+    for (const s of [reducer(held, matchCarts({ A: "1", B: "3" })), reducer(held, startComps(search))])
+      expect([s.cartWeeks, s.alongWeeks, s.alongNames]).toEqual([{}, {}, {}]);
+  });
+
+  it("keeps the weeks that are in when the rest are asked for again", () => {
+    const s = reducer(reducer(held, failCartWeek("2026-11-28")), retryCarts());
+    expect(s.cartTry).toBe(held.cartTry + 1);
+    expect(Object.keys(s.cartWeeks)).toEqual(["2026-12-05"]);
   });
 });

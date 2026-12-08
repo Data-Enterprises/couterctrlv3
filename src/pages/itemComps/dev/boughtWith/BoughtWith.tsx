@@ -1,14 +1,14 @@
 // Hooks
 import { useMemo, useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useCarts } from "../hooks/receipts";
+import { useAlongItems, useAlongLoad, useCartSums } from "../hooks/carts";
 import { useSideNames } from "../hooks/report";
 
 // Redux
 import { setCompAlongItem } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
-import { alongItems, sortedAlong } from "../utils/along";
+import { sortedAlong } from "../utils/along";
 import { alongFigures } from "./utils";
 
 // Interfaces
@@ -22,14 +22,12 @@ import AlongList from "./components/AlongList";
 
 /** What else was in the carts: the items on the left, and the open one by week and store on the right. */
 const BoughtWith = () => {
-  const { dispatch, receiptNames, alongItem } = useItemCompsCtx();
-  const { parts, sums } = useCarts();
+  const { dispatch, alongItem } = useItemCompsCtx();
+  const sums = useCartSums();
+  const items = useAlongItems();
+  const { state } = useAlongLoad();
   const names = useSideNames();
   const [sort, setSort] = useState<AlongSort>("common");
-  const items = useMemo(
-    () => alongItems(parts, sums, receiptNames),
-    [parts, sums, receiptNames],
-  );
   const shown = useMemo(() => sortedAlong(items, sort), [items, sort]);
   const open = shown.find((i) => i.code === alongItem) ?? shown[0];
 
@@ -38,10 +36,11 @@ const BoughtWith = () => {
       className="flex-1 min-h-[400px] flex flex-col text-content"
       data-help="bought-with"
     >
-      <Figures figures={alongFigures(items, sums, names)} />
+      <Figures figures={alongFigures(items, sums, names, state)} />
       <div className="flex-1 min-h-0 flex gap-4 p-4">
         <AlongList
           items={shown}
+          prior={state.prior}
           open={open?.code}
           sort={sort}
           onSort={setSort}

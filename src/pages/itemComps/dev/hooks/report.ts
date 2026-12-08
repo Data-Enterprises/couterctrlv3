@@ -20,7 +20,7 @@ const weekRows = (s: RootState) => comps(s).weekRows;
 
 /* Each is worked out once for every component that reads it: a group's weeks run to tens of thousands of rows. */
 
-const selectCodes = createSelector(
+export const selectCodes = createSelector(
   [(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair],
   pairCodes,
 );
@@ -58,7 +58,7 @@ const selectWantedCodes = createSelector(
       .join(","),
 );
 
-const selectPeriods = createSelector(
+export const selectPeriods = createSelector(
   [(s: RootState) => comps(s).searched?.weekEnding ?? ""],
   compPeriods,
 );
@@ -116,7 +116,7 @@ const selectGroupReport = createSelector(
   buildStores,
 );
 
-const selectLoad = createSelector(
+export const selectLoad = createSelector(
   [
     weekRows,
     (s: RootState) => comps(s).failedWeeks,

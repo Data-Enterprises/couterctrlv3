@@ -10,7 +10,8 @@ export interface CardBlock {
   was?: string;
   /** Left out when the list has none. */
   second?: { value: string; words: string; change?: Moved };
-  top: { word: string; name: string; value: string } | null;
+  /** "loading" holds its line until it is in. */
+  top: { word: string; name: string; value: string } | "loading" | null;
   /** Said in place of `top`. */
   none: string;
 }

@@ -119,12 +119,9 @@ export interface ListCarts {
   all: CartSums;
   deal: CartSums;
   regular: CartSums;
-  /** What else was in them, neither list's items: each code beside how many of the carts had it. */
-  codes: string[];
-  counts: number[];
 }
 
-/** A batch of receipts added up for one store. */
+/** One shop's carts in one week. */
 export interface CartPart {
   store: string;
   A: ListCarts;
@@ -133,11 +130,10 @@ export interface CartPart {
   both: number;
 }
 
-/** The receipts of one store in one week, as one read. */
-export interface ReceiptBatch {
-  key: string;
-  ids: string[];
+/** What else was in one shop's carts in one week, neither list's items: each code beside how many of each list's carts had it. */
+export interface AlongPart {
+  store: string;
+  codes: string[];
+  A: number[];
+  B: number[];
 }
-
-/** Whether receipts are being read. `idle` hasn't been asked for yet. */
-export type ReceiptRun = "idle" | "on" | "stopped";

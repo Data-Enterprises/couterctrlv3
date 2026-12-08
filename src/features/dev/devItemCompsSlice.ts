@@ -8,6 +8,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 // Interfaces
 import type {
+  AlongPart,
   CartPart,
   CompList,
   CompMetric,
@@ -20,8 +21,6 @@ import type {
   CompView,
   CompWeek,
   ListSearch,
-  ReceiptBatch,
-  ReceiptRun,
 } from "../../interfaces/itemComps";
 
 interface DevItemCompsState {
@@ -63,27 +62,26 @@ interface DevItemCompsState {
   vendorTry: number;
   /** Leave the warehouse out of the vendor list and its shares. */
   noWarehouse: boolean;
-  receiptRun: ReceiptRun;
-  /** The two lists' codes the receipts were read for. */
-  receiptCodes: { A: string; B: string };
-  /** The receipts to read, by week ending. */
-  receiptPlan: Record<string, ReceiptBatch[]>;
-  /** The receipts read, added up, by batch. The lines themselves aren't kept. */
-  receiptParts: Record<string, CartPart[]>;
-  /** Batches that didn't load, and weeks whose receipts couldn't be found. */
-  failedReceipts: string[];
-  receiptTry: number;
-  receiptNames: Record<string, string>;
+  /** The two lists' codes the carts were counted for. */
+  cartCodes: { A: string; B: string };
+  /** The carts that held either list, by week ending. */
+  cartWeeks: Record<string, CartPart[]>;
+  failedCartWeeks: string[];
+  /** What else was in them, by week ending, and what it is called. */
+  alongWeeks: Record<string, AlongPart[]>;
+  failedAlongWeeks: string[];
+  alongNames: Record<string, string>;
+  cartTry: number;
 }
 
 /** What belongs to one pair of lists. */
-const emptyReceipts = {
-  receiptRun: "idle" as ReceiptRun,
-  receiptCodes: { A: "", B: "" },
-  receiptPlan: {},
-  receiptParts: {},
-  failedReceipts: [],
-  receiptNames: {},
+const emptyCarts = {
+  cartCodes: { A: "", B: "" },
+  cartWeeks: {},
+  failedCartWeeks: [],
+  alongWeeks: {},
+  failedAlongWeeks: [],
+  alongNames: {},
 };
 
 /** What belongs to one search, emptied when another starts. */
@@ -98,7 +96,7 @@ const emptySales = {
   storeCount: 0,
   vendorWeeks: {},
   failedVendorWeeks: [],
-  ...emptyReceipts,
+  ...emptyCarts,
 };
 
 const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searches: [], off: [], offSubs: [], shown: null });
@@ -117,7 +115,7 @@ const initialState: DevItemCompsState = {
   alongItem: null,
   weekTry: 0,
   vendorTry: 0,
-  receiptTry: 0,
+  cartTry: 0,
   noWarehouse: true,
   ...emptySales,
 };
@@ -313,33 +311,39 @@ const devItemCompsSlice = createSlice({
     setNoWarehouse: (state, action: PayloadAction<boolean>) => {
       state.noWarehouse = action.payload;
     },
-    /** The lists showing now. Swapped ones keep their receipts, turned round; different ones start over. */
-    matchReceipts: (state, action: PayloadAction<{ A: string; B: string }>) => {
+    /** The lists showing now. Swapped ones keep their carts, turned round; different ones start over. */
+    matchCarts: (state, action: PayloadAction<{ A: string; B: string }>) => {
       const { A, B } = action.payload;
-      const held = state.receiptCodes;
+      const held = state.cartCodes;
       if (held.A === A && held.B === B) return;
-      if (held.A === B && held.B === A)
-        for (const parts of Object.values(state.receiptParts)) for (const p of parts) [p.A, p.B] = [p.B, p.A];
-      else Object.assign(state, emptyReceipts);
-      state.receiptCodes = { A, B };
+      if (held.A === B && held.B === A) {
+        for (const p of Object.values(state.cartWeeks).flat()) [p.A, p.B] = [p.B, p.A];
+        for (const p of Object.values(state.alongWeeks).flat()) [p.A, p.B] = [p.B, p.A];
+      } else Object.assign(state, emptyCarts);
+      state.cartCodes = { A, B };
     },
-    setReceiptRun: (state, action: PayloadAction<ReceiptRun>) => {
-      state.receiptRun = action.payload;
+    /** These weeks are being asked for, again if they failed before. */
+    startCartWeeks: (state, action: PayloadAction<string[]>) => {
+      state.failedCartWeeks = state.failedCartWeeks.filter((w) => !action.payload.includes(w));
     },
-    planReceipts: (state, action: PayloadAction<{ end: string; batches: ReceiptBatch[] }>) => {
-      state.receiptPlan[action.payload.end] = action.payload.batches;
+    addCartWeek: (state, action: PayloadAction<{ end: string; parts: CartPart[] }>) => {
+      state.cartWeeks[action.payload.end] = action.payload.parts;
     },
-    addReceipts: (state, action: PayloadAction<{ key: string; parts: CartPart[]; names: Record<string, string> }>) => {
-      state.receiptParts[action.payload.key] = action.payload.parts;
-      Object.assign(state.receiptNames, action.payload.names);
+    failCartWeek: (state, action: PayloadAction<string>) => {
+      if (!state.failedCartWeeks.includes(action.payload)) state.failedCartWeeks.push(action.payload);
     },
-    failReceipts: (state, action: PayloadAction<string>) => {
-      if (!state.failedReceipts.includes(action.payload)) state.failedReceipts.push(action.payload);
+    startAlongWeeks: (state) => {
+      if (state.failedAlongWeeks.length) state.failedAlongWeeks = [];
     },
-    retryReceipts: (state) => {
-      state.failedReceipts = [];
-      state.receiptTry += 1;
-      state.receiptRun = "on";
+    addAlongWeek: (state, action: PayloadAction<{ end: string; parts: AlongPart[]; names: Record<string, string> }>) => {
+      state.alongWeeks[action.payload.end] = action.payload.parts;
+      Object.assign(state.alongNames, action.payload.names);
+    },
+    failAlongWeek: (state, action: PayloadAction<string>) => {
+      if (!state.failedAlongWeeks.includes(action.payload)) state.failedAlongWeeks.push(action.payload);
+    },
+    retryCarts: (state) => {
+      state.cartTry += 1;
     },
   },
 });
@@ -374,11 +378,13 @@ export const {
   startVendorWeeks,
   retryVendorWeeks,
   setNoWarehouse,
-  matchReceipts,
-  setReceiptRun,
-  planReceipts,
-  addReceipts,
-  failReceipts,
-  retryReceipts,
+  matchCarts,
+  startCartWeeks,
+  addCartWeek,
+  failCartWeek,
+  startAlongWeeks,
+  addAlongWeek,
+  failAlongWeek,
+  retryCarts,
 } = devItemCompsSlice.actions;
 export default devItemCompsSlice.reducer;

@@ -43,7 +43,7 @@ const CartStores = ({ measure, stores }: CartStoresProps) => {
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}
           </span>
-          {cartGroups(s.sums, names).map((g) => (
+          {cartGroups(s.sums).map((g) => (
             <span key={g.key} className="text-right">
               {measured(measure, g.sums)}
             </span>

@@ -1,7 +1,7 @@
 // Utils
 import { SIDES } from "../../utils";
-import { alongItems, leanOf, sortedAlong } from "../../utils/along";
-import { measured, MEASURES } from "../../utils/carts";
+import { leanOf, sortedAlong } from "../../utils/along";
+import { measured, measureMoved, MEASURES } from "../../utils/carts";
 import {
   amount,
   changeIn,
@@ -23,8 +23,9 @@ import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { CartPart, CompMetric } from "../../../../../interfaces/itemComps";
+import type { CompMetric } from "../../../../../interfaces/itemComps";
 import type {
+  AlongItem,
   BasketSums,
   Bucket,
   ByPeriod,
@@ -116,28 +117,35 @@ export const dealsCard = (
   });
 };
 
-/** Each list's average basket, how many there were, and what else leans to them. Only the report's weeks of receipts are read, so there is no change. */
+/** Each list's average basket, how many there were, and what else leans to them, once `along` says that is in. */
 export const basketsCard = (
-  parts: CartPart[],
-  sums: BasketSums,
-  names: Record<string, string>,
+  { now, prior }: ByPeriod<BasketSums>,
+  items: AlongItem[],
+  state: LoadState,
+  along: LoadState,
 ): CardFigures => {
   const [spend] = MEASURES;
-  const items = alongItems(parts, sums, names);
   return both((side) => {
-    const { all } = sums[side];
+    const [all, then] = [now[side].all, prior[side].all];
     const [top] = sortedAlong(items, side);
     const lean = top && leanOf(top.share);
+    const named = lean
+      ? { word: "With", name: top.name, value: `${lean.by.toFixed(1)} pts` }
+      : null;
     return {
       value: measured(spend, all),
+      change: measureMoved(spend, { now: all, prior: then }, state),
+      was: wasText(state, measured(spend, then)),
       second: {
         value: amount(all.carts, "qty"),
         words: all.carts === 1 ? "basket" : "baskets",
+        change: changeOf({ prior: state }, changePct(all.carts, then.carts), "%"),
       },
-      top: lean
-        ? { word: "With", name: top.name, value: `${lean.by.toFixed(1)} pts` }
-        : null,
-      none: "Nothing leans to it by a point",
+      top: along === "loading" ? "loading" : along === "in" ? named : null,
+      none:
+        along === "failed"
+          ? "Bought with didn't load"
+          : "Nothing leans to it by a point",
     };
   });
 };

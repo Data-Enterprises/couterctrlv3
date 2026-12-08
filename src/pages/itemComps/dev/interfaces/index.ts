@@ -1,6 +1,7 @@
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type {
+  AlongPart,
   CartPart,
   CartSums,
   ListSearch,
@@ -85,16 +86,6 @@ export interface WeekLoad {
   total: number;
 }
 
-/** One receipt, gathered from however many pages its lines came on. */
-export interface Cart {
-  store: string;
-  items: number;
-  spend: number;
-  codes: Set<string>;
-  /** Each list's price kinds in the cart; empty when it held none of the list. */
-  kinds: Record<Side, Set<PriceKind>>;
-}
-
 /** Both lists' carts, for the store picked or the whole group. */
 export interface BasketSums {
   A: Record<"all" | "deal" | "regular", CartSums>;
@@ -136,31 +127,28 @@ export interface ChartWeek {
   under?: string;
 }
 
-/** One week's carts. */
+/** One week's carts and what else was in them, each null until it is in. */
 export interface WeekParts {
   days: DayRange;
-  /** Null until all of the week is read. */
-  parts: CartPart[] | null;
+  carts: CartPart[] | null;
+  along: AlongPart[] | null;
 }
 
-/** One store's carts. */
+/** One store's carts and what else was in them, over the report's weeks. */
 export interface StoreParts {
   key: string;
-  parts: CartPart[];
+  carts: CartPart[];
+  along: AlongPart[];
   sums: BasketSums;
 }
 
-/** How far the receipts have got. */
-export interface ReceiptLoad {
-  /** Every week's receipts have been found, so `total` is all of them. */
-  planned: boolean;
-  weeks: number;
-  read: number;
-  total: number;
-  /** Receipts left out because they didn't load, and whether a whole week's couldn't be found. */
-  missing: number;
-  lostWeek: boolean;
-  done: boolean;
+/** How the carts, or what else was in them, stand. */
+export interface CartLoad {
+  state: ByPeriod<LoadState>;
+  /** How many of the report's own weeks are in. */
+  held: number;
+  /** Whether each period's weeks have all answered, in or not. */
+  settled: ByPeriod<boolean>;
 }
 
 /** A change and which way it went: null is neither. */
@@ -278,6 +266,8 @@ export interface CartMeasure {
   show: (v: number) => string;
   /** Deal carts less regular ones. */
   gap: (v: number) => Change;
+  /** Now against the weeks before. Null with nothing to compare against. */
+  move: (now: number, then: number) => Change | null;
 }
 
 /** Something bought alongside the lists: how many of each list's carts held it, and the percent of them. */
@@ -287,6 +277,8 @@ export interface AlongItem {
   carts: Record<Side, number>;
   /** Percent of each list's carts. Null for a list with no carts. */
   share: Record<Side, number | null>;
+  /** The same in the weeks before, for its change. */
+  prior: Pick<AlongItem, "carts" | "share">;
 }
 
 /** How the items are listed: most common in either, or only those leaning to one list. */

@@ -9,7 +9,7 @@ import ItemComps from "@/pages/itemComps/dev/ItemComps";
 const actions = vi.hoisted(() => vi.fn());
 const rollup = vi.hoisted(() => vi.fn());
 vi.mock("@/api/rollup", () => ({ getRollup: rollup }));
-vi.mock("@/api/lossPrevention", () => ({ getProductLookup: () => new Promise(() => {}), getTransactionList: vi.fn() }));
+vi.mock("@/api/baskets", async (real) => ({ ...(await real<object>()), getBasketComparison: () => new Promise(() => {}) }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: actions }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
@@ -60,7 +60,7 @@ const draw = () => {
   return store;
 };
 
-/** Everything but the receipts, which never answer here. */
+/** Everything but the baskets, which never answer here. */
 const loaded = () =>
   waitFor(() => {
     expect(screen.queryAllByRole("status").filter((s) => s.textContent !== "Loading Baskets")).toEqual([]);

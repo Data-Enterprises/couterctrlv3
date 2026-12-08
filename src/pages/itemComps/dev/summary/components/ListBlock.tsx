@@ -63,7 +63,11 @@ const ListBlock = ({
           <MovedText change={second.change} />
         </p>
       )}
-      {top ? (
+      {top === "loading" ? (
+        <p className="h-5 flex items-center">
+          <Bar w="72%" h={10} />
+        </p>
+      ) : top ? (
         <p className="flex justify-between gap-2">
           <span className="truncate" title={top.name}>
             {top.word} <strong className="font-semibold">{top.name}</strong>
