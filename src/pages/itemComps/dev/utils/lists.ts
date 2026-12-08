@@ -20,9 +20,9 @@ export const NO_SALES = "No sales";
 /**
  * Found products as list items, one per code, best sellers first.
  *
- * `now` gives the units and carts. `before` (the weeks before) only
- * adds items that have since stopped selling. A product in no carts is a coupon's
- * code, not an item.
+ * `now` gives the units and carts, its weeks added together. `before` (the weeks
+ * before) only adds items that have since stopped selling. A product in no carts is a
+ * coupon's code, not an item.
  */
 export const foundItems = (
   now: ProductLookupProduct[],

@@ -14,6 +14,7 @@ import {
 import { getProductLookup } from "../../../../api/lossPrevention";
 
 // Utils
+import { createRequestQueue } from "../../../../utils/requestQueue";
 import { reasonOf } from "../../../../utils/serverError";
 import { SIDES } from "../utils";
 import {
@@ -22,7 +23,7 @@ import {
   foundItems,
   matchUpcs,
 } from "../utils/lists";
-import { compPeriods, searchScope, spanOf, WEEKS } from "../utils/weeks";
+import { compPeriods, searchScope, WEEKS } from "../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -33,11 +34,18 @@ import type {
 import type { CompSearch } from "../../../../interfaces/itemComps";
 import type { BoxSearch, DayRange } from "../interfaces";
 
+/** Four weeks at a time, both lists' searches together. */
+const queue = createRequestQueue({ concurrency: 4 });
+
+/** Keeps two searches' weeks apart in the queue. */
+let asked = 0;
+
 /**
  * Looks items up over the report's weeks and the weeks before, so an item that has
- * stopped selling can still go in a list.
+ * stopped selling can still go in a list. A week to a call, the report's first: the
+ * server takes far longer over all of them at once.
  *
- * Only the report's weeks have to load. `missing` names the weeks before if they didn't.
+ * Only the report's weeks have to load. `missing` names the weeks before if any didn't.
  * `at` is where to look: the page's own search, or the card's before it has become that.
  * Null when the user signed out meanwhile, so nothing of theirs reaches the next one.
  */
@@ -66,19 +74,25 @@ export const useLookup = () => {
       if (resp.error) throw new Error(resp.msg ?? "The search failed");
       return resp.products ?? [];
     };
-    const [now, prior] = await Promise.allSettled([
-      read(spanOf(periods.now)),
-      read(spanOf(periods.prior)),
+    const readAll = (weeks: DayRange[]) =>
+      Promise.allSettled(
+        weeks.map((days) => queue.enqueue(`${++asked}`, () => read(days))),
+      );
+    const [now, prior] = await Promise.all([
+      readAll(periods.now),
+      readAll(periods.prior),
     ]);
     if (dispatch((_, getState) => getState().app.token) !== token) return null;
-    if (now.status === "rejected") throw now.reason;
+    const lost = now.find((w) => w.status === "rejected");
+    if (lost) throw lost.reason;
+    const products = (weeks: typeof now) =>
+      weeks.flatMap((w) => (w.status === "fulfilled" ? (w.value ?? []) : []));
     return {
       scope: searchScope(at),
-      items: foundItems(
-        now.value,
-        prior.status === "fulfilled" ? prior.value : [],
-      ),
-      missing: prior.status === "rejected" ? [`The ${WEEKS} weeks before`] : [],
+      items: foundItems(products(now), products(prior)),
+      missing: prior.some((w) => w.status === "rejected")
+        ? [`Some of the ${WEEKS} weeks before`]
+        : [],
     };
   };
 };

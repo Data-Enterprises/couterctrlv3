@@ -42,15 +42,14 @@ const searchFor = (text: string) => {
 describe("Your lists", () => {
   beforeEach(() => lookup.mockReset());
 
-  it("searches the weeks and the weeks before, and names the list for its first search", async () => {
-    lookup.mockResolvedValue(answer(product("4900002891", "COKE 12PK", 1840)));
+  it("searches a week to a call, adds the last 4 up, and names the list for its first search", async () => {
+    lookup.mockResolvedValue(answer(product("4900002891", "COKE 12PK", 460)));
     draw();
     searchFor("coke");
     expect(await screen.findByText("COKE 12PK")).toBeInTheDocument();
-    expect(lookup.mock.calls.map((c) => [c[2], c[3]])).toEqual([
-      ["2026-11-08", "2026-12-05"],
-      ["2026-10-11", "2026-11-07"],
-    ]);
+    const starts = ["2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29", "2026-10-11", "2026-10-18", "2026-10-25", "2026-11-01"];
+    expect(lookup.mock.calls.map((c) => c[2])).toEqual(starts);
+    expect(lookup.mock.calls[0][3]).toBe("2026-11-14");
     expect(screen.getByLabelText("List name")).toHaveValue("Coke");
     expect(screen.getAllByText("1,840")).toHaveLength(2);
     expect(screen.getByText("1 item chosen")).toBeInTheDocument();
@@ -69,16 +68,14 @@ describe("Your lists", () => {
     draw();
     searchFor("folgers");
     fireEvent.click(await screen.findByRole("button", { name: '"flgr"' }));
-    await waitFor(() => expect(lookup.mock.calls[2]?.[7]).toEqual({ searchString: "flgr" }));
+    await waitFor(() => expect(lookup.mock.calls[8]?.[7]).toEqual({ searchString: "flgr" }));
   });
 
   it("says when the weeks before didn't search, and keeps what did", async () => {
-    lookup
-      .mockResolvedValueOnce(answer(product("1", "COKE", 5)))
-      .mockRejectedValueOnce(new Error("504"));
+    lookup.mockImplementation((_u, _t, start: string) => (start === "2026-10-18" ? Promise.reject(new Error("504")) : Promise.resolve(answer(product("1", "COKE", 5)))));
     draw();
     searchFor("coke");
-    expect(await screen.findByText(/^The 4 weeks before didn't search/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Some of the 4 weeks before didn't search/)).toBeInTheDocument();
     expect(screen.getByText("COKE")).toBeInTheDocument();
   });
 

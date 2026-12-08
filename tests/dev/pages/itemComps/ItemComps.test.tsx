@@ -50,8 +50,8 @@ describe("the search card", () => {
     type("B", "pepsi");
     fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
     expect(await screen.findByText("COKE 12PK")).toBeInTheDocument();
-    expect(api.lookup).toHaveBeenCalledTimes(4);
-    expect(api.lookup.mock.calls[0].slice(2)).toEqual(["2026-11-08", "2026-12-05", 1, 886, 0, { searchString: "coke" }]);
+    expect(api.lookup).toHaveBeenCalledTimes(16);
+    expect(api.lookup.mock.calls[0].slice(2)).toEqual(["2026-11-08", "2026-11-14", 1, 886, 0, { searchString: "coke" }]);
     expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled();
   });
 
@@ -63,7 +63,8 @@ describe("the search card", () => {
     type("A", "coke");
     fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
     act(() => void store.dispatch(resetAppSlice()));
-    await act(async () => answers.forEach((answer) => answer()));
+    // Four weeks at a time: the last four are asked for once the first four answer.
+    for (let i = 0; i < 2; i++) await act(async () => answers.splice(0).forEach((answer) => answer()));
     const { searched, lists } = store.getState().dev.itemComps;
     expect([searched, lists[0].searches]).toEqual([null, []]);
   });
