@@ -2,6 +2,7 @@
 import { MIN_SEARCH } from "../../utils/lists";
 
 // Interfaces
+import type { CompList } from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
 
 /** Result rows drawn before "Show all". */
@@ -25,6 +26,14 @@ export const pairNote = ({ A, B, shared }: PairCodes): string => {
   return shared === 1
     ? "1 item is in both lists. It counts for List A only."
     : `${shared} items are in both lists. They count for List A only.`;
+};
+
+/** What a paste is called in its list. Each gets a label of its own, because a search with the same label is replaced. */
+export const pasteLabel = (list: CompList): string => {
+  const taken = new Set(list.searches.map((s) => s.label));
+  let label = "Pasted UPCs";
+  for (let n = 2; taken.has(label); n += 1) label = `Pasted UPCs ${n}`;
+  return label;
 };
 
 /** Shorter forms of a name to try when it finds nothing: its first letters, and its letters without vowels. */

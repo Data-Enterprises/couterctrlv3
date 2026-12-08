@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import reducer, {
   addCompList,
   addListSearch,
+  tickListItems,
   removeCompList,
   setCompSide,
   setCompTab,
@@ -61,6 +62,16 @@ describe("the lists", () => {
     s = reducer(s, addListSearch({ id: "list-1", search: { ...found("coke"), scope: "new" } }));
     expect(s.lists[0].searches).toHaveLength(1);
     expect(s.lists[0].searches[0].scope).toBe("new");
+  });
+
+  it("ticks UPCs added by hand, even one unticked before, but not items a name search finds again", () => {
+    const coke = { ...found("coke"), items: [{ code: "1", name: "COKE", units: 1, carts: 1 }] };
+    let s = reducer(fresh(), addListSearch({ id: "list-1", search: coke }));
+    s = reducer(s, tickListItems({ id: "list-1", codes: ["1"], on: false }));
+    s = reducer(s, addListSearch({ id: "list-1", search: coke }));
+    expect(s.lists[0].off).toEqual(["1"]);
+    s = reducer(s, addListSearch({ id: "list-1", search: { ...coke, label: "Pasted UPCs", kind: "upcs" } }));
+    expect(s.lists[0].off).toEqual([]);
   });
 
   it("drops a late answer for a list that was deleted", () => {

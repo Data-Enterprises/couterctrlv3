@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pairNote, shorterForms } from "@/pages/itemComps/dev/lists/utils";
+import { pairNote, pasteLabel, shorterForms } from "@/pages/itemComps/dev/lists/utils";
 import { boxSearch, chosenCodes, codeSpellings, foundItems, matchUpcs, pairCodes, upcsFromCsv } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
@@ -66,6 +66,27 @@ describe("pasted UPCs", () => {
   it("reads a CSV's UPC column and leaves its other numbers alone", () => {
     expect(upcsFromCsv('Item,UPC,Qty\r\nCoke,"4900002891",12\r\nPepsi,1200000129,7\r\n')).toEqual(["4900002891", "1200000129"]);
     expect(upcsFromCsv("4900002891,12\n1200000129,7")).toEqual(["4900002891", "1200000129"]);
+  });
+});
+
+describe("a CSV's cells", () => {
+  it("keeps a comma inside quotes in its cell, so the UPC column stays where it is", () => {
+    expect(upcsFromCsv('Item,UPC\n"COKE, 12PK",4900002891\n"PIE 9"" DEEP, FROZEN",1200000129')).toEqual(["4900002891", "1200000129"]);
+  });
+
+  it("reads past a lone inch mark", () => {
+    expect(upcsFromCsv('Item,UPC\nPIE 9" DEEP,4900002891')).toEqual(["4900002891"]);
+  });
+});
+
+describe("a paste's label", () => {
+  it("is never one the list already has", () => {
+    const named = (...labels: string[]): CompList => ({
+      ...list("a", []),
+      searches: labels.map((label) => ({ label, kind: "upcs", scope: "", missing: [], items: [] })),
+    });
+    expect(pasteLabel(named())).toBe("Pasted UPCs");
+    expect(pasteLabel(named("Pasted UPCs", "Pasted UPCs 2"))).toBe("Pasted UPCs 3");
   });
 });
 

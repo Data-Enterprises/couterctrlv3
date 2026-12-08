@@ -5,7 +5,7 @@ import { useAddUpcs } from "../hooks";
 // Utils
 import { parseUpcs } from "../../../../../utils/productCode";
 import { listName, plural, upcsFromCsv } from "../../utils/lists";
-import { EDIT_BTN } from "../utils";
+import { EDIT_BTN, pasteLabel } from "../utils";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
@@ -89,7 +89,7 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
             type="button"
             disabled={!upcs.length || adding}
             onClick={async () => {
-              if (await add(upcs, file ?? "Pasted UPCs")) onClose();
+              if (await add(upcs, file ?? pasteLabel(list))) onClose();
             }}
             className="cc-btn-primary text-[12px] h-[30px] px-3.5 py-0"
           >

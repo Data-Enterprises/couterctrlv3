@@ -63,11 +63,15 @@ export const matchUpcs = (upcs: string[], sold: FoundItem[]): FoundItem[] => {
   return [...matched.values()];
 };
 
+/** A CSV line's cells. A comma inside quotes is part of its cell ("COKE, 12PK"); a lone quote is an inch mark. */
+const csvCells = (line: string): string[] => {
+  const paired = (line.match(/"/g) ?? []).length % 2 === 0;
+  return line.split(paired ? /[,;\t](?=(?:[^"]*"[^"]*")*[^"]*$)/ : /[,;\t]/).map((cell) => cell.trim().replace(/^["'=]+|["']+$/g, ""));
+};
+
 /** The UPCs in a CSV: the column headed UPC when there is one, else the first. */
 export const upcsFromCsv = (text: string): string[] => {
-  const rows = text
-    .split(/\r?\n/)
-    .map((line) => line.split(/[,;\t]/).map((cell) => cell.trim().replace(/^["'=]+|["']+$/g, "")));
+  const rows = text.split(/\r?\n/).map(csvCells);
   const at = (rows[0] ?? []).findIndex((h) => /upc|product.?code/i.test(h));
   return [...new Set(parseUpcs(rows.map((r) => r[Math.max(at, 0)] ?? "").join("\n")))];
 };

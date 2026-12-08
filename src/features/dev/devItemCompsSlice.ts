@@ -164,7 +164,7 @@ const devItemCompsSlice = createSlice({
     swapCompSides: (state) => {
       state.pair = { A: state.pair.B, B: state.pair.A };
     },
-    /** A finished search goes in its list, in place of one with the same label. The first one names an unnamed list. */
+    /** A finished search goes in its list, in place of one with the same label. The first one names an unnamed list. UPCs added by hand are ticked, even one unticked before. */
     addListSearch: (state, action: PayloadAction<{ id: string; search: ListSearch }>) => {
       const { id, search } = action.payload;
       const list = state.lists.find((l) => l.id === id);
@@ -173,6 +173,10 @@ const devItemCompsSlice = createSlice({
       if (at >= 0) list.searches[at] = search;
       else list.searches.push(search);
       list.shown = search.label;
+      if (search.kind === "upcs") {
+        const added = new Set(search.items.map((i) => i.code));
+        list.off = list.off.filter((c) => !added.has(c));
+      }
       if (!list.name && search.kind === "name") list.name = asName(search.label);
     },
     removeListSearch: (state, action: PayloadAction<{ id: string; label: string }>) => {

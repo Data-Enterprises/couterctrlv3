@@ -108,4 +108,19 @@ describe("Your lists", () => {
     expect(screen.getByText("No sales")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("keeps the first paste when a second is added", async () => {
+    draw();
+    for (const [upc, name] of [
+      ["4900002891", "COKE 12PK"],
+      ["1200000129", "PEPSI 12PK"],
+    ]) {
+      lookup.mockResolvedValue(answer(product(upc, name, 5)));
+      fireEvent.click(screen.getByRole("button", { name: "Paste or upload UPCs" }));
+      fireEvent.change(screen.getByLabelText("UPCs, one per line"), { target: { value: upc } });
+      fireEvent.click(screen.getByRole("button", { name: "Add 1 UPC" }));
+      await screen.findByText(name);
+    }
+    expect(screen.getByText("2 items chosen")).toBeInTheDocument();
+  });
 });
