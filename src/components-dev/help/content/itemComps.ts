@@ -72,6 +72,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "add-upcs",
         },
         {
+          title: "Leave out a sub department",
+          pre: "A coffee search can also find creamer and nicotine pouches. Click a sub department over the items to leave out everything in it, from every search in the list. Click it again to put it back.",
+          see: "The ones left out crossed through. 3 of 4 means some of its items are unticked.",
+          anchor: "sub-tags",
+        },
+        {
           title: "Untick what doesn't belong",
           pre: "A name search can find more than you meant. Untick an item to leave it out; the box in the heading row does them all.",
           anchor: "results",
@@ -303,6 +309,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
             { label: "The name found nothing, or too little", result: "name" },
             { label: "The search card won't take my CSV", result: "file" },
             { label: "A UPC reads No sales", result: "no-sales" },
+            { label: "An item is in a sub department I didn't expect", result: "sub" },
             { label: "Units and baskets are from somewhere else", result: "elsewhere" },
             { label: "Compare can't be clicked", result: "compare" },
           ],
@@ -335,6 +342,14 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "That UPC didn't sell here in the 8 weeks",
           why: "It stays in the list and adds nothing to the figures.",
           todo: ["Check the number. If it is right, there is nothing to fix."],
+        },
+        {
+          id: "sub",
+          tone: "ok",
+          badge: "As the store files it",
+          title: "Sub departments come from the stores' own sales",
+          why: "Where stores in a group file an item differently, it goes where it sold the most. An item with no sales has none.",
+          todo: ["Tick or untick the item itself."],
         },
         {
           id: "elsewhere",
