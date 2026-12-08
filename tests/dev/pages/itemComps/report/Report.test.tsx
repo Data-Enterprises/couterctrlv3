@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
 import { addListSearch, startComps } from "@/features/dev/devItemCompsSlice";
 import Report from "@/pages/itemComps/dev/report/Report";
@@ -57,7 +57,10 @@ const draw = () => {
 };
 
 describe("the report", () => {
-  beforeEach(() => actions.mockReset());
+  beforeEach(() => {
+    actions.mockReset();
+    Element.prototype.scrollTo = vi.fn();
+  });
 
   it("adds the four weeks up, for the group and then for one store", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
@@ -73,13 +76,16 @@ describe("the report", () => {
   it("lists the items behind the step picked in What moved", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
-    const more = await screen.findByRole("button", { name: /^Selling more/ });
-    await waitFor(() => expect(more).toBeEnabled());
-    expect(more).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("Coke 1 | Pepsi 1 items")).toBeInTheDocument();
+    expect(await screen.findByText("Coke 1 | Pepsi 1 items")).toBeInTheDocument();
+    const [steps, slides] = ["bridges", "movers"].map((h) => within(document.querySelector<HTMLElement>(`[data-help="${h}"]`)!));
+    expect(steps.getByRole("button", { name: /^Selling more/ })).toHaveAttribute("aria-pressed", "true");
 
-    fireEvent.click(screen.getByRole("button", { name: /^Stopped/ }));
-    expect(screen.getByText("None in either list.")).toBeInTheDocument();
+    fireEvent.click(steps.getByRole("button", { name: /^Stopped/ }));
+    expect(slides.getByRole("button", { name: /^Stopped/ })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByText("Coke 0 | Pepsi 0 items")).toBeInTheDocument();
+
+    fireEvent.click(slides.getByRole("button", { name: "Previous" }));
+    expect(steps.getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("leaves the weeks before out when they didn't load, and asks for only those weeks again", async () => {

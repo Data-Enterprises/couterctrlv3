@@ -19,7 +19,7 @@ const Movement = () => {
         <WhatMoved step={step} onPick={setStep} />
         <WeekChart />
       </div>
-      <MovedItems step={step} />
+      <MovedItems step={step} onPick={setStep} />
     </div>
   );
 };
