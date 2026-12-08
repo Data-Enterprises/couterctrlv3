@@ -19,7 +19,7 @@ import Segments from "../components/Segments";
 import DealDetail from "./components/DealDetail";
 import DealItemRow from "./components/DealItemRow";
 
-/** What each price did: the items sold on deal on the left, and every price the open one sold at on the right. */
+/** What the deals did: the items sold on deal on the left, and the open one by week, price and store on the right. */
 const Deals = () => {
   const { dispatch, weekRows, names, store, dealItem } = useItemCompsCtx();
   const periods = usePeriods();
