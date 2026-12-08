@@ -64,7 +64,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "Read Summary",
           pre: "It has the main answer from each tab. Click",
           chip: "Open",
-          post: "on a card to go to its tab.",
+          post: "on a card to go to its tab. Hold the mouse over a week or an item on the Movement card for the figures behind it.",
           see: "Each card fills in as its own figures arrive. Baskets takes longest. You can use the other tabs while it loads.",
           anchor: "summary",
         },
