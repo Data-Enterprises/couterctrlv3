@@ -12,6 +12,13 @@ import type { Change, Figure, PairRow, VendorKind, VendorSums } from "../../inte
 /** A vendor row: name and lists, sales as a bar and a figure, share, change, margin. */
 export const VENDOR_COLS = "grid grid-cols-[minmax(152px,1.2fr)_minmax(0,1fr)_78px_48px_62px_52px] gap-2.5 items-center px-2";
 
+/** The longest the two names can be together before they push the carousel's arrows off its bar. */
+const TAB_LETTERS = 22;
+
+/** Each list's slide: "Coke's", or "List A's" when the names are too long for the bar. */
+export const slideNames = (names: Record<Side, string>): Record<Side, string> =>
+  names.A.length + names.B.length > TAB_LETTERS ? { A: "List A's", B: "List B's" } : { A: `${names.A}'s`, B: `${names.B}'s` };
+
 /** How many vendors are listed before the rest share a row. */
 const TOP_VENDORS = 20;
 

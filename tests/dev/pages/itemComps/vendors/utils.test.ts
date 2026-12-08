@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compactVendors, vendorKey, vendorSums } from "@/pages/itemComps/dev/utils/vendors";
-import { supplierRows, vendorFigures, vendorMargin, vendorRows } from "@/pages/itemComps/dev/vendors/utils";
+import { slideNames, supplierRows, vendorFigures, vendorMargin, vendorRows } from "@/pages/itemComps/dev/vendors/utils";
 import type { RollupRow } from "@/api/rollup";
 
 const row = (key: string, name: string, net_sales: number, over: object = {}) =>
@@ -9,6 +9,11 @@ const clark = { A: new Set([vendorKey("7", "CLARK BEVERAGE")]), B: new Set<strin
 const names = { A: "Coke", B: "Pepsi" };
 
 describe("vendors", () => {
+  it("names each list's slide, by letter when the names won't fit the bar", () => {
+    expect(slideNames(names)).toEqual({ A: "Coke's", B: "Pepsi's" });
+    expect(slideNames({ A: "Coca-Cola 12 pack cans", B: "Pepsi" })).toEqual({ A: "List A's", B: "List B's" });
+  });
+
   it("puts the small vendors in one row, but never one that supplies a list", () => {
     const many = Array.from({ length: 25 }, (_, i) => row(`${100 + i}`, `Vendor ${i}`, 1000 - i));
     const vendors = vendorSums(compactVendors([...many, row("7", "Clark Beverage", 1), row("", "", 2000)]), [], clark, null);

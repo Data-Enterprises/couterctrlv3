@@ -10,6 +10,7 @@ import { setNoWarehouse } from "../../../../../features/dev/devItemCompsSlice";
 import { CARD, SIDES } from "../../utils";
 import { amount } from "../../utils/format";
 import { combined, suppliersOf } from "../../utils/vendors";
+import { slideNames } from "../utils";
 
 // Interfaces
 import type { VendorSums } from "../../interfaces";
@@ -27,7 +28,7 @@ interface VendorSlidesProps {
 /** Every vendor by sales, then each list's own. */
 const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
   const { dispatch, searched, store, noWarehouse } = useItemCompsCtx();
-  const names = useSideNames();
+  const slides = slideNames(useSideNames());
   const labels = useStoreLabels();
   const [at, setAt] = useState<number>(0);
   const total = combined(vendors).sales;
@@ -52,7 +53,7 @@ const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
           { label: "All vendors", body: <VendorTable vendors={vendors} total={total} priorIn={priorIn} /> },
           ...SIDES.map((side) => {
             const own = suppliersOf(vendors, side);
-            return { label: `${names[side]}'s`, count: own.length, body: <VendorTable vendors={own} total={total} priorIn={priorIn} side={side} /> };
+            return { label: slides[side], count: own.length, body: <VendorTable vendors={own} total={total} priorIn={priorIn} side={side} /> };
           }),
         ]}
       />

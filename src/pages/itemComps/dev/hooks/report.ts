@@ -5,7 +5,7 @@ import { useAppSelector } from "../../../../hooks";
 import { createSelector } from "@reduxjs/toolkit";
 import { dealItems } from "../utils/deals";
 import { storeLabels } from "../utils/format";
-import { listName, pairCodes } from "../utils/lists";
+import { pairCodes, pairNames } from "../utils/lists";
 import { buildReport, buildStores, weekLoad } from "../utils/report";
 import { compPeriods } from "../utils/weeks";
 
@@ -45,10 +45,7 @@ const selectLoad = createSelector([weekRows, (s: RootState) => comps(s).failedWe
 
 const selectLabels = createSelector([(s: RootState) => comps(s).stores, (s: RootState) => s.user.assignedStores], storeLabels);
 
-const selectNames = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], (lists, pair) => ({
-  A: listName(lists.find((l) => l.id === pair.A)),
-  B: listName(lists.find((l) => l.id === pair.B)),
-}));
+const selectNames = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], pairNames);
 
 /** The two lists' names. */
 export const useSideNames = () => useAppSelector(selectNames);

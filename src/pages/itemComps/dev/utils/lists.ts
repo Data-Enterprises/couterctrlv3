@@ -2,6 +2,7 @@
 import { normalizeProductCode, parseUpcs } from "../../../../utils/productCode";
 
 // Interfaces
+import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { ProductLookupProduct } from "../../../../interfaces";
 import type { CompList, CompPair, FoundItem } from "../../../../interfaces/itemComps";
 import type { BoxSearch, BoxText, PairCodes } from "../interfaces";
@@ -108,6 +109,14 @@ export const chosenCodes = (list: CompList | undefined): Set<string> => {
 };
 
 export const listName = (list: CompList | undefined) => list?.name.trim() || "Untitled list";
+
+/** The two lists' names on the report. One with no name is List A or List B, and two named alike get their letter. */
+export const pairNames = (lists: CompList[], pair: CompPair): Record<Side, string> => {
+  const name = (side: Side) => lists.find((l) => l.id === pair[side])?.name.trim() || `List ${side}`;
+  const A = name("A");
+  const B = name("B");
+  return A.toLowerCase() === B.toLowerCase() ? { A: `${A} (A)`, B: `${B} (B)` } : { A, B };
+};
 
 /** The two lists' codes, with an item in both counted for A only. */
 export const pairCodes = (lists: CompList[], pair: CompPair): PairCodes => {

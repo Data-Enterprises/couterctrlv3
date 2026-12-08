@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pairNote, pasteLabel, shorterForms } from "@/pages/itemComps/dev/lists/utils";
-import { boxSearch, chosenCodes, codeSpellings, foundItems, matchUpcs, pairCodes, upcsFromCsv } from "@/pages/itemComps/dev/utils/lists";
+import { boxSearch, chosenCodes, codeSpellings, foundItems, matchUpcs, pairCodes, pairNames, upcsFromCsv } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
 
@@ -119,6 +119,14 @@ describe("the pair", () => {
     const codes = pairCodes([list("a", ["1", "2"], ["2"]), list("b", ["2"])], { A: "a", B: "b" });
     expect([...codes.B]).toEqual(["2"]);
     expect(pairNote(codes)).toBe("");
+  });
+
+  it("tells the two apart on the report when they have no names, or the same one", () => {
+    const named = (id: string, name: string) => ({ ...list(id, []), name });
+    const of = (a: string, b: string) => pairNames([named("a", a), named("b", b)], { A: "a", B: "b" });
+    expect(of("Coke", "Pepsi")).toEqual({ A: "Coke", B: "Pepsi" });
+    expect(of(" ", "")).toEqual({ A: "List A", B: "List B" });
+    expect(of("Coke", "coke ")).toEqual({ A: "Coke (A)", B: "coke (B)" });
   });
 
   it("says why two lists can't be compared", () => {
