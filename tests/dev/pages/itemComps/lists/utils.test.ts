@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pairNote, pasteLabel } from "@/pages/itemComps/dev/lists/utils";
+import { discountItems, foundTags, pairNote, pasteLabel } from "@/pages/itemComps/dev/lists/utils";
 import { chosenCodes, foundItems, pairCodes, pairNames, shorterForms } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
@@ -41,6 +41,41 @@ describe("found items", () => {
     expect(foundItems([product("12", 1, 1, ["A"]), product("12.0", 2, 2, ["A"])], [])).toEqual([
       { code: "12", name: "A", units: 3, carts: 3 },
     ]);
+  });
+});
+
+describe("items only a discount's name found", () => {
+  const rang = (code: string, name: string, ...discounts: string[]) => ({ ...product(code, 5, 5, [name]), discount_descriptions: discounts });
+  const pepsi = () => foundItems([rang("1", "Pepsi 12PK", "DC PEPSI-COLA"), rang("2", "MTN DEW 12PK", "SAVE $1", "DC PEPSI-COLA")], [rang("3", "STARRY 12PK", "DC PEPSI-COLA")], "pepsi");
+  const holding = (...searches: CompList["searches"]): CompList => ({ ...list("a", []), searches });
+  const search = (label: string, items: CompList["searches"][0]["items"], kind: "name" | "upcs" = "name") => ({ label, kind, scope: "", missing: [], items });
+
+  it("carry that discount, whichever weeks they sold in", () => {
+    expect(pepsi().map((i) => [i.name, i.discount])).toEqual([
+      ["MTN DEW 12PK", "DC PEPSI-COLA"],
+      ["Pepsi 12PK", null],
+      ["STARRY 12PK", "DC PEPSI-COLA"],
+    ]);
+  });
+
+  it("aren't, once any week has the word in their own name", () => {
+    expect(foundItems([rang("2", "MTN DEW", "DC PEPSI")], [rang("2", "PEPSI DEW")], "pepsi")[0].discount).toBeNull();
+  });
+
+  it("make a tag of their own, beside the ones found by name", () => {
+    const found = holding(search("pepsi", pepsi()));
+    expect(foundTags({ ...found, off: ["3"] }, discountItems(found))).toEqual([
+      { name: "Item name", codes: ["1"], total: 1, on: 1 },
+      { name: "Discount", codes: ["2", "3"], total: 2, on: 1 },
+    ]);
+  });
+
+  it("leave it when another search finds them by name, or they are added by UPC", () => {
+    const dew = foundItems([rang("2", "MTN DEW 12PK")], [], "mtn");
+    const starry = [{ code: "3", name: "STARRY 12PK", units: 1, carts: 1 }];
+    const all = holding(search("pepsi", pepsi()), search("mtn", dew), search("Pasted UPCs", starry, "upcs"));
+    expect(discountItems(all).size).toBe(0);
+    expect(foundTags(all, discountItems(all))).toEqual([]);
   });
 });
 

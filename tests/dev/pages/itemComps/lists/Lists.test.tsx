@@ -63,6 +63,18 @@ describe("Your lists", () => {
     expect(screen.getByText("1 item chosen")).toBeInTheDocument();
   });
 
+  it("drops everything only a discount's name found, and says which discount", async () => {
+    const dew = { ...product("2", "MTN DEW 12PK", 4), discount_descriptions: ["DC PEPSI-COLA"] };
+    lookup.mockResolvedValue({ data: { error: 0, products: [product("1", "PEPSI 12PK", 5), dew] } });
+    draw();
+    searchFor("pepsi");
+    expect(await screen.findByText("DC PEPSI-COLA")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Discount 1" }));
+    expect(screen.getByText("1 item chosen")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "MTN DEW 12PK" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Item name 1" })).toBeChecked();
+  });
+
   it("offers shorter forms when nothing is found, and searches the one clicked", async () => {
     lookup.mockResolvedValue(answer());
     draw();

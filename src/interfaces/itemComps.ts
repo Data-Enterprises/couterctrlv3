@@ -14,6 +14,8 @@ export interface FoundItem {
   name: string;
   units: number;
   carts: number;
+  /** The discount a name search found it by, when the name is only in that. Null when it is in the item's own name; left out for UPCs. */
+  discount?: string | null;
 }
 
 /** One search in a list: a name typed in, or UPCs pasted or uploaded. */

@@ -4,7 +4,7 @@ import { foundCodes } from "../../utils/lists";
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
-import type { SubTag } from "../interfaces";
+import type { FoundTag, ItemTag } from "../interfaces";
 
 /** Result rows drawn before "Show all". */
 export const ROWS_SHOWN = 100;
@@ -21,9 +21,9 @@ export const EDIT_BTN =
 export const subTags = (
   list: CompList,
   subs: Record<string, string>,
-): SubTag[] => {
+): ItemTag[] => {
   const off = new Set(list.off);
-  const tags = new Map<string, SubTag>();
+  const tags = new Map<string, ItemTag>();
   for (const code of foundCodes(list)) {
     const name = subs[code];
     if (!name) continue;
@@ -35,6 +35,44 @@ export const subTags = (
   }
   return [...tags.values()].sort(
     (a, b) => b.total - a.total || a.name.localeCompare(b.name),
+  );
+};
+
+/** The items in a list that only a discount's name found, with that discount. One that any search found by its own name, or that was added by UPC, isn't one. */
+export const discountItems = (list: CompList): Map<string, string> => {
+  const items = list.searches.flatMap((s) => s.items);
+  const own = new Set(items.flatMap((i) => (i.discount ? [] : i.code)));
+  return new Map(
+    items.flatMap((i) =>
+      i.discount && !own.has(i.code) ? [[i.code, i.discount]] : [],
+    ),
+  );
+};
+
+/** A list's items by how a name found them: their own name, or a discount's. Empty when no discount found any. */
+export const foundTags = (
+  list: CompList,
+  discounts: Map<string, string>,
+): FoundTag[] => {
+  if (!discounts.size) return [];
+  const off = new Set(list.off);
+  const own = new Set(
+    list.searches.flatMap((s) =>
+      s.items.flatMap((i) => (i.discount === null ? i.code : [])),
+    ),
+  );
+  return [
+    { name: "Item name", codes: [...own] },
+    { name: "Discount", codes: [...discounts.keys()] },
+  ].flatMap(({ name, codes }) =>
+    codes.length
+      ? {
+          name,
+          codes,
+          total: codes.length,
+          on: codes.filter((c) => !off.has(c)).length,
+        }
+      : [],
   );
 };
 

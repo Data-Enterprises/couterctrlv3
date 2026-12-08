@@ -15,6 +15,8 @@ interface ResultRowProps {
   /** Its sub department, once its sales are in. */
   sub: string | undefined;
   loading: boolean;
+  /** The discount that found it, when its own name didn't. */
+  discount: string | undefined;
   /** The other compared list, when it holds this item too. */
   alsoIn: string | null;
   onTick: (on: boolean) => void;
@@ -26,6 +28,7 @@ const ResultRow = ({
   on,
   sub,
   loading,
+  discount,
   alsoIn,
   onTick,
 }: ResultRowProps) => (
@@ -42,6 +45,11 @@ const ResultRow = ({
       >
         {item.name}
       </button>
+      {discount && (
+        <span className="px-2 py-0.5 rounded-full border border-line_field bg-fill_muted text-[11px] font-semibold whitespace-nowrap">
+          {discount}
+        </span>
+      )}
       {on && alsoIn && (
         <span className="px-2 py-0.5 rounded-full bg-severity_watch_bg text-severity_watch_text text-[11px] font-semibold whitespace-nowrap">
           Also in {alsoIn}

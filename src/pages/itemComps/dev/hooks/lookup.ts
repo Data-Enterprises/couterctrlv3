@@ -94,7 +94,7 @@ export const useLookup = () => {
       weeks.flatMap((w) => (w.status === "fulfilled" ? (w.value ?? []) : []));
     return {
       scope: searchScope(at),
-      items: foundItems(products(now), products(prior)),
+      items: foundItems(products(now), products(prior), opts.searchString),
       missing: prior.some((w) => w.status === "rejected")
         ? [`Some of the ${WEEKS} weeks before`]
         : [],

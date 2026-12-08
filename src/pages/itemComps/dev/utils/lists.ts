@@ -36,12 +36,18 @@ export const shorterForms = (text: string): string[] => {
  * `now` gives the units and carts, its weeks added together. `before` (the weeks
  * before) only adds items that have since stopped selling. A product in no carts is a
  * coupon's code, not an item.
+ *
+ * The server also finds an item by the discounts it rang with: "pepsi" reaches Mountain
+ * Dew through "DC PEPSI-COLA". `text`, the name searched, tells those apart.
  */
 export const foundItems = (
   now: ProductLookupProduct[],
   before: ProductLookupProduct[],
+  text?: string,
 ): FoundItem[] => {
   const items = new Map<string, FoundItem>();
+  const named = (names: (string | null)[] | null) =>
+    names?.find((n) => n?.toLowerCase().includes(text?.toLowerCase() ?? ""));
   const add = (p: ProductLookupProduct, current: boolean) => {
     const code = normalizeProductCode(p.product_code);
     if (!code || !p.baskets) return;
@@ -49,6 +55,10 @@ export const foundItems = (
       (p.item_descriptions ?? []).find((d) => d?.trim())?.trim() ?? "";
     const item = items.get(code) ?? { code, name: "", units: 0, carts: 0 };
     if (!item.name) item.name = name;
+    if (text && item.discount !== null)
+      item.discount = named(p.item_descriptions)
+        ? null
+        : (item.discount ?? named(p.discount_descriptions)?.trim());
     if (current) {
       item.units += p.units ?? 0;
       item.carts += p.baskets;
@@ -58,7 +68,11 @@ export const foundItems = (
   now.forEach((p) => add(p, true));
   before.forEach((p) => add(p, false));
   return [...items.values()]
-    .map((i) => ({ ...i, name: i.name || i.code }))
+    .map((i) => ({
+      ...i,
+      name: i.name || i.code,
+      ...(text ? { discount: i.discount ?? null } : {}),
+    }))
     .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name));
 };
 

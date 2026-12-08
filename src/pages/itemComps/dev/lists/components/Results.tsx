@@ -1,5 +1,5 @@
 // Hooks
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
 import { useListSubs } from "../hooks";
 
@@ -9,7 +9,7 @@ import { tickListItems } from "../../../../../features/dev/devItemCompsSlice";
 // Utils
 import { searchScope } from "../../utils/weeks";
 import { chosenCodes, listName } from "../../utils/lists";
-import { RESULT_COLS, ROWS_SHOWN } from "../utils";
+import { discountItems, foundTags, RESULT_COLS, ROWS_SHOWN } from "../utils";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
@@ -20,7 +20,7 @@ import EmptyPrompt from "../../../../../components-dev/EmptyPrompt";
 import NothingFound from "./NothingFound";
 import ResultRow from "./ResultRow";
 import SearchNotes from "./SearchNotes";
-import SubTags from "./SubTags";
+import TagRow from "./TagRow";
 
 interface ResultsProps {
   list: CompList;
@@ -32,6 +32,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
   const { dispatch, lists, pair, searched, subs } = useItemCompsCtx();
   const { tags, loading, failed } = useListSubs(list);
   const [all, setAll] = useState<boolean>(false);
+  const discounts = useMemo(() => discountItems(list), [list]);
   const search = list.searches.find((s) => s.label === list.shown);
   if (!search)
     return (
@@ -66,7 +67,13 @@ const Results = ({ list, onAgain }: ResultsProps) => {
           search.kind === "name" ? () => onAgain(search.label) : undefined
         }
       />
-      <SubTags listId={list.id} tags={tags} loading={loading} failed={failed} />
+      <TagRow
+        listId={list.id}
+        subTags={tags}
+        foundTags={foundTags(list, discounts)}
+        loading={loading}
+        failed={failed}
+      />
       <div
         className={`${RESULT_COLS} h-[26px] mx-4 rounded-md bg-fill_soft cc-caps text-[10px] flex-shrink-0`}
       >
@@ -102,6 +109,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
             on={!off.has(item.code)}
             sub={subs[item.code]}
             loading={loading}
+            discount={discounts.get(item.code)}
             alsoIn={theirs.has(item.code) ? listName(other) : null}
             onTick={(on) =>
               dispatch(tickListItems({ id: list.id, codes: [item.code], on }))
