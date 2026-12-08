@@ -16,7 +16,7 @@ export const STEPS: { key: Bucket; label: string }[] = [
 ];
 
 /** A row of What moved: the step, then each list. */
-export const MOVE_COLS = "grid grid-cols-[minmax(0,1fr)_80px_80px] gap-2.5 items-center px-3.5";
+export const MOVE_COLS = "grid grid-cols-[minmax(0,1fr)_86px_86px] gap-2.5 items-center px-3.5";
 
 /** An item row: its list, name over UPC, these weeks, before, change. */
 export const ITEM_COLS = "grid grid-cols-[14px_minmax(0,1fr)_86px_94px_78px] gap-2.5 items-center px-2";

@@ -64,7 +64,7 @@ const WhatMoved = ({ step, onPick }: WhatMovedProps) => {
           {SIDES.map((side) => {
             const value = ready ? steps[side][s.key] : 0;
             return (
-              <span key={side} className={`text-right font-semibold tabular-nums ${value ? changeText(value > 0) : ""}`}>
+              <span key={side} className={`text-right text-[14px] font-semibold tabular-nums ${value ? changeText(value > 0) : ""}`}>
                 {value ? signedAmount(value, metric) : "—"}
               </span>
             );
