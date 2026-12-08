@@ -110,7 +110,6 @@ describe("sub departments", () => {
       stores: {},
       names: {},
       subs: Object.fromEntries(Object.entries(subs).map(([code, sub]) => [code, { [sub]: sales }])),
-      storeCount: 1,
     });
   /** Folgers, Zyn and a Zyn whose sales aren't in yet, with Tobacco left out. */
   const noTobacco = () =>

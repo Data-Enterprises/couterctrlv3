@@ -54,8 +54,6 @@ interface DevItemCompsState {
   subs: Record<string, string>;
   /** What each item sold in each sub department. */
   subSales: Record<string, Record<string, number>>;
-  /** How many stores the search covers, sold or not. */
-  storeCount: number;
   /** Every vendor's sales by week ending. */
   vendorWeeks: Record<string, CompVendorRow[]>;
   failedVendorWeeks: string[];
@@ -93,7 +91,6 @@ const emptySales = {
   names: {},
   subs: {},
   subSales: {},
-  storeCount: 0,
   vendorWeeks: {},
   failedVendorWeeks: [],
   ...emptyCarts,
@@ -260,16 +257,14 @@ const devItemCompsSlice = createSlice({
         stores: Record<string, CompStore>;
         names: Record<string, string>;
         subs: Record<string, Record<string, number>>;
-        storeCount: number;
       }>,
     ) => {
-      const { end, week, stores, names, subs, storeCount } = action.payload;
+      const { end, week, stores, names, subs } = action.payload;
       const held = state.weekRows[end];
       state.weekRows[end] = held ? { codes: [...held.codes, ...week.codes], rows: [...held.rows, ...week.rows] } : week;
       state.failedWeeks = state.failedWeeks.filter((w) => w !== end);
       Object.assign(state.stores, stores);
       Object.assign(state.names, names);
-      state.storeCount = storeCount;
 
       const moved = Object.entries(subs).flatMap(([code, sales]) => {
         const sums = (state.subSales[code] ??= {});

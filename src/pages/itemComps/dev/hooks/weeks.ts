@@ -75,7 +75,6 @@ export const useLoadWeeks = () => {
           const { rows, stores, names, subs } = compactRows(
             answers.flatMap((a) => a.data),
           );
-          const storeCount = answers[0]?.store_count ?? 0;
           dispatch(
             addCompWeek({
               end: days.end,
@@ -83,7 +82,6 @@ export const useLoadWeeks = () => {
               stores,
               names,
               subs,
-              storeCount,
             }),
           );
         })

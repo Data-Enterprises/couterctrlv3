@@ -35,7 +35,6 @@ const sold = (end: string, codes = ["1", "2"]) =>
     stores: { "10|010": { storeid: 10, number: "010", name: "MAPLE" } },
     names: {},
     subs: {},
-    storeCount: 1,
   });
 
 const draw = (group: boolean, weeks = [...NOW, ...PRIOR], listB = ["2"]) => {
