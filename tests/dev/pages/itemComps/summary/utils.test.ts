@@ -16,8 +16,8 @@ const report: CompReport = {
 
 describe("Summary's cards", () => {
   it("says how much of each list went on deal, on the figure being shown", () => {
-    const deal = (code: string, sales: number, units: number) => ({ code, name: code, side: "A", deal: sum(sales, units) }) as DealItem;
-    const deals = [deal("up", 70, 10), deal("new", 20, 20)];
+    const deal = (code: string, sales: number, units: number, all = sum(0)) => ({ code, name: code, side: "A", ...all, deal: sum(sales, units) }) as DealItem;
+    const deals = [deal("up", 70, 10, sum(150, 30)), deal("new", 20, 20, sum(30, 30))];
     const card = dealsCard(deals, report, "sales");
     expect(card.hero).toEqual({ A: "50%", B: "0%" });
     expect(card.rows.map((r) => [r.values.A.text, r.values.B.text])).toEqual([["$90", "$0"], ["2 of 2", "0 of 1"]]);
@@ -25,6 +25,10 @@ describe("Summary's cards", () => {
 
     const units = dealsCard(deals, report, "qty");
     expect([units.hero.A, units.heroSub, units.tops.A]).toEqual(["50%", "of units were on deal", { name: "new", value: "20" }]);
+
+    // $30 sold on deal and $25 came back at the regular price: Deals leaves the return out, so this does too.
+    const returned = { ...report, items: [item("back", "A", 5, 0)] };
+    expect(dealsCard([deal("back", 30, 30, sum(30))], returned, "sales").hero.A).toBe("100%");
   });
 
   it("sets each list's deal carts against its regular ones, and names what leans to it", () => {

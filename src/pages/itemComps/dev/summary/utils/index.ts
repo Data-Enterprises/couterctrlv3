@@ -29,9 +29,14 @@ const plain = (text: string): Change => ({ text, up: null });
 export const dealsCard = (items: DealItem[], report: CompReport, metric: CompMetric): CardFigures => {
   const own = both((s) => items.filter((i) => i.side === s));
   const onDeal = both((s) => own[s].reduce((t, i) => t + valueOf(i.deal, metric), 0));
+  // Deals leaves out prices an item only came back at, so its items count here as they do there.
+  const dealt = new Map(items.map((i) => [i.code, i]));
+  const total = both((s) =>
+    report.items.reduce((t, i) => (i.side === s ? t + valueOf(dealt.get(i.code) ?? i.sums.now, metric) : t), 0),
+  );
   const what = metric === "qty" ? "units" : "sales";
   return {
-    hero: both((s) => partOf(onDeal[s], valueOf(report.lists.now[s], metric))),
+    hero: both((s) => partOf(onDeal[s], total[s])),
     heroSub: `of ${what} were on deal`,
     rows: [
       { label: `Deal ${what}`, values: both((s) => plain(fitAmount(onDeal[s], metric))) },
