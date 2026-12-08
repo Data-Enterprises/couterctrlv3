@@ -3,7 +3,7 @@ import { useItemCompsCtx } from "../../hooks";
 import { useReport, useSideNames } from "../../hooks/report";
 
 // Utils
-import { SIDES } from "../../utils";
+import { CARD, SIDES } from "../../utils";
 import { amount } from "../../utils/format";
 import { valueOf } from "../../utils/report";
 import { rangeLabel } from "../../utils/weeks";
@@ -18,8 +18,8 @@ const WeekChart = () => {
   const plot = chartOf(values);
 
   return (
-    <div className="border-t border-brand_line" data-help="week-chart">
-      <div className="flex items-baseline gap-2 px-3 pt-2.5">
+    <div className={`flex-shrink-0 text-content ${CARD}`} data-help="week-chart">
+      <div className="flex items-baseline gap-2 px-3.5 pt-2.5">
         <span className="text-[14px] font-bold">Week by week</span>
         <span className="text-[12px]">{metric === "qty" ? "units" : "net sales"}</span>
       </div>

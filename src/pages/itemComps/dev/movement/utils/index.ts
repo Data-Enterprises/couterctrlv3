@@ -7,7 +7,7 @@ import { bucketOf, valueOf } from "../../utils/report";
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CompMetric } from "../../../../../interfaces/itemComps";
 import type { Bucket, CompItem } from "../../interfaces";
-import type { BridgeSums, ChartPlot } from "../interfaces";
+import type { ChartPlot } from "../interfaces";
 
 /** The steps between the two periods, in order. */
 export const STEPS: { key: Bucket; label: string }[] = [
@@ -21,29 +21,21 @@ export const STEPS: { key: Bucket; label: string }[] = [
 export const SIDE_LINE: Record<Side, string> = { A: "stroke-brand_navy fill-brand_navy", B: "stroke-compare_b fill-compare_b" };
 
 /** A row of What moved: the step, then each list. */
-export const MOVE_COLS = "grid grid-cols-[minmax(0,1fr)_82px_82px] gap-2.5 items-center px-3";
+export const MOVE_COLS = "grid grid-cols-[minmax(0,1fr)_80px_80px] gap-2.5 items-center px-3.5";
 
 /** An item row: its list, name over UPC, these weeks, before, change. */
 export const ITEM_COLS = "grid grid-cols-[14px_minmax(0,1fr)_86px_94px_78px] gap-2.5 items-center px-2";
 
-/** A list's steps from the weeks before to these weeks. */
-export const bridgeOf = (items: CompItem[], side: Side, metric: CompMetric): BridgeSums => {
-  const b: BridgeSums = { prior: 0, now: 0, steps: { more: 0, less: 0, new: 0, stopped: 0 } };
+/** What each step did to a list. Together they are its whole change since the weeks before. */
+export const stepsOf = (items: CompItem[], side: Side, metric: CompMetric): Record<Bucket, number> => {
+  const steps: Record<Bucket, number> = { more: 0, less: 0, new: 0, stopped: 0 };
   for (const i of items) {
     const bucket = bucketOf(i, metric);
     if (i.side !== side || !bucket) continue;
-    const now = valueOf(i.sums.now, metric);
-    const prior = valueOf(i.sums.prior, metric);
-    b.now += now;
-    b.prior += prior;
-    b.steps[bucket] += now - prior;
+    steps[bucket] += valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric);
   }
-  return b;
+  return steps;
 };
-
-/** A step's bar as a share of half its track, on one scale for both lists. */
-export const stepWidth = (value: number, bridges: BridgeSums[]) =>
-  (Math.abs(value) / Math.max(1, ...bridges.flatMap((b) => Object.values(b.steps).map(Math.abs)))) * 100;
 
 /** A bucket's items from both lists, biggest change first. */
 export const bucketItems = (items: CompItem[], bucket: Bucket, metric: CompMetric): CompItem[] => {
@@ -68,18 +60,19 @@ export const chartOf = (weeks: Record<Side, number[]>): ChartPlot => {
   const pad = Math.max((high - low) * 0.12, Math.abs(high) * 0.03, 1);
   const y = (v: number) => CHART.bottom - ((v - (low - pad)) / (high - low + pad * 2)) * (CHART.bottom - CHART.top);
   const x = (i: number) => CHART.left + 14 + (i * (CHART.right - CHART.left - 14)) / Math.max(1, weeks.A.length - 1);
-  const ends = { A: y(weeks.A[weeks.A.length - 1]), B: y(weeks.B[weeks.B.length - 1]) };
-  const short = LABEL_GAP - Math.abs(ends.A - ends.B);
-  if (short > 0) {
-    const down = ends.A > ends.B ? 1 : -1;
-    ends.A += (short / 2) * down;
-    ends.B -= (short / 2) * down;
-  }
+  const a = y(weeks.A[weeks.A.length - 1]);
+  const b = y(weeks.B[weeks.B.length - 1]);
+  // The lower label stays clear of the dates, and the upper one clear of it.
+  const lower = Math.min(Math.max(a, b) + Math.max(0, LABEL_GAP - Math.abs(a - b)) / 2, CHART.bottom - 10);
+  const upper = Math.min(a, b, lower - LABEL_GAP);
+  // Too few round figures in the range and niceTicks gives its two ends instead, so ask for closer ones.
+  const few = niceTicks(low - pad, high + pad, 4);
+  const ticks = few[0] === low - pad ? niceTicks(low - pad, high + pad, 6) : few;
   return {
     x: weeks.A.map((_, i) => x(i)),
     y: { A: weeks.A.map(y), B: weeks.B.map(y) },
-    ticks: niceTicks(low - pad, high + pad, 4).map((value) => ({ value, y: y(value) })),
-    ends,
+    ticks: ticks.map((value) => ({ value, y: y(value) })),
+    ends: a > b ? { A: lower, B: upper } : { A: upper, B: lower },
   };
 };
 

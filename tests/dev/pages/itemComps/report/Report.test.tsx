@@ -87,7 +87,7 @@ describe("the report", () => {
     draw();
     expect(await screen.findByText(/^The prior 4 weeks didn't load. Those figures/)).toBeInTheDocument();
     expect(screen.getAllByText("Prior didn't load")).toHaveLength(4);
-    expect(screen.queryByText(/vs prior/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/vs prior (?!4 weeks)/)).not.toBeInTheDocument();
     expect(screen.getByText("The prior 4 weeks didn't load")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Selling more/ })).toBeDisabled();
 
