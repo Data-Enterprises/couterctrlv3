@@ -25,6 +25,8 @@ export interface RollupRow {
   qty: number;
   weight: number;
   item_count: number;
+  /** A sub department the store leaves out of its sales total (fuel, lottery). */
+  is_hash?: boolean;
 }
 
 export interface RollupResp {
@@ -51,6 +53,7 @@ export const getRollup = (
     /** Narrow to one department; omitted or 0 is every department. */
     sub_department?: number;
   },
+  signal?: AbortSignal,
 ) =>
   axios<RollupResp>({
     method: "POST",
@@ -60,4 +63,5 @@ export const getRollup = (
     },
     url: url + "subs/rollup",
     data: body,
+    signal,
   });

@@ -28,11 +28,8 @@ import {
 
 // Interfaces
 import type { SubSale, HourlySale } from "../../../../../../interfaces";
-import type {
-  CustomSource,
-  MetricSelection,
-  WeekDayItems,
-} from "../interfaces/index";
+import type { MetricPick } from "../../../../../../components-dev/export/interfaces";
+import type { CustomSource, WeekDayItems } from "../interfaces/index";
 
 interface CustomExportRows {
   rawSubs: SubSale[];
@@ -55,7 +52,7 @@ export const useCustomExport = ({
   // ── Custom builder state — no default selections ──
   const [source, setSource] = useState<CustomSource>("subdept");
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
-  const [metrics, setMetrics] = useState<Map<string, MetricSelection>>(
+  const [metrics, setMetrics] = useState<Map<string, MetricPick>>(
     new Map([
       ["net_sales", { fn: "sum", enabled: false }],
       ["qty", { fn: "sum", enabled: false }],

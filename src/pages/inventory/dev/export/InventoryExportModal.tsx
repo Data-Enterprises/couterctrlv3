@@ -12,11 +12,11 @@ import type { ServerPricePoint } from "../../../../api/pricePoints";
 import type { TransactionListItem } from "../../../../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
-import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
-import PresetsPane from "./components/PresetsPane";
-import CustomConfig from "./components/CustomConfig";
-import PreviewPane from "./components/PreviewPane";
+import CustomPanes from "../../../../components-dev/export/CustomPanes";
+import ExportGroup from "../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../components-dev/export/ExportWindow";
+import PickList from "../../../../components-dev/export/PickList";
+import PresetOption from "../../../../components-dev/export/PresetOption";
 
 interface InventoryExportModalProps {
   onClose: () => void;
@@ -73,50 +73,49 @@ const InventoryExportModal = ({
   });
 
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={`${storeName} | ${dateLabel}`}
       onClose={onClose}
-      storageKey={`export-modal:price-opt-${pageSlug}:v1`}
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={ex.mode}
+      onMode={ex.setMode}
+      summary={ex.summary}
+      disabled={!ex.canDownload}
+      onDownload={ex.handleDownload}
     >
-      <ExportModalHeader
-        subtitle={`${storeName} · ${dateLabel}`}
-        mode={ex.mode}
-        onMode={ex.setMode}
-        onClose={onClose}
-      />
-
       {ex.mode === "presets" ? (
-        <PresetsPane
-          presets={ex.presets}
-          available={ex.available}
-          source={ex.source}
-          onSource={ex.setSource}
-          canDownload={ex.canDownload}
-          onDownload={ex.handleDownload}
-        />
+        <ExportGroup title="Pick one">
+          {ex.presets.map((p) => (
+            <PresetOption
+              key={p.source}
+              radio
+              label={p.title}
+              description={p.caption}
+              note={p.note}
+              disabled={!ex.available[p.source]}
+              checked={ex.source === p.source}
+              onToggle={() => ex.setSource(p.source)}
+            />
+          ))}
+        </ExportGroup>
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: "220px 1fr" }}>
-          <CustomConfig
-            presets={ex.presets}
-            available={ex.available}
-            source={ex.source}
-            onSource={ex.setSource}
-            picked={ex.picked[ex.source]}
-            onToggleCol={ex.toggleCol}
-            groupNoun={groupNoun}
+        <CustomPanes columns={ex.columns} rows={ex.rows} empty="Pick at least one column to see a preview.">
+          <PickList
+            title="Data source"
+            radio
+            options={ex.presets.map((p) => ({ key: p.source, label: p.title, disabled: !ex.available[p.source] }))}
+            on={(s) => ex.source === s}
+            onPick={ex.setSource}
           />
-          <PreviewPane
-            columns={ex.activeCols}
-            rows={ex.rows}
-            groupNoun={groupNoun}
-            canDownload={ex.canDownload}
-            onCancel={onClose}
-            onDownload={ex.handleDownload}
+          <PickList
+            title="Columns"
+            options={ex.columnOptions}
+            on={(k) => ex.picked[ex.source].has(k)}
+            onPick={ex.toggleCol}
+            onAll={ex.toggleAllCols}
           />
-        </div>
+        </CustomPanes>
       )}
-    </ResizableModalShell>
+    </ExportWindow>
   );
 };
 

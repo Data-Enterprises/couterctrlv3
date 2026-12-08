@@ -137,6 +137,12 @@ export interface TopItemsEntry {
   ly: TopItemRow[];
 }
 
+/** Which store and week the popup's live rows are for, and whether they are in. */
+export interface StoreRead {
+  key: string | null;
+  status: "loading" | "ready" | "error";
+}
+
 /** One store's popup rows, as the six calls return them. */
 export interface PopupStoreData {
   rawSubs: SubSale[];
@@ -214,18 +220,20 @@ interface SalesLedgerState {
   reportLoading: boolean;
   top10Loading: boolean;
 
-  // Tracks which store the raw data below was fetched for, so remounting
-  // StoreDetailPopup (e.g. after navigating away and back) with the same
-  // selection doesn't re-fire the fetch — it just reuses what's already here.
-  // Keyed on storeid + store_number, not storeid alone: co-located stores
-  // share one id, and keying on the id would serve the first one's data to
-  // the second.
-  lastFetchedStoreKey: string | null;
+  /**
+   * The store and week the live `raw*` rows below belong to. Only a read made
+   * for this key may fill them: a store left before its read came back goes to
+   * `storeCache` alone, never under the store that is open now.
+   *
+   * Keyed on storeid, store_number and week: co-located stores share one id,
+   * and a read for the last searched week can land after the next search.
+   */
+  storeRead: StoreRead;
 
   /**
    * The last few stores' raw rows, so hopping between them is free.
    *
-   * `lastFetchedStoreKey` alone remembered ONE store: 018, 020, back to 018
+   * Remembering only ONE store meant 018, 020, back to 018
    * refetched 018 from scratch, which is nine calls a bounce once Top items
    * joined the six the popup already fires. Comparing two stores is most of
    * what the counterpart feature is for, so that bounce is the normal case
@@ -370,6 +378,16 @@ interface SalesLedgerState {
   openSheetId: number | null;
 }
 
+/** No store's rows: what the live ones are until a read lands. */
+const NO_STORE_DATA: PopupStoreData = {
+  rawSubs: [],
+  rawLWSubs: [],
+  rawLYSubs: [],
+  rawHourly: [],
+  rawLWHourly: [],
+  rawLYHourly: [],
+};
+
 const initialState: SalesLedgerState = {
   hasSearched: false,
   searchedDate: null,
@@ -383,7 +401,7 @@ const initialState: SalesLedgerState = {
   ledgerLoading: false,
   reportLoading: false,
   top10Loading: false,
-  lastFetchedStoreKey: null,
+  storeRead: { key: null, status: "ready" },
   storeCache: {},
   storeCacheOrder: [],
   recapMix: {},
@@ -572,8 +590,22 @@ const salesLedgerSlice = createSlice({
     setTop10Loading: (state, action: PayloadAction<boolean>) => {
       state.top10Loading = action.payload;
     },
+    /** Open a store's rows: the held ones if it was read before, else none
+     *  until its read lands, so the last store's never stand in for it. */
+    openStoreRead: (state, action: PayloadAction<string>) => {
+      const key = action.payload;
+      const held = state.storeCache[key];
+      Object.assign(state, held ?? NO_STORE_DATA);
+      state.storeRead = { key, status: held ? "ready" : "loading" };
+      state.storeCacheOrder = lruTouch(state.storeCacheOrder, key);
+    },
+    /** A store's read failed. Ignored if another store is open by then. */
+    failStoreRead: (state, action: PayloadAction<string>) => {
+      if (state.storeRead.key === action.payload) state.storeRead.status = "error";
+    },
     /**
-     * Take one store's six arrays in, and remember them under its key.
+     * Take one store's six arrays in and remember them under its key. They
+     * become the live rows only if that store is still the open one.
      *
      * One action rather than six, because the six are one answer: a partial
      * cache entry would serve a store its subs and somebody else's hourly.
@@ -583,13 +615,10 @@ const salesLedgerSlice = createSlice({
       action: PayloadAction<{ key: string; data: PopupStoreData }>,
     ) => {
       const { key, data } = action.payload;
-      state.rawSubs = data.rawSubs;
-      state.rawLWSubs = data.rawLWSubs;
-      state.rawLYSubs = data.rawLYSubs;
-      state.rawHourly = data.rawHourly;
-      state.rawLWHourly = data.rawLWHourly;
-      state.rawLYHourly = data.rawLYHourly;
-      state.lastFetchedStoreKey = key;
+      if (state.storeRead.key === key) {
+        Object.assign(state, data);
+        state.storeRead.status = "ready";
+      }
 
       state.storeCache[key] = data;
       const { order, evicted } = lruPut(state.storeCacheOrder, key);
@@ -597,8 +626,6 @@ const salesLedgerSlice = createSlice({
       state.storeCacheOrder = order;
     },
 
-    /** Serve a store already held, without going to the network. A read is a
-     *  use, so it goes to the front of the queue too. */
     cacheRecapMix: (state, action: PayloadAction<{ key: string; mix: RecapMix }>) => {
       const { key, mix } = action.payload;
       state.recapMix[key] = mix;
@@ -622,22 +649,6 @@ const salesLedgerSlice = createSlice({
       action: PayloadAction<{ key: string; byDay: Record<string, RecapExceptions> }>,
     ) => {
       state.recapExceptions[action.payload.key] = action.payload.byDay;
-    },
-    restoreStoreData: (state, action: PayloadAction<string>) => {
-      const held = state.storeCache[action.payload];
-      if (!held) return;
-      state.rawSubs = held.rawSubs;
-      state.rawLWSubs = held.rawLWSubs;
-      state.rawLYSubs = held.rawLYSubs;
-      state.rawHourly = held.rawHourly;
-      state.rawLWHourly = held.rawLWHourly;
-      state.rawLYHourly = held.rawLYHourly;
-      state.lastFetchedStoreKey = action.payload;
-      state.storeCacheOrder = lruTouch(state.storeCacheOrder, action.payload);
-    },
-
-    setLastFetchedStoreKey: (state, action: PayloadAction<string | null>) => {
-      state.lastFetchedStoreKey = action.payload;
     },
     setRawSubs: (state, action: PayloadAction<SubSale[]>) => {
       state.rawSubs = action.payload;
@@ -762,7 +773,7 @@ const salesLedgerSlice = createSlice({
       state.financialsTruncated = false;
       state.selection = null;
       state.selectedDate = null;
-      state.lastFetchedStoreKey = null;
+      state.storeRead = initialState.storeRead;
       state.rawSubs = [];
       state.rawLWSubs = [];
       state.rawLYSubs = [];
@@ -830,13 +841,13 @@ export const {
   cacheTopItemsTy,
   setReportLoading,
   setTop10Loading,
+  openStoreRead,
+  failStoreRead,
   cacheStoreData,
-  restoreStoreData,
   cacheRecapMix,
   cacheRecapExceptions,
   cacheRecapItems,
   touchRecapItems,
-  setLastFetchedStoreKey,
   setRawSubs,
   setRawLWSubs,
   setRawLYSubs,

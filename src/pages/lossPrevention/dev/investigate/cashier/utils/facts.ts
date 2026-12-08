@@ -14,6 +14,10 @@ import type { InvestigationData, LpEvent } from "../../interfaces";
 
 /** The weeks of history shown: five before the usual two, then the two, then this week. */
 export const HISTORY_WEEKS = 5;
+/** Points their busiest lane's share has to be over the other cashiers' share there to stand out. */
+const LANE_AHEAD_PTS = 10;
+/** An item on at least this many of their events stands out, and goes to pricing. */
+export const REPEAT_MIN = 3;
 
 /**
  * Everything the cashier investigation's four steps read, worked out once: their events against their own weeks before
@@ -67,6 +71,8 @@ export const cashierFacts = (d: InvestigationData, cashier: string, name: string
 
   const lanes = slicesOf(own, (e) => e.lane, (_e, k) => laneLabel(k), metric);
   const othersLanes = slicesOf(others, (e) => e.lane, (_e, k) => laneLabel(k), metric);
+  const othersOnLane = othersLanes.find((o) => o.key === lanes[0]?.key)?.share ?? 0;
+  const laneStands = !!lanes[0] && lanes[0].share - othersOnLane >= LANE_AHEAD_PTS;
   const windows = windowsOf(own, metric);
   const overlaps = overlapsOf(S.allWeek).get(cashier) ?? 0;
   const training = new Set(S.allWeek.filter((l) => l.sale_type === "TRAIN" && String(l.cashier_number ?? "").trim() === cashier).map((l) => l.sale_id)).size;
@@ -99,6 +105,8 @@ export const cashierFacts = (d: InvestigationData, cashier: string, name: string
     cashiers: counts.length + 1,
     lanes,
     othersLanes,
+    othersOnLane,
+    laneStands,
     windows,
     overlaps,
     training,

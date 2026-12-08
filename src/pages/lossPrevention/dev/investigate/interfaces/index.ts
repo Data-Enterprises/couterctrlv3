@@ -137,7 +137,6 @@ export type Evidence =
   | {
       kind: "table";
       title?: string;
-      boxed?: boolean;
       cols: TableCols;
       head: string[];
       /** The columns read right-aligned, by index. */
@@ -190,12 +189,6 @@ export interface Board {
   defaultPick: string;
   /** The right-hand slide shown before a row is picked, where it is not the picked row's. */
   defaultSlide?: string;
-}
-
-/** One step of an investigation, as the evidence file takes it. */
-export interface EvidenceStep {
-  title: string;
-  board: Board;
 }
 
 /** Everything a step reads: both stores' events and lines, the paid outs, and names. */

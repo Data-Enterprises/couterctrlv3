@@ -53,18 +53,6 @@ export const NOT_FOUND_HEADERS = [
   { headerName: "Feature Notes", field: "featureNotes" },
 ];
 
-/** How many rows the Custom preview shows. */
-export const PREVIEW_ROWS = 8;
-
-/** The export modal's checkbox, radio and section label classes. */
-export const CHECKBOX =
-  "mt-0.5 h-3.5 w-3.5 rounded border-line_strong accent-brand_navy cursor-pointer flex-shrink-0 disabled:cursor-not-allowed";
-export const CUSTOM_CHECKBOX =
-  "accent-brand_navy h-3.5 w-3.5 rounded flex-shrink-0";
-export const CUSTOM_RADIO = "accent-brand_navy h-3.5 w-3.5";
-export const SECTION_LABEL =
-  "text-[10px] font-semibold uppercase tracking-wide text-content mb-2";
-
 /** One ranked row's text for one export column. */
 export const cell = (row: RankedRow, key: ColKey) => {
   switch (key) {

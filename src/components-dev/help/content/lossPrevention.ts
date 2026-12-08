@@ -164,7 +164,7 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "Hand it off",
-          pre: "Hand-off has a list for each owner: footage, cashier investigations to open, pricing, equipment, the store manager, and what fits the usual pattern. Each list has its own CSV. The export in the navy bar has two files: the evidence (every step's finding, checks and figures) and the receipts.",
+          pre: "Hand-off has a list for each owner: footage, cashier investigations to open, pricing, equipment, the store manager, and what fits the usual pattern. Each list has its own CSV. The download arrow in the navy bar opens the export window: tick the steps and the receipts you want in the file, or use Custom to group the receipts your own way.",
           anchor: "export",
         },
       ],
@@ -189,11 +189,11 @@ export const LOSS_PREVENTION_HELP: HelpContent = {
         },
         {
           title: "See when and where",
-          pre: "When lists the windows to watch, each against the store's other cashiers on the same lane and hours. Where and what covers the lane, items, refunds, and discounts and coupons.",
+          pre: "When lists the windows to look at, each against the store's other cashiers on the same lane and hours. Where and what covers the lane, items, refunds, and discounts and coupons.",
         },
         {
           title: "Take it to a conversation",
-          pre: "Hand-off lists the coaching points with their receipts, the windows to pull, items to check, the lane to check, and when to look again. Every list has its own CSV, and the navy bar exports the evidence or the receipts.",
+          pre: "Hand-off lists the coaching points with their receipts, the windows to pull, items to check, the lane to check, and when to look again. Every list has its own CSV, and the download arrow in the navy bar opens the export window, as it does for a store.",
         },
       ],
     },

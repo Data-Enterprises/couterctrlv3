@@ -5,6 +5,7 @@ import { setUsername, setUserLevel } from "../features/userSlice";
 import { setLastRoute } from "../features/navSlice";
 import { setCouponSalesHasSearched } from "../features/couponSalesSlice";
 import {
+  openStoreRead,
   setInvestigationGrid,
   setThreshold as devSetLedgerThreshold,
   setTop200View,
@@ -28,6 +29,7 @@ describe("sign-out", () => {
     store.dispatch(devSetLedgerThreshold({ amount: 42, op: "gt" }));
     store.dispatch(setInvestigationGrid({ page: 4, vendorQ: "Acme" }));
     store.dispatch(setTop200View({ search: "rc", selectedCode: "A" }));
+    store.dispatch(openStoreRead("18__018__2026-11-02"));
 
     store.dispatch(resetAppSlice());
 
@@ -49,6 +51,9 @@ describe("sign-out", () => {
     );
     expect(s.dev.salesLedger.top200View).toEqual(
       pristine.dev.salesLedger.top200View,
+    );
+    expect(s.dev.salesLedger.storeRead).toEqual(
+      pristine.dev.salesLedger.storeRead,
     );
   });
 

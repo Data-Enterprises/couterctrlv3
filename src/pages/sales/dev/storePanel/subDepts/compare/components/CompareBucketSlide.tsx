@@ -6,7 +6,7 @@ import type { GradingMetric } from "../../../../../../../features/dev/devSalesLe
 import type { BucketItem } from "../interfaces";
 
 // Components
-import ListBadge from "../../components/ListBadge";
+import ListBadge from "../../../../../../../components-dev/compare/ListBadge";
 
 interface CompareBucketSlideProps {
   items: BucketItem[];

@@ -2,12 +2,17 @@
 import { useMemo, useState } from "react";
 
 // Utils
+import {
+  customSummary,
+  withAll,
+} from "../../../../../components-dev/export/utils";
 import { rowsToCsv, downloadCsv } from "../../../../../utils/csvExport";
 import {
   buildGroupRows,
   buildItemRows,
   buildPriceRows,
   buildTxnRows,
+  colLabel,
   COLS,
   GROUP_COLS,
   ITEM_COLS,
@@ -16,14 +21,8 @@ import {
 } from "../utils";
 
 // Interfaces
-import type {
-  Col,
-  ItemGroup,
-  ModalMode,
-  Preset,
-  Row,
-  Source,
-} from "../interfaces";
+import type { ExportMode } from "../../../../../components-dev/export/interfaces";
+import type { Col, ItemGroup, Preset, Row, Source } from "../interfaces";
 import type {
   TreeGroup,
   InvoiceCostState,
@@ -81,7 +80,7 @@ export const useInventoryExport = ({
     transactions: txnRows.length > 0,
   };
 
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   // Opens on whatever the reader has drilled to. Someone who has an item on
   // screen came here for that item, not for the group list they passed through.
   const [source, setSource] = useState<Source>(() =>
@@ -99,12 +98,21 @@ export const useInventoryExport = ({
   });
 
   const toggleCol = (key: string) =>
-    setPicked((prev) => {
-      const next = new Set(prev[source]);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return { ...prev, [source]: next };
-    });
+    setPicked((prev) => ({
+      ...prev,
+      [source]: withAll(prev[source], [key], !prev[source].has(key)),
+    }));
+
+  const toggleAllCols = (on: boolean) =>
+    setPicked((prev) => ({
+      ...prev,
+      [source]: new Set(on ? COLS[source].map((c) => c.key) : []),
+    }));
+
+  const rowsNote = (s: Source) =>
+    available[s]
+      ? `${rowsOf[s].length.toLocaleString()} ${rowsOf[s].length === 1 ? "row" : "rows"}`
+      : undefined;
 
   const itemScope =
     itemGroups.length === 1
@@ -117,35 +125,46 @@ export const useInventoryExport = ({
       title: `All ${groupNoun.toLowerCase()}s — summary`,
       caption:
         groupNoun === "Department"
-          ? `${groupRows.length} rows · item counts only for departments you've opened`
-          : `${groupRows.length} rows`,
+          ? "Item counts only for departments you've opened"
+          : "Sales and item count for each",
+      note: rowsNote("groups"),
     },
     {
       source: "items",
       title: "Items — one row per UPC",
       caption: available.items
-        ? `${itemRows.length} rows · ${itemScope}`
+        ? itemScope
         : `Open a ${groupNoun.toLowerCase()} first`,
+      note: rowsNote("items"),
     },
     {
       source: "prices",
       title: "Current item — price points",
       caption: available.prices
-        ? `${priceRows.length} rows · ${selected?.description} · estimated and actual, with the suggested price flagged`
+        ? `${selected?.description} | estimated and actual, with the suggested price flagged`
         : "Select an item first",
+      note: rowsNote("prices"),
     },
     {
       source: "transactions",
       title: "Current item — transactions",
       caption: available.transactions
-        ? `${txnRows.length} rows · every register line behind the actual prices`
+        ? "Every register line behind the actual prices"
         : "Open a price's transactions on the page to read them first",
+      note: rowsNote("transactions"),
     },
   ];
 
-  const activeCols = COLS[source].filter((c) => picked[source].has(c.key));
-  const presetCols = COLS[source];
-  const cols = mode === "presets" ? presetCols : activeCols;
+  // The heading over a group's name is the page's own noun.
+  const columnOptions = COLS[source].map((c) => ({
+    key: c.key,
+    label: colLabel(c, groupNoun),
+  }));
+  const columns = columnOptions.filter((c) => picked[source].has(c.key));
+  const cols =
+    mode === "presets"
+      ? COLS[source]
+      : COLS[source].filter((c) => picked[source].has(c.key));
   const rows = rowsOf[source];
   const canDownload = available[source] && cols.length > 0;
 
@@ -168,9 +187,17 @@ export const useInventoryExport = ({
     setSource,
     picked,
     toggleCol,
+    toggleAllCols,
     presets,
-    activeCols,
+    columnOptions,
+    columns,
     rows,
+    summary:
+      mode === "custom"
+        ? customSummary(cols.length, rows.length)
+        : available[source]
+          ? presets.find((p) => p.source === source)!.title
+          : "Nothing to export yet",
     canDownload,
     handleDownload,
   };

@@ -424,12 +424,6 @@
     "shape-extra-type": 1,
     "shape-props-name": 1
   },
-  "src/pages/invoices/dev/InvoiceExportModal.tsx": {
-    "doc-comment": 1,
-    "labels": 1,
-    "shape-extra-type": 1,
-    "shape-props-name": 1
-  },
   "src/pages/invoices/dev/InvoicesEntry.tsx": {
     "doc-comment": 1,
     "labels": 1,
@@ -665,14 +659,6 @@
   "src/pages/lpActions/dev/case/useCaseReceipts.ts": {
     "labels": 1,
     "selector-outside-hook": 1
-  },
-  "src/pages/lpActions/dev/drill/DrillExportModal.tsx": {
-    "doc-comment": 1,
-    "labels": 1,
-    "one-line-per-source": 1,
-    "shape-extra-code": 1,
-    "shape-extra-type": 2,
-    "shape-props-name": 1
   },
   "src/pages/lpActions/dev/drill/DrillPanel.tsx": {
     "doc-comment": 1,

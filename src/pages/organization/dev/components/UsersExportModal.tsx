@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 // Utils
+import { datasetSummary, withAll } from "../../../../components-dev/export/utils";
 import { downloadCsv } from "../../../../utils/csvExport";
 import { buildUsersCsv } from "../utils";
 
@@ -10,8 +11,9 @@ import type { ExportDataset } from "../interfaces";
 import type { User, UserLevel } from "../../../../interfaces";
 
 // Components
-import { XMarkIcon, ArrowDownTrayIcon } from "@heroicons/react/20/solid";
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
+import ExportGroup from "../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../components-dev/export/PresetOption";
 
 interface UsersExportModalProps {
   onClose: () => void;
@@ -36,6 +38,9 @@ const UsersExportModal = ({
   const [selected, setSelected] = useState<Set<ExportDataset>>(() => new Set());
   const isFiltered = filtersActive;
 
+  const toggle = (dataset: ExportDataset) =>
+    setSelected((p) => withAll(p, [dataset], !p.has(dataset)));
+
   const handleDownload = () => {
     const sections: string[] = [];
     if (selected.has("all"))
@@ -56,94 +61,37 @@ const UsersExportModal = ({
     onClose();
   };
 
+  const labels = [
+    selected.has("all") ? "All users" : "",
+    selected.has("filtered") ? "Current filter results" : "",
+  ].filter(Boolean);
+
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={scopeLabel}
       onClose={onClose}
-      storageKey="export-modal:org-users"
-      defaultWidth={560}
-      defaultHeight={560}
+      summary={datasetSummary(labels)}
+      disabled={!selected.size}
+      onDownload={handleDownload}
     >
-      <div className="cc-phone-header">
-        <div>
-          <p className="cc-navy-title text-[13px]">Export CSV</p>
-          <p className="text-custom-white text-[10px] mt-0.5">{scopeLabel}</p>
-        </div>
-        <div />
-        <button onClick={onClose} className="cc-navy-link justify-self-end">
-          <XMarkIcon className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="px-4 pt-4 pb-2 space-y-3">
-        <p className="text-[11px] text-content uppercase tracking-wide font-medium">
-          Select data to include
-        </p>
-
-        <label className="flex items-start gap-3 cursor-pointer group">
-          <input
-            type="checkbox"
-            checked={selected.has("all")}
-            onChange={() =>
-              setSelected((p) => {
-                const n = new Set(p);
-                n.has("all") ? n.delete("all") : n.add("all");
-                return n;
-              })
-            }
-            className="mt-0.5 cc-checkbox border-line_strong cursor-pointer flex-shrink-0"
-          />
-          <div>
-            <p className="text-[13px] cc-row-title">All users</p>
-            <p className="text-[12px] text-content mt-0.5">
-              {allUsers.length} users — {scopeLabel}
-            </p>
-          </div>
-        </label>
-
-        <label
-          className={`flex items-start gap-3 ${isFiltered ? "cursor-pointer" : "opacity-40 cursor-not-allowed"} group`}
-        >
-          <input
-            type="checkbox"
-            checked={selected.has("filtered")}
-            disabled={!isFiltered}
-            onChange={() =>
-              setSelected((p) => {
-                const n = new Set(p);
-                n.has("filtered") ? n.delete("filtered") : n.add("filtered");
-                return n;
-              })
-            }
-            className="mt-0.5 cc-checkbox border-line_strong cursor-pointer flex-shrink-0"
-          />
-          <div>
-            <p className="text-[13px] cc-row-title">Current filter results</p>
-            <p className="text-[12px] text-content mt-0.5">
-              {isFiltered
-                ? `${filteredUsers.length} users match the current filters`
-                : "No filters currently applied"}
-            </p>
-          </div>
-        </label>
-      </div>
-
-      <div className="cc-bar-footer mt-2">
-        <button
-          onClick={onClose}
-          className="text-[12px] text-content transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleDownload}
-          disabled={selected.size === 0}
-          className="flex items-center gap-1.5 cc-btn-primary text-[12px]"
-        >
-          <ArrowDownTrayIcon className="w-3.5 h-3.5" />
-          Download CSV
-        </button>
-      </div>
-    </ResizableModalShell>
+      <ExportGroup title="Users">
+        <PresetOption
+          label="All users"
+          description="Everyone in the list, filtered or not"
+          note={`${allUsers.length.toLocaleString()} users`}
+          checked={selected.has("all")}
+          onToggle={() => toggle("all")}
+        />
+        <PresetOption
+          label="Current filter results"
+          description={isFiltered ? "Users matching the current filters" : "No filters currently applied"}
+          note={isFiltered ? `${filteredUsers.length.toLocaleString()} users` : undefined}
+          disabled={!isFiltered}
+          checked={selected.has("filtered")}
+          onToggle={() => toggle("filtered")}
+        />
+      </ExportGroup>
+    </ExportWindow>
   );
 };
 

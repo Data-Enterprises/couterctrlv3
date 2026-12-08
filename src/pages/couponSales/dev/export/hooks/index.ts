@@ -11,6 +11,11 @@ import {
 
 // Utils
 import {
+  customSummary,
+  datasetSummary,
+  withAll,
+} from "../../../../../components-dev/export/utils";
+import {
   aggregateRows,
   downloadCsv,
   fmtNum,
@@ -28,8 +33,12 @@ import {
 } from "../utils";
 
 // Interfaces
+import type {
+  ExportMode,
+  MetricPick,
+} from "../../../../../components-dev/export/interfaces";
 import type { CouponItem } from "../../../../../interfaces";
-import type { Mode, Scope } from "../interfaces";
+import type { Scope } from "../interfaces";
 
 /**
  * The export's choices and what they make: the mode and scope, the presets
@@ -49,15 +58,13 @@ export const useCpnSalesExport = (storeCoupons: CouponItem[]) => {
   } = useCouponSalesCtx();
   const threshold = rawThreshold ?? COUPON_THRESHOLD_DEFAULT;
 
-  const [mode, setMode] = useState<Mode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [scope, setScope] = useState<Scope>("store");
   const [presets, setPresets] = useState<Set<CouponPreset>>(
     new Set(["stores"]),
   );
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
-  const [metrics, setMetrics] = useState<
-    Map<string, { fn: AggFn; enabled: boolean }>
-  >(
+  const [metrics, setMetrics] = useState<Map<string, MetricPick>>(
     new Map([
       ["coupon_amount", { fn: "sum", enabled: true }],
       ["qty", { fn: "sum", enabled: false }],
@@ -170,12 +177,10 @@ export const useCpnSalesExport = (storeCoupons: CouponItem[]) => {
   };
 
   const togglePreset = (key: CouponPreset) =>
-    setPresets((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    setPresets((prev) => withAll(prev, [key], !prev.has(key)));
+
+  const toggleAll = (keys: CouponPreset[], on: boolean) =>
+    setPresets((prev) => withAll(prev, keys, on));
 
   const toggleDim = (key: string) =>
     setGroupBy((prev) => {
@@ -225,7 +230,17 @@ export const useCpnSalesExport = (storeCoupons: CouponItem[]) => {
   const canExport =
     mode === "presets"
       ? presets.size > 0
-      : groupBy.size > 0 || activeMetrics.length > 0;
+      : previewColumns.length > 0 && previewRows.length > 0;
+
+  const picked = PRESET_OPTIONS.filter((p) => presets.has(p.key));
+  const summary =
+    mode === "custom"
+      ? customSummary(previewColumns.length, previewRows.length)
+      : `${datasetSummary(picked.map((p) => p.label))}${
+          picked.length
+            ? ` | from ${source.length.toLocaleString()} coupon lines`
+            : ""
+        }`;
 
   return {
     mode,
@@ -234,6 +249,7 @@ export const useCpnSalesExport = (storeCoupons: CouponItem[]) => {
     setScope,
     presets,
     togglePreset,
+    toggleAll,
     groupBy,
     toggleDim,
     metrics,
@@ -241,7 +257,7 @@ export const useCpnSalesExport = (storeCoupons: CouponItem[]) => {
     setMetricFn,
     previewColumns,
     previewRows,
-    source,
+    summary,
     canExport,
     handleExport,
     close,

@@ -300,6 +300,8 @@ light as they like (`border-brand_navy/15`, `bg-brand_navy/[0.06]`).
   `PageInfoButton` in a page header;
 - severity helpers: `pillClass`, `severityDotClass`, `chipClass`, `formatPct` in `src/utils/severity.ts`;
 - tooltips: `src/components-dev/tooltip` (see §12);
+- an export: `src/components-dev/export` (`ExportWindow`, with `ExportGroup`, `PresetOption`,
+  `GradeChips`, `CustomBuilder` and the rest). The page keeps its own datasets and download;
 - an icon button in a navy header: `HeaderIconButton`;
 - a repeated look: its `cc-*` class (below).
 

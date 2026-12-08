@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 // Utils
+import { datasetSummary, withAll } from "../../../../../components-dev/export/utils";
 import { buildStoreActivityCsv, downloadCsv } from "../utils";
 
 // Interfaces
@@ -9,9 +10,9 @@ import type { StoreWithActivity } from "../../../../../interfaces";
 import type { ExportDataset } from "../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
-import DatasetOption from "./DatasetOption";
-import { XMarkIcon, ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import ExportGroup from "../../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../../components-dev/export/PresetOption";
 
 interface StoreActivityExportModalProps {
   onClose: () => void;
@@ -30,11 +31,7 @@ const StoreActivityExportModal = ({
   const missingStores = stores.filter((s) => s.inactive_or_missing_days > 0);
 
   const toggle = (dataset: ExportDataset) =>
-    setSelected((p) => {
-      const n = new Set(p);
-      n.has(dataset) ? n.delete(dataset) : n.add(dataset);
-      return n;
-    });
+    setSelected((p) => withAll(p, [dataset], !p.has(dataset)));
 
   const handleDownload = () => {
     const sections: string[] = [];
@@ -52,66 +49,37 @@ const StoreActivityExportModal = ({
     onClose();
   };
 
+  const labels = [
+    selected.has("all") ? "All stores" : "",
+    selected.has("missing") ? "Missing only" : "",
+  ].filter(Boolean);
+
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={companyName}
       onClose={onClose}
-      storageKey="export-modal:admin-stores"
-      defaultWidth={560}
-      defaultHeight={560}
+      summary={datasetSummary(labels)}
+      disabled={!selected.size}
+      onDownload={handleDownload}
     >
-      <div className="cc-phone-header">
-        <div>
-          <p className="cc-navy-title text-[13px]">Export CSV</p>
-          <p className="text-custom-white text-[10px] mt-0.5">{companyName}</p>
-        </div>
-        <div />
-        <button onClick={onClose} className="cc-navy-link justify-self-end">
-          <XMarkIcon className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="px-4 pt-4 pb-2 space-y-3">
-        <p className="text-[11px] text-content uppercase tracking-wide font-medium">
-          Select data to include
-        </p>
-
-        <DatasetOption
-          title="All stores"
-          detail={`${stores.length} stores for ${companyName}`}
+      <ExportGroup title="Stores">
+        <PresetOption
+          label="All stores"
+          description={`Every ${companyName} store`}
+          note={`${stores.length.toLocaleString()} stores`}
           checked={selected.has("all")}
           onToggle={() => toggle("all")}
         />
-
-        <DatasetOption
-          title="Missing only"
-          detail={
-            missingStores.length
-              ? `${missingStores.length} stores with 1+ missing days`
-              : "No stores currently missing days"
-          }
-          checked={selected.has("missing")}
+        <PresetOption
+          label="Missing only"
+          description={missingStores.length ? "Stores with 1+ missing days" : "No stores currently missing days"}
+          note={missingStores.length ? `${missingStores.length.toLocaleString()} stores` : undefined}
           disabled={!missingStores.length}
+          checked={selected.has("missing")}
           onToggle={() => toggle("missing")}
         />
-      </div>
-
-      <div className="cc-bar-footer mt-2">
-        <button
-          onClick={onClose}
-          className="text-[12px] text-content transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleDownload}
-          disabled={selected.size === 0}
-          className="flex items-center gap-1.5 cc-btn-primary text-[12px]"
-        >
-          <ArrowDownTrayIcon className="w-3.5 h-3.5" />
-          Download CSV
-        </button>
-      </div>
-    </ResizableModalShell>
+      </ExportGroup>
+    </ExportWindow>
   );
 };
 

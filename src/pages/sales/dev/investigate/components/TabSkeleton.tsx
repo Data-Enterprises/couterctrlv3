@@ -1,5 +1,5 @@
 // Components
-import Bar from "../../../../../components-dev/notebook/Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 import LoadNote from "./LoadNote";
 import SkCard from "./SkCard";
 

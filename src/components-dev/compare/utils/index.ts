@@ -1,5 +1,9 @@
 // Interfaces
 import type { CtaTone } from "../../interfaces";
+import type { Side } from "../interfaces";
+
+/** A compared list's colour: navy for A, blue for B (bars and badges). */
+export const SIDE_FILL: Record<Side, string> = { A: "bg-brand_navy", B: "bg-compare_b" };
 
 /** The store picker's sticky header row. */
 export const COMPARE_PICKER_HEAD =

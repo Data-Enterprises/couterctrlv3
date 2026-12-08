@@ -3,7 +3,8 @@ import { money, whole } from "../../utils";
 
 // Interfaces
 import type { GradingMetric } from "../../../../../../../features/dev/devSalesLedgerSlice";
-import type { GradedItem, Side } from "../../interfaces";
+import type { Side } from "../../../../../../../components-dev/compare/interfaces";
+import type { GradedItem } from "../../interfaces";
 import type {
   Bucket,
   BucketCell,

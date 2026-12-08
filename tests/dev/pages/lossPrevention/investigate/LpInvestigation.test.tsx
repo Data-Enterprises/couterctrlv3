@@ -114,35 +114,51 @@ describe("LP Investigate", () => {
     await waitFor(() => expect(store.getState().dev.lossPrevention.investigation).toBeNull());
   });
 
-  it("exports the evidence of every step, or the receipts, from either investigation", async () => {
-    const first = render(
+  it("exports a store investigation from the platform's export window: the ticked steps and receipts in one file", async () => {
+    render(
       <Provider store={opened("store")}>
         <LpInvestigation />
       </Provider>,
     );
     fireEvent.click(await screen.findByLabelText("Export CSV"));
-    fireEvent.click(screen.getByText("The evidence"));
+    expect(screen.getByRole("dialog", { name: "Export CSV" })).toBeTruthy();
+    expect((screen.getByText("Download CSV") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Summary/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Receipts/ }));
+    fireEvent.click(screen.getByText("Download CSV"));
     const [text, name] = download.mock.calls[0];
-    expect(name).toMatch(/_vs_015_Voided_2026-11-22_evidence\.csv$/);
-    expect(text).toContain("Store vs store | Voided | 11/16 – 11/22/2026");
-    for (const step of ["SUMMARY", "WHERE", "RECEIPTS", "HAND-OFF"]) expect(text).toContain(`\n${step}\n`);
-    expect(screen.queryByText("The evidence")).toBeNull();
-    first.unmount();
+    expect(name).toMatch(/^loss-prevention_.*vs-015_Voided_2026-11-22_investigation-export\.csv$/);
+    expect(text).toMatch(/^Summary \| .* vs 015 - IGA HODGENVILLE KY \| Voided \| 11\/16 – 11\/22\/2026\n/);
+    expect(text).toContain("Just a busier store?");
+    expect(text).toContain("Date,Time,Lane,Cashier,Receipt");
+    expect(text).not.toContain("Where it sits");
+    expect(text).toContain("never why or who is responsible");
+    expect(screen.queryByRole("dialog", { name: "Export CSV" })).toBeNull();
+  });
 
+  it("offers a cashier's steps, and groups only their receipts in Custom, closing on the disclaimer", async () => {
     render(
       <Provider store={opened("cashier")}>
         <LpInvestigation />
       </Provider>,
     );
     fireEvent.click(await screen.findByLabelText("Export CSV"));
-    fireEvent.click(screen.getByText("The evidence"));
-    expect(download.mock.calls[1][0]).toContain("\nWHERE AND WHAT\n");
-    fireEvent.click(screen.getByLabelText("Export CSV"));
-    fireEvent.click(screen.getByText("The receipts"));
-    expect(download.mock.calls[2][0]).toContain("Date,Time,Lane,Cashier,Receipt");
+    for (const label of [/^Summary/, /^When/, /^Where and what/, /^Hand-off/, /^Receipts/]) expect(screen.getByRole("checkbox", { name: label })).toBeTruthy();
+    fireEvent.click(screen.getByText("Custom"));
+    // It is about one cashier and one type, so neither is a grouping.
+    expect(screen.queryByRole("checkbox", { name: "Cashier" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Type" })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Lane" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Transactions" }));
+    fireEvent.click(screen.getByText("Download CSV"));
+    const [text, name] = download.mock.calls[0];
+    expect(name).toMatch(/Dana-R_Voided_2026-11-22_investigation-custom\.csv$/);
+    // Seven of the store's 25 voids are theirs.
+    expect(text).toContain("Lane,Transactions\nLane 3,7\n");
+    expect(text).toContain("never why or who is responsible");
   });
 
-  it("closes the export's list on Escape without leaving the notebook", async () => {
+  it("closes the export window on Escape without leaving the notebook", async () => {
     const store = opened("store");
     render(
       <Provider store={store}>
@@ -151,7 +167,7 @@ describe("LP Investigate", () => {
     );
     fireEvent.click(await screen.findByLabelText("Export CSV"));
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByText("The evidence")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Export CSV" })).toBeNull();
     await new Promise((r) => setTimeout(r, 300));
     expect(store.getState().dev.lossPrevention.investigation).not.toBeNull();
   });

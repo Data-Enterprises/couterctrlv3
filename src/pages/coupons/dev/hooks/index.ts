@@ -28,7 +28,7 @@ import type {
   CouponsResponse,
   JsonError,
 } from "../../../../interfaces";
-import type { MetricSelection } from "../interfaces";
+import type { MetricPick } from "../../../../components-dev/export/interfaces";
 
 /** Coupons' flat context: the slice, the search and the app values every part reads. */
 export const useCouponContext = () => {
@@ -176,7 +176,7 @@ export const useCouponSearch = (ctx: ReturnType<typeof useCouponContext>) => {
 export const useCouponExport = (rows: CouponItem[]) => {
   // No default selections
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
-  const [metrics, setMetrics] = useState<Map<string, MetricSelection>>(
+  const [metrics, setMetrics] = useState<Map<string, MetricPick>>(
     new Map([
       ["coupon_amount", { fn: "sum", enabled: false }],
       ["qty", { fn: "sum", enabled: false }],

@@ -30,3 +30,10 @@ export const normalizeProductCode = (
   // function has no business guessing about, so it is left alone to be noticed.
   return String(code).trim().replace(/\.0+$/, "");
 };
+
+/** UPCs from pasted text: split on commas, semicolons, tabs, spaces and line breaks; digits only. */
+export const parseUpcs = (text: string): string[] =>
+  text
+    .split(/[\n,;\r\t ]+/)
+    .map((u) => u.trim())
+    .filter((u) => u.length > 0 && /^\d+$/.test(u));

@@ -121,7 +121,22 @@ describe("LP Investigate's cashier steps", () => {
   it("gives the windows' real share rather than calling it most", () => {
     const spread = Array.from({ length: 12 }, (_v, i) => line(500 + i, { sale_date: `2026-11-${16 + (i % 4)}`, sale_start_time: `${8 + i}0000`.padStart(6, "0") }));
     const run = [0, 1, 2].map((i) => line(600 + i, { sale_date: "2026-11-21", sale_start_time: `19${i}000` }));
-    expect(cashierWhen(factsFor("Voided", "amount", [...spread, ...run])).claim).toBe("1 window holds 20% of their voids.");
+    const when = cashierWhen(factsFor("Voided", "amount", [...spread, ...run]));
+    expect(when).toMatchObject({ claim: "1 window holds 20% of their voids.", fig: "$60.00", figSub: "voided in 1 window | 3 receipts" });
+    const boxes = when.slides[1].blocks[0];
+    expect(boxes.kind === "pair" && boxes.boxes.map((b) => b.stats.map((s) => s.label))).toEqual(Array(2).fill(["Receipts", "Rung", "Money after", "No Sale beside"]));
+  });
+
+  it("marks a day, time, lane or item only when it stands out, and never reds a grey row", () => {
+    // A week like their usual: one void on each of two days, as in both weeks before, on the lane the others use too.
+    const days = (w: number[]) => w.map((d, i) => line(700 + d * 10 + i, { sale_date: `2026-11-${String(d).padStart(2, "0")}`, product_code: `0${d}`, product_description: `ITEM ${d}` }));
+    const other = line(800, { cashier_number: 20, cashier_name: "Kim P." });
+    const side = sideOf(27, "027 - IGA GLASGOW KY", [...days([16, 17]), other], days([2, 3, 9, 10]), [], "Voided");
+    const quiet = cashierSummary(cashierFacts({ ...data, mine: side, theirs: side }, "12", "Dana R.", []));
+    expect(quiet.rows.map((r) => [r.key, r.mark, r.figHot])).toEqual(["money", "days", "hours", "lane", "items"].map((k) => [k, "grey", false]));
+    expect(JSON.stringify([quiet.slides.slice(1), quiet.lower])).not.toContain('"hot":true');
+
+    expect(Object.fromEntries(cashierSummary(f).rows.map((r) => [r.key, r.mark]))).toEqual({ money: "grey", days: "red", hours: "red", lane: "red", items: "amber" });
   });
 
   it("never calls the cashier he or she", () => {
@@ -133,7 +148,7 @@ describe("LP Investigate's cashier steps", () => {
     const h = cashierHandoff(f, [], "2026-11-22");
     expect(h.claim).toBe("A coaching conversation is the place to start.");
     const coaching = h.slides.find((s) => s.key === "coaching")!.blocks[0];
-    const csv = coaching.kind === "table" ? coaching.actions?.[0].csv : undefined;
+    const csv = coaching.kind === "table" ? coaching.actions?.[1].csv : undefined;
     expect(csv?.name).toBe("027_Dana-R_Voided_2026-11-22_coaching.csv");
     expect(csv?.rows.at(-1)?.[0]).toMatch(/never why or who is responsible/);
   });

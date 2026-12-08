@@ -17,8 +17,7 @@ import type {
 import type { ServerPricePoint } from "../../../../../api/pricePoints";
 import type { TransactionListItem } from "../../../../../interfaces";
 
-/** The preview's row count, and how money, percents and quantities print in the file. */
-export const PREVIEW_ROWS = 5;
+/** How money, percents and quantities print in the file. */
 export const money = (n: number) => n.toFixed(2);
 export const pct = (n: number | null) => (n === null ? "" : n.toFixed(2));
 export const num = (n: number) =>

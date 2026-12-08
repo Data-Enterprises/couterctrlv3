@@ -7,7 +7,7 @@ import { rowsToCsv, downloadCsv } from "../../../../utils/csvExport";
 import { buildPresetCsv } from "../utils";
 
 // Interfaces
-import type { ModalMode } from "../interfaces";
+import type { ExportMode } from "../../../../components-dev/export/interfaces";
 import type { CouponItem } from "../../../../interfaces";
 
 // Components
@@ -32,7 +32,7 @@ const CpnExportSheet = ({
   subtitle,
   rows,
 }: CpnExportSheetProps) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const {
     uniqueStores,
     isMultiStore,

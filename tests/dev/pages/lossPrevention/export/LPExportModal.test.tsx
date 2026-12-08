@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import {
@@ -95,7 +95,33 @@ describe("Loss Prevention's store export", () => {
     expect(text).toContain(DISCLAIMER.split(",")[0]);
     expect(name).toBe("loss-prevention_104-Store_All-exceptions_2026-11-29_Cashiers.csv");
     // It closes once the file is down.
-    expect(screen.queryByText("Select data to include")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("selects a whole group, and says what the file will hold", async () => {
+    await openExport(opened());
+    expect(screen.getByText("Pick at least one dataset")).toBeTruthy();
+    const summaries = within(screen.getByRole("region", { name: "Summaries" }));
+    fireEvent.click(summaries.getByText("Select all"));
+    expect(screen.getByText("4 datasets in one CSV")).toBeTruthy();
+    fireEvent.click(summaries.getByText("Clear"));
+    expect(screen.getByText("Pick at least one dataset")).toBeTruthy();
+  });
+
+  it("says Cashiers exports nothing once its last grade is cleared, and starts it on every grade when ticked again", async () => {
+    await openExport(opened());
+    const cashiers = screen.getByRole("checkbox", { name: /^Cashiers/ }) as HTMLInputElement;
+    fireEvent.click(cashiers);
+    for (const g of ["Critical", "Watch", "OK", "No usual week"]) fireEvent.click(screen.getByRole("button", { name: g }));
+    expect(cashiers.checked).toBe(true);
+    expect(screen.getByText(/this dataset exports nothing/)).toBeTruthy();
+    expect((screen.getByText("Download CSV") as HTMLButtonElement).disabled).toBe(true);
+    // Ticking another dataset doesn't put the grades back.
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Lanes/ }));
+    expect(screen.getByText(/this dataset exports nothing/)).toBeTruthy();
+    fireEvent.click(cashiers);
+    fireEvent.click(cashiers);
+    expect(screen.getByRole("button", { name: "Critical" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("leaves the disclaimer off a file with no names in it", async () => {
@@ -126,8 +152,10 @@ describe("Loss Prevention's store export", () => {
     const store = opened();
     store.dispatch(setStoreTab("transactions"));
     await openExport(store);
-    expect(screen.getByText("As filtered on the tab 1").getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByLabelText(/^Transactions/));
+    // A preset's own options show once it is ticked.
+    expect(screen.queryByRole("button", { name: /^As filtered/ })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: /^Transactions/ }));
+    expect(screen.getByRole("button", { name: "As filtered on the tab 1" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByText("Download CSV"));
     expect(file().text).toContain("Marcus T.");
     expect(file().text).not.toContain("Dana R.");

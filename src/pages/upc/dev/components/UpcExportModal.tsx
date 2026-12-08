@@ -1,6 +1,7 @@
 import { useState } from "react";
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
-import { XMarkIcon, ArrowDownTrayIcon } from "@heroicons/react/16/solid";
+import ExportGroup from "../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../components-dev/export/ExportWindow";
+import PresetOption from "../../../../components-dev/export/PresetOption";
 import { useUpcDevCtx } from "../hooks/useUpcDevCtx";
 import type { UpcDevTab, AssociationItem } from "../../../../features/dev/devUpcDevSlice";
 import {
@@ -27,43 +28,43 @@ interface Props {
   onClose: () => void;
 }
 
-type Preset = { id: string; label: string };
+type Preset = { id: string; label: string; description: string };
 type ExportShape = "summary" | "detail";
 
-const SHAPES: { id: ExportShape; label: string }[] = [
-  { id: "summary", label: "Summary — Total, vs LY, WoW, Peak day" },
-  { id: "detail", label: "Weekly detail — raw rows" },
+const SHAPES: { id: ExportShape; label: string; description: string }[] = [
+  { id: "summary", label: "Summary", description: "Total, vs LY, WoW and peak day for each UPC" },
+  { id: "detail", label: "Weekly detail", description: "Raw rows, one per UPC per week" },
 ];
 
 const PRESETS: Record<UpcDevTab, Preset[]> = {
   salesComp: [
-    { id: "all", label: "All UPCs" },
-    { id: "selected", label: "Selected UPCs" },
+    { id: "all", label: "All UPCs", description: "Every UPC in the search" },
+    { id: "selected", label: "Selected UPCs", description: "Only the UPCs ticked in the list" },
   ],
   movement: [
-    { id: "all", label: "All UPCs" },
-    { id: "selected", label: "Selected UPCs" },
+    { id: "all", label: "All UPCs", description: "Every UPC in the search" },
+    { id: "selected", label: "Selected UPCs", description: "Only the UPCs ticked in the list" },
   ],
   forecast: [
-    { id: "dates", label: "Date history" },
-    { id: "metrics", label: "Metrics only" },
+    { id: "dates", label: "Date history", description: "Quantity by day for the ticked UPCs" },
+    { id: "metrics", label: "Metrics only", description: "Daily average, days active and totals for the ticked UPCs" },
   ],
   priceOpt: [
-    { id: "all", label: "All UPCs" },
-    { id: "selected", label: "Selected UPCs" },
+    { id: "all", label: "All UPCs", description: "Every UPC in the search" },
+    { id: "selected", label: "Selected UPCs", description: "Only the UPCs ticked in the list" },
   ],
   trend: [
-    { id: "all", label: "All trends" },
-    { id: "growing", label: "Growing" },
-    { id: "declining", label: "Declining" },
-    { id: "reduced-availability", label: "Reduced availability" },
-    { id: "new", label: "New since pivot" },
+    { id: "all", label: "All trends", description: "Every ticked UPC, whichever way it is going" },
+    { id: "growing", label: "Growing", description: "Ticked UPCs selling more since the pivot" },
+    { id: "declining", label: "Declining", description: "Ticked UPCs selling less since the pivot" },
+    { id: "reduced-availability", label: "Reduced availability", description: "Ticked UPCs selling as well as before, on fewer days" },
+    { id: "new", label: "New since pivot", description: "Ticked UPCs with no sales before it" },
   ],
   association: [
-    { id: "companions", label: "Companions (current view)" },
-    { id: "seed", label: "Seed items" },
-    { id: "full", label: "Full export (seed + companions)" },
-    { id: "depts", label: "Department rollup" },
+    { id: "companions", label: "Companions", description: "The items in the current view" },
+    { id: "seed", label: "Seed items", description: "The ticked UPCs themselves" },
+    { id: "full", label: "Full export", description: "Seed items and companions together" },
+    { id: "depts", label: "Department rollup", description: "Item count and revenue by sub department" },
   ],
 };
 
@@ -302,102 +303,54 @@ const UpcExportModal = ({ onClose }: Props) => {
     onClose();
   };
 
+  const picked = presets.find((p) => p.id === selectedPreset)!;
+
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={TAB_LABELS[ctx.activeTab]}
       onClose={onClose}
-      storageKey="export-modal:upc"
-      defaultWidth={440}
-      defaultHeight={520}
+      summary={
+        waitReason ??
+        (ctx.activeTab === "salesComp"
+          ? `${SHAPES.find((s) => s.id === exportShape)!.label}, ${picked.label}`
+          : picked.label)
+      }
+      disabled={waitReason !== null}
+      onDownload={handleExport}
     >
-        {/* header */}
-        <div className="bg-brand_navy px-5 py-3 flex items-center justify-between">
-          <div>
-            <div className="text-[13px] cc-navy-title">Export CSV</div>
-            <div className="text-[10px] mt-0.5" style={{ color: "rgb(var(--color-custom-white) / 0.50)" }}>
-              {TAB_LABELS[ctx.activeTab]}
-            </div>
-          </div>
-          <button onClick={onClose} className="cc-navy-link">
-            <XMarkIcon className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="p-5 flex flex-col gap-4">
-          {/* shape — sales comp only: what the rows represent */}
-          {ctx.activeTab === "salesComp" && (
-            <div>
-              <div className="text-[10px] cc-caps mb-2">
-                Export shape
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {SHAPES.map((s) => (
-                  <label key={s.id} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
-                      checked={exportShape === s.id}
-                      onChange={() => setExportShape(s.id)}
-                      className="accent-brand_navy"
-                    />
-                    <span className="text-[11px] text-content/95">{s.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* presets — scope: which UPCs */}
-          <div>
-            <div className="text-[10px] cc-caps mb-2">
-              Export type
-            </div>
-            <div className="flex flex-col gap-1.5">
-              {presets.map((p) => {
-                const unavailable = p.id === "selected" && nothingSelected;
-                return (
-                  <label
-                    key={p.id}
-                    className={`flex items-center gap-2 ${unavailable ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
-                  >
-                    <input
-                      type="radio"
-                      checked={selectedPreset === p.id}
-                      disabled={unavailable}
-                      onChange={() => setSelectedPreset(p.id)}
-                      className="accent-brand_navy"
-                    />
-                    <span className="text-[11px] text-content/95">
-                      {p.label}
-                      {unavailable ? " (none selected)" : ""}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {ctx.selectedUpcs.length > 0 && (
-            <div className="text-[10px] text-content/95 bg-fill_soft rounded px-3 py-2">
-              {ctx.selectedUpcs.length} UPC{ctx.selectedUpcs.length !== 1 ? "s" : ""} selected — "Selected UPCs" presets will use this filter.
-            </div>
-          )}
-
-          {waitReason && (
-            <div className="text-[10px] text-content/95 bg-fill_soft rounded px-3 py-2">
-              {waitReason}
-            </div>
-          )}
-
-          <button
-            onClick={handleExport}
-            disabled={waitReason !== null}
-            className="w-full py-2.5 rounded-lg text-[12px] font-semibold text-custom-white flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
-            style={{ background: "rgb(var(--color-brand-navy))" }}
-          >
-            <ArrowDownTrayIcon className="h-3.5 w-3.5" />
-            Download CSV
-          </button>
-        </div>
-    </ResizableModalShell>
+      {/* Sales Comp only: what the rows are. */}
+      {ctx.activeTab === "salesComp" && (
+        <ExportGroup title="Rows">
+          {SHAPES.map((s) => (
+            <PresetOption
+              key={s.id}
+              radio
+              label={s.label}
+              description={s.description}
+              checked={exportShape === s.id}
+              onToggle={() => setExportShape(s.id)}
+            />
+          ))}
+        </ExportGroup>
+      )}
+      <ExportGroup title="Pick one">
+        {presets.map((p) => {
+          const unavailable = p.id === "selected" && nothingSelected;
+          return (
+            <PresetOption
+              key={p.id}
+              radio
+              label={p.label}
+              description={unavailable ? "None ticked in the list" : p.description}
+              note={p.id === "selected" && !unavailable ? `${ctx.selectedUpcs.length} UPC${ctx.selectedUpcs.length !== 1 ? "s" : ""}` : undefined}
+              disabled={unavailable}
+              checked={selectedPreset === p.id}
+              onToggle={() => setSelectedPreset(p.id)}
+            />
+          );
+        })}
+      </ExportGroup>
+    </ExportWindow>
   );
 };
 

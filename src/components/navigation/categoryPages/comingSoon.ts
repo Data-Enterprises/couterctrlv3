@@ -10,6 +10,7 @@ import type { Navigation } from "../interfaces";
 // Components
 import {
   ArrowTrendingUpIcon,
+  ArrowsRightLeftIcon,
   ClipboardDocumentListIcon,
   TruckIcon,
   ArchiveBoxIcon,
@@ -30,6 +31,18 @@ export const comingSoonPages: Navigation[] = [
     children: [],
     childOpen: false,
     userLevels: COMING_SOON_LEVELS,
+    isHovering: false,
+    isVisible: true,
+  },
+  {
+    name: "Item Comps",
+    href: "item-comps",
+    icon: ArrowsRightLeftIcon,
+    // Desktop only: two lists side by side have no phone form.
+    mobile: false,
+    children: [],
+    childOpen: false,
+    userLevels: PROGRAMMER_ONLY_LEVELS,
     isHovering: false,
     isVisible: true,
   },

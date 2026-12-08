@@ -3,12 +3,22 @@ import { useMemo, useState } from "react";
 import { useForecastCtx } from "../../hooks";
 
 // Utils
+import {
+  customSummary,
+  datasetSummary,
+  withAll,
+} from "../../../../../components-dev/export/utils";
 import { exportData } from "../../../../../utils/export";
-import { rankRows } from "../../utils/forecastRanking";
-import { COLS, NOT_FOUND_HEADERS, withRank } from "../utils";
+import { rankRows, TIER_LABEL } from "../../utils/forecastRanking";
+import { cell, COLS, NOT_FOUND_HEADERS, withRank } from "../utils";
 
 // Interfaces
-import type { ColKey, ModalMode, PresetId } from "../interfaces";
+import type {
+  ExportMode,
+  OptionChip,
+  PickOption,
+} from "../../../../../components-dev/export/interfaces";
+import type { ColKey, PresetId } from "../interfaces";
 import type { Tier } from "../../interfaces";
 import type { ForecastOutlierRow } from "../../../../../features/dev/devForecastDevSlice";
 
@@ -21,7 +31,7 @@ export const useForecastExport = (onClose: () => void) => {
     useForecastCtx();
   const singleDate = search.singleDate;
 
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [selected, setSelected] = useState<Set<PresetId>>(
     () => new Set<PresetId>(["selected"]),
   );
@@ -77,30 +87,39 @@ export const useForecastExport = (onClose: () => void) => {
     return withRank(inScope, allRanks);
   }, [rowData, tiers]);
 
-  const tierCountsFor = useMemo(() => {
-    const out: Record<Tier, number> = { A: 0, B: 0, C: 0 };
-    for (const entry of ranks.values()) out[entry.tier] += 1;
-    return out;
+  const tierChips = useMemo<OptionChip<Tier>[]>(() => {
+    const counts: Record<Tier, number> = { A: 0, B: 0, C: 0 };
+    for (const entry of ranks.values()) counts[entry.tier] += 1;
+    return (["A", "B", "C"] as const).map((t) => ({
+      id: t,
+      label: TIER_LABEL[t],
+      count: counts[t],
+    }));
   }, [ranks]);
 
   const togglePreset = (id: PresetId) =>
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+    setSelected((prev) => withAll(prev, [id], !prev.has(id)));
 
   const toggleCol = (key: ColKey) =>
-    setCols((prev) => {
-      const n = new Set(prev);
-      if (n.has(key)) n.delete(key);
-      else n.add(key);
-      return n;
-    });
+    setCols((prev) => withAll(prev, [key], !prev.has(key)));
+
+  const toggleAllCols = (on: boolean) =>
+    setCols(new Set(on ? COLS.map((c) => c.key) : []));
 
   const activeCols = COLS.filter((c) => cols.has(c.key));
   const customRows = customScope === "selected" ? selectedRows : allRows;
+  // The preview prints each cell as the item panel does.
+  const previewRows = customRows.map((r) =>
+    Object.fromEntries(activeCols.map((c) => [c.key, cell(r, c.key)])),
+  );
+  const scopes: PickOption<"selected" | "all">[] = [
+    {
+      key: "selected",
+      label: "Ticked in the item panel",
+      note: selectedRows.length.toLocaleString(),
+    },
+    { key: "all", label: "All items", note: allRows.length.toLocaleString() },
+  ];
   const stamp = singleDate.replace(/\//g, "-");
   const allHeaders = COLS.map((c) => ({ headerName: c.label, field: c.key }));
 
@@ -108,18 +127,21 @@ export const useForecastExport = (onClose: () => void) => {
     id: PresetId;
     label: string;
     description: string;
+    note?: string;
     disabled: boolean;
   }[] = [
     {
       id: "selected",
       label: "Selected items",
-      description: `One row per ticked item (${selectedRows.length})`,
+      description: "One row per item ticked in the panel",
+      note: `${selectedRows.length.toLocaleString()} rows`,
       disabled: selectedRows.length === 0,
     },
     {
       id: "all",
       label: "All items",
-      description: `Everything the search returned (${allRows.length})`,
+      description: "Everything the search returned",
+      note: `${allRows.length.toLocaleString()} rows`,
       disabled: allRows.length === 0,
     },
     {
@@ -127,18 +149,24 @@ export const useForecastExport = (onClose: () => void) => {
       label: "No sales history",
       description:
         notFoundUpcs.length > 0
-          ? `UPCs the stores returned nothing for (${notFoundUpcs.length})`
+          ? "UPCs the stores returned nothing for"
           : "Every UPC came back with history",
+      note: notFoundUpcs.length
+        ? `${notFoundUpcs.length.toLocaleString()} rows`
+        : undefined,
       disabled: notFoundUpcs.length === 0,
     },
   ];
+  // What will download: a ticked preset the tiers have emptied is left out.
+  const chosen = presetDatasets.filter((p) => !p.disabled && selected.has(p.id));
 
   const handlePresetDownload = () => {
-    if (selected.has("selected"))
+    const saving = new Set(chosen.map((p) => p.id));
+    if (saving.has("selected"))
       exportData(selectedRows, allHeaders, `forecast_selected_${stamp}.csv`);
-    if (selected.has("all"))
+    if (saving.has("all"))
       exportData(allRows, allHeaders, `forecast_all_${stamp}.csv`);
-    if (selected.has("notFound"))
+    if (saving.has("notFound"))
       exportData(
         notFoundUpcs.map((upc) => ({
           upc,
@@ -168,17 +196,28 @@ export const useForecastExport = (onClose: () => void) => {
     togglePreset,
     cols,
     toggleCol,
+    toggleAllCols,
+    scopes,
     customScope,
     setCustomScope,
     tiers,
     toggleTier,
-    tierCountsFor,
-    selectedRows,
-    allCount: rowData.length,
+    tierChips,
     presetDatasets,
     activeCols,
     customRows,
-    handlePresetDownload,
-    handleCustomDownload,
+    previewRows,
+    summary:
+      mode === "custom"
+        ? customSummary(activeCols.length, customRows.length)
+        : datasetSummary(
+            chosen.map((p) => p.label),
+            true,
+          ),
+    canDownload:
+      mode === "custom"
+        ? activeCols.length > 0 && customRows.length > 0
+        : chosen.length > 0,
+    download: mode === "custom" ? handleCustomDownload : handlePresetDownload,
   };
 };

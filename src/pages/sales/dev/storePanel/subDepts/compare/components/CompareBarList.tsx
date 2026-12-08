@@ -2,7 +2,7 @@
 import type { BarList } from "../interfaces";
 
 // Components
-import ListBadge from "../../components/ListBadge";
+import ListBadge from "../../../../../../../components-dev/compare/ListBadge";
 
 interface CompareBarListProps {
   list: BarList;

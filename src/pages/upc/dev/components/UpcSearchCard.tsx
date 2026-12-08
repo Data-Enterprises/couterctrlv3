@@ -15,7 +15,7 @@ import {
 } from "../../../../features/dev/devUpcDevSlice";
 
 // Utils
-import { parseUpcs } from "../utils";
+import { parseUpcs } from "../../../../utils/productCode";
 
 // Components
 import { XMarkIcon } from "@heroicons/react/20/solid";

@@ -1,16 +1,18 @@
 // Interfaces
-import type { AggFn } from "../../../../../../utils/csvExport";
 import type { CatItem, CatSalesHourly } from "../../../../../../interfaces";
 import type { CategoryMetric, CategoryRow } from "../../../utils";
 
 export type ExportPreset = "categories" | "items" | "items_graded" | "hours";
-export type ModalMode = "presets" | "custom";
-export type CustomSource = "tw" | "lw" | "ly";
-export type GradedSev = "critical" | "watch" | "healthy";
 
-export interface MetricSelection {
-  fn: AggFn;
-  enabled: boolean;
+export type CustomSource = "tw" | "lw" | "ly";
+
+/** One preset: its name, what it holds and how big it is. */
+export interface CategoryPreset {
+  id: ExportPreset;
+  label: string;
+  description: string;
+  note: string;
+  disabled: boolean;
 }
 
 export interface CategoryExportProps {

@@ -2,11 +2,11 @@
 import { boardRow, figure, figureRow } from "../../utils/board";
 import { sumOf } from "../../utils/events";
 import { bandLabel, BANDS, bandOf, slicesOf } from "../../utils/shares";
-import { count, counted, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText } from "../../utils";
+import { count, counted, daysFrom, many, MIN_CASHIER_EVENTS, money, noun, pct, weekdayText, weekLabel } from "../../utils";
+import { REPEAT_MIN, type CashierFacts } from "./facts";
 
 // Interfaces
 import type { Board, Check, Evidence, LpEvent, Slide } from "../../interfaces";
-import type { CashierFacts } from "./facts";
 
 /** Their figure against their usual has to be this much higher, and by this many events or dollars, to read as not normal for them. */
 const NOT_NORMAL_PCT = 50;
@@ -16,12 +16,6 @@ const NOT_NORMAL_DOLLARS = 50;
 const ABOVE_MIDDLE_TIMES = 3;
 const ABOVE_MIDDLE_MIN = 5;
 
-/** A week's label from its first day: "11/16". */
-const weekLabel = (start: string) => {
-  const [, m, d] = start.split("-").map(Number);
-  return `${m}/${d}`;
-};
-
 /** The days or bands holding the most of their events, most first; one with none is left out. */
 const leadOf = <T,>(slots: T[], keep: (e: LpEvent, slot: T) => boolean, events: LpEvent[], metric: "amount" | "qty") =>
   slots
@@ -30,8 +24,11 @@ const leadOf = <T,>(slots: T[], keep: (e: LpEvent, slot: T) => boolean, events: 
     .filter((x) => x.events.length > 0)
     .sort((a, b) => b.size - a.size);
 
-/** A bar chart of their events in some slots, with their usual for each slot drawn as a tick. */
-export const ownBars = (f: CashierFacts, title: string, firstHead: string, labels: string[], now: number[], usual: number[], hot: (i: number) => boolean, subs?: string[]): Evidence => ({
+/** A day or time of day stands out when it is over one and a half times their usual for it. */
+const overUsual = (now: number, usual: number): boolean => now > 0 && now > usual * 1.5;
+
+/** A bar chart of their events in some slots, with their usual for each slot drawn as a tick; one well over its usual is red. */
+export const ownBars = (f: CashierFacts, title: string, firstHead: string, labels: string[], now: number[], usual: number[], subs?: string[]): Evidence => ({
   kind: "bars",
   title,
   key: [
@@ -39,7 +36,7 @@ export const ownBars = (f: CashierFacts, title: string, firstHead: string, label
     { label: "their usual", tone: "tick" },
   ],
   firstHead,
-  rows: labels.map((l, i) => ({ ...figureRow(l, now[i], undefined, f.metric, hot(i), subs?.[i]), tick: usual[i] })),
+  rows: labels.map((l, i) => ({ ...figureRow(l, now[i], undefined, f.metric, overUsual(now[i], usual[i]), subs?.[i]), tick: usual[i] })),
 });
 
 /** Their events per weekday this week, and their usual per weekday from the two usual weeks. */
@@ -121,13 +118,16 @@ export const cashierSummary = (f: CashierFacts): Board => {
   const items = slicesOf(f.own.flatMap((e) => e.items.map((i) => ({ ...e, items: [i], amount: i.amount }))), (e) => e.items[0].code || e.items[0].label, (e) => e.items[0].label, metric);
   const dayText = (iso: string) => weekdayText(iso);
   const daysSize = dayLead.reduce((s, x) => s + x.size, 0);
+  const daysStand = days.days.some((d, i) => dayLead.some((x) => x.slot === d) && overUsual(days.now[i], days.usual[i]));
+  const hoursStand = !!bandLead && overUsual(bands.now[bandLead.slot], bands.usual[bandLead.slot]);
+  const itemStands = !!items[0] && items[0].events.length >= REPEAT_MIN;
 
   const rows = [
     boardRow("money", type === "No Sale" ? "Drawer" : "Money", type === "Refunded" ? "paid back" : type === "No Sale" ? "beside a void" : "right after them", f.money.out.n ? many(f.money.out.n, "time") : "none", f.money.out.n && type !== "No Sale" ? money(f.money.out.amount) : "", f.money.out.n ? "red" : "grey"),
-    boardRow("days", "Days", dayLead.map((x) => dayText(x.slot)).join(" and ") || "—", `${pct(daysSize, f.size)} of their ${n}`, figure(daysSize, metric)),
-    boardRow("hours", "Hours", bandLead ? bandLabel(BANDS[bandLead.slot]) : "—", bandLead ? `${pct(bandLead.size, f.size)} of their ${n}` : "", bandLead ? figure(bandLead.size, metric) : ""),
-    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of their ${n}` : "", lane ? counted(lane.events.length, type) : "", "red", false),
-    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? counted(items[0].events.length, type) : "", items[0] ? figure(items[0].size, metric) : "", "amber"),
+    boardRow("days", "Days", dayLead.map((x) => dayText(x.slot)).join(" and ") || "—", `${pct(daysSize, f.size)} of their ${n}`, figure(daysSize, metric), daysStand ? "red" : "grey"),
+    boardRow("hours", "Hours", bandLead ? bandLabel(BANDS[bandLead.slot]) : "—", bandLead ? `${pct(bandLead.size, f.size)} of their ${n}` : "", bandLead ? figure(bandLead.size, metric) : "", hoursStand ? "red" : "grey"),
+    boardRow("lane", "Lane", lane?.label ?? "—", lane ? `${Math.round(lane.share)}% of their ${n}` : "", lane ? counted(lane.events.length, type) : "", f.laneStands ? "red" : "grey", false),
+    boardRow("items", "Items", items[0]?.label ?? "—", items[0] ? counted(items[0].events.length, type) : "", items[0] ? figure(items[0].size, metric) : "", itemStands ? "amber" : "grey"),
   ];
 
   const slides: Slide[] = [
@@ -137,14 +137,14 @@ export const cashierSummary = (f: CashierFacts): Board => {
       label: "Days",
       claim: dayLead.length ? `${dayLead.map((x) => dayText(x.slot)).join(" and ")} ${dayLead.length === 1 ? "holds" : "hold"} ${pct(daysSize, f.size)} of their ${n}` : `No ${n} of theirs this week`,
       sub: "",
-      blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, (i) => dayLead.some((x) => x.slot === days.days[i]), days.subs)],
+      blocks: [ownBars(f, `Their ${n} each day`, "Day", days.labels, days.now, days.usual, days.subs)],
     },
     {
       key: "hours",
       label: "Hours",
       claim: bandLead ? `${bandLabel(BANDS[bandLead.slot])} holds ${pct(bandLead.size, f.size)} of their ${n}` : `Their ${n} carry no times`,
       sub: "",
-      blocks: [ownBars(f, `Their ${n} by time of day`, "Time of day", bands.labels, bands.now, bands.usual, (i) => !!bandLead && i === bandLead.slot)],
+      blocks: [ownBars(f, `Their ${n} by time of day`, "Time of day", bands.labels, bands.now, bands.usual)],
     },
     {
       key: "lane",
@@ -162,7 +162,7 @@ export const cashierSummary = (f: CashierFacts): Board => {
           firstHead: "Lane",
           rows: f.lanes.slice(0, 6).map((l, i) => {
             const theirs = f.othersLanes.find((o) => o.key === l.key)?.share ?? 0;
-            return { label: l.label, a: l.share, b: theirs, aText: `${Math.round(l.share)}%`, bText: `${Math.round(theirs)}%`, hot: i === 0 && l.share - theirs >= 10 };
+            return { label: l.label, a: l.share, b: theirs, aText: `${Math.round(l.share)}%`, bText: `${Math.round(theirs)}%`, hot: i === 0 && f.laneStands };
           }),
         },
       ],
@@ -178,7 +178,7 @@ export const cashierSummary = (f: CashierFacts): Board => {
           cols: "threeCol",
           head: ["Item", n[0].toUpperCase() + n.slice(1), metric === "qty" ? "Count" : "Rung"],
           right: [1, 2],
-          rows: items.slice(0, 6).map((it, i) => ({ cells: [{ t: it.label, b: i === 0 }, count(it.events.length), { t: figure(it.size, metric), hot: i === 0 }] })),
+          rows: items.slice(0, 6).map((it, i) => ({ cells: [{ t: it.label, b: i === 0 }, count(it.events.length), { t: figure(it.size, metric), hot: i === 0 && itemStands }] })),
         },
       ],
     },
@@ -214,13 +214,16 @@ export const cashierSummary = (f: CashierFacts): Board => {
             ],
             firstHead: "Week of",
             rows: f.weeks
-              .map((w, i) => ({ ...figureRow(weekLabel(f.starts[i]), sumOf(w, metric), undefined, metric, i === f.weeks.length - 1), tick: f.usualSize }))
+              .map((w, i) => {
+                const now = i === f.weeks.length - 1;
+                return { ...figureRow(weekLabel(f.starts[i]), sumOf(w, metric), undefined, metric, now && notNormal, now ? "this week" : undefined), tick: f.usualSize };
+              })
               .slice(f.haveHistory ? 0 : f.weeks.length - 3),
           },
         ],
       },
     ],
     slides,
-    defaultPick: f.money.out.n ? "money" : "days",
+    defaultPick: rows.find((r) => r.mark !== "grey")?.key ?? "days",
   };
 };

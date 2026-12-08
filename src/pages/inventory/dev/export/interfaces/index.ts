@@ -1,8 +1,6 @@
 // Interfaces
 import type { ProductSummary } from "../../interfaces";
 
-export type ModalMode = "presets" | "custom";
-
 export type Source = "groups" | "items" | "prices" | "transactions";
 
 /** A group's items, rolled up: one at a time on the department page, every
@@ -27,4 +25,6 @@ export interface Preset {
   source: Source;
   title: string;
   caption: string;
+  /** How many rows it holds. */
+  note?: string;
 }

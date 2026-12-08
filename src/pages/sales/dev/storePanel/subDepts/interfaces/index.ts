@@ -54,8 +54,5 @@ export type DeptCta = { text: string; severity: Severity | null };
  *  picker ("" = active and inactive together). */
 export type ListFilter = { sev: SevFilter; text: string; active: string };
 
-/** The two compared lists: A is the one pinned, B the filters showing now. */
-export type Side = "A" | "B";
-
 /** Where a right-click opened the UPC menu, and on which item ("" = none). */
 export type ItemMenu = { x: number; y: number; upc: string } | null;

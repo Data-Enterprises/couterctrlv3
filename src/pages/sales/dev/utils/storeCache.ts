@@ -1,11 +1,11 @@
 /**
  * A bounded most-recently-used list of keys.
  *
- * The store popup used to remember exactly one store: `lastFetchedStoreKey`
- * was a single string, so opening 018, then 020, then 018 again refetched 018
- * from scratch — nine calls a bounce once Top items joined the six the popup
- * already fires. Store hopping is not an edge case here; comparing two stores
- * is most of what the counterpart feature exists for.
+ * The store popup used to remember exactly one store, so opening 018, then
+ * 020, then 018 again refetched 018 from scratch — nine calls a bounce once
+ * Top items joined the six the popup already fires. Store hopping is not an
+ * edge case here; comparing two stores is most of what the counterpart feature
+ * exists for.
  *
  * Bounded rather than unbounded because the thing being kept is six arrays of
  * raw rows per store, and a group search can hold a hundred stores. Keeping

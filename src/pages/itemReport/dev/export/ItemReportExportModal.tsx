@@ -1,16 +1,19 @@
 // Hooks
 import { useItemReportExport } from "./hooks";
 
+// Utils
+import { COLS, PRESETS } from "./utils";
+
 // Interfaces
 import type { SheetRow, ReceiptLine } from "../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../components-dev/modals/ResizableModalShell";
-import ExportModalHeader from "../../../../components-dev/modals/ExportModalHeader";
+import CustomPanes from "../../../../components-dev/export/CustomPanes";
+import ExportGroup from "../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../components-dev/export/ExportWindow";
+import PickList from "../../../../components-dev/export/PickList";
+import PresetOption from "../../../../components-dev/export/PresetOption";
 import ExportFilters from "./components/ExportFilters";
-import PresetList from "./components/PresetList";
-import CustomColumns from "./components/CustomColumns";
-import PreviewPane from "./components/PreviewPane";
 
 interface ItemReportExportModalProps {
   onClose: () => void;
@@ -58,82 +61,61 @@ const ItemReportExportModal = ({
     receiptsByUpc,
     receivingComplete,
   });
-  const custom = ex.mode === "custom";
+  const notice = !receivingComplete && (
+    <div className="cc-notice text-[12px] leading-snug">
+      Deliveries are still being read. Actions that depend on receivers are
+      provisional, and receiving columns will be blank for items the walk hasn't
+      reached.
+    </div>
+  );
 
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={`${storeName} | ${dateLabel}`}
       onClose={onClose}
-      storageKey="export-modal:item-report:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={ex.mode}
+      onMode={ex.setMode}
+      summary={ex.summary}
+      disabled={!ex.canDownload}
+      onDownload={ex.handleDownload}
     >
-      <ExportModalHeader
-        subtitle={`${storeName} · ${dateLabel}`}
-        mode={ex.mode}
-        onMode={ex.setMode}
-        onClose={onClose}
-        subtitleSize="lg"
-      />
-
-      {!receivingComplete && (
-        <div className="px-4 pt-3">
-          <div className="cc-notice text-[11.5px] leading-snug">
-            Deliveries are still being read. Actions that depend on receivers
-            are provisional, and receiving columns will be blank for items the
-            walk hasn't reached.
-          </div>
-        </div>
-      )}
-
-      {(custom || ex.preset.filters.length > 0) && (
-        <ExportFilters
-          custom={custom}
-          presetFilters={ex.preset.filters}
-          actionOpts={ex.actionOpts}
-          actionPick={ex.actionPick}
-          onActionPick={ex.setActionPick}
-          vendorOpts={ex.vendorOpts}
-          vendorPick={ex.vendorPick}
-          onVendorPick={ex.setVendorPick}
-          deptOpts={ex.deptOpts}
-          deptPick={ex.deptPick}
-          onDeptPick={ex.setDeptPick}
-        />
-      )}
-
-      {!custom ? (
-        <PresetList
-          presetKey={ex.presetKey}
-          onPreset={ex.setPresetKey}
-          rowsOf={ex.rowsOf}
-          rowCount={ex.rowsOut.length}
-          colCount={ex.cols.length}
-          receivingComplete={receivingComplete}
-          canDownload={ex.canDownload}
-          onDownload={ex.handleDownload}
-        />
+      {ex.mode === "presets" ? (
+        <>
+          {notice}
+          <ExportGroup title="Who is this for?">
+            {PRESETS.map((p) => (
+              <PresetOption
+                key={p.key}
+                radio
+                label={p.title}
+                description={p.blurb}
+                checked={ex.presetKey === p.key}
+                onToggle={() => ex.setPresetKey(p.key)}
+              >
+                {p.filters.length > 0 && <ExportFilters filters={ex.filters} />}
+              </PresetOption>
+            ))}
+          </ExportGroup>
+        </>
       ) : (
-        <div
-          className="grid flex-1 min-h-0"
-          style={{ gridTemplateColumns: "220px 1fr" }}
+        <CustomPanes
+          columns={ex.activeCols}
+          rows={ex.rowsOut}
+          empty={ex.rowsOut.length === 0 ? "Nothing matches those filters." : "Pick at least one column to see a preview."}
         >
-          <CustomColumns
-            source={ex.source}
-            onSource={ex.setSource}
-            rowsOf={ex.rowsOf}
-            picked={ex.picked[ex.source]}
-            onToggleCol={ex.toggleCol}
+          {notice}
+          <ExportFilters filters={ex.filters} />
+          <PickList title="Data source" radio options={ex.sources} on={(k) => ex.source === k} onPick={ex.setSource} />
+          <PickList
+            title="Columns"
+            options={COLS[ex.source]}
+            on={(k) => ex.picked[ex.source].has(k)}
+            onPick={ex.toggleCol}
+            onAll={ex.toggleAllCols}
           />
-          <PreviewPane
-            columns={ex.activeCols}
-            rows={ex.rowsOut}
-            canDownload={ex.canDownload}
-            onCancel={onClose}
-            onDownload={ex.handleDownload}
-          />
-        </div>
+        </CustomPanes>
       )}
-    </ResizableModalShell>
+    </ExportWindow>
   );
 };
 

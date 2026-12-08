@@ -109,7 +109,6 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
         {
           kind: "table",
           title: "Largest refunds",
-          boxed: true,
           cols: "refunds",
           head: ["When", "What was refunded", "Cashier", "Paid back"],
           right: [3],
@@ -152,8 +151,6 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
       blocks: [
         {
           kind: "table",
-          title: "The drawer",
-          boxed: true,
           cols: two ? "moneyAfter" : "threeCol",
           head: two ? ["", mine.short, "", theirs!.short, ""] : ["", "No Sales", ""],
           right: two ? [1, 3] : [1],
@@ -210,10 +207,8 @@ export const moneySlide = (type: string, mine: MoneySide, theirs: MoneySide | nu
       },
       {
         kind: "table",
-        title: two ? undefined : `What came right after the ${n}`,
-        boxed: !two,
         cols: two ? "moneyAfter" : "threeCol",
-        head: two ? [`What came after`, "Count", mine.short, "Count", theirs!.short] : ["", "Times", "Money out"],
+        head: two ? ["What came after", "Count", mine.short, "Count", theirs!.short] : ["What came after", "Count", "Money out"],
         right: two ? [1, 2, 3, 4] : [1, 2],
         rows: [
           {

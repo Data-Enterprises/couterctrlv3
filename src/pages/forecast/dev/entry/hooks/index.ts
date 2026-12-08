@@ -10,8 +10,8 @@ import {
 } from "../../../../../features/dev/devForecastDevSlice";
 
 // Utils
+import { parseUpcs } from "../../../../../utils/productCode";
 import { isAdListFile, parseAdListWorkbook } from "../../utils/adListParse";
-import { parseUpcs } from "../../utils";
 
 /** The ways UPCs get into the search: typed and added, a CSV, or an AD list
  *  workbook whose prices then stand in as the forecast price. */

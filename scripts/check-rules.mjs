@@ -82,6 +82,11 @@ const STYLE_REFERENCE = {
     page: "sales",
     also: {},
   },
+  // Item Comps is Sales' List A against List B as a page of its own, on Sales' layout.
+  itemComps: {
+    page: "sales",
+    also: {},
+  },
   // LP Actions' case file copies Sales Investigate's finding cards and
   // carousels (25 Nov 2026), so it follows Investigate's look, not Item Actions'.
   lpActions: {

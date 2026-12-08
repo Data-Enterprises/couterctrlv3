@@ -19,9 +19,6 @@ export const GLYPH: Record<"navy" | "light", string> = {
   light: "w-5 h-5",
 };
 
-/** How many rows a custom export's preview shows. */
-export const PREVIEW_ROWS = 5;
-
 /** The rows of one yyyy-mm-dd day. */
 export const byDate = <T extends { sale_date: string }>(src: T[], dateStr: string) =>
   src.filter((m) => m.sale_date.split("T")[0] === dateStr);

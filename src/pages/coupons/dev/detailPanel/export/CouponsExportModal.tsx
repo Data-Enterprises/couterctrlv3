@@ -3,21 +3,20 @@ import { useState } from "react";
 import { useCouponExport } from "../../hooks";
 
 // Utils
+import { customSummary } from "../../../../../components-dev/export/utils";
 import { rowsToCsv, downloadCsv } from "../../../../../utils/csvExport";
-import { buildPresetCsv } from "../../utils";
+import { buildPresetCsv, DIMS, METRICS } from "../../utils";
 
 // Interfaces
-import type { ModalMode } from "../../interfaces";
+import type { ExportMode } from "../../../../../components-dev/export/interfaces";
 import type { CouponItem } from "../../../../../interfaces";
 
 // Components
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
-import ExportModalHeader from "../../../../../components-dev/modals/ExportModalHeader";
-import StoreFilter from "./components/StoreFilter";
-import RecordsChoice from "./components/RecordsChoice";
-import CustomFields from "./components/CustomFields";
-import AggPreview from "./components/AggPreview";
-import ExportFooter from "../../../../../components-dev/modals/ExportFooter";
+import CustomBuilder from "../../../../../components-dev/export/CustomBuilder";
+import ExportGroup from "../../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../../components-dev/export/ExportWindow";
+import PickList from "../../../../../components-dev/export/PickList";
+import PresetOption from "../../../../../components-dev/export/PresetOption";
 
 interface CouponsExportModalProps {
   onClose: () => void;
@@ -26,15 +25,15 @@ interface CouponsExportModalProps {
   rows: CouponItem[];
 }
 
-/** The Coupons CSV export pop-up. Presets downloads the coupon records as they are; Custom groups by chosen fields
- *  with sum/count metrics and a live preview. Multi-store data adds a store checklist. */
+/** The Coupons export. Presets downloads the coupon records as they are; Custom groups by chosen fields with
+ *  combined metrics and a live preview. Data from several stores adds a store list to both. */
 const CouponsExportModal = ({
   onClose,
   title,
   subtitle,
   rows,
 }: CouponsExportModalProps) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const {
     uniqueStores,
     isMultiStore,
@@ -51,7 +50,12 @@ const CouponsExportModal = ({
     columns,
   } = useCouponExport(rows);
 
-  const partStores = isMultiStore && selectedStores.size < uniqueStores.length;
+  const noStores = isMultiStore && selectedStores.size === 0;
+  const recordCount = `${filteredRows.length.toLocaleString()} ${filteredRows.length === 1 ? "row" : "rows"}`;
+  const canDownload =
+    mode === "presets"
+      ? filteredRows.length > 0
+      : columns.length > 0 && aggRows.length > 0;
 
   const handlePresetDownload = () => {
     const label = `${title} — ${subtitle}`;
@@ -69,83 +73,67 @@ const CouponsExportModal = ({
     onClose();
   };
 
-  const storeFilter = isMultiStore && (
-    <StoreFilter
-      stores={uniqueStores}
-      selected={selectedStores}
-      onToggle={toggleStore}
-      onAll={() =>
-        setSelectedStores(new Set(uniqueStores.map((s) => s.number)))
+  const stores = isMultiStore && (
+    <PickList
+      title="Stores"
+      scroll
+      options={uniqueStores.map((s) => ({ key: s.number, label: s.name }))}
+      on={(n) => selectedStores.has(n)}
+      onPick={toggleStore}
+      onAll={(on) =>
+        setSelectedStores(new Set(on ? uniqueStores.map((s) => s.number) : []))
       }
-      onNone={() => setSelectedStores(new Set())}
     />
   );
 
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={subtitle}
       onClose={onClose}
-      storageKey="export-modal:coupons:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={mode}
+      onMode={setMode}
+      summary={
+        noStores
+          ? "Pick at least one store"
+          : mode === "custom"
+            ? customSummary(columns.length, aggRows.length)
+            : `Coupon Records, ${recordCount}`
+      }
+      disabled={!canDownload}
+      onDownload={mode === "custom" ? handleCustomDownload : handlePresetDownload}
     >
-      <ExportModalHeader
-        subtitle={subtitle}
-        mode={mode}
-        onMode={setMode}
-        onClose={onClose}
-      />
-
-      {mode === "presets" && (
+      {mode === "presets" ? (
         <>
-          <div className="px-4 pt-4 pb-2 space-y-4">
-            {storeFilter}
-            <RecordsChoice
-              showCaption={!isMultiStore}
-              detail={`${filteredRows.length} rows${
-                partStores
-                  ? ` · ${selectedStores.size} of ${uniqueStores.length} stores`
-                  : ""
-              } · ${title}`}
+          {stores}
+          <ExportGroup title="Data">
+            {/* The one dataset there is, so it is always picked. */}
+            <PresetOption
+              radio
+              checked
+              onToggle={() => {}}
+              label="Coupon Records"
+              description={title}
+              note={recordCount}
             />
-          </div>
-          <ExportFooter
-            spaced
-            disabled={filteredRows.length === 0}
-            onCancel={onClose}
-            onDownload={handlePresetDownload}
-          />
+          </ExportGroup>
         </>
+      ) : (
+        <CustomBuilder
+          dims={DIMS}
+          groupBy={groupBy}
+          onGroupBy={toggleGroupBy}
+          metrics={METRICS}
+          picks={metrics}
+          onMetric={toggleMetric}
+          onMetricFn={setMetricFn}
+          columns={columns}
+          rows={aggRows}
+          empty={noStores ? "Pick at least one store to see a preview." : undefined}
+        >
+          {stores}
+        </CustomBuilder>
       )}
-
-      {mode === "custom" && (
-        <>
-          <div className="grid grid-cols-[220px_1fr] divide-x divide-line_hair min-h-[360px] max-h-[calc(100vh-220px)]">
-            <div className="overflow-y-auto no-scrollbar p-4 space-y-5">
-              {storeFilter}
-              <CustomFields
-                groupBy={groupBy}
-                onToggleGroupBy={toggleGroupBy}
-                metrics={metrics}
-                onToggleMetric={toggleMetric}
-                onMetricFn={setMetricFn}
-              />
-              <p className="text-[10px] text-content/95 italic leading-relaxed">
-                {filteredRows.length} rows
-                {partStores
-                  ? ` · ${selectedStores.size}/${uniqueStores.length} stores`
-                  : ""}
-              </p>
-            </div>
-            <AggPreview columns={columns} rows={aggRows} />
-          </div>
-          <ExportFooter
-            disabled={!columns.length || !aggRows.length}
-            onCancel={onClose}
-            onDownload={handleCustomDownload}
-          />
-        </>
-      )}
-    </ResizableModalShell>
+    </ExportWindow>
   );
 };
 

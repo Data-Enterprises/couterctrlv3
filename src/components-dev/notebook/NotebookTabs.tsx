@@ -2,7 +2,7 @@
 import type { NotebookStep } from "./interfaces";
 
 // Components
-import Bar from "./Bar";
+import Bar from "../skeleton/Bar";
 
 interface NotebookTabsProps<K extends string> {
   steps: NotebookStep<K>[];

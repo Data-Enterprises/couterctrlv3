@@ -48,8 +48,6 @@ export interface ExplorerTotals {
   items: number;
 }
 
-export type ModalMode = "presets" | "custom";
-
 export type Dataset = "signals" | "transactions" | "lines";
 
 export type SortCol = "date" | "transaction" | "qty" | "amount";

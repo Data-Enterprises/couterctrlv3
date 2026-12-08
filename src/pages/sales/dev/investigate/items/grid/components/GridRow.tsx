@@ -6,7 +6,7 @@ import type { ItemVerdict } from "../../../interfaces";
 import type { useRowSelection } from "../../../hooks";
 
 // Components
-import Bar from "../../../../../../../components-dev/notebook/Bar";
+import Bar from "../../../../../../../components-dev/skeleton/Bar";
 import GridCellContent from "./GridCellContent";
 
 interface GridRowProps {

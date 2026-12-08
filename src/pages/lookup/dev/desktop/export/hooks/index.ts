@@ -2,6 +2,10 @@
 import { useMemo, useState } from "react";
 
 // Utils
+import {
+  customSummary,
+  withAll,
+} from "../../../../../../components-dev/export/utils";
 import { rowsToCsv, downloadCsv } from "../../../../../../utils/csvExport";
 import {
   batchCell,
@@ -11,14 +15,15 @@ import {
   dailyCell,
   defaultsFor,
   saleTypeCell,
+  SOURCE_LABELS,
 } from "../../utils";
 
 // Interfaces
+import type { ExportMode } from "../../../../../../components-dev/export/interfaces";
 import type { DayBucket } from "../../../interfaces";
 import type {
   BatchColKey,
   DailyColKey,
-  ModalMode,
   Preset,
   SaleTypeColKey,
 } from "../../interfaces";
@@ -46,7 +51,7 @@ export const useLookupExport = ({
   weighed,
   onClose,
 }: LookupExportInput) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [preset, setPreset] = useState<Preset>("batch");
   const [source, setSource] = useState<Preset>("batch");
   const [chosenCols, setChosenCols] = useState<Record<Preset, Set<string>>>(
@@ -97,15 +102,27 @@ export const useLookupExport = ({
     return { cols, rows };
   };
 
-  const toggleCol = (src: Preset, key: string) => {
-    setChosenCols((prev) => {
-      const next = new Set(prev[src]);
-      next.has(key) ? next.delete(key) : next.add(key);
-      return { ...prev, [src]: next };
-    });
-  };
+  const toggleCol = (src: Preset, key: string) =>
+    setChosenCols((prev) => ({
+      ...prev,
+      [src]: withAll(prev[src], [key], !prev[src].has(key)),
+    }));
+
+  const toggleAllCols = (on: boolean) =>
+    setChosenCols((prev) => ({
+      ...prev,
+      [source]: new Set(on ? COLS[source].map((c) => c.key) : []),
+    }));
 
   const custom = tableFor(source, chosenCols[source]);
+  const previewRows = custom.rows.map((r) =>
+    Object.fromEntries(custom.cols.map((c, i) => [c.key, r[i]])),
+  );
+  const sources = (Object.keys(SOURCE_LABELS) as Preset[]).map((key) => ({
+    key,
+    label: SOURCE_LABELS[key],
+    disabled: !available[key],
+  }));
 
   const handleDownload = () => {
     const src = mode === "presets" ? preset : source;
@@ -126,18 +143,30 @@ export const useLookupExport = ({
       ? available[preset]
       : available[source] && custom.cols.length > 0;
 
-  const presetOptions: { key: Preset; title: string; detail: string }[] = [
+  const rowsNote = (src: Preset, n: number) =>
+    available[src]
+      ? `${n.toLocaleString()} ${n === 1 ? "row" : "rows"}`
+      : undefined;
+
+  const presetOptions: {
+    key: Preset;
+    title: string;
+    detail: string;
+    note?: string;
+  }[] = [
     {
       key: "batch",
       title: "All items — batch summary",
-      detail: `One row per loaded item (${batchRows.length})`,
+      detail: "One row per loaded item",
+      note: rowsNote("batch", batchRows.length),
     },
     {
       key: "daily",
       title: "Current item — daily breakdown",
       detail: hasSelectedItem
-        ? `${selectedDescription} · ${timelineName} · one row per day`
+        ? `${selectedDescription} | ${timelineName} | one row per day`
         : "Select an item first",
+      note: rowsNote("daily", buckets.length),
     },
     {
       key: "saleTypes",
@@ -145,6 +174,7 @@ export const useLookupExport = ({
       detail: hasSaleTypes
         ? "One row per loaded item per sale type — Sale, Backup, Cancelled, Voided"
         : "No sale types other than Sale in this batch",
+      note: rowsNote("saleTypes", saleTypeRows.length),
     },
   ];
 
@@ -157,8 +187,17 @@ export const useLookupExport = ({
     setSource,
     chosenCols,
     toggleCol,
+    toggleAllCols,
     available,
     custom,
+    previewRows,
+    sources,
+    summary:
+      mode === "custom"
+        ? customSummary(custom.cols.length, custom.rows.length)
+        : available[preset]
+          ? presetOptions.find((o) => o.key === preset)!.title
+          : "Nothing to export yet",
     canDownload,
     handleDownload,
     presetOptions,

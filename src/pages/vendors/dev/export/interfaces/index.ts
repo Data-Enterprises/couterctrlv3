@@ -1,16 +1,25 @@
 // Interfaces
-import type { AggFn } from "../../../../../utils/csvExport";
 import type { SubDeptMargin } from "../../../../../interfaces";
 import type { VendorMetric, VendorRow } from "../../utils";
 
 export type ExportPreset =
   "vendors" | "items" | "items_graded" | "all_vendors" | "upc_list";
-export type ModalMode = "presets" | "custom";
+
 export type CustomSource = "tw" | "lw" | "ly";
 
-export interface MetricSelection {
-  fn: AggFn;
-  enabled: boolean;
+/** The presets narrowed by grade. */
+export type GradedPreset = Extract<
+  ExportPreset,
+  "items_graded" | "all_vendors" | "upc_list"
+>;
+
+/** One preset: its name, what it holds and how big it is. */
+export interface VendorPreset {
+  id: ExportPreset;
+  label: string;
+  description: string;
+  note: string;
+  disabled: boolean;
 }
 
 export interface VendorExportProps {

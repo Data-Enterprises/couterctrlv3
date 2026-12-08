@@ -29,8 +29,8 @@ const daysLabel = (days: string[]): string => (days.length === 1 ? days[0] : day
 const weeklyShare = (weeks: LpEvent[][], keep: (e: LpEvent) => boolean, metric: "amount" | "qty"): number[] =>
   weeks.map((w) => pctOf(sumOf(w.filter(keep), metric), sumOf(w, metric)));
 
-/** The "before this week" bars for a slice at both stores. */
-const weeksBlock = (f: StoreFacts, title: string, keepA: (e: LpEvent) => boolean, keepB: (e: LpEvent) => boolean, note: string): Evidence => {
+/** The "before this week" bars for a slice at both stores; this week is red when the slice stands out. */
+const weeksBlock = (f: StoreFacts, title: string, keepA: (e: LpEvent) => boolean, keepB: (e: LpEvent) => boolean, stands: boolean, note = ""): Evidence => {
   const wa = weeklyShare([f.usualA[0], f.usualA[1], f.A.week], keepA, f.metric);
   const wb = weeklyShare([f.usualB[0], f.usualB[1], f.B.week], keepB, f.metric);
   return {
@@ -41,7 +41,7 @@ const weeksBlock = (f: StoreFacts, title: string, keepA: (e: LpEvent) => boolean
       { label: f.B.short, tone: "theirs" },
     ],
     firstHead: "Week",
-    rows: ["2 weeks before", "The week before", "This week"].map((label, i) => shareRow(label, wa[i], wb[i], i === 2)),
+    rows: ["2 weeks before", "The week before", "This week"].map((label, i) => shareRow(label, wa[i], wb[i], stands && i === 2)),
     note,
   };
 };
@@ -83,7 +83,7 @@ export const storeWhere = (f: StoreFacts): Board => {
   const laneB = f.lanesB[0];
   const lanesRow: BoardRow =
     f.laneStands && laneA
-      ? boardRow("lanes", "Lanes", laneA.label, `${Math.round(laneA.share)}% of ${n}; ${B.short}’s busiest ${Math.round(laneB?.share ?? 0)}%`, `${count(laneA.events.length)} ${n}`, "amber", false)
+      ? boardRow("lanes", "Lanes", laneA.label, `${Math.round(laneA.share)}% of ${n}; ${B.short}’s busiest ${Math.round(laneB?.share ?? 0)}%`, `${count(laneA.events.length)} ${n}`, "red", false)
       : boardRow("lanes", "Lanes", "no lane stands out", "", "", "grey", false);
 
   // Days.
@@ -131,7 +131,7 @@ export const storeWhere = (f: StoreFacts): Board => {
       sub: hr ? `At ${B.short} the same hours hold ${Math.round(hr.theirs)}%.` : `Its ${n} sit across the day much as ${B.short}’s do.`,
       blocks: [
         nowBlock(f, `This week: share of ${n} by time of day`, "Time of day", bandLabels, f.bandsA, f.bandsB, (i) => !!hr && i >= hr.from && i < hr.to),
-        ...(hr ? [weeksBlock(f, `Before this week: ${runLabel(hr.from, hr.to)}’s share`, inHours, (e) => bandOf(e) >= hr.from && bandOf(e) < hr.to, "")] : []),
+        ...(hr ? [weeksBlock(f, `Before this week: ${runLabel(hr.from, hr.to)}’s share`, inHours, (e) => bandOf(e) >= hr.from && bandOf(e) < hr.to, true)] : []),
       ],
     },
     {
@@ -153,7 +153,7 @@ export const storeWhere = (f: StoreFacts): Board => {
             sub: f.lanesB[i] ? `${B.short}: ${f.lanesB[i].label.toLowerCase()}` : undefined,
           })),
         },
-        ...(laneA ? [weeksBlock(f, `Before this week: the busiest lane’s share`, (e) => e.lane === laneA.key, (e) => !!laneB && e.lane === laneB.key, `${laneA.label} at ${A.short}; ${laneB ? laneB.label.toLowerCase() : "its busiest lane"} at ${B.short}.`)] : []),
+        ...(laneA ? [weeksBlock(f, `Before this week: the busiest lane’s share`, (e) => e.lane === laneA.key, (e) => !!laneB && e.lane === laneB.key, f.laneStands, `${laneA.label} at ${A.short}; ${laneB ? laneB.label.toLowerCase() : "its busiest lane"} at ${B.short}.`)] : []),
       ],
     },
     {
@@ -163,7 +163,7 @@ export const storeWhere = (f: StoreFacts): Board => {
       sub: dr ? `At ${B.short} the same ${runDays.length === 1 ? "day holds" : "days hold"} ${Math.round(dr.theirs)}%.` : "",
       blocks: [
         nowBlock(f, `This week: share of ${n} by day`, "Day", dayNames, f.daysA, f.daysB, (i) => !!dr && i >= dr.from && i < dr.to),
-        ...(dr ? [weeksBlock(f, `Before this week: ${daysLabel(runDays)}’s share`, inDays, inDays, "")] : []),
+        ...(dr ? [weeksBlock(f, `Before this week: ${daysLabel(runDays)}’s share`, inDays, inDays, true)] : []),
       ],
     },
     {
@@ -184,7 +184,7 @@ export const storeWhere = (f: StoreFacts): Board => {
           ],
         },
         ...(two.length
-          ? [weeksBlock(f, "Before this week: the top two’s share", (e) => twoKeys.has(e.cashier), (e) => bTwoKeys.has(e.cashier), `${A.short}: ${two.map((c) => c.label).join(" and ")}; ${B.short}: its top two this week.`)]
+          ? [weeksBlock(f, "Before this week: the top two’s share", (e) => twoKeys.has(e.cashier), (e) => bTwoKeys.has(e.cashier), f.concentrated, `${A.short}: ${two.map((c) => c.label).join(" and ")}; ${B.short}: its top two this week.`)]
           : []),
         ...(f.concentrated
           ? [

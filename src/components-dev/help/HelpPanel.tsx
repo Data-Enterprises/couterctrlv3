@@ -92,7 +92,7 @@ const HelpPanel = ({ content, onClose }: HelpPanelProps) => {
     setView({ mode: "fix", id: f.id });
   };
 
-  const guides = content.guides.filter((g) => matches(search, g.title, g.desc));
+  const guides = content.guides.filter((g) => matches(search, g.title, g.desc, g.note?.title ?? "", g.note?.text ?? ""));
   const fixes = content.fixes.filter((f) => matches(search, f.title));
   const terms = content.terms.filter((t) => matches(search, t.term, t.def));
 
@@ -450,6 +450,15 @@ const HelpPanel = ({ content, onClose }: HelpPanelProps) => {
                   {view.step === guide.steps.length - 1 ? "Done" : "Next"}
                 </button>
               </div>
+
+              {guide.note && (
+                <div className="mt-5 bg-custom-white border border-brand_line rounded-xl px-3.5 py-3">
+                  <h3 className="text-[14px] font-bold text-content mb-1">
+                    {guide.note.title}
+                  </h3>
+                  <p className="text-[13px] text-content/95">{guide.note.text}</p>
+                </div>
+              )}
 
               {guide.issues && guide.issues.length > 0 && (
                 <div className="mt-5 bg-custom-white border border-brand_line rounded-xl px-3.5 py-3">

@@ -6,7 +6,7 @@ import { HELP_CONTENT } from "./help/content";
 import { phoneHelpFor } from "./help/phone";
 
 // Interfaces
-import type { HelpPage } from "../constants/helpPages";
+import type { DevHelpPage } from "../constants/helpPages";
 
 // Components
 import HelpPanel from "./help/HelpPanel";
@@ -15,7 +15,7 @@ import PhoneHelpSheet from "./help/PhoneHelpSheet";
 interface InfoModalProps {
   /** Which screen's help to show. Phone or desktop is picked here, not by
    *  the caller, so a page passes its own name and nothing else. */
-  page: HelpPage;
+  page: DevHelpPage;
   isOpen: boolean;
   onClose: () => void;
 }

@@ -3,6 +3,11 @@ import { useMemo, useState } from "react";
 
 // Utils
 import {
+  customSummary,
+  datasetSummary,
+  withAll,
+} from "../../../../../components-dev/export/utils";
+import {
   fmtNum,
   rowsToCsv,
   downloadCsv,
@@ -22,6 +27,8 @@ import {
   buildAllVendorsCsv,
   buildUpcListCsv,
   narrowToDays,
+  GRADE_SEED,
+  isGraded,
   ITEM_DIMS,
   ITEM_METRICS,
   freshMetrics,
@@ -30,12 +37,14 @@ import {
 
 // Interfaces
 import type { ItemGradingMetric } from "../../../../../utils/itemMargins";
-import type { GradedSev } from "../../interfaces";
+import type { Severity } from "../../../../../utils/severity";
+import type { ExportMode } from "../../../../../components-dev/export/interfaces";
 import type {
   CustomSource,
   ExportPreset,
-  ModalMode,
+  GradedPreset,
   VendorExportProps,
+  VendorPreset,
 } from "../interfaces";
 
 /**
@@ -57,11 +66,15 @@ export const useVendorExport = ({
   weekDates,
   selectedDay,
 }: VendorExportProps) => {
-  const [mode, setMode] = useState<ModalMode>("presets");
+  const [mode, setMode] = useState<ExportMode>("presets");
   const [selected, setSelected] = useState<Set<ExportPreset>>(new Set());
-  const [itemSevs, setItemSevs] = useState<Set<GradedSev>>(new Set());
-  const [allSevs, setAllSevs] = useState<Set<GradedSev>>(new Set());
-  const [upcSevs, setUpcSevs] = useState<Set<GradedSev>>(new Set());
+  /** Each graded preset's own grades. They only filter, and never tick or
+   *  untick their preset. */
+  const [grades, setGrades] = useState<Record<GradedPreset, Set<Severity>>>({
+    items_graded: new Set(),
+    all_vendors: new Set(),
+    upc_list: new Set(),
+  });
   /**
    * Which vendors the two store-wide datasets cover. Empty means all — an
    * untouched filter must never silently empty an export.
@@ -139,31 +152,11 @@ export const useVendorExport = ({
       return next;
     });
 
-  // Picking a severity chip activates the graded preset, and clearing them all
-  // deactivates it, so the checkbox and the chips can never disagree.
-  const toggleItemSev = (sev: GradedSev) =>
-    setItemSevs((prev) => {
-      const next = new Set(prev);
-      if (next.has(sev)) next.delete(sev);
-      else next.add(sev);
-      return next;
-    });
-
-  const toggleAllSev = (sev: GradedSev) =>
-    setAllSevs((prev) => {
-      const next = new Set(prev);
-      if (next.has(sev)) next.delete(sev);
-      else next.add(sev);
-      return next;
-    });
-
-  const toggleUpcSev = (sev: GradedSev) =>
-    setUpcSevs((prev) => {
-      const next = new Set(prev);
-      if (next.has(sev)) next.delete(sev);
-      else next.add(sev);
-      return next;
-    });
+  const toggleGrade = (id: GradedPreset, grade: Severity) =>
+    setGrades((prev) => ({
+      ...prev,
+      [id]: withAll(prev[id], [grade], !prev[id].has(grade)),
+    }));
 
   const hasAllItems = scopedAll.tw.length > 0;
 
@@ -222,29 +215,83 @@ export const useVendorExport = ({
     return { aggRows: display, columns: cols };
   }, [flatRows, groupBy, metrics]);
 
-  const presetDatasets: {
-    id: ExportPreset;
-    label: string;
-    description: string;
-    disabled: boolean;
+  const basis = `${gradingMetric} at ${itemThreshold}%`;
+  const noItems = "Nothing from this vendor in the selected days";
+  const noneSold = "Nothing sold in the selected days";
+  const presetGroups: {
+    title: string;
+    presets: VendorPreset[];
+    /** Covered by the vendor picker. */
+    byVendor?: boolean;
   }[] = [
     {
-      id: "vendors",
-      label: "Vendor Performance",
-      description: orderedDays.length
-        ? "Every vendor with sales in the selected days, graded against last week and last year"
-        : `All ${rows.length} vendors, graded, with last week and last year`,
-      disabled: rows.length === 0,
+      title: "Every vendor",
+      presets: [
+        {
+          id: "vendors",
+          label: "Vendor Performance",
+          description: orderedDays.length
+            ? "Every vendor with sales in the selected days, graded against last week and last year"
+            : "Graded, with last week and last year",
+          note: orderedDays.length
+            ? "Per vendor"
+            : `${rows.length.toLocaleString()} rows`,
+          disabled: rows.length === 0,
+        },
+      ],
     },
     {
-      id: "items",
-      label: "Items Report",
-      description: hasItems
-        ? `Net sales, qty, COGS and margin % per item from ${vendorName}`
-        : "Nothing from this vendor in the selected days",
-      disabled: !hasItems,
+      title: vendorName,
+      presets: [
+        {
+          id: "items",
+          label: "Items Report",
+          description: hasItems ? "Net sales, qty, COGS and margin %" : noItems,
+          note: "Per item",
+          disabled: !hasItems,
+        },
+        {
+          id: "items_graded",
+          label: "Items Graded",
+          description: hasItems
+            ? `TY vs LW vs LY, graded on ${basis}`
+            : noItems,
+          note: "Per item",
+          disabled: !hasItems,
+        },
+      ],
+    },
+    {
+      title: "Whole store",
+      byVendor: true,
+      presets: [
+        {
+          id: "all_vendors",
+          label: "Items Graded, All Vendors",
+          description: hasAllItems
+            ? `Every item tagged with its vendor, graded on ${basis}`
+            : noneSold,
+          note: "Per item",
+          disabled: !hasAllItems,
+        },
+        {
+          id: "upc_list",
+          label: "UPC List",
+          description: hasAllItems
+            ? "Just the UPCs, ready to load into another page"
+            : noneSold,
+          note: "Per UPC",
+          disabled: !hasAllItems,
+        },
+      ],
     },
   ];
+  // What will be in the file: a graded dataset with no grade left is not.
+  const chosen = presetGroups
+    .flatMap((g) => g.presets)
+    .filter(
+      (p) => selected.has(p.id) && (!isGraded(p.id) || grades[p.id].size > 0),
+    );
 
   const safeName = `${storeName}_${vendorName}`.replace(/[^a-z0-9]/gi, "_");
   const fileDate =
@@ -263,9 +310,9 @@ export const useVendorExport = ({
       );
     if (selected.has("items"))
       sections.push(`${title("Items Report")}\n${buildItemsCsv(scoped.tw)}`);
-    if (selected.has("items_graded") && itemSevs.size > 0)
+    if (selected.has("items_graded") && grades.items_graded.size > 0)
       sections.push(
-        `${title("Items Graded")}\n${buildItemsGradedCsv(scoped, itemThreshold, gradingMetric, itemSevs)}`,
+        `${title("Items Graded")}\n${buildItemsGradedCsv(scoped, itemThreshold, gradingMetric, grades.items_graded)}`,
       );
     // Narrowing the vendor list before the collector runs keeps the filter out
     // of the grading logic entirely — it decides scope, not severity.
@@ -274,7 +321,7 @@ export const useVendorExport = ({
         ? rows
         : rows.filter((v) => vendorPick.includes(v.vendorId));
 
-    if (selected.has("all_vendors") && allSevs.size > 0)
+    if (selected.has("all_vendors") && grades.all_vendors.size > 0)
       sections.push(
         `${title("Items Graded — All Vendors")}\n${buildAllVendorsCsv(
           collectGradedItems(
@@ -282,7 +329,7 @@ export const useVendorExport = ({
             scopedAll,
             itemThreshold,
             gradingMetric,
-            allSevs,
+            grades.all_vendors,
           ),
         )}`,
       );
@@ -291,7 +338,7 @@ export const useVendorExport = ({
     // `UPC` column header already names it. A title above that header is a
     // second header: the paste box drops it (digits only), but a spreadsheet
     // shows two heading rows and the file stops looking like a list of UPCs.
-    if (selected.has("upc_list") && upcSevs.size > 0)
+    if (selected.has("upc_list") && grades.upc_list.size > 0)
       sections.push(
         buildUpcListCsv(
           collectGradedItems(
@@ -299,7 +346,7 @@ export const useVendorExport = ({
             scopedAll,
             itemThreshold,
             gradingMetric,
-            upcSevs,
+            grades.upc_list,
           ),
         ),
       );
@@ -322,39 +369,14 @@ export const useVendorExport = ({
     onClose();
   };
 
-  const togglePreset = (id: ExportPreset) =>
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-
-  // A graded dataset's checkbox. Seeds its severities only when none are
-  // chosen, and never clears them on uncheck, so a severity the user picked
-  // survives toggling the dataset off and back on.
-  const toggleGraded = (
-    id: ExportPreset,
-    sevs: Set<GradedSev>,
-    setSevs: (s: Set<GradedSev>) => void,
-    seed: GradedSev[],
-  ) => {
-    const checking = !selected.has(id);
-    if (checking && sevs.size === 0) setSevs(new Set(seed));
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (checking) n.add(id);
-      else n.delete(id);
-      return n;
-    });
+  // Ticking a graded dataset starts its grades only when none are chosen, and
+  // unticking never clears them, so a pick survives toggling it off and on.
+  const togglePreset = (id: ExportPreset) => {
+    const ticking = !selected.has(id);
+    if (ticking && isGraded(id) && grades[id].size === 0)
+      setGrades((prev) => ({ ...prev, [id]: new Set(GRADE_SEED[id]) }));
+    setSelected((prev) => withAll(prev, [id], ticking));
   };
-  const ALL: GradedSev[] = ["critical", "watch", "healthy"];
-  const toggleItemsGraded = () =>
-    toggleGraded("items_graded", itemSevs, setItemSevs, ALL);
-  const toggleAllVendors = () =>
-    toggleGraded("all_vendors", allSevs, setAllSevs, ALL);
-  const toggleUpcList = () =>
-    toggleGraded("upc_list", upcSevs, setUpcSevs, ["critical"]);
 
   const switchSource = (s: CustomSource) => {
     setSource(s);
@@ -367,15 +389,8 @@ export const useVendorExport = ({
     setMode,
     selected,
     togglePreset,
-    itemSevs,
-    allSevs,
-    upcSevs,
-    toggleItemSev,
-    toggleAllSev,
-    toggleUpcSev,
-    toggleItemsGraded,
-    toggleAllVendors,
-    toggleUpcList,
+    grades,
+    toggleGrade,
     vendorPick,
     setVendorPick,
     source,
@@ -389,13 +404,17 @@ export const useVendorExport = ({
     setExportDays,
     toggleDay,
     scopeNote,
-    hasItems,
-    hasAllItems,
-    gradingMetric,
-    presetDatasets,
+    presetGroups,
     aggRows,
     columns,
-    handlePresetDownload,
-    handleCustomDownload,
+    summary:
+      mode === "custom"
+        ? customSummary(columns.length, aggRows.length)
+        : datasetSummary(chosen.map((p) => p.label)),
+    canDownload:
+      mode === "custom"
+        ? columns.length > 0 && aggRows.length > 0
+        : chosen.length > 0,
+    download: mode === "custom" ? handleCustomDownload : handlePresetDownload,
   };
 };

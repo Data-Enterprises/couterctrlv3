@@ -1,17 +1,19 @@
 // Hooks
 import { useLookupExport } from "./hooks";
 
+// Utils
+import { COLS } from "../utils";
+
 // Interfaces
 import type { DayBucket } from "../../interfaces";
-import type { ModalMode } from "../interfaces";
 import type { QueueItem } from "../../../../../features/dev/devItemLookupSlice";
 
 // Components
-import { XMarkIcon } from "@heroicons/react/20/solid";
-import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
-import PresetsPane from "./components/PresetsPane";
-import CustomConfig from "./components/CustomConfig";
-import PreviewPane from "./components/PreviewPane";
+import CustomPanes from "../../../../../components-dev/export/CustomPanes";
+import ExportGroup from "../../../../../components-dev/export/ExportGroup";
+import ExportWindow from "../../../../../components-dev/export/ExportWindow";
+import PickList from "../../../../../components-dev/export/PickList";
+import PresetOption from "../../../../../components-dev/export/PresetOption";
 
 interface LookupExportModalProps {
   queue: QueueItem[];
@@ -44,62 +46,47 @@ const LookupExportModal = ({
   });
 
   return (
-    <ResizableModalShell
+    <ExportWindow
+      subtitle={`${queue.length.toLocaleString()} ${queue.length === 1 ? "item" : "items"} looked up`}
       onClose={onClose}
-      storageKey="export-modal:item-lookup:v2"
-      defaultWidth={1140}
-      defaultHeight={960}
+      mode={ex.mode}
+      onMode={ex.setMode}
+      summary={ex.summary}
+      disabled={!ex.canDownload}
+      onDownload={ex.handleDownload}
     >
-      <div className="cc-phone-header">
-        <p className="cc-navy-title text-[13px]">Export CSV</p>
-        <div className="cc-segment-navy">
-          {(["presets", "custom"] as ModalMode[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => ex.setMode(m)}
-              className={`cc-chip-btn text-[11px] ${
-                ex.mode === m
-                  ? "bg-custom-white text-brand_navy"
-                  : "text-custom-white/95 hover:text-custom-white"
-              }`}
-            >
-              {m === "presets" ? "Presets" : "Custom"}
-            </button>
-          ))}
-        </div>
-        <button onClick={onClose} className="cc-navy-link justify-self-end">
-          <XMarkIcon className="w-4 h-4" />
-        </button>
-      </div>
-
       {ex.mode === "presets" ? (
-        <PresetsPane
-          options={ex.presetOptions}
-          available={ex.available}
-          preset={ex.preset}
-          onPreset={ex.setPreset}
-          canDownload={ex.canDownload}
-          onDownload={ex.handleDownload}
-        />
+        <ExportGroup title="Pick one">
+          {ex.presetOptions.map((o) => (
+            <PresetOption
+              key={o.key}
+              radio
+              label={o.title}
+              description={o.detail}
+              note={o.note}
+              disabled={!ex.available[o.key]}
+              checked={ex.preset === o.key}
+              onToggle={() => ex.setPreset(o.key)}
+            />
+          ))}
+        </ExportGroup>
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: "200px 1fr" }}>
-          <CustomConfig
-            source={ex.source}
-            onSource={ex.setSource}
-            available={ex.available}
-            picked={ex.chosenCols[ex.source]}
-            onToggleCol={(key) => ex.toggleCol(ex.source, key)}
+        <CustomPanes
+          columns={ex.custom.cols}
+          rows={ex.previewRows}
+          empty={ex.custom.cols.length ? "Nothing to preview yet." : "Pick at least one column to see a preview."}
+        >
+          <PickList title="Data source" radio options={ex.sources} on={(k) => ex.source === k} onPick={ex.setSource} />
+          <PickList
+            title="Columns"
+            options={COLS[ex.source]}
+            on={(k) => ex.chosenCols[ex.source].has(k)}
+            onPick={(k) => ex.toggleCol(ex.source, k)}
+            onAll={ex.toggleAllCols}
           />
-          <PreviewPane
-            columns={ex.custom.cols}
-            rows={ex.custom.rows}
-            canDownload={ex.canDownload}
-            onCancel={onClose}
-            onDownload={ex.handleDownload}
-          />
-        </div>
+        </CustomPanes>
       )}
-    </ResizableModalShell>
+    </ExportWindow>
   );
 };
 

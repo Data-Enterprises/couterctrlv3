@@ -60,7 +60,7 @@
     <div class="eyebrow">CounterCtrl &middot; Coming Soon &middot; September 29, 2026</div>
     <h1>What's in the Coming Soon section</h1>
     <p class="lede">
-      Nine pages that are built and working, and not yet switched on for everyone. Each one below says what it
+      Ten pages that are built and working, and not yet switched on for everyone. Each one below says what it
       does, how you would use it, where its numbers come from, and why it behaves the way it does.
     </p>
     <p class="lede">
@@ -81,6 +81,7 @@
       <a href="#invoices">AWG Invoices</a>
       <a href="#lp-actions">LP Actions</a>
       <a href="#markdowns">Markdowns</a>
+      <a href="#item-comps">Item Comps</a>
       <a href="#next">Also in the works</a>
     </nav>
   </header>
@@ -503,6 +504,53 @@
         <p><strong>Everything in the range is loaded once.</strong> The filters then work on what came back, so
         changing one is instant and never asks the server again, and every choice they offer is one that is really in
         the data.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="item-comps">
+    <div class="sec-head">
+      <h2>Item Comps</h2>
+      <span class="where">Desktop &middot; one store or a group, the last 4 weeks</span>
+    </div>
+    <div class="row">
+      <span class="label">What it does</span>
+      <div>
+        <p>Puts two lists of items against each other &mdash; one brand against another, say &mdash; and answers five
+        questions about them, a tab for each. It opens on <strong>Summary</strong>, which has the main answer from each
+        tab. Open takes you to the tab.</p>
+        <p><strong>Movement</strong> is who is selling more, and which items moved it. <strong>Deals</strong> is what
+        each price did. <strong>Baskets</strong> is how big the baskets were, on deal and at the regular price.
+        <strong>Bought with</strong> is what else was in them. <strong>Vendors</strong> is every vendor at the store or
+        group by sales, with the ones behind each list marked. The warehouse starts left out; untick the box to count it.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">How you use it</span>
+      <p>Pick a store or group and a week ending date. For List A and List B, type an item name, paste UPCs or choose a
+      CSV. Check the items it finds, add more if you need to, and compare. On a group, click a store to see that store
+      alone. Edit lists takes you back to change or swap them. The download button exports either list's UPCs, the
+      items or the stores with their figures, or columns you pick.</p>
+    </div>
+    <div class="row">
+      <span class="label">Where the numbers come from</span>
+      <p>Your stores' item sales, before tax, against the 4 weeks before.
+      Baskets and Bought with read the receipts themselves. Profit and margin use the cost on record, before any vendor
+      funding.</p>
+    </div>
+    <div class="row">
+      <span class="label">Why it works this way</span>
+      <div>
+        <p><strong>It loads a week at a time.</strong> A period's figures show only once all of its weeks are in, so
+        part of a month never reads as the whole of it.</p>
+        <p><strong>A deal is a price under the item's regular one</strong> at that store. A basket with deal and regular
+        items from a list counts as a deal basket.</p>
+        <p><strong>Receipts and vendors load after the item sales,</strong> and keep going whichever tab you are on.
+        There are a lot of receipts, so they start with the newest week, show how far they have got, and can be stopped
+        with what is in. A group of more than 50 stores asks first.</p>
+        <p><strong>An item in both lists counts for List A only,</strong> so nothing is counted twice.</p>
+        <p><strong>Lists last until you sign out or reload.</strong> Export a list's UPCs to keep it, and paste them
+        back in next time.</p>
       </div>
     </div>
   </section>

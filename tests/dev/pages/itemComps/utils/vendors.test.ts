@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { compactVendors, supplierWeeks, vendorKey, vendorSums, vsPrior } from "@/pages/itemComps/dev/utils/vendors";
+import type { RollupRow } from "@/api/rollup";
+
+const row = (key: string, name: string, net_sales: number, over: object = {}) =>
+  ({ key, name, storeid: 1, store_number: "001", net_sales, cogs: net_sales / 2, ...over }) as RollupRow;
+const none = { A: new Set<string>(), B: new Set<string>() };
+const clark = { A: new Set([vendorKey("7", "CLARK BEVERAGE")]), B: new Set<string>() };
+
+describe("vendor totals", () => {
+  it("keeps two vendors sharing an id apart, and adds a vendor's days together", () => {
+    const rows = compactVendors([row("25", "UTZ Chips", 10), row("25", "MDI MISC", 5), row("25", "UTZ Chips", 10)]);
+    expect(vendorSums(rows, [], none, null).map((v) => [v.name, v.sales])).toEqual([["UTZ Chips", 20], ["MDI MISC", 5]]);
+  });
+
+  it("leaves out fuel and lottery, and puts every sale with no vendor name in one row", () => {
+    const rows = compactVendors([row("1", "Fuel Co", 900, { is_hash: true }), row("", "", 4), row("0", " ", 6)]);
+    expect(vendorSums(rows, [], none, null)).toMatchObject([{ name: "No vendor name", kind: "none", sales: 10 }]);
+  });
+
+  it("takes a sale with no vendor id as having no vendor, whatever name it came under", () => {
+    const rows = compactVendors([row("", "Zesty Foods", 4), row("000", "Zesty Foods", 6)]);
+    expect(vendorSums(rows, [], none, null)).toMatchObject([{ name: "No vendor name", kind: "none", sales: 10 }]);
+  });
+
+  it("finds what a vendor sold before its store renamed it, but never another store's vendor", () => {
+    const now = compactVendors([row("7", "Clark Beverage Group", 50)]);
+    const before = compactVendors([row("7", "Clark Beverage", 40), row("7", "Utz Chips", 30, { storeid: 2 })]);
+    expect(vendorSums(now, before, none, null)).toMatchObject([{ name: "Clark Beverage Group", sales: 50, prior: 40 }]);
+  });
+
+  it("marks the lists a vendor supplies and which one is the warehouse, beside what each sold before", () => {
+    const now = compactVendors([row("9", "AWG", 500), row("7", "Clark Beverage", 50)]);
+    const before = compactVendors([row("7", "Clark Beverage", 40), row("8", "Gone Since", 30)]);
+    expect(vendorSums(now, before, clark, null)).toMatchObject([
+      { name: "AWG", kind: "warehouse", prior: 0, lists: [] },
+      { name: "Clark Beverage", kind: "direct", prior: 40, lists: ["A"] },
+    ]);
+  });
+
+  it("gives what each list's vendors sold by week, at the store picked", () => {
+    const days = (end: string) => ({ start: end, end });
+    const weeks = {
+      w1: compactVendors([row("7", "Clark Beverage", 50), row("5", "Frito Lay", 9)]),
+      w2: compactVendors([row("7", "Clark Beverage", 20), row("7", "Clark Beverage", 5, { storeid: 2 })]),
+    };
+    const vendors = vendorSums([...weeks.w1, ...weeks.w2], [], clark, null);
+    const of = (store: string | null) => supplierWeeks(weeks, [days("w1"), days("w2")], vendors, store).map((w) => [w.values.A, w.values.B]);
+    expect(of(null)).toEqual([[50, 0], [25, 0]]);
+    expect(of("1|001")).toEqual([[50, 0], [20, 0]]);
+  });
+
+  it("calls a change that rounds to nothing neither up nor down", () => {
+    expect(vsPrior(9999.9, 10000)).toEqual({ text: "0.0%", up: null });
+    expect(vsPrior(5, 0)).toBeUndefined();
+  });
+});
