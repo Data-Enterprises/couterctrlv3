@@ -5,7 +5,7 @@ import { setupStore } from "@/store";
 import { addCompWeek, addListSearch, addVendorWeek, startComps } from "@/features/dev/devItemCompsSlice";
 import Vendors from "@/pages/itemComps/dev/vendors/Vendors";
 
-const row = (id: string, name: string, sales: number) => ({ id, name, store: "10|010", sales, cogs: sales / 2 });
+const row = (id: string, name: string, sales: number) => ({ id, name, store: "10|010", sales, costed: sales, cogs: sales / 2 });
 const sold = (code: string, vendorId: string, vendorName: string) => ({ code, store: "10|010", vendorId, vendorName, sales: 5, units: 1 }) as never;
 
 describe("the Vendors tab", () => {

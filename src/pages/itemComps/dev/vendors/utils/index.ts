@@ -74,9 +74,12 @@ export const vendorFigures = (vendors: VendorSums[], names: Record<Side, string>
   ];
 };
 
-/** A vendor's margin, or why it isn't shown: no cost would read 100%, and a carton's cost against a pack's sale reads -845%. */
-export const vendorMargin = ({ sales, cogs }: Pick<VendorSums, "sales" | "cogs">): { text: string; why?: string } => {
-  if (cogs <= 0 || sales <= 0) return { text: "—", why: "No cost recorded" };
-  const pct = ((sales - cogs) / sales) * 100;
-  return pct < -100 ? { text: "—", why: "Hidden: margin out of range" } : { text: `${pct.toFixed(1)}%` };
+/** A vendor's margin on the sales that have a usable cost, and what to know about it. */
+export const vendorMargin = ({ sales, costed, cogs }: Pick<VendorSums, "sales" | "costed" | "cogs">): { text: string; tip: string } => {
+  if (costed <= 0) return { text: "—", tip: "No usable cost recorded" };
+  const costless = Math.round((1 - costed / sales) * 100);
+  return {
+    text: `${(((costed - cogs) / costed) * 100).toFixed(1)}%`,
+    tip: `On recorded cost, before vendor funding${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
+  };
 };

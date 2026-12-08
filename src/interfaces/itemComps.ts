@@ -95,6 +95,8 @@ export interface CompVendorRow {
   /** Blank where the sale carries no vendor. */
   name: string;
   sales: number;
+  /** The part of `sales` that has a usable recorded cost, and that cost. */
+  costed: number;
   cogs: number;
 }
 

@@ -18,6 +18,17 @@ describe("vendor totals", () => {
     expect(vendorSums(rows, [], none, null)).toMatchObject([{ name: "No vendor name", kind: "none", sales: 10 }]);
   });
 
+  it("takes a sale with no vendor id as having no vendor, whatever name it came under", () => {
+    const rows = compactVendors([row("", "Zesty Foods", 4), row("000", "Zesty Foods", 6)]);
+    expect(vendorSums(rows, [], none, null)).toMatchObject([{ name: "No vendor name", kind: "none", sales: 10 }]);
+  });
+
+  it("finds what a vendor sold before its store renamed it, but never another store's vendor", () => {
+    const now = compactVendors([row("7", "Clark Beverage Group", 50)]);
+    const before = compactVendors([row("7", "Clark Beverage", 40), row("7", "Utz Chips", 30, { storeid: 2 })]);
+    expect(vendorSums(now, before, none, null)).toMatchObject([{ name: "Clark Beverage Group", sales: 50, prior: 40 }]);
+  });
+
   it("marks the lists a vendor supplies and which one is the warehouse, beside what each sold before", () => {
     const now = compactVendors([row("9", "AWG", 500), row("7", "Clark Beverage", 50)]);
     const before = compactVendors([row("7", "Clark Beverage", 40), row("8", "Gone Since", 30)]);

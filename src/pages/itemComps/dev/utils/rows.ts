@@ -14,7 +14,7 @@ export const storeKey = (storeid: number, storeNumber: string) => `${storeid}|${
  * A cost this many times an item's own price is a case's, recorded with no case size.
  * A deal can't reach it: the regular price is the one it is held to.
  */
-const CASE_COST = 2;
+export const CASE_COST = 2;
 
 const cents = (v: number) => Math.round(v * 100) / 100;
 

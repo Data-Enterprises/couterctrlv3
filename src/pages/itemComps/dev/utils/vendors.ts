@@ -4,29 +4,45 @@ import { countedRows } from "../../../../utils/hashSubs";
 import { SIDES } from ".";
 import { changeIn } from "./format";
 import { changePct, sideOf } from "./report";
-import { storeKey } from "./rows";
+import { CASE_COST, storeKey } from "./rows";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { CompRow, CompVendorRow } from "../../../../interfaces/itemComps";
 import type { DayRange, PairCodes, VendorSums, WeekPair } from "../interfaces";
 
-/** A vendor's key. Its id and its name: one id is two vendors at two stores. Every sale with no name is one row. */
-export const vendorKey = (id: string, name: string) => (name.trim() ? `${id.trim()}|${name.trim().toLowerCase()}` : "none");
+/** The one row for every sale with no vendor. */
+const NO_VENDOR = "none";
+
+/**
+ * A vendor's key. Its id and its name: one id is two vendors at two stores. The server
+ * adds every sale with no id together under one of their names, so no id is no vendor.
+ */
+export const vendorKey = (id: string, name: string) =>
+  name.trim() && !/^0*$/.test(id.trim()) ? `${id.trim()}|${name.trim().toLowerCase()}` : NO_VENDOR;
 
 /** The warehouse the stores buy through. It carries most brands, so it says little about any one of them. */
 const isWarehouse = (name: string) => /\bawg\b|warehouse/i.test(name);
 
-/** A week of vendor totals with its days added together, without fuel, lottery and the like. */
+/**
+ * A week of vendor totals with its days added together, without fuel, lottery and the
+ * like. A store's day with no cost, or a cost that can only be a case's, counts in its
+ * sales and not in its margin.
+ */
 export const compactVendors = (raw: RollupRow[]): CompVendorRow[] => {
   const rows = new Map<string, CompVendorRow>();
   for (const r of countedRows(raw)) {
     const store = storeKey(r.storeid, r.store_number);
     const name = (r.name ?? "").trim();
     const key = `${store}|${vendorKey(r.key, name)}`;
-    const held = rows.get(key) ?? { store, id: r.key, name, sales: 0, cogs: 0 };
-    held.sales += r.net_sales ?? 0;
-    held.cogs += r.cogs ?? 0;
+    const held = rows.get(key) ?? { store, id: r.key, name, sales: 0, costed: 0, cogs: 0 };
+    const sales = r.net_sales ?? 0;
+    const cogs = r.cogs ?? 0;
+    held.sales += sales;
+    if (cogs > 0 && cogs <= sales * CASE_COST) {
+      held.costed += sales;
+      held.cogs += cogs;
+    }
     rows.set(key, held);
   }
   return [...rows.values()];
@@ -37,12 +53,13 @@ export const listVendors = (rows: CompRow[], codes: PairCodes, store: string | n
   const keys = { A: new Set<string>(), B: new Set<string>() };
   for (const r of rows) {
     const side = sideOf(codes, r.code);
-    if (side && r.vendorName && (!store || r.store === store)) keys[side].add(vendorKey(r.vendorId, r.vendorName));
+    const key = vendorKey(r.vendorId, r.vendorName);
+    if (side && key !== NO_VENDOR && (!store || r.store === store)) keys[side].add(key);
   }
   return keys;
 };
 
-/** Every vendor, biggest first, with what it sold in the weeks before. */
+/** Every vendor, biggest first, with what it sold in the weeks before. A store that has renamed one since keeps its id, so the id finds it. */
 export const vendorSums = (
   rows: CompVendorRow[],
   before: CompVendorRow[],
@@ -50,20 +67,25 @@ export const vendorSums = (
   store: string | null,
 ): VendorSums[] => {
   const sums = new Map<string, VendorSums>();
+  const named = new Set(rows.map((r) => `${r.store}|${vendorKey(r.id, r.name)}`));
+  const byId = new Map(rows.map((r) => [`${r.store}|${r.id}`, vendorKey(r.id, r.name)]));
   const add = (r: CompVendorRow, now: boolean) => {
     if (store && r.store !== store) return;
-    const key = vendorKey(r.id, r.name);
+    const own = vendorKey(r.id, r.name);
+    const key = named.has(`${r.store}|${own}`) ? own : (byId.get(`${r.store}|${r.id}`) ?? own);
     const held = sums.get(key) ?? {
       key,
-      name: r.name || "No vendor name",
-      kind: !r.name ? "none" : isWarehouse(r.name) ? "warehouse" : "direct",
+      name: key === NO_VENDOR ? "No vendor name" : r.name,
+      kind: key === NO_VENDOR ? "none" : isWarehouse(r.name) ? "warehouse" : "direct",
       sales: 0,
+      costed: 0,
       cogs: 0,
       prior: 0,
       lists: SIDES.filter((s) => supplied[s].has(key)),
     };
     if (now) {
       held.sales += r.sales;
+      held.costed += r.costed;
       held.cogs += r.cogs;
     } else held.prior += r.sales;
     sums.set(key, held);
@@ -75,7 +97,12 @@ export const vendorSums = (
 
 /** Some vendors added together. */
 export const combined = (vendors: VendorSums[]) =>
-  vendors.reduce((t, v) => ({ sales: t.sales + v.sales, cogs: t.cogs + v.cogs, prior: t.prior + v.prior }), { sales: 0, cogs: 0, prior: 0 });
+  vendors.reduce((t, v) => ({ sales: t.sales + v.sales, costed: t.costed + v.costed, cogs: t.cogs + v.cogs, prior: t.prior + v.prior }), {
+    sales: 0,
+    costed: 0,
+    cogs: 0,
+    prior: 0,
+  });
 
 /** The vendors that supply a list. One that supplies both is in each. */
 export const suppliersOf = (vendors: VendorSums[], side: Side) => vendors.filter((v) => v.lists.includes(side));

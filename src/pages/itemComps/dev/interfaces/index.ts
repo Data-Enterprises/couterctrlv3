@@ -239,6 +239,8 @@ export interface VendorSums {
   name: string;
   kind: VendorKind;
   sales: number;
+  /** The part of `sales` that has a usable recorded cost, and that cost. */
+  costed: number;
   cogs: number;
   /** Its sales in the weeks before. */
   prior: number;

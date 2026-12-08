@@ -46,7 +46,7 @@ describe("Summary's cards", () => {
   });
 
   it("adds each list's vendors up, with no change until the weeks before are in", () => {
-    const vendor = (name: string, sales: number, lists: VendorSums["lists"]): VendorSums => ({ key: name, name, kind: "direct", sales, cogs: 0, prior: sales / 2, lists });
+    const vendor = (name: string, sales: number, lists: VendorSums["lists"]): VendorSums => ({ key: name, name, kind: "direct", sales, costed: 0, cogs: 0, prior: sales / 2, lists });
     const vendors = [vendor("North", 1500000, ["A"]), vendor("Other", 1000000, []), vendor("South", 500000, ["A"])];
     const card = vendorsCard(vendors, true);
     expect(card.hero).toEqual({ A: "$2M", B: "—" });

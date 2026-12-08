@@ -43,8 +43,13 @@ describe("vendors", () => {
     expect(supplierRows(vendors, true).every((r) => r.values.B === null)).toBe(true);
   });
 
-  it("hides a margin with no cost behind it or one that can't be right", () => {
-    const of = (sales: number, cogs: number) => vendorMargin({ sales, cogs }).text;
-    expect([of(100, 70), of(100, 0), of(100, 945)]).toEqual(["30.0%", "—", "—"]);
+  it("works a margin out only on the sales with a usable cost", () => {
+    const of = (...days: [sales: number, cogs: number][]) => {
+      const [vendor] = vendorSums(compactVendors(days.map(([sales, cogs]) => row("7", "Clark", sales, { cogs }))), [], clark, null);
+      return vendorMargin(vendor);
+    };
+    expect([of([100, 70]).text, of([100, 0]).text, of([100, 945]).text]).toEqual(["30.0%", "—", "—"]);
+    expect(of([66, 52.8], [34, 0])).toEqual({ text: "20.0%", tip: "On recorded cost, before vendor funding | No usable cost on 34% of sales" });
+    expect(of([95, 71.25], [5, 47.25]).text).toBe("25.0%");
   });
 });

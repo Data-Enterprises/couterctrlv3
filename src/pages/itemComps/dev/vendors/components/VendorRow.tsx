@@ -13,7 +13,7 @@ import type { VendorSums } from "../../interfaces";
 import ListBadge from "../../../../../components-dev/compare/ListBadge";
 
 interface VendorRowProps {
-  vendor: Pick<VendorSums, "name" | "sales" | "cogs" | "prior" | "lists">;
+  vendor: Pick<VendorSums, "name" | "sales" | "costed" | "cogs" | "prior" | "lists">;
   /** Every vendor's sales together, and the biggest row's: a full bar. */
   total: number;
   top: number;
@@ -25,7 +25,7 @@ interface VendorRowProps {
   onOpen?: () => void;
 }
 
-/** One vendor: its sales in the colour of the list it supplies, its share and change, and its margin where that can be trusted. Badges mark one that supplies both. */
+/** One vendor: its sales in the colour of the list it supplies, its share and change, and its margin where there is a cost. Badges mark one that supplies both. */
 const VendorRow = ({ vendor, total, top, priorIn, side, onOpen }: VendorRowProps) => {
   const margin = vendorMargin(vendor);
   const change = priorIn ? vsPrior(vendor.sales, vendor.prior) : undefined;
@@ -53,7 +53,7 @@ const VendorRow = ({ vendor, total, top, priorIn, side, onOpen }: VendorRowProps
       <span className="text-right font-semibold">{amount(vendor.sales, "sales")}</span>
       <span className="text-right">{shareOf(vendor.sales, total)}</span>
       <span className={`text-right font-semibold ${change ? changeText(change.up) : ""}`}>{change?.text ?? "—"}</span>
-      <span className="text-right" title={margin.why ?? "On recorded cost, before vendor funding"}>
+      <span className="text-right" title={margin.tip}>
         {margin.text}
       </span>
     </div>
