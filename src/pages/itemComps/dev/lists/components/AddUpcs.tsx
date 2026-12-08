@@ -47,7 +47,7 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
       >
         <div className="flex items-center gap-2.5 h-11 px-4 bg-brand_navy text-custom-white">
           <span className="flex-1 text-[14px] font-bold truncate">Add UPCs to {listName(list)}</span>
-          <button type="button" aria-label="Close" onClick={onClose} className="cc-navy-link">
+          <button type="button" aria-label="Close" disabled={adding} onClick={onClose} className="cc-navy-link disabled:opacity-40">
             <XMarkIcon className="w-4 h-4" />
           </button>
         </div>

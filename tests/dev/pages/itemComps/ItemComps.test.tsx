@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { setupStore } from "@/store";
+import { resetAppSlice, setToken } from "@/features/appSlice";
 import { setSelectedGroup, setSingleDate, setType } from "@/features/searchSlice";
 import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
@@ -52,6 +53,19 @@ describe("the search card", () => {
     expect(api.lookup).toHaveBeenCalledTimes(4);
     expect(api.lookup.mock.calls[0].slice(2)).toEqual(["2026-11-08", "2026-12-05", 1, 886, 0, { searchString: "coke" }]);
     expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled();
+  });
+
+  it("drops a search still running when the user signs out", async () => {
+    const answers: (() => void)[] = [];
+    api.lookup.mockImplementation(() => new Promise((r) => answers.push(() => r(found("coke")))));
+    const store = draw();
+    act(() => void store.dispatch(setToken("one")));
+    type("A", "coke");
+    fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
+    act(() => void store.dispatch(resetAppSlice()));
+    await act(async () => answers.forEach((answer) => answer()));
+    const { searched, lists } = store.getState().dev.itemComps;
+    expect([searched, lists[0].searches]).toEqual([null, []]);
   });
 
   it("won't search a name under 3 letters", () => {

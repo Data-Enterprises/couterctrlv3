@@ -27,9 +27,10 @@ import type { BoxSearch, DayRange } from "../interfaces";
  *
  * Only the report's weeks have to load. `missing` names the weeks before if they didn't.
  * `at` is where to look: the page's own search, or the card's before it has become that.
+ * Null when the user signed out meanwhile, so nothing of theirs reaches the next one.
  */
 export const useLookup = () => {
-  const { url, token, searched } = useItemCompsCtx();
+  const { dispatch, url, token, searched } = useItemCompsCtx();
 
   return async (opts: { productCodes?: string[]; searchString?: string }, at: CompSearch | null = searched) => {
     if (!at) return null;
@@ -42,6 +43,7 @@ export const useLookup = () => {
       return resp.products ?? [];
     };
     const [now, prior] = await Promise.allSettled([read(spanOf(periods.now)), read(spanOf(periods.prior))]);
+    if (dispatch((_, getState) => getState().app.token) !== token) return null;
     if (now.status === "rejected") throw now.reason;
     return {
       scope: searchScope(at),
@@ -60,10 +62,13 @@ export const useUpcLookup = () => {
   };
 };
 
+/** The card's latest search. It outlives the card, which forgets one still running when the page is left. */
+let latest = 0;
+
 /**
  * The search card's button: finds each list's items, by name or by UPC, then opens
  * the lists with them in. A box left empty leaves its list empty. If nothing could
- * be searched the card stays, to try again.
+ * be searched the card stays, to try again. Only the latest search counts.
  */
 export const useBuildLists = () => {
   const { dispatch, pair } = useItemCompsCtx();
@@ -81,17 +86,19 @@ export const useBuildLists = () => {
     });
     if (!at.id || !asked.length) return;
     setBuilding(true);
+    const run = ++latest;
     const answers = await Promise.allSettled(
       asked.map(({ search }) => (search.kind === "upcs" ? upcLookup(search.upcs, at) : lookup({ searchString: search.label }, at))),
     );
     setBuilding(false);
+    if (run !== latest) return;
 
     answers.forEach((answer, i) => {
       const { side, search } = asked[i];
       if (answer.status === "rejected")
         toast.error(`${search.kind === "upcs" ? `List ${side}'s UPCs` : `"${search.label}"`} didn't search: ${reasonOf(answer.reason)}`);
     });
-    if (answers.every((a) => a.status === "rejected")) return;
+    if (!answers.some((a) => a.status === "fulfilled" && a.value)) return;
 
     dispatch(startComps(at));
     answers.forEach((answer, i) => {
