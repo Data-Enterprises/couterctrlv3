@@ -78,6 +78,13 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "sub-tags",
         },
         {
+          title: "Check what a discount found",
+          pre: "A search also finds items by the discounts they rang with, so pepsi can find Mountain Dew. Those have the discount beside their name. Click",
+          chip: "Discount",
+          post: "under Found by to leave them all out. Look through them first: real Coke can be there too, when its own name says Coca Cola. Found by shows only when there are some.",
+          anchor: "found-tags",
+        },
+        {
           title: "Untick what doesn't belong",
           pre: "A name search can find more than you meant. Untick an item to leave it out; the box in the heading row does them all.",
           anchor: "results",
