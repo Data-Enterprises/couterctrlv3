@@ -13,6 +13,15 @@ export const amount = (v: number, metric: CompMetric) => {
   return `${n < 0 ? "-" : ""}${metric === "sales" ? "$" : ""}${digits}`;
 };
 
+/** An amount short enough to sit on a column: "$52k", "$2.5k", "900", "$1.2M". */
+export const shortAmount = (v: number, metric: CompMetric) => {
+  const size = Math.abs(v);
+  if (size < 999.5) return amount(Math.round(v), metric);
+  const [unit, letter] = size < 999500 ? [1000, "k"] : [1000000, "M"];
+  const short = (size / unit).toFixed(size / unit < 9.95 ? 1 : 0);
+  return `${v < 0 ? "-" : ""}${metric === "qty" ? "" : "$"}${Number(short)}${letter}`;
+};
+
 /** A change, always with its sign. */
 export const signedAmount = (v: number, metric: CompMetric) => `${v >= 0 ? "+" : "-"}${amount(Math.abs(v), metric)}`;
 

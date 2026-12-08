@@ -97,6 +97,21 @@ export interface BasketSums {
   both: number;
 }
 
+/** A row of a pair card, which opens its slide on the right. */
+export interface PairRow<K extends string> {
+  key: K;
+  label: string;
+  sub?: string;
+  /** Null draws a dash. */
+  values: Record<Side, Change | null>;
+}
+
+/** One week of the week chart. */
+export interface WeekPair {
+  days: DayRange;
+  values: Record<Side, number>;
+}
+
 /** How far the receipts have got. */
 export interface ReceiptLoad {
   /** Every week's receipts have been found, so `total` is all of them. */

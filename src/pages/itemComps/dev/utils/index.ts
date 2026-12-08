@@ -16,6 +16,9 @@ export const CARD = "rounded-[10px] border border-brand_line bg-brand_paper shad
 /** A table's heading row inside a card. */
 export const TABLE_HEAD = "rounded-md bg-fill_muted cc-caps text-[11px]";
 
+/** A row of a pair card: what it is, then each list. */
+export const PAIR_COLS = "grid grid-cols-[minmax(0,1fr)_86px_86px] gap-2.5 items-center px-3.5";
+
 /** A bar that belongs to neither list. */
 export const NEUTRAL_BAR = "bg-brand_slate/50";
 
