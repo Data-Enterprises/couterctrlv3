@@ -50,7 +50,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
       ],
       note: {
-        title: "Weeks used",
+        title: "Weeks searched",
         text: "All 8 to find items, so one that has stopped selling is still found. Units and Baskets count the last 4.",
       },
     },
@@ -61,12 +61,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Read the figures on top",
-          pre: "Each list's sales, List A's share of the two, both together, and each list's margin. The tag is the change on the 4 weeks before. They stay in view on every tab.",
+          pre: "Each list's sales, List A's share of the two, both together, and each list's margin. The tag is the change on the prior 4 weeks. They stay in view on every tab.",
           anchor: "figures",
         },
         {
           title: "Read Summary",
-          pre: "It has the main answer from each tab. Click",
+          pre: "It has the main answer from each tab, a block for each list. Deals and Vendors are an average week, with what it was in the prior 4. Click",
           chip: "Open",
           post: "on a card to go to its tab. Hold the mouse over a week or an item on the Movement card for the figures behind it.",
           see: "Each card fills in as its own figures arrive. Baskets takes longest. You can use the other tabs while it loads.",
@@ -81,13 +81,13 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Look at one store",
-          pre: "On a group, click a store and every tab changes to it. Click Whole group to go back. Click the A's share or Total heading to sort the stores.",
+          pre: "On a group, each store has its change under its share and total. Click a store and every tab changes to it. Click Whole group to go back. Click the A's share or Total heading to sort the stores.",
           anchor: "stores",
         },
       ],
       note: {
         title: "Weeks used",
-        text: "The figures on top are the last 4, and the tag compares them with the 4 before. Margin and the store list are the last 4 only. On Summary, Movement uses all 8, Vendors has a change on the 4 before, and Deals and Baskets are the last 4 only.",
+        text: "Every figure is the last 4 weeks, and every change is against the prior 4. The last 4 show first, then the changes fill in. Baskets and Bought with are the last 4 only, so they have no change.",
       },
     },
     {
@@ -105,11 +105,11 @@ export const ITEM_COMPS_HELP: HelpContent = {
           pre: "The items are on the right, biggest change first. The Copy buttons over them copy each list's UPCs for that step.",
           anchor: "movers",
         },
+        {
+          title: "Follow the weeks",
+          pre: "Week by week has a line for each list across all 8 weeks. Hold the mouse over a week for its figures.",
+        },
       ],
-      note: {
-        title: "Weeks used",
-        text: "All 8. What moved compares the last 4 with the 4 before, because a change needs both. Week by week shows the last 4; Summary's Movement card has all 8.",
-      },
     },
     {
       id: "deals",
@@ -118,24 +118,20 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Pick an item",
-          pre: "Every item that sold under its regular price, most deal sales first. The percent is how much of its sales were on deal.",
+          pre: "Every item that sold under its regular price, most deal sales first. The percent is how much of its sales were on deal, and the change is in its deal sales. An item on deal only in the prior 4 weeks isn't listed.",
           anchor: "deal-items",
         },
         {
           title: "Read its four figures",
-          pre: "Units a week against the 4 weeks before, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit before vendor funding.",
+          pre: "Units a week, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit before vendor funding. Each has its change on the prior 4 weeks.",
           anchor: "deal-prices",
         },
         {
           title: "By week, by price, by store",
-          pre: "By week has all 8 weeks, with the average price paid under each. By price has the profit on each unit at every price. By store, on a whole group, has each store's units on deal.",
+          pre: "By week has all 8 weeks, with the average price paid under each. By price has the profit on each unit at every price, the last 4 weeks and then the prior 4. By store, on a whole group, has each store's units on deal and average deal price.",
           anchor: "deal-slides",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "Mostly the last 4, because it is about the deals that just ran. An item on deal only in the 4 before isn't listed. Units a week compares with the 4 before, and By week shows all 8, so you can see what the item sold earlier.",
-      },
     },
     {
       id: "baskets",
@@ -144,7 +140,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Let the receipts load",
-          pre: "They start by themselves, newest week first, and the line goes away when they are all in. Stop keeps what has loaded; Load the rest carries on. A group of more than 50 stores asks first.",
+          pre: "The last 4 weeks of receipts start by themselves, newest week first, and the line goes away when they are all in. Stop keeps what has loaded; Load the rest carries on. A group of more than 50 stores asks first.",
           anchor: "receipts",
         },
         {
@@ -158,10 +154,6 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "cart-slides",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "The last 4 only. It compares deal baskets with regular ones from the same weeks, so it doesn't need the 4 before. Receipts also take the longest to load.",
-      },
       issues: [
         {
           q: "Did the deal cause the bigger basket?",
@@ -185,10 +177,6 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "along-item",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "The last 4 only. It uses the same receipts as Baskets, and compares the two lists with each other, not with an earlier time.",
-      },
     },
     {
       id: "vendors",
@@ -197,7 +185,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Compare the two sides",
-          pre: "Behind each list adds a list's vendors together, so a brand with several bottlers reads as one.",
+          pre: "Behind each list adds a list's vendors together, so a brand with several bottlers reads as one. The change on the prior 4 weeks is under each figure.",
           anchor: "behind-lists",
         },
         {
@@ -213,10 +201,6 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "vendor-slides",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "Sales, share, margin and Week by week are the last 4. The 4 before are used only for Change and Vs prior, to show if a vendor is growing.",
-      },
     },
     {
       id: "change",
@@ -259,7 +243,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
       ],
       note: {
-        title: "Weeks used",
+        title: "Weeks in the files",
         text: "Both lists with figures and By store have the last 4, with the 4 before in their own columns. Custom has all 8: keep Period or Week ending ticked, or the two are added together.",
       },
       issues: [
@@ -382,7 +366,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "ok",
           badge: "Nothing to work it out from",
           title: "There were no deal baskets, or no regular ones",
-          why: "In Week by week, a dash means that week's receipts aren't all in yet.",
+          why: "In Week by week, a gap in a line means that week's receipts aren't all in yet.",
           todo: [],
         },
         {
@@ -441,7 +425,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
   terms: [
     {
       term: "Last 4 weeks, prior",
-      def: "The 28 days ending on the date you picked, and the 4 weeks before them. Every search covers both, and each tab's guide says which it uses. Week labels are each week's first day.",
+      def: "The 28 days ending on the date you picked, and the 4 weeks before them. Figures are the last 4, and a change is against the prior 4. Week labels are each week's first day.",
       anchor: "figures",
     },
     {
