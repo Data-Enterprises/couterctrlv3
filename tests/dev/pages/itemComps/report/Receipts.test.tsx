@@ -8,6 +8,7 @@ import Report from "@/pages/itemComps/dev/report/Report";
 
 const api = vi.hoisted(() => ({ lookup: vi.fn(), list: vi.fn() }));
 vi.mock("@/api/lossPrevention", () => ({ getProductLookup: api.lookup, getTransactionList: api.list }));
+vi.mock("@/api/rollup", () => ({ getRollup: () => new Promise(() => {}) }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: () => new Promise(() => {}) }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),

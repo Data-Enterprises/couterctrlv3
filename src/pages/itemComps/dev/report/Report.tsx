@@ -1,6 +1,7 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
 import { useLoadReceipts } from "../hooks/receipts";
+import { useLoadVendors } from "../hooks/vendors";
 import { useLoadWeeks } from "../hooks/weeks";
 
 // Components
@@ -26,6 +27,7 @@ const Report = ({ onOpenSearch }: ReportProps) => {
   const { searched, tab } = useItemCompsCtx();
   useLoadWeeks();
   useLoadReceipts();
+  useLoadVendors();
 
   return (
     <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">

@@ -51,16 +51,16 @@ export interface CompItem {
   sums: ByPeriod<Sum>;
 }
 
-/** One week of the report. */
+/** One week of either period. */
 export interface WeekSums {
   days: DayRange;
-  now: SideSums;
+  sums: SideSums;
 }
 
-/** The figures behind the report's header and its Movement tab. */
+/** The figures behind the report's header and its Summary and Movement tabs. */
 export interface CompReport {
   lists: ByPeriod<SideSums>;
-  weeks: WeekSums[];
+  weeks: ByPeriod<WeekSums[]>;
   items: CompItem[];
 }
 

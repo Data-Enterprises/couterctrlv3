@@ -1,7 +1,7 @@
 // Hooks
 import { useEffect, useMemo } from "react";
 import { useItemCompsCtx } from ".";
-import { usePairCodes, usePeriods } from "./report";
+import { usePairCodes, usePeriods, useWeekLoad } from "./report";
 
 // Redux
 import { addVendorWeek, failVendorWeek, startVendorWeeks } from "../../../../features/dev/devItemCompsSlice";
@@ -19,13 +19,19 @@ import type { DayRange, LoadState } from "../interfaces";
 /** Two at a time: a group's week takes about 11 seconds. */
 const queue = createRequestQueue({ concurrency: 2 });
 
-/** Reads every vendor's sales a week to a call, newest first: the report's weeks, then the weeks before for the change. */
+/**
+ * Reads every vendor's sales a week to a call, newest first: the report's weeks, then
+ * the weeks before for the change. It goes on whichever tab is open, once the item
+ * sales are in, so it never slows them down.
+ */
 export const useLoadVendors = () => {
   const { dispatch, url, token, searched, vendorTry } = useItemCompsCtx();
   const { now, prior } = usePeriods();
+  const { state } = useWeekLoad();
+  const waiting = state.now === "loading" || state.prior === "loading";
 
   useEffect(() => {
-    if (!searched) return;
+    if (!searched || waiting) return;
     queue.startRun();
     dispatch(startVendorWeeks());
     const held = dispatch((_, getState) => getState().dev.itemComps.vendorWeeks);
@@ -50,7 +56,7 @@ export const useLoadVendors = () => {
         .catch(() => dispatch(failVendorWeek(days.end)));
     }
     return () => queue.abortAll();
-  }, [dispatch, url, token, searched, now, prior, vendorTry]);
+  }, [dispatch, url, token, searched, now, prior, waiting, vendorTry]);
 };
 
 /** The vendors for the store picked or the whole group, and how many of the report's weeks are in. */

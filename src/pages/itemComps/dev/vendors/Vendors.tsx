@@ -1,7 +1,7 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
 import { useSideNames } from "../hooks/report";
-import { useLoadVendors, useVendors } from "../hooks/vendors";
+import { useVendors } from "../hooks/vendors";
 
 // Redux
 import { retryVendorWeeks } from "../../../../features/dev/devItemCompsSlice";
@@ -20,7 +20,6 @@ import VendorSlides from "./components/VendorSlides";
 /** Who is behind each list: one list's vendors against the other's on the left, and every vendor by sales on the right. */
 const Vendors = () => {
   const { dispatch } = useItemCompsCtx();
-  useLoadVendors();
   const { vendors, counted, weeks, held, total, failed, prior } = useVendors();
   const names = useSideNames();
   const notice = failed

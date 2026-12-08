@@ -4,7 +4,7 @@ import { useItemCompsCtx } from "../hooks";
 import { useReport } from "../hooks/report";
 
 // Utils
-import { valueOf } from "../utils/report";
+import { weekPairs } from "../utils/report";
 
 // Interfaces
 import type { Bucket } from "../interfaces";
@@ -28,7 +28,7 @@ const Movement = () => {
         <WeekChart
           sub={metric === "qty" ? "units" : "net sales"}
           metric={metric}
-          weeks={weeks.map((w) => ({ days: w.days, values: { A: valueOf(w.now.A, metric), B: valueOf(w.now.B, metric) } }))}
+          weeks={weekPairs(weeks.now, metric)}
         />
       </div>
       <MovedItems step={step} onPick={setStep} />

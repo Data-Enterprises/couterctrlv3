@@ -10,6 +10,7 @@ import {
   shareOfA,
   valueOf,
   weekLoad,
+  weekPairs,
 } from "@/pages/itemComps/dev/utils/report";
 import { compPeriods } from "@/pages/itemComps/dev/utils/weeks";
 import type { CompRow, CompWeek } from "@/interfaces/itemComps";
@@ -49,8 +50,9 @@ const report = buildReport(weeks, periods, codes, { a1: "COKE" }, null);
 
 describe("the report", () => {
   it("adds its weeks up to its totals, and leaves out items in neither list", () => {
-    const cards = report.weeks.reduce((t, w) => t + w.now.A.sales, 0);
+    const cards = report.weeks.now.reduce((t, w) => t + w.sums.A.sales, 0);
     expect(cards).toBeCloseTo(report.lists.now.A.sales, 10);
+    expect(weekPairs(report.weeks.prior, "sales").map((w) => w.values.B)).toEqual([0, 0, 0, 50]);
     expect(report.lists.now.A.sales).toBeCloseTo(42.37, 10);
     expect(report.lists.now.B.sales).toBe(40);
   });

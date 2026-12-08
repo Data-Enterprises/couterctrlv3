@@ -15,6 +15,8 @@ import type {
   StoreSums,
   Sum,
   WeekLoad,
+  WeekPair,
+  WeekSums,
 } from "../interfaces";
 
 type Weeks = Record<string, CompWeek>;
@@ -45,12 +47,12 @@ export const buildReport = (
 ): CompReport => {
   const lists = byPeriod(noSides);
   const items = new Map<string, CompItem>();
-  const perWeek = byPeriod<SideSums[]>(() => []);
+  const perWeek = byPeriod<WeekSums[]>(() => []);
 
   for (const period of PERIODS) {
     for (const days of periods[period]) {
       const week = noSides();
-      perWeek[period].push(week);
+      perWeek[period].push({ days, sums: week });
       for (const r of weeks[days.end]?.rows ?? []) {
         const side = sideOf(codes, r.code);
         if (!side || (store && r.store !== store)) continue;
@@ -62,11 +64,7 @@ export const buildReport = (
       }
     }
   }
-  return {
-    lists,
-    weeks: periods.now.map((days, i) => ({ days, now: perWeek.now[i] })),
-    items: [...items.values()],
-  };
+  return { lists, weeks: perWeek, items: [...items.values()] };
 };
 
 /** Every store that sold either list in either period. */
@@ -126,6 +124,10 @@ export const weekLoad = (weeks: Weeks, failed: string[], periods: CompPeriods, c
 /** A total on the figure being shown. */
 export const valueOf = (sum: Sum, metric: CompMetric) => (metric === "qty" ? sum.units : sum.sales);
 
+/** Some weeks on the figure being shown, as the week chart draws them. */
+export const weekPairs = (weeks: WeekSums[], metric: CompMetric): WeekPair[] =>
+  weeks.map(({ days, sums }) => ({ days, values: { A: valueOf(sums.A, metric), B: valueOf(sums.B, metric) } }));
+
 /** Both lists' total on the figure being shown. */
 export const bothOf = (sides: SideSums, metric: CompMetric) => valueOf(sides.A, metric) + valueOf(sides.B, metric);
 
@@ -142,7 +144,8 @@ export const shareOfA = (sides: SideSums, metric: CompMetric) => {
 /** Margin on the sales that have a cost, 0 to 100, or null when none do. */
 export const marginOf = (sum: Sum) => (sum.costed > 0 ? ((sum.costed - sum.cogs) / sum.costed) * 100 : null);
 
-const sold = (sum: Sum) => sum.sales !== 0 || sum.units !== 0;
+/** Whether there was anything to count. A return counts. */
+export const sold = (sum: Sum) => sum.sales !== 0 || sum.units !== 0;
 
 /** Sold in both periods: more or less. Only now: new. Only before: stopped. */
 export const bucketOf = ({ sums }: CompItem, metric: CompMetric): Bucket | null => {

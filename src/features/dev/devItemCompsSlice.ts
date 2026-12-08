@@ -53,7 +53,7 @@ interface DevItemCompsState {
   names: Record<string, string>;
   /** How many stores the search covers, sold or not. */
   storeCount: number;
-  /** Every vendor's sales by week ending, read when Vendors is first opened. */
+  /** Every vendor's sales by week ending. */
   vendorWeeks: Record<string, CompVendorRow[]>;
   failedVendorWeeks: string[];
   vendorTry: number;

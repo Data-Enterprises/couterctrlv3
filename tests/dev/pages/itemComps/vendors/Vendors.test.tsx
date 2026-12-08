@@ -1,23 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addCompWeek, addListSearch, startComps } from "@/features/dev/devItemCompsSlice";
+import { addCompWeek, addListSearch, addVendorWeek, startComps } from "@/features/dev/devItemCompsSlice";
 import Vendors from "@/pages/itemComps/dev/vendors/Vendors";
 
-const api = vi.hoisted(() => ({ rollup: vi.fn() }));
-vi.mock("@/api/rollup", () => ({ getRollup: api.rollup }));
-
-const row = (key: string, name: string, net_sales: number) => ({ key, name, storeid: 10, store_number: "010", net_sales, cogs: net_sales / 2 });
+const row = (id: string, name: string, sales: number) => ({ id, name, store: "10|010", sales, cogs: sales / 2 });
 const sold = (code: string, vendorId: string, vendorName: string) => ({ code, store: "10|010", vendorId, vendorName, sales: 5, units: 1 }) as never;
 
 describe("the Vendors tab", () => {
-  beforeEach(() => {
+  it("sets each list's vendors against each other, and counts the warehouse only when asked", () => {
     Element.prototype.scrollTo = vi.fn();
-    api.rollup.mockResolvedValue({ data: { error: 0, rows: [row("9", "AWG", 600), row("7", "Clark Beverage", 100), row("5", "Frito Lay", 100)] } });
-  });
-
-  it("sets each list's vendors against each other, and counts the warehouse only when asked", async () => {
     const store = setupStore();
     store.dispatch(startComps({ group: false, id: 10, name: "Maple Street", weekEnding: "2026-12-05" }));
     ["1", "2"].forEach((code, i) =>
@@ -37,13 +30,14 @@ describe("the Vendors tab", () => {
         storeCount: 1,
       }),
     );
+    for (const end of ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"])
+      store.dispatch(addVendorWeek({ end, rows: [row("9", "AWG", 600), row("7", "Clark Beverage", 100), row("5", "Frito Lay", 100)] }));
     render(
       <Provider store={store}>
         <Vendors />
       </Provider>,
     );
 
-    await screen.findByText("Behind each list");
     const behind = () => document.querySelector("[data-help=behind-lists]")!.textContent;
     const slides = within(document.querySelector<HTMLElement>("[data-help=vendor-slides]")!);
     expect(behind()).toContain("all they sell$400—");

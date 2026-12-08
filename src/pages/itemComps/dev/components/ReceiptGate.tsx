@@ -1,13 +1,10 @@
 // Hooks
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useReceiptLoad } from "../hooks/receipts";
+import { useReceiptLoad, useStartReceipts } from "../hooks/receipts";
 
 // Redux
 import { setReceiptRun } from "../../../../features/dev/devItemCompsSlice";
-
-// Utils
-import { MANY_STORES } from "../utils/receipts";
 
 // Components
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
@@ -21,16 +18,9 @@ interface ReceiptGateProps {
 
 /** Starts reading receipts when Baskets or Bought with is opened, asking first on a big group, and shows how far it is. */
 const ReceiptGate = ({ onOpenSearch, children }: ReceiptGateProps) => {
-  const { dispatch, searched, storeCount, receiptRun, receiptCodes } = useItemCompsCtx();
+  const { dispatch, storeCount } = useItemCompsCtx();
+  const ask = useStartReceipts();
   const { read, done } = useReceiptLoad();
-  const idle = receiptRun === "idle";
-  const ask = idle && !!searched?.group && storeCount > MANY_STORES;
-  const starts = idle && (!searched?.group || (storeCount > 0 && storeCount <= MANY_STORES));
-
-  // New lists set the run back to idle just after this has started it, so it starts again for them.
-  useEffect(() => {
-    if (starts) dispatch(setReceiptRun("on"));
-  }, [dispatch, starts, receiptCodes]);
 
   if (ask)
     return (

@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addListSearch, startComps } from "@/features/dev/devItemCompsSlice";
+import { addListSearch, setCompTab, startComps } from "@/features/dev/devItemCompsSlice";
 import Report from "@/pages/itemComps/dev/report/Report";
 
 const actions = vi.hoisted(() => vi.fn());
+const rollup = vi.hoisted(() => vi.fn());
+vi.mock("@/api/rollup", () => ({ getRollup: rollup }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: actions }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
@@ -59,6 +61,7 @@ const draw = () => {
 describe("the report", () => {
   beforeEach(() => {
     actions.mockReset();
+    rollup.mockReset().mockResolvedValue({ data: { error: 0, rows: [] } });
     Element.prototype.scrollTo = vi.fn();
   });
 
@@ -102,6 +105,20 @@ describe("the report", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
     expect(actions).toHaveBeenCalledTimes(4);
+  });
+
+  it("reads the vendors once the item sales are in, whichever tab is open", async () => {
+    let finish = () => {};
+    const held = new Promise<void>((r) => (finish = r));
+    actions.mockImplementation((_u, _t, start: string) => held.then(() => answer(start)));
+    const store = draw();
+    await waitFor(() => expect(actions).toHaveBeenCalled());
+    expect(rollup).not.toHaveBeenCalled();
+    act(() => void store.dispatch(setCompTab("deals")));
+    finish();
+    await waitFor(() => expect(Object.keys(store.getState().dev.itemComps.vendorWeeks)).toHaveLength(8));
+    expect(rollup).toHaveBeenCalledTimes(8);
+    expect(rollup.mock.calls[0][2]).toMatchObject({ by: "vendor", endDate: "2026-12-05" });
   });
 
   it("shows no totals when one of its own weeks didn't load", async () => {

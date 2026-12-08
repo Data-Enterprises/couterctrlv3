@@ -4,7 +4,7 @@ import { useItemCompsCtx } from ".";
 import { usePairCodes, usePeriods, useWeekLoad } from "./report";
 
 // Redux
-import { addReceipts, failReceipts, matchReceipts, planReceipts } from "../../../../features/dev/devItemCompsSlice";
+import { addReceipts, failReceipts, matchReceipts, planReceipts, setReceiptRun } from "../../../../features/dev/devItemCompsSlice";
 
 // API
 import { getProductLookup, getTransactionList } from "../../../../api/lossPrevention";
@@ -14,7 +14,7 @@ import { ITEM_ACTIONS_MAX_CODES } from "../../../../api/subMargins";
 import { inBatches } from "../../../../utils/paging";
 import { createRequestQueue } from "../../../../utils/requestQueue";
 import { regularAt } from "../utils/prices";
-import { addLines, basketSums, partsOf, planOf, receiptLoad, storeParts, tallyCarts, weekParts } from "../utils/receipts";
+import { addLines, basketSums, MANY_STORES, partsOf, planOf, receiptLoad, storeParts, tallyCarts, weekParts } from "../utils/receipts";
 
 // Interfaces
 import type { ProductLookupResp, TransactionListItem } from "../../../../interfaces";
@@ -35,7 +35,7 @@ const twice = async <T,>(read: () => Promise<T>, signal: AbortSignal): Promise<T
 };
 
 /**
- * Reads every receipt that held either list, for Baskets and Bought with. It finds
+ * Reads every receipt that held either list, for Summary, Baskets and Bought with. It finds
  * them all first, so the total is known, then reads them newest week first, a store
  * at a time. Each is added up and dropped. Stopping, or leaving the page, keeps what
  * is in, and it carries on from there. It waits for the item sales, which hold the
@@ -119,6 +119,20 @@ export const useLoadReceipts = () => {
       queue.abortAll();
     };
   }, [dispatch, url, token, searched, codes, now, waiting, receiptRun, receiptTry]);
+};
+
+/** Starts the receipts for a tab that shows them: by itself for one store or a group up to the limit. True when a bigger group has to be asked about first. */
+export const useStartReceipts = () => {
+  const { dispatch, searched, storeCount, receiptRun, receiptCodes } = useItemCompsCtx();
+  const idle = receiptRun === "idle";
+  const starts = idle && (!searched?.group || (storeCount > 0 && storeCount <= MANY_STORES));
+
+  // New lists set the run back to idle just after this has started it, so it starts again for them.
+  useEffect(() => {
+    if (starts) dispatch(setReceiptRun("on"));
+  }, [dispatch, starts, receiptCodes]);
+
+  return idle && !!searched?.group && storeCount > MANY_STORES;
 };
 
 /** How far the receipts have got. */
