@@ -17,9 +17,10 @@ import { getProductLookup } from "../../../../api/lossPrevention";
 import { createRequestQueue } from "../../../../utils/requestQueue";
 import { reasonOf } from "../../../../utils/serverError";
 import { SIDES } from "../utils";
-import { addedNote, foundItems } from "../utils/lists";
-import { codeSpellings, matchUpcs } from "../utils/upcs";
-import { compPeriods, searchScope, WEEKS } from "../utils/weeks";
+import { askedFor, asName, sameItems, searchWords } from "../utils/card";
+import { addedNote, foundItems, plural, shorterForms } from "../utils/lists";
+import { codeSpellings, itemsIn, matchUpcs, NO_SALES } from "../utils/upcs";
+import { compPeriods, searchScope, SOLD_HERE, WEEKS } from "../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -28,7 +29,13 @@ import type {
   ProductLookupResp,
 } from "../../../../interfaces";
 import type { CompSearch } from "../../../../interfaces/itemComps";
-import type { BoxSearch, DayRange } from "../interfaces";
+import type {
+  BoxAnswer,
+  BoxProblem,
+  BoxSearch,
+  DayRange,
+  UpcFile,
+} from "../interfaces";
 
 /** Four weeks at a time, both lists' searches together. */
 const queue = createRequestQueue({ concurrency: 4 });
@@ -39,7 +46,7 @@ let asked = 0;
 /**
  * Looks items up over the report's weeks and the weeks before, so an item that has
  * stopped selling can still go in a list. A week to a call, the report's first: the
- * server takes far longer over all of them at once.
+ * server takes far longer over all of them at once. A week that fails is asked for again.
  *
  * Only the report's weeks have to load. `missing` names the weeks before if any didn't.
  * `at` is where to look: the page's own search, or the card's before it has become that.
@@ -72,7 +79,9 @@ export const useLookup = () => {
     };
     const readAll = (weeks: DayRange[]) =>
       Promise.allSettled(
-        weeks.map((days) => queue.enqueue(`${++asked}`, () => read(days))),
+        weeks.map((days) =>
+          queue.enqueue(`${++asked}`, () => read(days).catch(() => read(days))),
+        ),
       );
     const [now, prior] = await Promise.all([
       readAll(periods.now),
@@ -109,9 +118,12 @@ export const useUpcLookup = () => {
 let latest = 0;
 
 /**
- * The search card's button: finds each list's items, by name or by UPC, then opens
- * the lists with them in. A box left empty leaves its list empty. If nothing could
- * be searched the card stays, to try again. Only the latest search counts.
+ * The search card's button: finds each list's items, then opens the lists with them in.
+ * A name finds every item called that, or only the ones in the file when there is one.
+ *
+ * It opens them only when both have something that sold and they aren't the same items.
+ * Until then the card stays as it was typed, and `problems` says what is wrong with each
+ * box. Only the latest search counts.
  */
 export const useBuildLists = () => {
   const { dispatch, pair } = useItemCompsCtx();
@@ -120,51 +132,131 @@ export const useBuildLists = () => {
   const upcLookup = useUpcLookup();
   const toast = useToast();
   const [building, setBuilding] = useState<boolean>(false);
+  const [problems, setProblems] = useState<Partial<Record<Side, BoxProblem>>>(
+    {},
+  );
 
-  const build = async (searches: Record<Side, BoxSearch | null>) => {
-    const at = cardSearch();
-    const asked = SIDES.flatMap((side) => {
-      const search = searches[side];
-      return search ? [{ side, id: pair[side], search }] : [];
-    });
-    if (!at.id || !asked.length) return;
-    setBuilding(true);
-    const run = ++latest;
-    const answers = await Promise.allSettled(
-      asked.map(({ search }) =>
-        search.kind === "upcs"
-          ? upcLookup(search.upcs, at)
-          : lookup({ searchString: search.label }, at),
-      ),
-    );
-    setBuilding(false);
-    if (run !== latest) return;
-
-    answers.forEach((answer, i) => {
-      const { side, search } = asked[i];
-      if (answer.status === "rejected")
-        toast.error(
-          `${search.kind === "upcs" ? `List ${side}'s UPCs` : `"${search.label}"`} didn't search: ${reasonOf(answer.reason)}`,
-        );
-    });
-    if (!answers.some((a) => a.status === "fulfilled" && a.value)) return;
-
-    dispatch(startComps(at));
-    answers.forEach((answer, i) => {
-      const { side, id, search } = asked[i];
-      if (!id || answer.status === "rejected" || !answer.value) return;
-      dispatch(
-        addListSearch({
-          id,
-          search: { label: search.label, kind: search.kind, ...answer.value },
-        }),
-      );
-      if (search.kind === "upcs") {
-        dispatch(renameCompList({ id, name: search.name }));
-        toast.success(`List ${side}: ${addedNote(answer.value.items)}`);
-      }
-    });
+  const byName = async (
+    name: string,
+    at: CompSearch,
+    file: UpcFile | null,
+  ): Promise<BoxAnswer> => {
+    const found = await lookup({ searchString: name }, at);
+    if (!found) return null;
+    if (!found.items.length)
+      return {
+        text: `No items named "${name}" ${SOLD_HERE}`,
+        name,
+        forms: shorterForms(name),
+      };
+    if (!file) return [{ ...found, label: name, kind: "name" }];
+    const items = itemsIn(file.upcs, found.items);
+    return items.length
+      ? [{ ...found, items, label: `"${name}" in ${file.name}`, kind: "upcs" }]
+      : {
+          text: `${plural(found.items.length, "item")} named "${name}" sold here, but none are in ${file.name}`,
+        };
   };
 
-  return { building, build };
+  const byUpc = async (
+    { label, upcs }: Extract<BoxSearch, { kind: "upcs" }>,
+    at: CompSearch,
+  ): Promise<BoxAnswer> => {
+    const found = await upcLookup(upcs, at);
+    if (!found) return null;
+    if (found.items.some((i) => i.name !== NO_SALES))
+      return [{ ...found, label, kind: "upcs" }];
+    if (upcs.length > 1) return { text: `None of these UPCs ${SOLD_HERE}` };
+    // A short number can be a brand: 1792, 1800.
+    const named = upcs[0].length < 8 ? await byName(upcs[0], at, null) : [];
+    return named === null || (Array.isArray(named) && named.length)
+      ? named
+      : { text: `Nothing numbered or named ${upcs[0]} ${SOLD_HERE}` };
+  };
+
+  const find = async (
+    search: BoxSearch | null,
+    at: CompSearch,
+    file: UpcFile | null,
+  ): Promise<BoxAnswer> => {
+    try {
+      if (search?.kind === "upcs") return await byUpc(search, at);
+      if (search?.kind !== "names") return null;
+      const answers = await Promise.all(
+        search.names.map((name) => byName(name, at, file)),
+      );
+      const wrong = answers.find((a) => !Array.isArray(a));
+      return wrong === undefined
+        ? answers.flatMap((a) => (Array.isArray(a) ? a : []))
+        : wrong;
+    } catch (err) {
+      return {
+        text: `${searchWords(search)} didn't load: ${reasonOf(err)}. Try again.`,
+      };
+    }
+  };
+
+  const build = async (
+    boxes: Record<Side, string>,
+    searches: Record<Side, BoxSearch | null>,
+    file: UpcFile | null,
+  ) => {
+    const at = cardSearch();
+    if (!at.id) return;
+    setBuilding(true);
+    setProblems({});
+    const run = ++latest;
+    const [A, B] = await Promise.all(
+      SIDES.map((side) => find(searches[side], at, file)),
+    );
+    setBuilding(false);
+    if (run !== latest || !A || !B) return;
+
+    const asking = (side?: Side) =>
+      askedFor(searchScope(at), file, boxes, side);
+    if (!Array.isArray(A) || !Array.isArray(B)) {
+      setProblems({
+        ...(Array.isArray(A) ? {} : { A: { ...A, asked: asking("A") } }),
+        ...(Array.isArray(B) ? {} : { B: { ...B, asked: asking("B") } }),
+      });
+      return;
+    }
+    const found = { A, B };
+    if (sameItems(found)) {
+      setProblems({
+        B: { text: "These are the same items as List A", asked: asking() },
+      });
+      return;
+    }
+
+    dispatch(startComps(at));
+    for (const side of SIDES) {
+      const [id, search] = [pair[side], searches[side]];
+      if (!id) continue;
+      for (const s of found[side]) dispatch(addListSearch({ id, search: s }));
+      const [first] = found[side];
+      const name =
+        search?.kind === "upcs"
+          ? first.kind === "upcs"
+            ? search.name
+            : first.label
+          : asName(boxes[side].split(/[\n\r,;]+/).join(", "));
+      dispatch(renameCompList({ id, name }));
+      if (search?.kind === "upcs" && first.kind === "upcs")
+        toast.success(`List ${side}: ${addedNote(first.items)}`);
+    }
+    if (file) {
+      const items = SIDES.flatMap((s) => found[s].flatMap((f) => f.items));
+      const placed = new Set(items.map((i) => i.code));
+      const left = file.upcs.filter(
+        (u) => !codeSpellings(u).some((c) => placed.has(c)),
+      ).length;
+      if (left)
+        toast.success(
+          `${left} of ${plural(file.upcs.length, "UPC")} in ${file.name} fit neither list`,
+        );
+    }
+  };
+
+  return { building, problems, build };
 };

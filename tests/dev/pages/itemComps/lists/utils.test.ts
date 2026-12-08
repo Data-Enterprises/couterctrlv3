@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pairNote, pasteLabel } from "@/pages/itemComps/dev/lists/utils";
-import { boxSearch, chosenCodes, foundItems, pairCodes, pairNames, shorterForms } from "@/pages/itemComps/dev/utils/lists";
+import { chosenCodes, foundItems, pairCodes, pairNames, shorterForms } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
 
@@ -55,22 +55,6 @@ describe("a paste's label", () => {
   });
 });
 
-describe("a box on the search card", () => {
-  const read = (text: string) => boxSearch({ text, file: null }, 1);
-
-  it("takes numbers as UPCs and anything else as a name", () => {
-    expect(read(" ")).toBeNull();
-    expect(read("Coke  Zero ")).toEqual({ kind: "name", label: "coke zero" });
-    expect(read("7up")).toMatchObject({ kind: "name" });
-    expect(read("365")).toMatchObject({ kind: "name" });
-    expect(read("4011, 4900002891\n4011")).toMatchObject({ kind: "upcs", upcs: ["4011", "4900002891"] });
-  });
-
-  it("reads a copied column with its heading", () => {
-    expect(read("UPC\n4900002891\n1200000129\n")).toMatchObject({ kind: "upcs", upcs: ["4900002891", "1200000129"] });
-  });
-});
-
 describe("the pair", () => {
   it("counts an item in both lists for the smaller one, so one brand can be compared with part of it", () => {
     const of = (a: CompList, b: CompList) => pairCodes([a, b], { A: "a", B: "b" });
@@ -115,5 +99,7 @@ describe("shorter forms", () => {
   it("offers the short spellings receipts use", () => {
     expect(shorterForms("Folgers")).toEqual(["folg", "flgr"]);
     expect(shorterForms("coke")).toEqual([]);
+    expect(shorterForms("lay's")).toEqual(["lays", "lys"]);
+    expect(shorterForms("Coca-Cola classic")).toEqual(["coca"]);
   });
 });

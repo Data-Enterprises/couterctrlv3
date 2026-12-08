@@ -1,6 +1,6 @@
 // Utils
-import { normalizeProductCode, parseUpcs } from "../../../../utils/productCode";
-import { boxUpcs, NO_SALES } from "./upcs";
+import { normalizeProductCode } from "../../../../utils/productCode";
+import { NO_SALES } from "./upcs";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -10,17 +10,23 @@ import type {
   CompPair,
   FoundItem,
 } from "../../../../interfaces/itemComps";
-import type { BoxSearch, BoxText, PairCodes } from "../interfaces";
+import type { PairCodes } from "../interfaces";
 
 /** The shortest name worth searching every store for. */
 export const MIN_SEARCH = 3;
 
-/** Shorter forms of a name to try when it finds nothing: its first letters, and its letters without vowels. */
+/** Shorter forms of a name to try when it finds nothing: its first word as receipts print it, with no punctuation, then its first letters, with and without vowels. */
 export const shorterForms = (text: string): string[] => {
-  const word = text.trim().toLowerCase().split(/\s+/)[0] ?? "";
+  const whole = text.trim().toLowerCase();
+  const word =
+    whole
+      .replace(/['\u2019]/g, "")
+      .split(/[^a-z0-9]+/)
+      .find((w) => w.length >= MIN_SEARCH) ?? "";
   const bare = word.charAt(0) + word.slice(1).replace(/[aeiou]/g, "");
-  return [...new Set([word.slice(0, 4), bare.slice(0, 4)])].filter(
-    (f) => f.length >= MIN_SEARCH && f !== text.trim().toLowerCase(),
+  const first = word === whole ? [] : [word];
+  return [...new Set([...first, word.slice(0, 4), bare.slice(0, 4)])].filter(
+    (f) => f.length >= MIN_SEARCH && f !== whole,
   );
 };
 
@@ -54,26 +60,6 @@ export const foundItems = (
   return [...items.values()]
     .map((i) => ({ ...i, name: i.name || i.code }))
     .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name));
-};
-
-/** What a box on the search card asks for, or null when it is empty. `n` tells two pasted lists apart. */
-export const boxSearch = (
-  { text, file }: BoxText,
-  n: number,
-): BoxSearch | null => {
-  if (!text.trim()) return null;
-  const upcs = file ? parseUpcs(text) : boxUpcs(text);
-  if (!upcs.length)
-    return {
-      kind: "name",
-      label: text.trim().replace(/\s+/g, " ").toLowerCase(),
-    };
-  return {
-    kind: "upcs",
-    label: file ?? "Pasted UPCs",
-    name: file ? file.replace(/\.\w+$/, "").slice(0, 40) : `UPC list ${n}`,
-    upcs,
-  };
 };
 
 /** "12 UPCs added", and how many of them never sold. */

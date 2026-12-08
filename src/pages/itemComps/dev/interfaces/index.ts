@@ -1,6 +1,10 @@
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { CartPart, CartSums } from "../../../../interfaces/itemComps";
+import type {
+  CartPart,
+  CartSums,
+  ListSearch,
+} from "../../../../interfaces/itemComps";
 import type { PriceKind } from "../utils/priceTypes";
 
 /** A run of days, both ends included, as yyyy-mm-dd. */
@@ -191,16 +195,42 @@ export interface Figure {
   tip?: string;
 }
 
-/** What one of the search card's two boxes holds. `file` is the CSV its UPCs came from. */
-export interface BoxText {
-  text: string;
-  file: string | null;
+/** A CSV of UPCs. On the search card, each list's name picks its items out of it. */
+export interface UpcFile {
+  name: string;
+  upcs: string[];
+  /** Each list's own UPCs, by name, when the file has a List column. */
+  lists: Record<string, string[]>;
+  /** Whether Excel cut any of the UPCs short. */
+  cutShort: boolean;
+  /** Why it can't be used, or null. */
+  error: string | null;
 }
 
-/** A box as the search it asks for: a name, or UPCs and the name their list gets. */
+/** A box on the search card as the search it asks for: names, UPCs and the name their list gets, or why it can't be searched. */
 export type BoxSearch =
-  | { kind: "name"; label: string }
-  | { kind: "upcs"; label: string; name: string; upcs: string[] };
+  | { kind: "names"; names: string[] }
+  | {
+      kind: "upcs";
+      label: string;
+      name: string;
+      upcs: string[];
+      listed: boolean;
+    }
+  | { kind: "bad"; why: string };
+
+/** Why a box's search can't go on to the lists, with other names to try. */
+export interface BoxProblem {
+  text: string;
+  /** The name that found nothing, and shorter forms of it. */
+  name?: string;
+  forms?: string[];
+  /** What was asked, as `askedFor` writes it. The problem goes once that changes. */
+  asked: string;
+}
+
+/** What a box's search came to: its searches, or what is wrong. Null when the user signed out meanwhile. */
+export type BoxAnswer = ListSearch[] | Omit<BoxProblem, "asked"> | null;
 
 /** One price an item sold at, with the ones close to it, in every store that charged them, or the small ones together. */
 export interface DealPrice extends Sum {
