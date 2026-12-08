@@ -146,6 +146,13 @@ export interface Change {
   up: boolean | null;
 }
 
+/** What a tooltip reads out: a title, then a line a figure. With `pair`, each line has a value for each list. */
+export interface Readout {
+  title: string;
+  pair?: boolean;
+  rows: { label: string; values: Change[] }[];
+}
+
 /** One figure in a row of them: what it is, what it is now, and one line on how it moved. */
 export interface Figure {
   key: string;

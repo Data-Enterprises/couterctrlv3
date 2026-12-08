@@ -1,6 +1,6 @@
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { Change } from "../../interfaces";
+import type { Change, Readout } from "../../interfaces";
 
 /** One of the three cards: a headline for each list, the lines under it, and one thing named for each. */
 export interface CardFigures {
@@ -21,4 +21,6 @@ export interface MoveFact {
   name: string;
   /** Null when there were none. */
   change: Change | null;
+  /** The figures behind it, for the tooltip. Left out when there were none. */
+  readout?: Readout;
 }

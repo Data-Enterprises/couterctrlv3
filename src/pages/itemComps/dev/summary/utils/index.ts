@@ -3,15 +3,17 @@ import { SIDES } from "../../utils";
 import { alongItems, leanOf, sortedAlong } from "../../utils/along";
 import { dealGap, measured, MEASURES } from "../../utils/carts";
 import { partOf } from "../../utils/deals";
-import { amount, fitAmount, signedAmount } from "../../utils/format";
+import { amount, changeIn, fitAmount, signedAmount } from "../../utils/format";
 import { plural } from "../../utils/lists";
-import { bucketItems, sold, valueOf } from "../../utils/report";
+import { plain } from "../../utils/readouts";
+import { bucketItems, changePct, sold, valueOf } from "../../utils/report";
 import { combined, shareOf, suppliersOf, vsPrior } from "../../utils/vendors";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CartPart, CompMetric } from "../../../../../interfaces/itemComps";
-import type { BasketSums, Bucket, Change, CompItem, CompReport, DealItem, VendorSums } from "../../interfaces";
+import type { BasketSums, Bucket, Change, CompItem, CompReport, DealItem, Period, Readout, VendorSums } from "../../interfaces";
 import type { CardFigures, MoveFact } from "../interfaces";
 
 /** A line of a card: what it is, then each list. */
@@ -23,7 +25,8 @@ export const SKETCH_WEEKS = [52, 46, 58, 44, 62, 50, 56, 48];
 /** The same figure worked out for each list. */
 const both = <T,>(of: (side: Side) => T): Record<Side, T> => ({ A: of("A"), B: of("B") });
 
-const plain = (text: string): Change => ({ text, up: null });
+/** How many items a count's tooltip names. */
+const NAMED = 6;
 
 /** How much of each list went on deal, and its biggest deal. `items` are the ones that had a deal. */
 export const dealsCard = (items: DealItem[], report: CompReport, metric: CompMetric): CardFigures => {
@@ -94,6 +97,35 @@ export const vendorsCard = (vendors: VendorSums[], priorIn: boolean): CardFigure
   };
 };
 
+/** One item in both periods. */
+const itemReadout = ({ code, name, sums }: CompItem, metric: CompMetric): Readout => {
+  const [now, prior] = [valueOf(sums.now, metric), valueOf(sums.prior, metric)];
+  const pct = changePct(now, prior);
+  return {
+    title: name,
+    rows: [
+      { label: "UPC", values: [plain(code)] },
+      { label: `Last ${WEEKS} weeks`, values: [plain(amount(now, metric))] },
+      { label: `Prior ${WEEKS} weeks`, values: [plain(amount(prior, metric))] },
+      ...(pct === null ? [] : [{ label: "Change", values: [changeIn(pct, "%")] }]),
+    ],
+  };
+};
+
+/** The biggest of the items that came or went, with what they sold. */
+const namesReadout = (title: string, list: CompItem[], period: Period, metric: CompMetric): Readout => {
+  const value = (items: CompItem[]) => [plain(amount(items.reduce((t, i) => t + valueOf(i.sums[period], metric), 0), metric))];
+  const shown = list.length > NAMED ? list.slice(0, NAMED - 1) : list;
+  const rest = list.slice(shown.length);
+  return {
+    title,
+    rows: [
+      ...shown.map((i) => ({ label: i.name, values: value([i]) })),
+      ...(rest.length ? [{ label: `${rest.length} more`, values: value(rest) }] : []),
+    ],
+  };
+};
+
 /** The item that gained most and the one that dropped most, then what came and went, both lists together. */
 export const moveFacts = (items: CompItem[], metric: CompMetric): MoveFact[] => {
   const changeOf = (list: CompItem[]): Change | null => {
@@ -103,13 +135,14 @@ export const moveFacts = (items: CompItem[], metric: CompMetric): MoveFact[] => 
   const most = (label: string, bucket: Bucket): MoveFact => {
     const [top] = bucketItems(items, bucket, metric);
     const change = top ? changeOf([top]) : null;
-    return change ? { label, side: top.side, name: top.name, change } : { label, name: "None", change };
+    return change ? { label, side: top.side, name: top.name, change, readout: itemReadout(top, metric) } : { label, name: "None", change };
   };
-  const count = (label: string, bucket: Bucket): MoveFact => {
+  const count = (label: string, bucket: Bucket, period: Period, when: string): MoveFact => {
     const list = bucketItems(items, bucket, metric);
-    return { label, name: list.length ? plural(list.length, "item") : "None", change: changeOf(list) };
+    if (!list.length) return { label, name: "None", change: null };
+    return { label, name: plural(list.length, "item"), change: changeOf(list), readout: namesReadout(`Sold only in the ${when} ${WEEKS} weeks`, list, period, metric) };
   };
-  return [most("Biggest gain", "more"), most("Biggest drop", "less"), count("New", "new"), count("Stopped", "stopped")];
+  return [most("Biggest gain", "more"), most("Biggest drop", "less"), count("New", "new", "now", "last"), count("Stopped", "stopped", "prior", "prior")];
 };
 
 /** The tallest column of either period, so both halves of the chart share a scale. */

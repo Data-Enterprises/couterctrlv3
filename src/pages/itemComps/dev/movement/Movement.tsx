@@ -1,7 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useReport } from "../hooks/report";
+import { useReport, useWeekReadouts } from "../hooks/report";
 
 // Utils
 import { weekPairs } from "../utils/report";
@@ -18,6 +18,7 @@ import WhatMoved from "./components/WhatMoved";
 const Movement = () => {
   const { metric } = useItemCompsCtx();
   const { weeks } = useReport();
+  const readouts = useWeekReadouts();
   const [step, setStep] = useState<Bucket>("more");
 
   return (
@@ -29,6 +30,7 @@ const Movement = () => {
           sub={metric === "qty" ? "units" : "net sales"}
           metric={metric}
           weeks={weekPairs(weeks.now, metric)}
+          readouts={readouts}
         />
       </div>
       <MovedItems step={step} onPick={setStep} />

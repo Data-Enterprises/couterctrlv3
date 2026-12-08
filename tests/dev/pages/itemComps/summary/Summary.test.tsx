@@ -91,6 +91,20 @@ describe("the Summary tab", () => {
     expect(reads()).toEqual([8, 8, 4, 4]);
   });
 
+  it("reads a week's figures out for both lists under the mouse", async () => {
+    draw(false, 1);
+    await card("Deals").findByText("40%");
+    const [columns] = card("Movement").getAllByRole("img");
+    expect(screen.queryByText("Share of both lists")).not.toBeInTheDocument();
+    fireEvent.mouseMove(columns.firstElementChild!);
+    const tip = screen.getByText("Share of both lists").parentElement!;
+    expect(tip).toHaveTextContent("Net sales$100$50");
+    expect(tip).toHaveTextContent("Share of both lists66.7%33.3%");
+    expect(tip).toHaveTextContent("Vs week before");
+    fireEvent.mouseLeave(columns);
+    expect(screen.queryByText("Share of both lists")).not.toBeInTheDocument();
+  });
+
   it("asks before reading a big group's receipts, and can stop them", async () => {
     let finish = () => {};
     const held = new Promise<void>((r) => (finish = r));

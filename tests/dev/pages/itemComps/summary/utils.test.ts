@@ -56,7 +56,7 @@ describe("Summary's cards", () => {
   });
 
   it("names the biggest gain and drop, and counts what came and went", () => {
-    expect(moveFacts(items, "sales")).toEqual([
+    expect(moveFacts(items, "sales")).toMatchObject([
       { label: "Biggest gain", side: "A", name: "up", change: { text: "+$50", up: true } },
       { label: "Biggest drop", side: "B", name: "down", change: { text: "-$40", up: false } },
       { label: "New", name: "1 item", change: { text: "+$30", up: true } },
@@ -64,6 +64,19 @@ describe("Summary's cards", () => {
     ]);
     // An item that sold the same is no gain.
     expect(moveFacts([item("same", "A", 10, 10)], "sales").map((f) => [f.name, f.change])).toEqual(Array(4).fill(["None", null]));
+  });
+
+  it("reads out the figures behind each fact, and names only the biggest of a long list", () => {
+    const read = (list: CompItem[]) => moveFacts(list, "sales").map((f) => f.readout && [f.readout.title, ...f.readout.rows.map((r) => `${r.label} ${r.values[0].text}`)]);
+    expect(read(items)).toEqual([
+      ["up", "UPC up", "Last 4 weeks $150", "Prior 4 weeks $100", "Change +50.0%"],
+      ["down", "UPC down", "Last 4 weeks $60", "Prior 4 weeks $100", "Change -40.0%"],
+      ["Sold only in the last 4 weeks", "new $30"],
+      ["Sold only in the prior 4 weeks", "gone $20", "gone2 $5"],
+    ]);
+    const many = [1, 2, 3, 4, 5, 6, 7].map((n) => item(`n${n}`, "A", n * 10, 0));
+    expect(read(many)[2]).toEqual(["Sold only in the last 4 weeks", "n7 $70", "n6 $60", "n5 $50", "n4 $40", "n3 $30", "2 more $30"]);
+    expect(read([])).toEqual(Array(4).fill(undefined));
   });
 
   it("draws both periods' weeks on one scale", () => {

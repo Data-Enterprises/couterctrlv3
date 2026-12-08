@@ -7,6 +7,7 @@ import { combinedStoreName } from "../../../../utils/storeIdentity";
 import { dealItems } from "../utils/deals";
 import { storeLabels } from "../utils/format";
 import { pairCodes, pairNames } from "../utils/lists";
+import { weekReadouts } from "../utils/readouts";
 import { buildReport, buildStores, weekLoad } from "../utils/report";
 import { compPeriods } from "../utils/weeks";
 
@@ -44,6 +45,11 @@ const selectGroupReport = createSelector([weekRows, selectPeriods, selectCodes],
 
 const selectLoad = createSelector([weekRows, (s: RootState) => comps(s).failedWeeks, selectPeriods, selectAllCodes], weekLoad);
 
+/** The weeks before are left out until all of them are in. */
+const selectWeekReadouts = createSelector([selectReport, selectLoad, (s: RootState) => comps(s).metric], ({ weeks }, { state }, metric) =>
+  weekReadouts([...(state.prior === "in" ? weeks.prior : []), ...weeks.now], metric),
+);
+
 const selectLabels = createSelector([(s: RootState) => comps(s).stores, (s: RootState) => s.user.assignedStores], storeLabels);
 
 const selectNames = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], pairNames);
@@ -78,6 +84,9 @@ export const usePeriods = () => useAppSelector(selectPeriods);
 
 /** The figures for the store picked, or the whole group. */
 export const useReport = () => useAppSelector(selectReport);
+
+/** What each week's columns read out, by the day the week ends. */
+export const useWeekReadouts = () => useAppSelector(selectWeekReadouts);
 
 /** The items that sold on deal, at the store picked or the whole group, most deal sales first. */
 export const useDealItems = () => useAppSelector(selectDealItems);
