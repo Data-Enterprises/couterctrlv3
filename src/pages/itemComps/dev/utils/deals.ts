@@ -142,8 +142,8 @@ const foldSmall = (
   return [...prices.filter((p) => kept.has(p)), other];
 };
 
-/** Every compared item that sold at a deal price in these weeks, with the prices it sold at, most deal sales first. */
-export const dealItems = (
+/** Every compared item that sold in these weeks, on deal or not, with the prices it sold at. */
+export const pricedItems = (
   all: CompRow[],
   codes: PairCodes,
   names: Record<string, string>,
@@ -229,9 +229,14 @@ export const dealItems = (
         ),
       };
     })
+    .filter((i) => i.units > 0);
+};
+
+/** The ones that sold at a deal price, most deal sales first. */
+export const dealItems = (...args: Parameters<typeof pricedItems>) =>
+  pricedItems(...args)
     .filter((i) => i.deal.units > 0)
     .sort((a, b) => b.deal.sales - a.deal.sales);
-};
 
 /** A part as a whole percent of the total. */
 export const partOf = (part: number, whole: number) =>

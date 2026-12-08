@@ -1,5 +1,5 @@
 // Hooks
-import { useWeekLoad } from "../../hooks/report";
+import { usePriorItems, useWeekLoad } from "../../hooks/report";
 import { useDealDetail } from "../hooks";
 
 // Utils
@@ -23,7 +23,7 @@ interface DealDetailProps {
 const DealDetail = ({ item }: DealDetailProps) => {
   const { state } = useWeekLoad();
   const { weeks, stores } = useDealDetail(item.code);
-  const before = weeks.prior.reduce((t, w) => t + w.deal + w.rest, 0);
+  const before = usePriorItems()[item.code];
 
   return (
     <div
@@ -35,7 +35,7 @@ const DealDetail = ({ item }: DealDetailProps) => {
         <span className="truncate text-[16px] font-bold">{item.name}</span>
         <span className="tabular-nums">{item.code}</span>
         <div className="flex-1" />
-        <span className="whitespace-nowrap">Last {WEEKS} weeks</span>
+        <span className="whitespace-nowrap">vs prior {WEEKS} weeks</span>
       </div>
       <Figures figures={dealFigures(item, before, state)} />
       <div className="flex-1 min-h-0">

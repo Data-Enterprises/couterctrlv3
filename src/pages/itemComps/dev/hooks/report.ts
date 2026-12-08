@@ -4,7 +4,7 @@ import { useAppSelector } from "../../../../hooks";
 // Utils
 import { createSelector } from "@reduxjs/toolkit";
 import { combinedStoreName } from "../../../../utils/storeIdentity";
-import { dealItems } from "../utils/deals";
+import { dealItems, pricedItems } from "../utils/deals";
 import { storeLabels } from "../utils/format";
 import { pairCodes, pairNames } from "../utils/lists";
 import { weekReadouts } from "../utils/readouts";
@@ -13,6 +13,7 @@ import { compPeriods } from "../utils/weeks";
 
 // Interfaces
 import type { RootState } from "../../../../store";
+import type { DealItem } from "../interfaces";
 
 const comps = (s: RootState) => s.dev.itemComps;
 const weekRows = (s: RootState) => comps(s).weekRows;
@@ -59,6 +60,26 @@ const selectDealItems = createSelector(
       codes,
       names,
       store,
+    ),
+);
+
+/** Every item in the weeks before, by code, on deal then or not. */
+const selectPriorItems = createSelector(
+  [
+    weekRows,
+    selectPeriods,
+    selectCodes,
+    (s: RootState) => comps(s).names,
+    (s: RootState) => comps(s).store,
+  ],
+  (weeks, periods, codes, names, store): Partial<Record<string, DealItem>> =>
+    Object.fromEntries(
+      pricedItems(
+        periods.prior.flatMap((d) => weeks[d.end]?.rows ?? []),
+        codes,
+        names,
+        store,
+      ).map((i) => [i.code, i]),
     ),
 );
 
@@ -137,6 +158,9 @@ export const useWeekReadouts = () => useAppSelector(selectWeekReadouts);
 
 /** The items that sold on deal, at the store picked or the whole group, most deal sales first. */
 export const useDealItems = () => useAppSelector(selectDealItems);
+
+/** What each item sold in the weeks before, by code, for its change. An item that didn't sell then isn't there. */
+export const usePriorItems = () => useAppSelector(selectPriorItems);
 
 /** Every store's figures. */
 export const useStoreSums = () => useAppSelector(selectGroupReport);

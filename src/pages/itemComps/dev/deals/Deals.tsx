@@ -1,13 +1,20 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useDealItems, useSideNames } from "../hooks/report";
+import {
+  useDealItems,
+  usePriorItems,
+  useSideNames,
+  useWeekLoad,
+} from "../hooks/report";
 
 // Redux
 import { setCompDealItem } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { CARD, SIDES } from "../utils";
+import { changeOf } from "../utils/format";
+import { changePct } from "../utils/report";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -24,6 +31,8 @@ const Deals = () => {
   const sideNames = useSideNames();
   const [side, setSide] = useState<Side | "both">("both");
   const items = useDealItems();
+  const before = usePriorItems();
+  const { state } = useWeekLoad();
 
   const shown = items.filter((i) => side === "both" || i.side === side);
   const open = shown.find((i) => i.code === dealItem) ?? shown[0];
@@ -50,13 +59,18 @@ const Deals = () => {
         </div>
         <div className="flex justify-between px-3 py-1.5 cc-caps text-[11px] flex-shrink-0">
           <span>Item</span>
-          <span>Deal sales | share</span>
+          <span>Deal sales</span>
         </div>
         <div className="cc-scroll">
           {shown.map((i) => (
             <DealItemRow
               key={i.code}
               item={i}
+              change={changeOf(
+                state,
+                changePct(i.deal.sales, before[i.code]?.deal.sales ?? 0),
+                "%",
+              )}
               selected={i.code === open?.code}
               onPick={() => dispatch(setCompDealItem(i.code))}
             />

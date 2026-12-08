@@ -3,6 +3,7 @@ import {
   applyStoreNumberToName,
   numbersByStoreId,
 } from "../../../../utils/storeIdentity";
+import { WEEKS } from "./weeks";
 
 // Interfaces
 import type { Store } from "../../../../interfaces";
@@ -46,6 +47,14 @@ export const tickAmount = (v: number, metric: CompMetric) => {
   return `${v < 0 ? "-" : ""}${metric === "qty" ? "" : "$"}${Number((size / unit).toFixed(2))}${letter}`;
 };
 
+/** A period's total as an average week, with a decimal for an item that sells only a few. */
+export const weekly = (total: number, metric: CompMetric) => {
+  const week = total / WEEKS;
+  return metric === "qty" && Math.abs(week) < 10
+    ? String(Number(week.toFixed(1)))
+    : fitAmount(week, metric);
+};
+
 /** A change with its sign, which one that rounds to nothing doesn't have. */
 export const signedAmount = (v: number, metric: CompMetric) => {
   const size = Math.abs(v);
@@ -83,6 +92,10 @@ export const changeOf = (
     : prior === "in" && change !== null
       ? changeIn(change, unit)
       : undefined;
+
+/** A change with no colour, for a price: lower is neither good nor bad. */
+export const uncoloured = (change: Moved): Moved =>
+  change && change !== "loading" ? { ...change, up: null } : change;
 
 /** Each shop's name as the user knows it, with two shops on one storeid told apart. */
 export const storeLabels = (

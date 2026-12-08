@@ -4,19 +4,22 @@ import { partOf } from "../../utils/deals";
 import { amount } from "../../utils/format";
 
 // Interfaces
-import type { DealItem } from "../../interfaces";
+import type { DealItem, Moved } from "../../interfaces";
 
 // Components
+import MovedText from "../../components/MovedText";
 import SideDot from "../../components/SideDot";
 
 interface DealItemRowProps {
   item: DealItem;
+  /** Its deal sales against the weeks before. */
+  change: Moved;
   selected: boolean;
   onPick: () => void;
 }
 
-/** An item in Deals' list: its deal sales, and how much of its sales they were. */
-const DealItemRow = ({ item, selected, onPick }: DealItemRowProps) => (
+/** An item in Deals' list: its deal sales over their change, and how much of its sales they were. */
+const DealItemRow = ({ item, change, selected, onPick }: DealItemRowProps) => (
   <button
     type="button"
     aria-pressed={selected}
@@ -32,15 +35,18 @@ const DealItemRow = ({ item, selected, onPick }: DealItemRowProps) => (
       </span>
       <span>{amount(item.deal.sales, "sales")}</span>
     </span>
-    <span className="w-full flex items-center gap-2 pl-[18px]">
+    <span className="w-full flex items-center gap-2 pl-[18px] text-[12px]">
+      <span className="w-[78px] whitespace-nowrap">
+        {partOf(item.deal.sales, item.sales)} on deal
+      </span>
       <span className="flex-1 h-1.5 rounded-full overflow-hidden bg-fill_track">
         <span
           className={`block h-full ${SIDE_FILL[item.side]}`}
           style={{ width: `${(item.deal.sales / item.sales) * 100}%` }}
         />
       </span>
-      <span className="w-[38px] text-right text-[12px]">
-        {partOf(item.deal.sales, item.sales)}
+      <span className="min-w-[50px] text-right">
+        <MovedText change={change} />
       </span>
     </span>
   </button>

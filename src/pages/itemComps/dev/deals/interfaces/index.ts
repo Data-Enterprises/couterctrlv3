@@ -11,7 +11,7 @@ export interface DealWeek {
   price: number | null;
 }
 
-/** The open item at one store, in the report's weeks. */
+/** The open item at one store, in one period. */
 export interface DealStore {
   key: string;
   /** Units on deal, and the average price of them, null with none. */
