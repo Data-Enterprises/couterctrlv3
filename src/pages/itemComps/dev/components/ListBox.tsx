@@ -2,7 +2,8 @@
 import { useId, useRef, useState } from "react";
 
 // Utils
-import { plural, upcsFromCsv } from "../utils/lists";
+import { plural } from "../utils/lists";
+import { upcsFromCsv } from "../utils/upcs";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";

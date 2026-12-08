@@ -1,5 +1,5 @@
 // Utils
-import { shorterForms } from "../utils";
+import { shorterForms } from "../../utils/lists";
 import { WEEKS } from "../../utils/weeks";
 
 interface NothingFoundProps {

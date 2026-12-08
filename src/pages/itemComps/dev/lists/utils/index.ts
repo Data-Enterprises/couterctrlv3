@@ -1,6 +1,3 @@
-// Utils
-import { MIN_SEARCH } from "../../utils/lists";
-
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
@@ -40,13 +37,4 @@ export const pasteLabel = (list: CompList): string => {
   let label = "Pasted UPCs";
   for (let n = 2; taken.has(label); n += 1) label = `Pasted UPCs ${n}`;
   return label;
-};
-
-/** Shorter forms of a name to try when it finds nothing: its first letters, and its letters without vowels. */
-export const shorterForms = (text: string): string[] => {
-  const word = text.trim().toLowerCase().split(/\s+/)[0] ?? "";
-  const bare = word.charAt(0) + word.slice(1).replace(/[aeiou]/g, "");
-  return [...new Set([word.slice(0, 4), bare.slice(0, 4)])].filter(
-    (f) => f.length >= MIN_SEARCH && f !== text.trim().toLowerCase(),
-  );
 };

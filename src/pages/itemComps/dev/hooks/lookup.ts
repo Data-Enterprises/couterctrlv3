@@ -17,12 +17,8 @@ import { getProductLookup } from "../../../../api/lossPrevention";
 import { createRequestQueue } from "../../../../utils/requestQueue";
 import { reasonOf } from "../../../../utils/serverError";
 import { SIDES } from "../utils";
-import {
-  addedNote,
-  codeSpellings,
-  foundItems,
-  matchUpcs,
-} from "../utils/lists";
+import { addedNote, foundItems } from "../utils/lists";
+import { codeSpellings, matchUpcs } from "../utils/upcs";
 import { compPeriods, searchScope, WEEKS } from "../utils/weeks";
 
 // Interfaces
