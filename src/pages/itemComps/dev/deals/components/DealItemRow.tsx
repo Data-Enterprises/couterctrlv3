@@ -1,10 +1,10 @@
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
+import { partOf } from "../../utils/deals";
 import { amount } from "../../utils/format";
-import { partOf } from "../utils";
 
 // Interfaces
-import type { DealItem } from "../interfaces";
+import type { DealItem } from "../../interfaces";
 
 // Components
 import SideDot from "../../components/SideDot";

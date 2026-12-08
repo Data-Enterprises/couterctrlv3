@@ -168,3 +168,80 @@ export interface BoxText {
 
 /** A box as the search it asks for: a name, or UPCs and the name their list gets. */
 export type BoxSearch = { kind: "name"; label: string } | { kind: "upcs"; label: string; name: string; upcs: string[] };
+
+/** One price an item sold at, with the ones close to it, in every store that charged them, or the small ones together. */
+export interface DealPrice extends Sum {
+  key: string;
+  /** The one that sold most. Null for the small prices together, whose `type` says how many there are. */
+  price: number | null;
+  low: number;
+  high: number;
+  /** How many prices are in it. */
+  count: number;
+  type: string;
+  kind: PriceKind;
+  /** Percent under the regular price where each unit sold, or null when that isn't known. */
+  off: number | null;
+  /** Profit on one unit, before vendor funding, or null with no cost. */
+  each: number | null;
+}
+
+/** An item and the prices it sold at in the report's weeks, highest first. Its totals are those prices', without returns. */
+export interface DealItem extends Sum {
+  code: string;
+  name: string;
+  side: Side;
+  prices: DealPrice[];
+  /** The regular price most of its units were up against, and the lowest and highest across stores. */
+  regular: { price: number; low: number; high: number } | null;
+  /** Recorded cost of one unit, or null with none. */
+  cost: number | null;
+  deal: Sum;
+  /** How far under the regular price its deal units sold, in percent, or null when that isn't known. */
+  dealOff: number | null;
+  /** Units at prices that only came back, left out of the rest. */
+  returned: number;
+}
+
+
+export type MeasureKey = "spend" | "items" | "small";
+
+/** Something measured on a set of carts. */
+export interface CartMeasure {
+  key: MeasureKey;
+  label: string;
+  sub: string;
+  /** Null with no carts to measure. */
+  of: (sums: CartSums) => number | null;
+  show: (v: number) => string;
+  /** Deal carts less regular ones. */
+  gap: (v: number) => Change;
+}
+
+
+/** Something bought alongside the lists: how many of each list's carts held it, and the percent of them. */
+export interface AlongItem {
+  code: string;
+  name: string;
+  carts: Record<Side, number>;
+  share: Record<Side, number>;
+}
+
+/** How the items are listed: most common in either, or only those leaning to one list. */
+export type AlongSort = "common" | Side;
+
+/** What a row stands for: a vendor that delivers itself, the warehouse, or the sales with no vendor name. */
+export type VendorKind = "direct" | "warehouse" | "none";
+
+/** A vendor over the report's weeks, for the store picked or the whole group. */
+export interface VendorSums {
+  key: string;
+  name: string;
+  kind: VendorKind;
+  sales: number;
+  cogs: number;
+  /** Its sales in the weeks before. */
+  prior: number;
+  /** The lists it supplied in these weeks. */
+  lists: Side[];
+}

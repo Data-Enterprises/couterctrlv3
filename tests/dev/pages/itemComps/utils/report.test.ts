@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bothOf,
+  bucketItems,
   bucketOf,
   buildReport,
   buildStores,
@@ -12,6 +13,7 @@ import {
 } from "@/pages/itemComps/dev/utils/report";
 import { compPeriods } from "@/pages/itemComps/dev/utils/weeks";
 import type { CompRow, CompWeek } from "@/interfaces/itemComps";
+import type { CompItem } from "@/pages/itemComps/dev/interfaces";
 
 const periods = compPeriods("2026-12-05");
 const codes = { A: new Set(["a1", "a2", "a3", "a4", "a5"]), B: new Set(["b1"]), shared: 0 };
@@ -61,6 +63,13 @@ describe("the report", () => {
       .filter((i) => i.side === "A")
       .reduce((t, i) => t + valueOf(i.sums.now, "sales") - valueOf(i.sums.prior, "sales"), 0);
     expect(report.lists.prior.A.sales + steps).toBeCloseTo(report.lists.now.A.sales, 10);
+  });
+
+  it("lists a step's items, biggest change first", () => {
+    const sum = (sales: number) => ({ sales, units: sales, costed: 0, cogs: 0 });
+    const item = (code: string, now: number, prior: number): CompItem => ({ code, name: code, side: "A", sums: { now: sum(now), prior: sum(prior) } });
+    const more = bucketItems([item("small", 11, 10), item("big", 90, 10)], "more", "sales");
+    expect(more.map((i) => i.code)).toEqual(["big", "small"]);
   });
 
   it("narrows to one store", () => {

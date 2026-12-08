@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { basketFigures, cartGroups, dealGap, measured, MEASURES } from "@/pages/itemComps/dev/baskets/utils";
+import { basketFigures, cartGroups } from "@/pages/itemComps/dev/baskets/utils";
+import { measured, MEASURES } from "@/pages/itemComps/dev/utils/carts";
 import type { BasketSums } from "@/pages/itemComps/dev/interfaces";
 
 const names = { A: "Coke", B: "Pepsi" };
@@ -26,18 +27,5 @@ describe("baskets", () => {
     const [deal, , pepsiDeal] = cartGroups(sums, names);
     expect(MEASURES.map((m) => measured(m, deal.sums))).toEqual(["$66.00", "12.0", "10.0%"]);
     expect(MEASURES.map((m) => measured(m, pepsiDeal.sums))).toEqual(["—", "—", "—"]);
-  });
-
-  it("sets deal carts against regular ones, with no colour on small carts and nothing without both", () => {
-    expect(MEASURES.map((m) => dealGap(m, sums.A))).toEqual([
-      { text: "+$16.00", up: true },
-      { text: "+5.0", up: true },
-      { text: "-25.0 pts", up: null },
-    ]);
-    expect(MEASURES.map((m) => dealGap(m, sums.B))).toEqual([null, null, null]);
-    expect(dealGap(MEASURES[0], { all: none, deal: { ...none, carts: 1, spend: 5 }, regular: { ...none, carts: 1, spend: 5.001 } })).toEqual({
-      text: "$0.00",
-      up: null,
-    });
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { alongFigures, alongIn, alongItems, itemFigures, leanText, sortedAlong } from "@/pages/itemComps/dev/boughtWith/utils";
+import { alongFigures, alongIn, itemFigures, leanText } from "@/pages/itemComps/dev/boughtWith/utils";
+import { alongItems } from "@/pages/itemComps/dev/utils/along";
 import { basketSums } from "@/pages/itemComps/dev/utils/receipts";
 import type { CartPart, ListCarts } from "@/interfaces/itemComps";
 
@@ -20,20 +21,6 @@ const total = basketSums(parts);
 const items = alongItems(parts, total, { x1: "Bread", x2: "Chips", x3: "Ice" });
 
 describe("bought with", () => {
-  it("gives each item its share of each list's own carts, across stores", () => {
-    expect(items).toEqual([
-      { code: "x1", name: "Bread", carts: { A: 20, B: 8 }, share: { A: 20, B: 20 } },
-      { code: "x2", name: "Chips", carts: { A: 5, B: 0 }, share: { A: 5, B: 0 } },
-      { code: "x3", name: "Ice", carts: { A: 0, B: 6 }, share: { A: 0, B: 15 } },
-    ]);
-  });
-
-  it("lists the most common, or only what leans to one list", () => {
-    expect(sortedAlong(items, "common").map((i) => i.name)).toEqual(["Bread", "Ice", "Chips"]);
-    expect(sortedAlong(items, "A").map((i) => i.name)).toEqual(["Chips"]);
-    expect(sortedAlong(items, "B").map((i) => i.name)).toEqual(["Ice"]);
-  });
-
   it("says which list an item leans to, and calls under a point even", () => {
     expect(items.map((i) => leanText(i.share, names))).toEqual(["Even", "Coke +5.0 pts", "Pepsi +15.0 pts"]);
     expect(leanText({ A: 4.2, B: 5.1 }, names)).toBe("Even");

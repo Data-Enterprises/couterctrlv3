@@ -6,7 +6,7 @@ import { CARD, SIDES } from "../../utils";
 import { leanText, shareText } from "../utils";
 
 // Interfaces
-import type { AlongItem, AlongSort } from "../interfaces";
+import type { AlongItem, AlongSort } from "../../interfaces";
 
 // Components
 import PairButton from "../../components/PairButton";

@@ -4,8 +4,9 @@ import { useReport, useWeekLoad } from "../../hooks/report";
 
 // Utils
 import { CARD } from "../../utils";
+import { bucketItems } from "../../utils/report";
 import { WEEKS } from "../../utils/weeks";
-import { bucketItems, STEPS } from "../utils";
+import { STEPS } from "../utils";
 
 // Interfaces
 import type { Bucket } from "../../interfaces";

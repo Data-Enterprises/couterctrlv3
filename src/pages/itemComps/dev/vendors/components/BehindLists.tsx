@@ -4,7 +4,7 @@ import { WEEKS } from "../../utils/weeks";
 import { supplierRows } from "../utils";
 
 // Interfaces
-import type { VendorSums } from "../interfaces";
+import type { VendorSums } from "../../interfaces";
 
 // Components
 import PairCells from "../../components/PairCells";

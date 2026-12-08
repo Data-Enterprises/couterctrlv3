@@ -3,11 +3,12 @@ import { useState } from "react";
 
 // Utils
 import { TABLE_HEAD } from "../../utils";
-import { combined, VENDOR_COLS, vendorRows } from "../utils";
+import { combined } from "../../utils/vendors";
+import { VENDOR_COLS, vendorRows } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { VendorSums } from "../interfaces";
+import type { VendorSums } from "../../interfaces";
 
 // Components
 import VendorRow from "./VendorRow";

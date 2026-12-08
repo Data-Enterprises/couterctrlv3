@@ -5,8 +5,7 @@ import { useSideNames } from "../../hooks/report";
 import { cartGroups } from "../utils";
 
 // Interfaces
-import type { BasketSums, StoreParts } from "../../interfaces";
-import type { CartMeasure } from "../interfaces";
+import type { BasketSums, CartMeasure, StoreParts } from "../../interfaces";
 
 // Components
 import CartColumns from "./CartColumns";

@@ -8,10 +8,11 @@ import { useSideNames } from "../hooks/report";
 import { setCompAlongItem } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
-import { alongFigures, alongItems, sortedAlong } from "./utils";
+import { alongItems, sortedAlong } from "../utils/along";
+import { alongFigures } from "./utils";
 
 // Interfaces
-import type { AlongSort } from "./interfaces";
+import type { AlongSort } from "../interfaces";
 
 // Components
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";

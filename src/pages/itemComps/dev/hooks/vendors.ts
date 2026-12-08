@@ -1,20 +1,20 @@
 // Hooks
 import { useEffect, useMemo } from "react";
-import { useItemCompsCtx } from "../../hooks";
-import { usePairCodes, usePeriods } from "../../hooks/report";
+import { useItemCompsCtx } from ".";
+import { usePairCodes, usePeriods } from "./report";
 
 // Redux
-import { addVendorWeek, failVendorWeek, startVendorWeeks } from "../../../../../features/dev/devItemCompsSlice";
+import { addVendorWeek, failVendorWeek, startVendorWeeks } from "../../../../features/dev/devItemCompsSlice";
 
 // API
-import { getRollup } from "../../../../../api/rollup";
+import { getRollup } from "../../../../api/rollup";
 
 // Utils
-import { createRequestQueue } from "../../../../../utils/requestQueue";
-import { compactVendors, listVendors, supplierWeeks, vendorSums } from "../utils";
+import { createRequestQueue } from "../../../../utils/requestQueue";
+import { compactVendors, listVendors, supplierWeeks, vendorSums } from "../utils/vendors";
 
 // Interfaces
-import type { DayRange, LoadState } from "../../interfaces";
+import type { DayRange, LoadState } from "../interfaces";
 
 /** Two at a time: a group's week takes about 11 seconds. */
 const queue = createRequestQueue({ concurrency: 2 });

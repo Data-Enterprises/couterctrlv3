@@ -5,10 +5,11 @@ import { useSideNames } from "../hooks/report";
 
 // Utils
 import { CARD } from "../utils";
-import { basketFigures, cartWeeks, dealGap, MEASURES } from "./utils";
+import { dealGap, MEASURES } from "../utils/carts";
+import { basketFigures, cartWeeks } from "./utils";
 
 // Interfaces
-import type { MeasureKey } from "./interfaces";
+import type { MeasureKey } from "../interfaces";
 
 // Components
 import Carousel from "../../../../components-dev/Carousel";

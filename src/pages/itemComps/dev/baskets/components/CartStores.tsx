@@ -3,11 +3,11 @@ import { useSideNames, useStoreLabels } from "../../hooks/report";
 
 // Utils
 import { SIDES, TABLE_HEAD } from "../../utils";
-import { cartGroups, measured, STORE_COLS } from "../utils";
+import { measured } from "../../utils/carts";
+import { cartGroups, STORE_COLS } from "../utils";
 
 // Interfaces
-import type { StoreParts } from "../../interfaces";
-import type { CartMeasure } from "../interfaces";
+import type { CartMeasure, StoreParts } from "../../interfaces";
 
 interface CartStoresProps {
   measure: CartMeasure;

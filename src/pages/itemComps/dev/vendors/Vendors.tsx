@@ -1,7 +1,7 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
 import { useSideNames } from "../hooks/report";
-import { useLoadVendors, useVendors } from "./hooks";
+import { useLoadVendors, useVendors } from "../hooks/vendors";
 
 // Redux
 import { retryVendorWeeks } from "../../../../features/dev/devItemCompsSlice";

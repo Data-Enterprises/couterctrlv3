@@ -2,11 +2,12 @@
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { changeText, NEUTRAL_BAR } from "../../utils";
 import { amount } from "../../utils/format";
-import { shareOf, VENDOR_COLS, vendorMargin, vsPrior } from "../utils";
+import { shareOf, vsPrior } from "../../utils/vendors";
+import { VENDOR_COLS, vendorMargin } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { VendorSums } from "../interfaces";
+import type { VendorSums } from "../../interfaces";
 
 // Components
 import ListBadge from "../../../../../components-dev/compare/ListBadge";

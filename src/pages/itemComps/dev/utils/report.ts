@@ -150,3 +150,9 @@ export const bucketOf = ({ sums }: CompItem, metric: CompMetric): Bucket | null 
   if (sold(sums.now)) return "new";
   return sold(sums.prior) ? "stopped" : null;
 };
+
+/** A bucket's items from both lists, biggest change first. */
+export const bucketItems = (items: CompItem[], bucket: Bucket, metric: CompMetric): CompItem[] => {
+  const size = (i: CompItem) => Math.abs(valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric));
+  return items.filter((i) => bucketOf(i, metric) === bucket).sort((a, b) => size(b) - size(a));
+};

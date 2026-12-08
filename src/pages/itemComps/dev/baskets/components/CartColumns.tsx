@@ -1,9 +1,10 @@
 // Utils
 import { columnShare } from "../../utils";
-import { measured } from "../utils";
+import { measured } from "../../utils/carts";
 
 // Interfaces
-import type { CartGroup, CartMeasure } from "../interfaces";
+import type { CartMeasure } from "../../interfaces";
+import type { CartGroup } from "../interfaces";
 
 interface CartColumnsProps {
   measure: CartMeasure;

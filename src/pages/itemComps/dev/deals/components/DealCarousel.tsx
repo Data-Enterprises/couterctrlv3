@@ -3,8 +3,8 @@ import { useState } from "react";
 
 // Interfaces
 import type { Slide } from "../../../../../components-dev/interfaces";
-import type { ByPeriod } from "../../interfaces";
-import type { DealItem, DealStore, DealWeek } from "../interfaces";
+import type { ByPeriod, DealItem } from "../../interfaces";
+import type { DealStore, DealWeek } from "../interfaces";
 
 // Components
 import Carousel from "../../../../../components-dev/Carousel";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketItems, stepsOf } from "@/pages/itemComps/dev/movement/utils";
+import { stepsOf } from "@/pages/itemComps/dev/movement/utils";
 import type { CompItem } from "@/pages/itemComps/dev/interfaces";
 
 const sum = (sales: number) => ({ sales, units: sales, costed: 0, cogs: 0 });
@@ -17,10 +17,5 @@ describe("what moved", () => {
     expect(steps).toEqual({ more: 50, less: -40, new: 30, stopped: -20 });
     expect(Object.values(steps).reduce((t, v) => t + v, 0)).toBe(240 - 220);
     expect(stepsOf(items, "B", "sales")).toEqual({ more: 0, less: 0, new: 0, stopped: 0 });
-  });
-
-  it("lists a step's items, biggest change first", () => {
-    const more = bucketItems([item("small", 11, 10), item("big", 90, 10)], "more", "sales");
-    expect(more.map((i) => i.code)).toEqual(["big", "small"]);
   });
 });

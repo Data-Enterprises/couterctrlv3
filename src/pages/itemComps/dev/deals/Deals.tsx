@@ -8,7 +8,7 @@ import { setCompDealItem } from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { CARD, SIDES } from "../utils";
-import { dealItems } from "./utils";
+import { dealItems } from "../utils/deals";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";

@@ -10,7 +10,7 @@ import { alongIn, itemFigures, shareText } from "../utils";
 
 // Interfaces
 import type { Slide } from "../../../../../components-dev/interfaces";
-import type { AlongItem } from "../interfaces";
+import type { AlongItem } from "../../interfaces";
 
 // Components
 import Carousel from "../../../../../components-dev/Carousel";

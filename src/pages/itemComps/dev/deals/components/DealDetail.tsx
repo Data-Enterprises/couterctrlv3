@@ -8,7 +8,7 @@ import { WEEKS } from "../../utils/weeks";
 import { dealFigures } from "../utils";
 
 // Interfaces
-import type { DealItem } from "../interfaces";
+import type { DealItem } from "../../interfaces";
 
 // Components
 import Figures from "../../components/Figures";

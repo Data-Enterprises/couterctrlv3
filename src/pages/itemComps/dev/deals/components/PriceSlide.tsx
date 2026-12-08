@@ -7,7 +7,7 @@ import { plural } from "../../utils/lists";
 import { PRICE_COLS, PRICE_COLS_NO_COST, priceText } from "../utils";
 
 // Interfaces
-import type { DealItem } from "../interfaces";
+import type { DealItem } from "../../interfaces";
 
 // Components
 import UnitsBar from "./UnitsBar";

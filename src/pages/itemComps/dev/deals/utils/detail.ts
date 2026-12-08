@@ -1,7 +1,7 @@
 // Utils
+import { soldRows, sumOf } from "../../utils/deals";
 import { commonest, regularPrices, soldAs } from "../../utils/prices";
 import { priceLabel } from "../../utils/priceTypes";
-import { soldRows, sumOf } from "./index";
 
 // Interfaces
 import type { CompRow, CompWeek } from "../../../../../interfaces/itemComps";

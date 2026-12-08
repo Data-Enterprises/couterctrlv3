@@ -9,10 +9,10 @@ import { setNoWarehouse } from "../../../../../features/dev/devItemCompsSlice";
 // Utils
 import { CARD, SIDES } from "../../utils";
 import { amount } from "../../utils/format";
-import { combined, suppliersOf } from "../utils";
+import { combined, suppliersOf } from "../../utils/vendors";
 
 // Interfaces
-import type { VendorSums } from "../interfaces";
+import type { VendorSums } from "../../interfaces";
 
 // Components
 import Carousel from "../../../../../components-dev/Carousel";

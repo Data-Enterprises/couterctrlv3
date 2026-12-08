@@ -2,14 +2,13 @@
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { formatCurrency2 } from "../../../../../utils";
 import { SIDES } from "../../utils";
-import { amount, changeIn, signed1 } from "../../utils/format";
+import { amount } from "../../utils/format";
 import { basketSums } from "../../utils/receipts";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { CartSums } from "../../../../../interfaces/itemComps";
-import type { BasketSums, Change, Figure, WeekPair, WeekParts } from "../../interfaces";
-import type { CartGroup, CartMeasure } from "../interfaces";
+import type { BasketSums, Figure, WeekPair, WeekParts } from "../../interfaces";
+import type { CartGroup } from "../interfaces";
 
 /** A store row: its name, then the four sets of carts. */
 export const STORE_COLS = "grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
@@ -23,41 +22,6 @@ export const cartGroups = (sums: BasketSums, names: Record<Side, string>): CartG
     { key: `${side}-deal`, label: `${names[side]} deal`, fill: SIDE_FILL[side], sums: sums[side].deal },
     { key: `${side}-regular`, label: `${names[side]} regular`, fill: REGULAR_FILL[side], sums: sums[side].regular },
   ]);
-
-const each = (total: (c: CartSums) => number) => (c: CartSums) => (c.carts ? total(c) / c.carts : null);
-
-/** A gap in dollars, with no direction when it rounds to nothing. */
-const moneyGap = (v: number): Change => {
-  const text = formatCurrency2(Math.abs(v));
-  return text === formatCurrency2(0) ? { text, up: null } : { text: `${v > 0 ? "+" : "-"}${text}`, up: v > 0 };
-};
-
-/** What is measured on each set of carts, a slide each. Fewer small carts is neither good nor bad, so its gap has no colour. */
-export const MEASURES: CartMeasure[] = [
-  { key: "spend", label: "Average spend", sub: "per cart", of: each((c) => c.spend), show: formatCurrency2, gap: moneyGap },
-  { key: "items", label: "Average items", sub: "per cart", of: each((c) => c.items), show: (v) => v.toFixed(1), gap: (v) => changeIn(v, "") },
-  {
-    key: "small",
-    label: "Small carts",
-    sub: "1 to 3 items",
-    of: each((c) => c.small * 100),
-    show: (v) => `${v.toFixed(1)}%`,
-    gap: (v) => ({ text: `${signed1(v)} pts`, up: null }),
-  },
-];
-
-/** A measure as text, with a dash where there are no carts to work it out on. */
-export const measured = (m: CartMeasure, sums: CartSums) => {
-  const v = m.of(sums);
-  return v === null ? "—" : m.show(v);
-};
-
-/** How far a list's deal carts are from its regular ones. Null unless it has both. */
-export const dealGap = (m: CartMeasure, { deal, regular }: BasketSums[Side]): Change | null => {
-  const on = m.of(deal);
-  const off = m.of(regular);
-  return on === null || off === null ? null : m.gap(on - off);
-};
 
 /** Each list's carts and how many had it on deal, then the carts that had both. */
 export const basketFigures = (sums: BasketSums, names: Record<Side, string>): Figure[] => {
