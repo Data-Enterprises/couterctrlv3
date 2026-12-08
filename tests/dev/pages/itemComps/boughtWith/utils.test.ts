@@ -22,7 +22,7 @@ const items = alongItems(parts, total, { x1: "Bread", x2: "Chips", x3: "Ice" });
 
 describe("bought with", () => {
   it("says which list an item leans to, and calls under a point even", () => {
-    expect(items.map((i) => leanText(i.share, names))).toEqual(["Even", "Coke +5.0 pts", "Pepsi +15.0 pts"]);
+    expect(items.map((i) => leanText(i.share, names))).toEqual(["Even", "Coke by 5.0 pts", "Pepsi by 15.0 pts"]);
     expect(leanText({ A: 4.2, B: 5.1 }, names)).toBe("Even");
   });
 
@@ -34,7 +34,7 @@ describe("bought with", () => {
   it("gives the open item's carts beside its shares, and how it leans", () => {
     const figures = (i: number) => itemFigures(items[i], total, names).map((f) => [f.value, f.sub]);
     expect(figures(0)).toEqual([["20.0%", "20 of 100"], ["20.0%", "8 of 40"], ["Even", "Under a point apart"]]);
-    expect(figures(2)[2]).toEqual(["Pepsi +15.0 pts", "Only in Pepsi baskets"]);
+    expect(figures(2)[2]).toEqual(["Pepsi by 15.0 pts", "Only in Pepsi baskets"]);
     expect(itemFigures({ ...items[0], share: { A: 5, B: 2 } }, total, names)[2].sub).toBe("2.5 times as often");
   });
 
@@ -52,9 +52,9 @@ describe("bought with", () => {
     expect(alongFigures(items, total, names).map((f) => [f.value, f.sub])).toEqual([
       ["5", "5.0% of Coke | 12.5% of Pepsi"],
       ["Bread", "20.0% of Coke baskets"],
-      ["Chips", "Coke +5.0 pts"],
+      ["Chips", "Coke by 5.0 pts"],
       ["Bread", "20.0% of Pepsi baskets"],
-      ["Ice", "Pepsi +15.0 pts"],
+      ["Ice", "Pepsi by 15.0 pts"],
     ]);
   });
 });

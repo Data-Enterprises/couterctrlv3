@@ -18,14 +18,14 @@ export const STORE_COLS =
 export const shareText = (v: number | null) =>
   v === null ? "—" : `${v.toFixed(1)}%`;
 
-/** "Coke +5.1 pts", or "Even". A dash when only one list has carts. */
+/** "Coke by 5.1 pts", or "Even". A dash when only one list has carts. */
 export const leanText = (
   share: AlongItem["share"],
   names: Record<Side, string>,
 ) => {
   if (share.A === null || share.B === null) return "—";
   const lean = leanOf(share);
-  return lean ? `${names[lean.side]} +${lean.by.toFixed(1)} pts` : "Even";
+  return lean ? `${names[lean.side]} by ${lean.by.toFixed(1)} pts` : "Even";
 };
 
 /** The item in these carts: how many of each list's held it. */

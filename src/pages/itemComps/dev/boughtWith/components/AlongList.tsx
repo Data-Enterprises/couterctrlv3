@@ -3,6 +3,7 @@ import { useSideNames } from "../../hooks/report";
 
 // Utils
 import { CARD, SIDES } from "../../utils";
+import { leanOf } from "../../utils/along";
 import { leanText, shareText } from "../utils";
 
 // Interfaces
@@ -57,7 +58,7 @@ const AlongList = ({ items, open, sort, onSort, onPick }: AlongListProps) => {
             row={{
               key: i.code,
               label: i.name,
-              sub: leanText(i.share, names),
+              sub: `${leanOf(i.share) ? "Leans " : ""}${leanText(i.share, names)}`,
               values: {
                 A: { text: shareText(i.share.A), up: null },
                 B: { text: shareText(i.share.B), up: null },
