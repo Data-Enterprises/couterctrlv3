@@ -95,8 +95,8 @@ describe("the report", () => {
   });
 
   it("works margin out on the sales that have a cost", () => {
-    expect(marginOf({ sales: 100, units: 1, costed: 60, cogs: 45 })).toBe(25);
-    expect(marginOf({ sales: 100, units: 1, costed: 0, cogs: 0 })).toBeNull();
+    expect(marginOf({ costed: 60, cogs: 45 })).toBe(25);
+    expect(marginOf({ costed: 0, cogs: 0 })).toBeNull();
   });
 });
 

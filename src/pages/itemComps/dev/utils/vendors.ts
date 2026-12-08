@@ -2,8 +2,8 @@
 import { type RollupRow } from "../../../../api/rollup";
 import { countedRows } from "../../../../utils/hashSubs";
 import { SIDES } from ".";
-import { changeIn } from "./format";
-import { changePct, sideOf } from "./report";
+import { changeOf } from "./format";
+import { changePct, changePts, marginOf, sideOf } from "./report";
 import { CASE_COST, storeKey } from "./rows";
 
 // Interfaces
@@ -13,8 +13,12 @@ import type {
   ByPeriod,
   CompPeriods,
   DayRange,
+  LoadState,
+  Moved,
   PairCodes,
   VendorSums,
+  VendorTotal,
+  VendorTotals,
   WeekPair,
 } from "../interfaces";
 
@@ -96,7 +100,15 @@ const keyNow = (rows: CompVendorRow[]) => {
   };
 };
 
-/** Every vendor, biggest first, with what it sold in the weeks before. */
+const noTotal = (): VendorTotal => ({ sales: 0, costed: 0, cogs: 0 });
+
+const addTotal = (to: VendorTotal, from: VendorTotal) => {
+  to.sales += from.sales;
+  to.costed += from.costed;
+  to.cogs += from.cogs;
+};
+
+/** Every vendor, biggest first, with what it sold in the weeks before. One that has stopped since is kept, so the weeks before add up to all they sold. */
 export const vendorSums = (
   rows: CompVendorRow[],
   before: CompVendorRow[],
@@ -117,42 +129,29 @@ export const vendorSums = (
           : isWarehouse(r.name)
             ? "warehouse"
             : "direct",
-      sales: 0,
-      costed: 0,
-      cogs: 0,
-      prior: 0,
+      ...noTotal(),
+      prior: noTotal(),
       lists: SIDES.filter((s) => supplied[s].has(key)),
     };
-    if (now) {
-      held.sales += r.sales;
-      held.costed += r.costed;
-      held.cogs += r.cogs;
-    } else held.prior += r.sales;
+    addTotal(now ? held : held.prior, r);
     sums.set(key, held);
   };
   rows.forEach((r) => add(r, true));
   before.forEach((r) => add(r, false));
   return [...sums.values()]
-    .filter((v) => v.sales !== 0)
+    .filter((v) => v.sales !== 0 || v.prior.sales !== 0)
     .sort((a, b) => b.sales - a.sales);
 };
 
 /** Some vendors added together. */
-export const combined = (vendors: VendorSums[]) =>
-  vendors.reduce(
-    (t, v) => ({
-      sales: t.sales + v.sales,
-      costed: t.costed + v.costed,
-      cogs: t.cogs + v.cogs,
-      prior: t.prior + v.prior,
-    }),
-    {
-      sales: 0,
-      costed: 0,
-      cogs: 0,
-      prior: 0,
-    },
-  );
+export const combined = (vendors: VendorSums[]): VendorTotals => {
+  const total = { ...noTotal(), prior: noTotal() };
+  for (const v of vendors) {
+    addTotal(total, v);
+    addTotal(total.prior, v.prior);
+  }
+  return total;
+};
 
 /** The vendors that supply a list. One that supplies both is in each. */
 export const suppliersOf = (vendors: VendorSums[], side: Side) =>
@@ -183,12 +182,39 @@ export const supplierWeeks = (
   return { now: periods.now.map(pairOf), prior: periods.prior.map(pairOf) };
 };
 
-/** Part of the total as a percent. */
-export const shareOf = (sales: number, total: number) =>
-  total > 0 ? `${((sales / total) * 100).toFixed(1)}%` : "—";
+/** Part of the total, 0 to 100, or null with no total. */
+const sharePct = (sales: number, total: number) =>
+  total > 0 ? (sales / total) * 100 : null;
 
-/** A change on the weeks before, or undefined with nothing to compare against. */
-export const vsPrior = (now: number, prior: number) => {
-  const change = changePct(now, prior);
-  return change === null ? undefined : changeIn(change, "%");
+/** Part of the total as a percent. */
+export const shareOf = (sales: number, total: number) => {
+  const share = sharePct(sales, total);
+  return share === null ? "—" : `${share.toFixed(1)}%`;
+};
+
+/** How some vendors' sales, share of `all` and margin moved since the weeks before. One with no sales then has nothing to compare against. */
+export const vendorMoves = (
+  own: VendorTotals,
+  all: VendorTotals,
+  prior: LoadState,
+): Record<"sales" | "share" | "margin", Moved> => {
+  const then = own.prior.sales > 0;
+  return {
+    sales: changeOf({ prior }, changePct(own.sales, own.prior.sales), "%"),
+    share: changeOf(
+      { prior },
+      then
+        ? changePts(
+            sharePct(own.sales, all.sales),
+            sharePct(own.prior.sales, all.prior.sales),
+          )
+        : null,
+      " pts",
+    ),
+    margin: changeOf(
+      { prior },
+      then ? changePts(marginOf(own), marginOf(own.prior)) : null,
+      " pts",
+    ),
+  };
 };

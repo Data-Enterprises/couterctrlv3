@@ -7,7 +7,7 @@ import { amount, changeIn, fitAmount, signedAmount } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { plain } from "../../utils/readouts";
 import { bucketItems, changePct, sold, valueOf } from "../../utils/report";
-import { combined, shareOf, suppliersOf, vsPrior } from "../../utils/vendors";
+import { combined, shareOf, suppliersOf } from "../../utils/vendors";
 import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
@@ -127,6 +127,11 @@ export const basketsCard = (
   };
 };
 
+const vsPrior = (now: number, then: number) => {
+  const change = changePct(now, then);
+  return change === null ? undefined : changeIn(change, "%");
+};
+
 /** Everything each list's vendors sold, and the biggest of them. */
 export const vendorsCard = (
   vendors: VendorSums[],
@@ -146,7 +151,7 @@ export const vendorsCard = (
       {
         label: "Vs prior",
         values: line((s) =>
-          priorIn ? vsPrior(sums[s].sales, sums[s].prior) : undefined,
+          priorIn ? vsPrior(sums[s].sales, sums[s].prior.sales) : undefined,
         ),
       },
       {

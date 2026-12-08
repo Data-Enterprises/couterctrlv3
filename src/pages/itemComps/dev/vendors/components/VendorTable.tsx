@@ -8,28 +8,28 @@ import { VENDOR_COLS, vendorRows } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { VendorSums } from "../../interfaces";
+import type { LoadState, VendorSums, VendorTotals } from "../../interfaces";
 
 // Components
 import VendorRow from "./VendorRow";
 
 interface VendorTableProps {
   vendors: VendorSums[];
-  /** Every vendor's sales together, which the shares are of. */
-  total: number;
-  priorIn: boolean;
+  /** Every vendor together, which the shares are of. */
+  total: VendorTotals;
+  prior: LoadState;
   /** The list these vendors supply, when they are only one's. */
   side?: Side;
 }
 
 /** Vendors by sales, the small ones in one row until it is opened. It scrolls under its own headings. */
-const VendorTable = ({ vendors, total, priorIn, side }: VendorTableProps) => {
+const VendorTable = ({ vendors, total, prior, side }: VendorTableProps) => {
   const [every, setEvery] = useState<boolean>(false);
   const { shown, rest, unnamed } = vendorRows(vendors, every);
   const row = {
     total,
     top: Math.max(1, ...shown.map((v) => v.sales)),
-    priorIn,
+    prior,
     side,
   };
 
@@ -39,7 +39,6 @@ const VendorTable = ({ vendors, total, priorIn, side }: VendorTableProps) => {
         <span>Vendor</span>
         <span className="col-span-2">Sales</span>
         <span className="text-right">Share</span>
-        <span className="text-right whitespace-nowrap">Vs prior</span>
         <span className="text-right">Margin</span>
       </div>
       {shown.map((v) => (

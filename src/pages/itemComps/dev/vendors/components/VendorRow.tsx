@@ -1,48 +1,46 @@
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
-import { changeText, NEUTRAL_BAR } from "../../utils";
+import { NEUTRAL_BAR } from "../../utils";
 import { amount } from "../../utils/format";
-import { shareOf, vsPrior } from "../../utils/vendors";
+import { shareOf, vendorMoves } from "../../utils/vendors";
 import { VENDOR_COLS, vendorMargin } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
-import type { VendorSums } from "../../interfaces";
+import type { LoadState, VendorSums, VendorTotals } from "../../interfaces";
 
 // Components
 import ListBadge from "../../../../../components-dev/compare/ListBadge";
+import ValueOver from "../../components/ValueOver";
 
 interface VendorRowProps {
-  vendor: Pick<
-    VendorSums,
-    "name" | "sales" | "costed" | "cogs" | "prior" | "lists"
-  >;
-  /** Every vendor's sales together, and the biggest row's: a full bar. */
-  total: number;
+  vendor: VendorTotals & Pick<VendorSums, "name" | "lists">;
+  /** Every vendor together, and the biggest row's sales: a full bar. */
+  total: VendorTotals;
   top: number;
-  /** False until the weeks before are in. */
-  priorIn: boolean;
+  /** Whether the prior weeks are in, for the changes. */
+  prior: LoadState;
   /** The one list the table is about, which colours every bar. */
   side?: Side;
   /** Opens a row that stands for several vendors. */
   onOpen?: () => void;
 }
 
-/** One vendor: its sales in the colour of the list it supplies, its share and change, and its margin where there is a cost. Badges mark one that supplies both. */
+/** One vendor: its sales in the colour of the list it supplies, its share, and its margin where there is a cost, each over its change. Badges mark one that supplies both. */
 const VendorRow = ({
   vendor,
   total,
   top,
-  priorIn,
+  prior,
   side,
   onOpen,
 }: VendorRowProps) => {
   const margin = vendorMargin(vendor);
-  const change = priorIn ? vsPrior(vendor.sales, vendor.prior) : undefined;
+  const moves = vendorMoves(vendor, total, prior);
   const list = side ?? vendor.lists[0];
   return (
     <div
-      className={`${VENDOR_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}
+      className={`${VENDOR_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}
     >
       {onOpen ? (
         <button
@@ -70,17 +68,14 @@ const VendorRow = ({
           }}
         />
       </span>
-      <span className="text-right font-semibold">
+      <ValueOver change={moves.sales}>
         {amount(vendor.sales, "sales")}
-      </span>
-      <span className="text-right">{shareOf(vendor.sales, total)}</span>
-      <span
-        className={`text-right font-semibold ${change ? changeText(change.up) : ""}`}
-      >
-        {change?.text ?? "—"}
-      </span>
-      <span className="text-right" title={margin.tip}>
-        {margin.text}
+      </ValueOver>
+      <ValueOver change={moves.share}>
+        {shareOf(vendor.sales, total.sales)}
+      </ValueOver>
+      <span title={margin.tip}>
+        <ValueOver change={moves.margin}>{margin.text}</ValueOver>
       </span>
     </div>
   );

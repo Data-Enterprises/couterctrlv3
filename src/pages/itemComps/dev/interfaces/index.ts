@@ -104,6 +104,8 @@ export interface PairRow<K extends string> {
   sub?: string;
   /** Null draws a dash. */
   values: Record<Side, Change | null>;
+  /** Each value's change on the prior weeks, under it. */
+  changes?: Record<Side, Moved>;
 }
 
 /** One week of the week chart. */
@@ -262,17 +264,19 @@ export type AlongSort = "common" | Side;
 /** What a row stands for: a vendor that delivers itself, the warehouse, or the sales with no vendor name. */
 export type VendorKind = "direct" | "warehouse" | "none";
 
-/** A vendor over the report's weeks, for the store picked or the whole group. */
-export interface VendorSums {
+/** What some vendors sold, and the part of it that has a usable recorded cost, with that cost. */
+export type VendorTotal = Pick<Sum, "sales" | "costed" | "cogs">;
+
+/** The same over the report's weeks and the weeks before. */
+export interface VendorTotals extends VendorTotal {
+  prior: VendorTotal;
+}
+
+/** A vendor over the report's weeks, for the store picked or the whole group. One that has stopped selling since the weeks before has no sales. */
+export interface VendorSums extends VendorTotals {
   key: string;
   name: string;
   kind: VendorKind;
-  sales: number;
-  /** The part of `sales` that has a usable recorded cost, and that cost. */
-  costed: number;
-  cogs: number;
-  /** Its sales in the weeks before. */
-  prior: number;
   /** The lists it supplied in these weeks. */
   lists: Side[];
 }

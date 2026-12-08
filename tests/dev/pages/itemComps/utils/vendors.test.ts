@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { compactVendors, supplierWeeks, vendorKey, vendorSums, vsPrior } from "@/pages/itemComps/dev/utils/vendors";
+import { combined, compactVendors, supplierWeeks, vendorKey, vendorMoves, vendorSums } from "@/pages/itemComps/dev/utils/vendors";
 import type { RollupRow } from "@/api/rollup";
+import type { LoadState } from "@/pages/itemComps/dev/interfaces";
 
 const row = (key: string, name: string, net_sales: number, over: object = {}) =>
   ({ key, name, storeid: 1, store_number: "001", net_sales, cogs: net_sales / 2, ...over }) as RollupRow;
@@ -26,15 +27,19 @@ describe("vendor totals", () => {
   it("finds what a vendor sold before its store renamed it, but never another store's vendor", () => {
     const now = compactVendors([row("7", "Clark Beverage Group", 50)]);
     const before = compactVendors([row("7", "Clark Beverage", 40), row("7", "Utz Chips", 30, { storeid: 2 })]);
-    expect(vendorSums(now, before, none, null)).toMatchObject([{ name: "Clark Beverage Group", sales: 50, prior: 40 }]);
+    expect(vendorSums(now, before, none, null)).toMatchObject([
+      { name: "Clark Beverage Group", sales: 50, prior: { sales: 40 } },
+      { name: "Utz Chips", sales: 0, prior: { sales: 30 } },
+    ]);
   });
 
-  it("marks the lists a vendor supplies and which one is the warehouse, beside what each sold before", () => {
+  it("marks the lists a vendor supplies and which one is the warehouse, and keeps one that has stopped since", () => {
     const now = compactVendors([row("9", "AWG", 500), row("7", "Clark Beverage", 50)]);
     const before = compactVendors([row("7", "Clark Beverage", 40), row("8", "Gone Since", 30)]);
     expect(vendorSums(now, before, clark, null)).toMatchObject([
-      { name: "AWG", kind: "warehouse", prior: 0, lists: [] },
-      { name: "Clark Beverage", kind: "direct", prior: 40, lists: ["A"] },
+      { name: "AWG", kind: "warehouse", prior: { sales: 0 }, lists: [] },
+      { name: "Clark Beverage", kind: "direct", prior: { sales: 40, cogs: 20 }, lists: ["A"] },
+      { name: "Gone Since", sales: 0, prior: { sales: 30 } },
     ]);
   });
 
@@ -54,8 +59,15 @@ describe("vendor totals", () => {
     expect(of("1|001")).toEqual([[30, 0], [50, 0], [20, 0]]);
   });
 
-  it("calls a change that rounds to nothing neither up nor down", () => {
-    expect(vsPrior(9999.9, 10000)).toEqual({ text: "0.0%", up: null });
-    expect(vsPrior(5, 0)).toBeUndefined();
+  it("gives a vendor's change in sales, in its share of everyone's, and in margin", () => {
+    const now = compactVendors([row("7", "Clark Beverage", 60), row("5", "Frito Lay", 40), row("6", "New Here", 100)]);
+    const before = compactVendors([row("7", "Clark Beverage", 50, { cogs: 30 }), row("8", "Gone Since", 50)]);
+    const vendors = vendorSums(now, before, clark, null);
+    const moves = (name: string, prior: LoadState = "in") => vendorMoves(vendors.find((v) => v.name === name)!, combined(vendors), prior);
+    // 50 of 100 before, with the vendor that stopped counted, and 60 of 200 now.
+    expect(moves("Clark Beverage")).toEqual({ sales: { text: "+20.0%", up: true }, share: { text: "-20.0 pts", up: false }, margin: { text: "+10.0 pts", up: true } });
+    expect(moves("New Here")).toEqual({ sales: undefined, share: undefined, margin: undefined });
+    expect(moves("Clark Beverage", "loading").share).toBe("loading");
+    expect(moves("Clark Beverage", "failed").share).toBeUndefined();
   });
 });

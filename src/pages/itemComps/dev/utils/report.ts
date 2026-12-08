@@ -193,7 +193,7 @@ export const shareOfA = (sides: SideSums, metric: CompMetric) => {
 };
 
 /** Margin on the sales that have a cost, 0 to 100, or null when none do. */
-export const marginOf = (sum: Sum) =>
+export const marginOf = (sum: Pick<Sum, "costed" | "cogs">) =>
   sum.costed > 0 ? ((sum.costed - sum.cogs) / sum.costed) * 100 : null;
 
 /** Whether there was anything to count. A return counts. */

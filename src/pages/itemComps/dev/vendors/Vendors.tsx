@@ -57,11 +57,11 @@ const Vendors = () => {
         </div>
       ) : sales === "in" && held === total ? (
         <div className="flex-1 min-h-[400px] flex flex-col">
-          <Figures figures={vendorFigures(vendors, names)} />
+          <Figures figures={vendorFigures(vendors, names, prior)} />
           <div className="flex-1 min-h-0 flex gap-4 p-4">
             {/* Scrolls on a short window; the padding leaves room for the cards' shadows. */}
             <div className="w-[320px] -m-2 p-2 flex-shrink-0 flex flex-col gap-4 overflow-y-auto thin-scrollbar">
-              <BehindLists vendors={counted} priorIn={prior === "in"} />
+              <BehindLists vendors={counted} prior={prior} />
               <WeekChart
                 sub="vendor sales"
                 metric="sales"
@@ -69,7 +69,7 @@ const Vendors = () => {
                 prior={prior}
               />
             </div>
-            <VendorSlides vendors={counted} priorIn={prior === "in"} />
+            <VendorSlides vendors={counted} prior={prior} />
           </div>
         </div>
       ) : (
