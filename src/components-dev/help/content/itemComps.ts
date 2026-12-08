@@ -115,10 +115,10 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Read Summary",
-          pre: "It has the main answer from each tab, a block for each list. Deals and Vendors are an average week, with what it was in the prior 4. Click",
+          pre: "It has the main answer from each tab, a block for each list. Deals and Vendors are an average week, and Baskets is the average basket, each with what it was in the prior 4. Click",
           chip: "Open",
           post: "on a card to go to its tab. Hold the mouse over a week or an item on the Movement card for the figures behind it.",
-          see: "Each card fills in as its own figures arrive. Baskets takes longest. You can use the other tabs while it loads.",
+          see: "Each card fills in as its own figures arrive. Baskets and Vendors take longest. You can use the other tabs while it loads.",
           anchor: "summary",
         },
         {
@@ -136,7 +136,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
       ],
       note: {
         title: "Weeks used",
-        text: "Every figure is the last 4 weeks, and every change is against the prior 4. The last 4 show first, then the changes fill in. Baskets and Bought with are the last 4 only, so they have no change.",
+        text: "Every figure is the last 4 weeks, and every change is against the prior 4. The last 4 show first, then the changes fill in.",
       },
     },
     {
@@ -185,21 +185,16 @@ export const ITEM_COMPS_HELP: HelpContent = {
     {
       id: "baskets",
       title: "See if a deal brings a bigger basket",
-      desc: "Baskets: deal baskets against regular baskets",
+      desc: "Baskets: their size, and deal against regular",
       steps: [
         {
-          title: "Let the receipts load",
-          pre: "The last 4 weeks of receipts start by themselves, newest week first, and the line goes away when they are all in. Stop keeps what has loaded; Load the rest carries on. A group of more than 50 stores asks first.",
-          anchor: "receipts",
+          title: "Read each basket",
+          pre: "The average spend, the average items and the share of small baskets for each list, with the change on the prior 4 weeks. Click a row to open it on the right.",
+          anchor: "each-cart",
         },
         {
           title: "Compare deal baskets with regular ones",
-          pre: "How much more or less each list's deal baskets spent, how many more items they had, and how many were small baskets. Click a row to open it on the right.",
-          anchor: "deal-carts",
-        },
-        {
-          title: "See the baskets behind it",
-          pre: "Each list's deal and regular baskets side by side, and on a whole group every store under them.",
+          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones, with what it was in the prior 4 weeks. The two are under it as bars, and on a whole group every store is under those.",
           anchor: "cart-slides",
         },
       ],
@@ -213,11 +208,11 @@ export const ITEM_COMPS_HELP: HelpContent = {
     {
       id: "bought-with",
       title: "Find what else is in the basket",
-      desc: "Bought with: other items in the same receipts",
+      desc: "Bought with: other items in the same baskets",
       steps: [
         {
           title: "Choose the order",
-          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more.",
+          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more. The change under each share is on the prior 4 weeks. New means no basket with that list had the item then.",
           anchor: "along-items",
         },
         {
@@ -416,7 +411,8 @@ export const ITEM_COMPS_HELP: HelpContent = {
           id: "where",
           title: "What do you see?",
           options: [
-            { label: "A message that weeks or receipts didn't load", result: "retry" },
+            { label: "A message that weeks didn't load", result: "retry" },
+            { label: "Baskets says there are too many items", result: "too-many" },
             { label: "A dash in Baskets", result: "dash" },
             { label: "A dash for a vendor's margin", result: "vendor" },
           ],
@@ -428,15 +424,23 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "warn",
           badge: "Didn't load",
           title: "Part of it didn't load",
-          why: "Part of the 4 weeks is never shown as all of it, so those totals wait. Missing receipts are left out of Baskets and Bought with, and the page says so.",
+          why: "Part of the 4 weeks is never shown as all of it, so those totals wait.",
           todo: ["Click Retry. Only what is missing is read again."],
+        },
+        {
+          id: "too-many",
+          tone: "warn",
+          badge: "Over 2,000 items",
+          title: "The two lists are too long for Baskets",
+          why: "Baskets and Bought with take up to 2,000 items in the two lists together. The other tabs still work.",
+          todo: ["Click Edit lists and untick items, or leave out a sub department."],
         },
         {
           id: "dash",
           tone: "ok",
           badge: "Nothing to work it out from",
           title: "There were no deal baskets, or no regular ones",
-          why: "In Week by week, a gap in a line means that week's receipts aren't all in yet.",
+          why: "In Week by week, a gap in a line means that week didn't load.",
           todo: [],
         },
         {
@@ -531,12 +535,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
     {
       term: "Deal basket, regular basket",
       def: "A basket is one receipt. It is a deal basket when any of the list's items in it was on deal, even if others were at the regular price. Spend is the whole basket, before tax.",
-      anchor: "deal-carts",
+      anchor: "cart-slides",
     },
     {
       term: "Small basket",
       def: "A basket of 1 to 3 items.",
-      anchor: "deal-carts",
+      anchor: "each-cart",
     },
     {
       term: "Leans",
