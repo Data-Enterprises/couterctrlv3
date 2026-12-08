@@ -24,8 +24,8 @@ import StatCard from "./StatCard";
 
 /**
  * Baskets' answer, with Bought with's under it: what a deal did to the cart. It asks
- * before reading a big group's receipts, and shows how far they are. Part of them
- * never reads as all of them, so the figures wait for the last one.
+ * before reading a big group's receipts, and shows how far they are under the
+ * skeleton. Part of them never reads as all of them, so the figures wait for the last one.
  */
 const BasketsCard = () => {
   const { dispatch, storeCount, receiptRun, receiptNames } = useItemCompsCtx();
@@ -87,29 +87,51 @@ const BasketsCard = () => {
       </StatCard>
     );
   if (waiting) return <StatCard {...card} />;
+
+  const count = planned
+    ? `${amount(read, "qty")} of ${amount(total, "qty")} receipts read`
+    : "Finding the receipts";
+  if (stopped)
+    return (
+      <StatCard {...card}>
+        <p className="font-semibold tabular-nums">{count}</p>
+        <span className="w-full flex">
+          <ReceiptBar read={read} total={total} />
+        </span>
+        <p>Stopped. Open shows what is in.</p>
+        <button
+          type="button"
+          onClick={() => dispatch(setReceiptRun("on"))}
+          className="cc-btn-outline text-[12px]"
+        >
+          Load the rest
+        </button>
+      </StatCard>
+    );
   return (
-    <StatCard {...card}>
-      <p className="font-semibold tabular-nums">
-        {planned
-          ? `${amount(read, "qty")} of ${amount(total, "qty")} receipts read`
-          : "Finding the receipts"}
-      </p>
-      <span className="w-full flex">
-        <ReceiptBar read={read} total={total} />
-      </span>
-      <p>
-        {stopped
-          ? "Stopped. Open shows what is in."
-          : "Newest week first. It keeps going on the other tabs."}
-      </p>
-      <button
-        type="button"
-        onClick={() => dispatch(setReceiptRun(stopped ? "on" : "stopped"))}
-        className="cc-btn-outline text-[12px]"
-      >
-        {stopped ? "Load the rest" : "Stop"}
-      </button>
-    </StatCard>
+    <StatCard
+      {...card}
+      progress={
+        <div className="flex flex-col gap-1.5 pt-2 text-[12px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-[13px] font-semibold tabular-nums">
+              {count}
+            </span>
+            <button
+              type="button"
+              onClick={() => dispatch(setReceiptRun("stopped"))}
+              className="cc-btn-outline rounded-md px-2.5 py-0.5 flex-shrink-0"
+            >
+              Stop
+            </button>
+          </div>
+          <span className="flex">
+            <ReceiptBar read={read} total={total} />
+          </span>
+          <p>Newest week first. It keeps going on the other tabs.</p>
+        </div>
+      }
+    />
   );
 };
 

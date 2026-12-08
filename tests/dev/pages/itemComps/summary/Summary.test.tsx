@@ -114,8 +114,10 @@ describe("the Summary tab", () => {
     expect(api.lookup).not.toHaveBeenCalled();
     fireEvent.click(load);
     expect(await card("Baskets").findByText("0 of 4 receipts read")).toBeInTheDocument();
+    expect(card("Baskets").getByRole("status")).toHaveTextContent("Loading Baskets");
     fireEvent.click(card("Baskets").getByRole("button", { name: "Stop" }));
     expect(card("Baskets").getByRole("button", { name: "Load the rest" })).toBeInTheDocument();
+    expect(card("Baskets").queryByRole("status")).not.toBeInTheDocument();
     finish();
   });
 

@@ -17,12 +17,21 @@ interface StatCardProps {
   tab: CompTab;
   /** Null while they load, which draws bars in their place. */
   figures: CardFigures | null;
+  /** How far a long load is, shown under those bars. */
+  progress?: ReactNode;
   /** Drawn in place of the figures: a question, or why there are none. */
   children?: ReactNode;
 }
 
 /** One of the three cards. Deals, Baskets and Vendors are all this shape, so they read alike. */
-const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
+const StatCard = ({
+  title,
+  note,
+  tab,
+  figures,
+  progress,
+  children,
+}: StatCardProps) => (
   <section
     aria-label={title}
     className={`min-w-0 flex flex-col px-3.5 py-2.5 text-content ${CARD}`}
@@ -35,7 +44,7 @@ const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
     ) : figures ? (
       <CardLines figures={figures} />
     ) : (
-      <CardSkeleton label={`Loading ${title}`} />
+      <CardSkeleton label={`Loading ${title}`} progress={progress} />
     )}
   </section>
 );

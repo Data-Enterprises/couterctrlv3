@@ -59,6 +59,10 @@ const draw = () => {
   return store;
 };
 
+/** Everything but the receipts, which never answer here. */
+const loaded = () =>
+  waitFor(() => expect(screen.queryAllByRole("status").filter((s) => s.textContent !== "Loading Baskets")).toEqual([]));
+
 describe("the report", () => {
   beforeEach(() => {
     actions.mockReset();
@@ -70,7 +74,7 @@ describe("the report", () => {
   it("adds the four weeks up, for the group and then for one store", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await loaded();
     expect(actions).toHaveBeenCalledTimes(8);
     expect(screen.getByText("Coke's share").parentElement?.parentElement).toHaveTextContent("68.8%");
 
@@ -97,7 +101,7 @@ describe("the report", () => {
   it("opens its own help panel, which can point at the page's figures", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await loaded();
     fireEvent.click(screen.getByRole("button", { name: "About this view" }));
     const panel = within(screen.getByRole("complementary", { name: "Help" }));
     fireEvent.click(panel.getByText("See which list is ahead"));
@@ -109,7 +113,7 @@ describe("the report", () => {
   it("keeps a row for the store picked when it sold neither list", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     const store = draw();
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await loaded();
     act(() => void store.dispatch(setCompStore("102|102")));
     act(() => void store.dispatch(tickListItems({ id: "list-1", codes: ["1"], on: false })));
     expect(screen.getByRole("button", { name: /^STORE 102/, pressed: true })).toHaveTextContent("No sales");
@@ -128,7 +132,7 @@ describe("the report", () => {
     actions.mockClear();
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    await loaded();
     expect(actions).toHaveBeenCalledTimes(4);
   });
 
