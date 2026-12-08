@@ -1,3 +1,6 @@
+// Hooks
+import { Fragment } from "react";
+
 // Utils
 import { changePill } from "../utils";
 
@@ -6,6 +9,7 @@ import type { Figure } from "../interfaces";
 
 // Components
 import Bar from "../../../../components-dev/skeleton/Bar";
+import MovedText from "./MovedText";
 import SideDot from "./SideDot";
 
 interface FiguresProps {
@@ -35,15 +39,27 @@ const Figures = ({ figures, ready = true, helpAnchor }: FiguresProps) => (
           <>
             <div className="flex items-baseline justify-center gap-1.5 mt-0.5 tabular-nums">
               <span className="truncate text-[14px] font-bold">{f.value}</span>
-              {f.change && (
-                <span
-                  className={`flex-shrink-0 text-[11px] cc-tag ${changePill(f.change.up)}`}
-                >
-                  {f.change.text}
+              {f.change === "loading" ? (
+                <span className="self-center w-10">
+                  <Bar h={14} />
                 </span>
+              ) : (
+                f.change && (
+                  <span
+                    className={`flex-shrink-0 text-[11px] cc-tag ${changePill(f.change.up)}`}
+                  >
+                    {f.change.text}
+                  </span>
+                )
               )}
             </div>
             <div className="mt-0.5 text-[11px] font-semibold tabular-nums">
+              {f.changes?.map((change, i) => (
+                <Fragment key={i}>
+                  {i > 0 && " | "}
+                  {change ? <MovedText change={change} /> : "—"}
+                </Fragment>
+              ))}{" "}
               {f.sub}
             </div>
           </>

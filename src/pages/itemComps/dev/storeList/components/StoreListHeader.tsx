@@ -13,6 +13,7 @@ import type { ByPeriod, SideSums } from "../../interfaces";
 
 // Components
 import PageInfoButton from "../../../../../components-dev/PageInfoButton";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 import ReportControls from "../../components/ReportControls";
 
 interface StoreListHeaderProps {
@@ -47,6 +48,11 @@ const StoreListHeader = ({ lists, onOpenSearch }: StoreListHeaderProps) => {
                 className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${headerDeltaPill(change, 1, 1, "last week", true).cls}`}
               >
                 Prior {signed1(change)}%
+              </span>
+            )}
+            {state.prior === "loading" && (
+              <span className="w-[72px]">
+                <Bar h={20} onNavy />
               </span>
             )}
           </>

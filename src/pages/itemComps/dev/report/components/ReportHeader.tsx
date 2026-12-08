@@ -22,7 +22,7 @@ interface ReportHeaderProps {
 }
 
 /**
- * The report's navy header: the two lists, the weeks, Edit lists and the export. One
+ * The report's navy header: the two lists, both sets of weeks, Edit lists and the export. One
  * store has no store list beside it, so its name and the controls get a row here.
  */
 const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
@@ -41,7 +41,8 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
           <ListPill side="B" />
         </div>
         <span className="cc-navy-title text-[13px] whitespace-nowrap">
-          Last {WEEKS} weeks | {rangeLabel(spanOf(periods.now))}
+          Last {WEEKS} weeks {rangeLabel(spanOf(periods.now))} | Prior{" "}
+          {rangeLabel(spanOf(periods.prior))}
         </span>
         <div
           className="justify-self-end flex items-center gap-2"

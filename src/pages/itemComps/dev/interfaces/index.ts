@@ -162,6 +162,9 @@ export interface Change {
   up: boolean | null;
 }
 
+/** A change on the prior weeks: "loading" until they are in, and undefined with nothing to compare against. */
+export type Moved = Change | "loading" | undefined;
+
 /** What a tooltip reads out: a title, then a line a figure. With `pair`, each line has a value for each list. */
 export interface Readout {
   title: string;
@@ -176,7 +179,9 @@ export interface Figure {
   value: string;
   sub: string;
   /** A tag by the value, green up and red down. */
-  change?: Change;
+  change?: Moved;
+  /** For a value that is one figure for each list: each one's change, before `sub`. */
+  changes?: Moved[];
   /** The list it is about, as a dot by its label. */
   side?: Side;
   /** Hover text, where the line can't say it all. */

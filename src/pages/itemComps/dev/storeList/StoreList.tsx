@@ -97,14 +97,16 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
               <StoreRow
                 name="Whole group"
                 strong
-                sides={group.now}
+                lists={group}
                 selected={!store}
                 onPick={() => dispatch(setCompStore(null))}
               />
               {unsold && (
                 <StoreRow
                   name={labels[store]}
-                  sides={addUp([]).now}
+                  lists={
+                    stores.find((s) => s.key === store)?.lists ?? addUp([])
+                  }
                   selected
                   onPick={() => dispatch(setCompStore(store))}
                 />
@@ -113,7 +115,7 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
                 <StoreRow
                   key={s.key}
                   name={labels[s.key]}
-                  sides={s.lists.now}
+                  lists={s.lists}
                   selected={store === s.key}
                   onPick={() => dispatch(setCompStore(s.key))}
                 />

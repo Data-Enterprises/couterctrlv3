@@ -181,6 +181,10 @@ export const bothOf = (sides: SideSums, metric: CompMetric) =>
 export const changePct = (now: number, then: number) =>
   then > 0 ? ((now - then) / then) * 100 : null;
 
+/** Change in points, or null when either side of it is missing. */
+export const changePts = (now: number | null, then: number | null) =>
+  now === null || then === null ? null : now - then;
+
 /** List A's share of the two, 0 to 100. Null when only one of them sold. */
 export const shareOfA = (sides: SideSums, metric: CompMetric) => {
   const a = valueOf(sides.A, metric);

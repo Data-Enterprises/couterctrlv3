@@ -1,37 +1,49 @@
 // Hooks
 import { useItemCompsCtx } from "../../hooks";
+import { useWeekLoad } from "../../hooks/report";
 
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { SIDES } from "../../utils";
-import { amount } from "../../utils/format";
-import { bothOf, shareOfA, valueOf } from "../../utils/report";
+import { amount, changeOf } from "../../utils/format";
+import {
+  bothOf,
+  changePct,
+  changePts,
+  shareOfA,
+  valueOf,
+} from "../../utils/report";
 import { STORE_COLS } from "../utils";
 
 // Interfaces
-import type { SideSums } from "../../interfaces";
+import type { ByPeriod, SideSums } from "../../interfaces";
+
+// Components
+import ValueOver from "../../components/ValueOver";
 
 interface StoreRowProps {
   name: string;
-  sides: SideSums;
+  lists: ByPeriod<SideSums>;
   selected: boolean;
   onPick: () => void;
   /** The whole group's row, in bold. */
   strong?: boolean;
 }
 
-/** A store's two lists side by side: their totals, the split as a bar, A's share, and both together. */
+/** A store's two lists side by side: their totals, the split as a bar, then A's share and both together, each over its change on the prior weeks. */
 const StoreRow = ({
   name,
-  sides,
+  lists: { now, prior },
   selected,
   onPick,
   strong = false,
 }: StoreRowProps) => {
   const { metric } = useItemCompsCtx();
-  const share = shareOfA(sides, metric);
-  const a = valueOf(sides.A, metric);
-  const b = valueOf(sides.B, metric);
+  const { state } = useWeekLoad();
+  const share = shareOfA(now, metric);
+  const total = bothOf(now, metric);
+  const a = valueOf(now.A, metric);
+  const b = valueOf(now.B, metric);
   const width = {
     A: share ?? (a > 0 ? 100 : 0),
     B: share === null ? (b > 0 ? 100 : 0) : 100 - share,
@@ -72,17 +84,33 @@ const StoreRow = ({
           />
         ))}
       </span>
-      <span className="justify-self-end px-1.5 py-1 rounded bg-fill_track text-[12.5px] font-semibold text-content whitespace-nowrap tabular-nums">
-        {share !== null
-          ? `${share.toFixed(1)}%`
-          : a > 0
-            ? "Only A"
-            : b > 0
-              ? "Only B"
-              : "—"}
+      <span className="justify-self-end px-1.5 py-0.5 rounded bg-fill_track text-[13px] text-content">
+        <ValueOver
+          change={
+            share === null
+              ? undefined
+              : changeOf(
+                  state,
+                  changePts(share, shareOfA(prior, metric)),
+                  " pts",
+                )
+          }
+        >
+          {share !== null
+            ? `${share.toFixed(1)}%`
+            : a > 0
+              ? "Only A"
+              : b > 0
+                ? "Only B"
+                : "—"}
+        </ValueOver>
       </span>
-      <span className="text-right text-[13px] font-semibold text-content tabular-nums">
-        {amount(bothOf(sides, metric), metric)}
+      <span className="text-[13px] text-content">
+        <ValueOver
+          change={changeOf(state, changePct(total, bothOf(prior, metric)), "%")}
+        >
+          {amount(total, metric)}
+        </ValueOver>
       </span>
     </button>
   );

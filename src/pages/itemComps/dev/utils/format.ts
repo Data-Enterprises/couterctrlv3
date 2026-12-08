@@ -7,7 +7,7 @@ import {
 // Interfaces
 import type { Store } from "../../../../interfaces";
 import type { CompMetric, CompStore } from "../../../../interfaces/itemComps";
-import type { ByPeriod, Change, Figure, LoadState } from "../interfaces";
+import type { ByPeriod, Change, LoadState, Moved } from "../interfaces";
 
 /** A total as whole dollars, or whole units. */
 export const amount = (v: number, metric: CompMetric) => {
@@ -74,11 +74,15 @@ export const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
 
 /** The change on the weeks before, once they are in and there is something to compare against. */
 export const changeOf = (
-  { prior }: ByPeriod<LoadState>,
+  { prior }: Pick<ByPeriod<LoadState>, "prior">,
   change: number | null,
   unit: string,
-): Figure["change"] =>
-  prior === "in" && change !== null ? changeIn(change, unit) : undefined;
+): Moved =>
+  prior === "loading"
+    ? "loading"
+    : prior === "in" && change !== null
+      ? changeIn(change, unit)
+      : undefined;
 
 /** Each shop's name as the user knows it, with two shops on one storeid told apart. */
 export const storeLabels = (
