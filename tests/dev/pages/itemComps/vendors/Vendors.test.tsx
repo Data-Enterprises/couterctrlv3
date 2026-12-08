@@ -38,7 +38,7 @@ describe("the Vendors tab", () => {
             end,
             week: { codes: ["1", "2"], rows: [sold("1", "7", "Clark Beverage"), sold("2", "9", "AWG")] },
             stores: {},
-            names: {},
+            names: {},subs: {},
             storeCount: 1,
           }),
         );

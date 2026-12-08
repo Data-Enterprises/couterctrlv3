@@ -3,8 +3,8 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addCompWeek, addListSearch, failCompWeek, setCompStore, setCompTab, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
-import Report from "@/pages/itemComps/dev/report/Report";
+import { addCompWeek, addListSearch, failCompWeek, setCompStore, setCompTab, setCompView, startComps, swapCompSides } from "@/features/dev/devItemCompsSlice";
+import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
 const api = vi.hoisted(() => ({ lookup: vi.fn(), list: vi.fn() }));
 vi.mock("@/api/lossPrevention", () => ({ getProductLookup: api.lookup, getTransactionList: api.list }));
@@ -31,6 +31,7 @@ const WEEKS = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"];
 const draw = (group: boolean, storeCount: number, weeks = WEEKS) => {
   const store = setupStore();
   store.dispatch(startComps({ group, id: 10, name: "Marketing", weekEnding: "2026-12-05" }));
+  store.dispatch(setCompView("report"));
   ["1", "2"].forEach((code, i) =>
     store.dispatch(
       addListSearch({
@@ -40,12 +41,12 @@ const draw = (group: boolean, storeCount: number, weeks = WEEKS) => {
     ),
   );
   for (const end of weeks)
-    store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount }));
+    store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, subs: {}, storeCount }));
   store.dispatch(setCompTab("baskets"));
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/item-comps"]}>
-        <Report onOpenSearch={() => {}} />
+        <ItemComps />
       </MemoryRouter>
     </Provider>,
   );
@@ -82,7 +83,7 @@ describe("reading receipts", () => {
     act(() => void store.dispatch(failCompWeek(WEEKS[0])));
     expect(screen.getByText("No receipts yet")).toBeInTheDocument();
     expect(api.lookup).not.toHaveBeenCalled();
-    act(() => void store.dispatch(addCompWeek({ end: WEEKS[0], week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount: 1 })));
+    act(() => void store.dispatch(addCompWeek({ end: WEEKS[0], week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, subs: {}, storeCount: 1 })));
     await allRead(store);
   });
 
@@ -151,7 +152,8 @@ describe("reading receipts", () => {
     await allRead(store);
     act(() => {
       store.dispatch(startComps({ group: false, id: 11, name: "Oak", weekEnding: "2026-12-05" }));
-      for (const end of WEEKS) store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, storeCount: 1 }));
+  store.dispatch(setCompView("report"));
+      for (const end of WEEKS) store.dispatch(addCompWeek({ end, week: { codes: ["1", "2"], rows: [] }, stores: {}, names: {}, subs: {}, storeCount: 1 }));
       store.dispatch(setCompTab("baskets"));
     });
     await allRead(store);

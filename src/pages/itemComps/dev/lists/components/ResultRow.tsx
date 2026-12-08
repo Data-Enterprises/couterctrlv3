@@ -1,4 +1,5 @@
 // Utils
+import { NO_SALES } from "../../utils/upcs";
 import { RESULT_COLS } from "../utils";
 
 // Interfaces
@@ -6,17 +7,28 @@ import type { FoundItem } from "../../../../../interfaces/itemComps";
 
 // Components
 import Checkbox from "../../../../../components-dev/Checkbox";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
 interface ResultRowProps {
   item: FoundItem;
   on: boolean;
+  /** Its sub department, once its sales are in. */
+  sub: string | undefined;
+  loading: boolean;
   /** The other compared list, when it holds this item too. */
   alsoIn: string | null;
   onTick: (on: boolean) => void;
 }
 
 /** One found item: ticked in, or struck through when left out. */
-const ResultRow = ({ item, on, alsoIn, onTick }: ResultRowProps) => (
+const ResultRow = ({
+  item,
+  on,
+  sub,
+  loading,
+  alsoIn,
+  onTick,
+}: ResultRowProps) => (
   <div
     className={`${RESULT_COLS} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-content`}
   >
@@ -35,6 +47,9 @@ const ResultRow = ({ item, on, alsoIn, onTick }: ResultRowProps) => (
           Also in {alsoIn}
         </span>
       )}
+    </span>
+    <span className="text-[12px] truncate" title={sub}>
+      {sub ?? (loading && item.name !== NO_SALES && <Bar w="58px" h={10} />)}
     </span>
     <span className="text-[12px] tabular-nums select-text">{item.code}</span>
     <span className="text-right text-[13px] font-semibold tabular-nums">

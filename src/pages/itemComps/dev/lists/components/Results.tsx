@@ -1,6 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
+import { useListSubs } from "../hooks";
 
 // Redux
 import { tickListItems } from "../../../../../features/dev/devItemCompsSlice";
@@ -19,6 +20,7 @@ import EmptyPrompt from "../../../../../components-dev/EmptyPrompt";
 import NothingFound from "./NothingFound";
 import ResultRow from "./ResultRow";
 import SearchNotes from "./SearchNotes";
+import SubTags from "./SubTags";
 
 interface ResultsProps {
   list: CompList;
@@ -27,7 +29,8 @@ interface ResultsProps {
 
 /** The shown search's items, best sellers first, each ticked into the list or out of it. */
 const Results = ({ list, onAgain }: ResultsProps) => {
-  const { dispatch, lists, pair, searched } = useItemCompsCtx();
+  const { dispatch, lists, pair, searched, subs } = useItemCompsCtx();
+  const { tags, loading, failed } = useListSubs(list);
   const [all, setAll] = useState<boolean>(false);
   const search = list.searches.find((s) => s.label === list.shown);
   if (!search)
@@ -47,6 +50,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
   );
   const theirs = chosenCodes(other);
   const off = new Set(list.off);
+  const ticked = search.items.filter((i) => !off.has(i.code)).length;
   const rows = all ? search.items : search.items.slice(0, ROWS_SHOWN);
 
   return (
@@ -62,12 +66,14 @@ const Results = ({ list, onAgain }: ResultsProps) => {
           search.kind === "name" ? () => onAgain(search.label) : undefined
         }
       />
+      <SubTags listId={list.id} tags={tags} loading={loading} failed={failed} />
       <div
         className={`${RESULT_COLS} h-[26px] mx-4 rounded-md bg-fill_soft cc-caps text-[10px] flex-shrink-0`}
       >
         <Checkbox
           ariaLabel="Every item in this search"
-          checked={search.items.every((i) => !off.has(i.code))}
+          checked={ticked === search.items.length}
+          mixed={ticked > 0 && ticked < search.items.length}
           onChange={(on) =>
             dispatch(
               tickListItems({
@@ -83,6 +89,7 @@ const Results = ({ list, onAgain }: ResultsProps) => {
             ? `Results for "${search.label}"`
             : search.label}
         </span>
+        <span>Sub department</span>
         <span>UPC</span>
         <span className="text-right">Units</span>
         <span className="text-right">Baskets</span>
@@ -93,6 +100,8 @@ const Results = ({ list, onAgain }: ResultsProps) => {
             key={item.code}
             item={item}
             on={!off.has(item.code)}
+            sub={subs[item.code]}
+            loading={loading}
             alsoIn={theirs.has(item.code) ? listName(other) : null}
             onTick={(on) =>
               dispatch(tickListItems({ id: list.id, codes: [item.code], on }))

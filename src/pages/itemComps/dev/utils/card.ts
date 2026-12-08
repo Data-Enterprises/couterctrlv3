@@ -127,6 +127,7 @@ export const sameItems = (found: Record<Side, ListSearch[]>) => {
     name: "",
     searches: found[side],
     off: [],
+    offSubs: [],
     shown: null,
   });
   const codes = pairCodes([list("A"), list("B")], { A: "A", B: "B" });

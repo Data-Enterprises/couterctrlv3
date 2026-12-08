@@ -2,7 +2,6 @@
 import { useItemCompsCtx } from "../hooks";
 import { useLoadReceipts } from "../hooks/receipts";
 import { useLoadVendors } from "../hooks/vendors";
-import { useLoadWeeks } from "../hooks/weeks";
 
 // Components
 import Baskets from "../baskets/Baskets";
@@ -26,7 +25,6 @@ interface ReportProps {
 /** List A against List B: a group's stores on the left, and the store picked, or all of them, on the right. */
 const Report = ({ onOpenSearch }: ReportProps) => {
   const { searched, tab } = useItemCompsCtx();
-  useLoadWeeks();
   useLoadReceipts();
   useLoadVendors();
 

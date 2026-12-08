@@ -92,4 +92,14 @@ describe("a week's rows", () => {
     expect(rows[0].units).toBe(2.5);
     expect(rows[0].cogs).toBeCloseTo(2.5);
   });
+
+  it("adds up what each item sold in each sub department, leaving a discount's line out", () => {
+    const { subs } = compactRows([
+      day({ sub_department: 5, sub_department_description: "Soft Drinks " }),
+      day({ sub_department: 9, sub_department_description: "Coupons", qty: 0, net_sales: -5 }),
+      day({ product_code: "2", sub_department: 7, sub_department_description: "", net_sales: 3 }),
+      day({ product_code: "3", sub_department: 0, sub_department_description: undefined, net_sales: 4 }),
+    ]);
+    expect(subs).toEqual({ "4900002891": { "Soft Drinks": 46.5 }, "2": { "Sub dept 7": 3 }, "3": { "No sub department": 4 } });
+  });
 });

@@ -1,7 +1,7 @@
 // Hooks
 import { useEffect } from "react";
 import { useItemCompsCtx } from ".";
-import { useAllCodes, usePeriods } from "./report";
+import { usePeriods, useWantedCodes } from "./report";
 
 // Redux
 import {
@@ -30,14 +30,18 @@ const queue = createRequestQueue({ concurrency: 4 });
  * Reads item sales a week at a time: the report's weeks first, newest first, then
  * the weeks before. Only what isn't held is asked for, so swapping a list in
  * reads just the difference.
+ *
+ * It runs on both screens: Your lists needs each item's sub department, and Compare
+ * then has most of its sales already.
  */
 export const useLoadWeeks = () => {
   const { dispatch, url, token, searched, weekTry } = useItemCompsCtx();
-  const codes = useAllCodes();
+  const wantedCodes = useWantedCodes();
   const periods = usePeriods();
 
   useEffect(() => {
-    if (!searched || !codes.length) return;
+    if (!searched || !wantedCodes) return;
+    const codes = wantedCodes.split(",");
     queue.startRun();
     dispatch(startCompWeeks());
     const held = dispatch((_, getState) => getState().dev.itemComps.weekRows);
@@ -68,7 +72,7 @@ export const useLoadWeeks = () => {
         })
         .then((answers) => {
           if (!answers) return;
-          const { rows, stores, names } = compactRows(
+          const { rows, stores, names, subs } = compactRows(
             answers.flatMap((a) => a.data),
           );
           const storeCount = answers[0]?.store_count ?? 0;
@@ -78,6 +82,7 @@ export const useLoadWeeks = () => {
               week: { codes: wanted, rows },
               stores,
               names,
+              subs,
               storeCount,
             }),
           );
@@ -85,5 +90,5 @@ export const useLoadWeeks = () => {
         .catch(() => dispatch(failCompWeek(days.end)));
     }
     return () => queue.abortAll();
-  }, [dispatch, url, token, searched, codes, periods, weekTry]);
+  }, [dispatch, url, token, searched, wantedCodes, periods, weekTry]);
 };

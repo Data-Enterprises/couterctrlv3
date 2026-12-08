@@ -69,14 +69,17 @@ export const addedNote = (items: FoundItem[]) => {
   return unsold ? `${added} | ${unsold} didn't sell: kept as No sales` : added;
 };
 
+/** Every code a list's searches found, ticked or not. */
+export const foundCodes = ({
+  searches,
+}: Pick<CompList, "searches">): string[] => [
+  ...new Set(searches.flatMap((s) => s.items.map((i) => i.code))),
+];
+
 /** The codes ticked in a list, each once however many searches found it. */
 export const chosenCodes = (list: CompList | undefined): Set<string> => {
   const off = new Set(list?.off);
-  return new Set(
-    list?.searches
-      .flatMap((s) => s.items.map((i) => i.code))
-      .filter((c) => !off.has(c)),
-  );
+  return new Set(list ? foundCodes(list).filter((c) => !off.has(c)) : []);
 };
 
 export const listName = (list: CompList | undefined) =>

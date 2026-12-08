@@ -3,8 +3,8 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addListSearch, setCompStore, setCompTab, startComps, tickListItems } from "@/features/dev/devItemCompsSlice";
-import Report from "@/pages/itemComps/dev/report/Report";
+import { addListSearch, setCompStore, setCompTab, setCompView, startComps, tickListItems } from "@/features/dev/devItemCompsSlice";
+import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
 const actions = vi.hoisted(() => vi.fn());
 const rollup = vi.hoisted(() => vi.fn());
@@ -41,6 +41,7 @@ const answer = (start: string) => {
 const draw = () => {
   const store = setupStore();
   store.dispatch(startComps({ group: true, id: 886, name: "Marketing", weekEnding: "2026-12-05" }));
+  store.dispatch(setCompView("report"));
   ["1", "2"].forEach((code, i) =>
     store.dispatch(
       addListSearch({
@@ -52,7 +53,7 @@ const draw = () => {
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/item-comps"]}>
-        <Report onOpenSearch={() => {}} />
+        <ItemComps />
       </MemoryRouter>
     </Provider>,
   );

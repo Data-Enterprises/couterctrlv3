@@ -3,8 +3,8 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addListSearch, startComps } from "@/features/dev/devItemCompsSlice";
-import Report from "@/pages/itemComps/dev/report/Report";
+import { addListSearch, setCompView, startComps } from "@/features/dev/devItemCompsSlice";
+import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
 const api = vi.hoisted(() => ({ actions: vi.fn(), rollup: vi.fn(), lookup: vi.fn(), list: vi.fn() }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: api.actions }));
@@ -47,6 +47,7 @@ const draw = (group: boolean, storeCount: number) => {
   api.actions.mockImplementation(() => ok({ store_count: storeCount, data: [sale("1", 60, "REG", 10), sale("1", 40, "SALE", 5), sale("2", 50, "REG", 10)] }));
   const store = setupStore();
   store.dispatch(startComps({ group, id: 10, name: "Maple", weekEnding: "2026-12-05" }));
+  store.dispatch(setCompView("report"));
   ["1", "2"].forEach((code, i) =>
     store.dispatch(
       addListSearch({
@@ -58,7 +59,7 @@ const draw = (group: boolean, storeCount: number) => {
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/item-comps"]}>
-        <Report onOpenSearch={() => {}} />
+        <ItemComps />
       </MemoryRouter>
     </Provider>,
   );

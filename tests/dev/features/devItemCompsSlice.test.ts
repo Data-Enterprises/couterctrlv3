@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import reducer, {
   addCompList,
+  addCompWeek,
   addListSearch,
   tickListItems,
+  tickListSub,
   removeCompList,
   setCompSide,
   setCompTab,
@@ -84,5 +86,64 @@ describe("the lists", () => {
     s = reducer(s, startComps({ ...search, id: 12 }));
     expect(s.lists[0].name).toBe("Coke");
     expect(s.searched?.id).toBe(12);
+  });
+});
+
+describe("sub departments", () => {
+  const items = (label: string, ...codes: string[]) => ({
+    label,
+    kind: "name" as const,
+    scope: "",
+    missing: [],
+    items: codes.map((code) => ({ code, name: code, units: 1, carts: 1 })),
+  });
+  /** A week that sold each item in one sub department, for $10 unless it says. */
+  const week = (end: string, subs: Record<string, string>, sales = 10) =>
+    addCompWeek({
+      end,
+      week: { codes: Object.keys(subs), rows: [] },
+      stores: {},
+      names: {},
+      subs: Object.fromEntries(Object.entries(subs).map(([code, sub]) => [code, { [sub]: sales }])),
+      storeCount: 1,
+    });
+  /** Folgers, Zyn and a Zyn whose sales aren't in yet, with Tobacco left out. */
+  const noTobacco = () =>
+    [
+      addListSearch({ id: "list-1", search: items("coffee", "folgers", "zyn", "oldzyn") }),
+      week("2026-12-05", { folgers: "Grocery", zyn: "Tobacco" }),
+      tickListSub({ id: "list-1", sub: "Tobacco", on: false }),
+    ].reduce(reducer, fresh());
+  const off = (s: ReturnType<typeof fresh>) => s.lists[0].off;
+
+  it("leaves out every item in one, and puts them back", () => {
+    expect(off(noTobacco())).toEqual(["zyn"]);
+    expect(off(reducer(noTobacco(), tickListSub({ id: "list-1", sub: "Tobacco", on: true })))).toEqual([]);
+  });
+
+  it("leaves out an item that turns up in it later, however it is spelled", () => {
+    expect(off(reducer(noTobacco(), week("2026-11-07", { oldzyn: "TOBACCO" })))).toEqual(["zyn", "oldzyn"]);
+  });
+
+  it("leaves out what a later name search finds in it, but not UPCs added by hand", () => {
+    const known = reducer(noTobacco(), week("2026-12-05", { zynmint: "Tobacco" }));
+    expect(off(reducer(known, addListSearch({ id: "list-1", search: items("mint", "zynmint") })))).toEqual(["zyn", "zynmint"]);
+    expect(off(reducer(known, addListSearch({ id: "list-1", search: { ...items("Pasted UPCs", "zynmint"), kind: "upcs" } })))).toEqual(["zyn"]);
+  });
+
+  it("stops leaving later ones out once an item in it is ticked by hand", () => {
+    const s = reducer(noTobacco(), tickListItems({ id: "list-1", codes: ["zyn"], on: true }));
+    expect(off(reducer(s, week("2026-11-07", { oldzyn: "Tobacco" })))).toEqual([]);
+  });
+
+  it("files an item where it sold most", () => {
+    let s = reducer(fresh(), week("2026-12-05", { creamer: "Grocery" }));
+    s = reducer(s, week("2026-11-28", { creamer: "Dairy" }, 30));
+    expect(s.subs.creamer).toBe("Dairy");
+  });
+
+  it("reads them again for another search, and keeps what was unticked", () => {
+    const s = reducer(noTobacco(), startComps(search));
+    expect([s.subs, s.lists[0].offSubs, off(s)]).toEqual([{}, [], ["zyn"]]);
   });
 });

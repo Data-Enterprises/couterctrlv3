@@ -51,6 +51,10 @@ interface DevItemCompsState {
   weekTry: number;
   stores: Record<string, CompStore>;
   names: Record<string, string>;
+  /** Each item's sub department by code: the one it sold most in, where stores differ. */
+  subs: Record<string, string>;
+  /** What each item sold in each sub department. */
+  subSales: Record<string, Record<string, number>>;
   /** How many stores the search covers, sold or not. */
   storeCount: number;
   /** Every vendor's sales by week ending. */
@@ -89,13 +93,15 @@ const emptySales = {
   failedWeeks: [],
   stores: {},
   names: {},
+  subs: {},
+  subSales: {},
   storeCount: 0,
   vendorWeeks: {},
   failedVendorWeeks: [],
   ...emptyReceipts,
 };
 
-const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searches: [], off: [], shown: null });
+const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searches: [], off: [], offSubs: [], shown: null });
 
 const initialState: DevItemCompsState = {
   searched: null,
@@ -119,6 +125,22 @@ const initialState: DevItemCompsState = {
 /** "coke zero" as a list's name: "Coke zero". */
 const asName = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+const codesIn = (list: CompList) => new Set(list.searches.flatMap((s) => s.items.map((i) => i.code)));
+
+/** Chains can spell one sub department in different cases. */
+const hasSub = (subs: string[], sub: string | undefined) => sub !== undefined && subs.some((s) => s.toLowerCase() === sub.toLowerCase());
+
+/** Ticks items in or out of a list. One ticked back in brings its sub department back with it. */
+const tick = (list: CompList, codes: string[], on: boolean, subs: Record<string, string>) => {
+  const moved = new Set(codes);
+  list.off = list.off.filter((c) => !moved.has(c));
+  if (!on) list.off.push(...moved);
+  else if (list.offSubs.length) {
+    const back = [...new Set(codes.flatMap((c) => subs[c] ?? []))];
+    list.offSubs = list.offSubs.filter((s) => !hasSub(back, s));
+  }
+};
+
 const devItemCompsSlice = createSlice({
   name: "devItemComps",
   initialState,
@@ -128,6 +150,8 @@ const devItemCompsSlice = createSlice({
       Object.assign(state, emptySales);
       state.searched = action.payload;
       state.tab = "summary";
+      // Another store can file the same items differently. What was unticked stays so.
+      for (const list of state.lists) list.offSubs = [];
     },
     setCompView: (state, action: PayloadAction<CompView>) => {
       state.view = action.payload;
@@ -164,18 +188,22 @@ const devItemCompsSlice = createSlice({
     swapCompSides: (state) => {
       state.pair = { A: state.pair.B, B: state.pair.A };
     },
-    /** A finished search goes in its list, in place of one with the same label. The first one names an unnamed list. UPCs added by hand are ticked, even one unticked before. */
+    /** A finished search goes in its list, in place of one with the same label. The first one names an unnamed list. UPCs added by hand are ticked, even one unticked before. An item a name finds in a sub department left out is left out. */
     addListSearch: (state, action: PayloadAction<{ id: string; search: ListSearch }>) => {
       const { id, search } = action.payload;
       const list = state.lists.find((l) => l.id === id);
       if (!list) return;
+      const had = codesIn(list);
       const at = list.searches.findIndex((s) => s.label === search.label);
       if (at >= 0) list.searches[at] = search;
       else list.searches.push(search);
       list.shown = search.label;
       if (search.kind === "upcs") {
-        const added = new Set(search.items.map((i) => i.code));
-        list.off = list.off.filter((c) => !added.has(c));
+        tick(list, search.items.map((i) => i.code), true, state.subs);
+        list.offSubs = [];
+      } else {
+        const out = search.items.map((i) => i.code).filter((c) => !had.has(c) && hasSub(list.offSubs, state.subs[c]));
+        if (out.length) tick(list, out, false, state.subs);
       }
       if (!list.name && search.kind === "name") list.name = asName(search.label);
     },
@@ -193,14 +221,19 @@ const devItemCompsSlice = createSlice({
     tickListItems: (state, action: PayloadAction<{ id: string; codes: string[]; on: boolean }>) => {
       const { id, codes, on } = action.payload;
       const list = state.lists.find((l) => l.id === id);
+      if (list) tick(list, codes, on, state.subs);
+    },
+    /** Ticks a whole sub department in or out of a list. */
+    tickListSub: (state, action: PayloadAction<{ id: string; sub: string; on: boolean }>) => {
+      const { id, sub, on } = action.payload;
+      const list = state.lists.find((l) => l.id === id);
       if (!list) return;
-      const moved = new Set(codes);
-      list.off = list.off.filter((c) => !moved.has(c));
-      if (!on) list.off.push(...moved);
+      tick(list, [...codesIn(list)].filter((c) => hasSub([sub], state.subs[c])), on, state.subs);
+      if (!on && !hasSub(list.offSubs, sub)) list.offSubs.push(sub);
     },
     clearCompList: (state, action: PayloadAction<string>) => {
       const list = state.lists.find((l) => l.id === action.payload);
-      if (list) Object.assign(list, { searches: [], off: [], shown: null });
+      if (list) Object.assign(list, { searches: [], off: [], offSubs: [], shown: null });
     },
     setCompMetric: (state, action: PayloadAction<CompMetric>) => {
       state.metric = action.payload;
@@ -220,7 +253,7 @@ const devItemCompsSlice = createSlice({
     setCompAlongItem: (state, action: PayloadAction<string>) => {
       state.alongItem = action.payload;
     },
-    /** A week's sales for some codes, added to any already held for it. */
+    /** A week's sales for some codes, added to any already held for it. An item it puts in a sub department a list left out is left out too. */
     addCompWeek: (
       state,
       action: PayloadAction<{
@@ -228,16 +261,32 @@ const devItemCompsSlice = createSlice({
         week: CompWeek;
         stores: Record<string, CompStore>;
         names: Record<string, string>;
+        subs: Record<string, Record<string, number>>;
         storeCount: number;
       }>,
     ) => {
-      const { end, week, stores, names, storeCount } = action.payload;
+      const { end, week, stores, names, subs, storeCount } = action.payload;
       const held = state.weekRows[end];
       state.weekRows[end] = held ? { codes: [...held.codes, ...week.codes], rows: [...held.rows, ...week.rows] } : week;
       state.failedWeeks = state.failedWeeks.filter((w) => w !== end);
       Object.assign(state.stores, stores);
       Object.assign(state.names, names);
       state.storeCount = storeCount;
+
+      const moved = Object.entries(subs).flatMap(([code, sales]) => {
+        const sums = (state.subSales[code] ??= {});
+        for (const [sub, sold] of Object.entries(sales)) sums[sub] = (sums[sub] ?? 0) + sold;
+        const [most] = Object.keys(sums).sort((a, b) => sums[b] - sums[a]);
+        if (state.subs[code] === most) return [];
+        state.subs[code] = most;
+        return [code];
+      });
+      for (const list of state.lists) {
+        if (!list.offSubs.length) continue;
+        const held = codesIn(list);
+        const out = moved.filter((c) => held.has(c) && hasSub(list.offSubs, state.subs[c]));
+        if (out.length) tick(list, out, false, state.subs);
+      }
     },
     failCompWeek: (state, action: PayloadAction<string>) => {
       if (!state.failedWeeks.includes(action.payload)) state.failedWeeks.push(action.payload);
@@ -308,6 +357,7 @@ export const {
   removeListSearch,
   showListSearch,
   tickListItems,
+  tickListSub,
   clearCompList,
   setCompMetric,
   setCompTab,

@@ -1,17 +1,42 @@
+// Utils
+import { foundCodes } from "../../utils/lists";
+
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
+import type { SubTag } from "../interfaces";
 
 /** Result rows drawn before "Show all". */
 export const ROWS_SHOWN = 100;
 
-/** A results row: tick, name, UPC, units, carts. */
+/** A results row: tick, name, sub department, UPC, units, carts. */
 export const RESULT_COLS =
-  "grid grid-cols-[18px_minmax(0,1fr)_120px_80px_80px] gap-2.5 items-center px-2";
+  "grid grid-cols-[18px_minmax(0,1fr)_130px_110px_70px_70px] gap-2.5 items-center px-2";
 
 /** The editor's outline buttons. */
 export const EDIT_BTN =
   "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";
+
+/** A list's sub departments, most items first. Two spellings that differ only in case are one. */
+export const subTags = (
+  list: CompList,
+  subs: Record<string, string>,
+): SubTag[] => {
+  const off = new Set(list.off);
+  const tags = new Map<string, SubTag>();
+  for (const code of foundCodes(list)) {
+    const name = subs[code];
+    if (!name) continue;
+    const key = name.toLowerCase();
+    const tag = tags.get(key) ?? { name, total: 0, on: 0 };
+    tag.total += 1;
+    if (!off.has(code)) tag.on += 1;
+    tags.set(key, tag);
+  }
+  return [...tags.values()].sort(
+    (a, b) => b.total - a.total || a.name.localeCompare(b.name),
+  );
+};
 
 /** What stops A and B being compared, or that some items are in both. Empty when there is nothing to say. */
 export const pairNote = ({ A, B, shared, keeper }: PairCodes): string => {

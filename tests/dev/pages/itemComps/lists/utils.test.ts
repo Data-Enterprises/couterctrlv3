@@ -10,7 +10,7 @@ const product = (product_code: string, units: number, baskets: number, names: (s
 const list = (id: string, codes: string[], off: string[] = []): CompList => ({
   id,
   name: id,
-  off,
+  off, offSubs: [],
   shown: "x",
   searches: [
     { label: "x", kind: "name", scope: "", missing: [], items: codes.map((code) => ({ code, name: code, units: 1, carts: 1 })) },

@@ -6,7 +6,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { combinedStoreName } from "../../../../utils/storeIdentity";
 import { dealItems, pricedItems } from "../utils/deals";
 import { storeLabels } from "../utils/format";
-import { pairCodes, pairNames } from "../utils/lists";
+import { foundCodes, pairCodes, pairNames } from "../utils/lists";
 import { weekReadouts } from "../utils/readouts";
 import { buildReport, buildStores, weekLoad } from "../utils/report";
 import { compPeriods } from "../utils/weeks";
@@ -29,6 +29,34 @@ const selectAllCodes = createSelector([selectCodes], (codes) => [
   ...codes.A,
   ...codes.B,
 ]);
+
+/**
+ * The codes to read sales for. The report's are the two lists'. Your lists' are everything
+ * found in them and in the open list, ticked or not. Joined up, so a tick that changes
+ * nothing here doesn't start the load again.
+ */
+const selectWantedCodes = createSelector(
+  [
+    (s: RootState) => comps(s).view,
+    (s: RootState) => comps(s).lists,
+    (s: RootState) => comps(s).pair,
+    (s: RootState) => comps(s).editing,
+    selectAllCodes,
+  ],
+  (view, lists, pair, editing, compared) =>
+    (view === "report"
+      ? [...compared]
+      : [
+          ...new Set(
+            lists
+              .filter((l) => [pair.A, pair.B, editing].includes(l.id))
+              .flatMap(foundCodes),
+          ),
+        ]
+    )
+      .sort()
+      .join(","),
+);
 
 const selectPeriods = createSelector(
   [(s: RootState) => comps(s).searched?.weekEnding ?? ""],
@@ -144,8 +172,8 @@ export const useStoreLabels = () => useAppSelector(selectLabels);
 /** The two lists' codes. */
 export const usePairCodes = () => useAppSelector(selectCodes);
 
-/** Both lists' codes together, as the calls send them. */
-export const useAllCodes = () => useAppSelector(selectAllCodes);
+/** The codes to read sales for, joined by commas. */
+export const useWantedCodes = () => useAppSelector(selectWantedCodes);
 
 /** The weeks being compared. */
 export const usePeriods = () => useAppSelector(selectPeriods);

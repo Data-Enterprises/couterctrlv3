@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useCardSearch, useItemCompsCtx } from "./hooks";
 import { useBuildLists } from "./hooks/lookup";
+import { useLoadWeeks } from "./hooks/weeks";
 
 // Redux
 import { startComps } from "../../../features/dev/devItemCompsSlice";
@@ -29,6 +30,8 @@ const ItemComps = () => {
   const [boxes, setBoxes] = useState<Record<Side, string>>({ A: "", B: "" });
   const [file, setFile] = useState<UpcFile | null>(null);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
+
+  useLoadWeeks();
 
   const searches = {
     A: boxSearch(boxes.A, 1, file),
