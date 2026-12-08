@@ -102,6 +102,7 @@ describe("the report", () => {
     const panel = within(screen.getByRole("complementary", { name: "Help" }));
     fireEvent.click(panel.getByText("See which list is ahead"));
     expect(panel.getByText("Read the figures on top")).toBeInTheDocument();
+    expect(panel.getByText("Weeks used").parentElement).toHaveTextContent("Margin and the store list are the last 4 only");
     expect(document.querySelector("iframe")).toBeNull();
   });
 
