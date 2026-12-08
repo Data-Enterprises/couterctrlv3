@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Provider } from "react-redux";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { setupStore } from "@/store";
 import { addCompWeek, addListSearch, addVendorWeek, startComps } from "@/features/dev/devItemCompsSlice";
 import Vendors from "@/pages/itemComps/dev/vendors/Vendors";
@@ -21,22 +21,28 @@ describe("the Vendors tab", () => {
         }),
       ),
     );
-    store.dispatch(
-      addCompWeek({
-        end: "2026-12-05",
-        week: { codes: ["1", "2"], rows: [sold("1", "7", "Clark Beverage"), sold("2", "9", "AWG")] },
-        stores: {},
-        names: {},
-        storeCount: 1,
-      }),
-    );
-    for (const end of ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"])
+    const weeks = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"];
+    for (const end of weeks)
       store.dispatch(addVendorWeek({ end, rows: [row("9", "AWG", 600), row("7", "Clark Beverage", 100), row("5", "Frito Lay", 100)] }));
     render(
       <Provider store={store}>
         <Vendors />
       </Provider>,
     );
+    // Nothing is known about who supplies a list until its sales are in.
+    expect(screen.queryByText("Behind each list")).not.toBeInTheDocument();
+    act(() => {
+      for (const end of weeks)
+        store.dispatch(
+          addCompWeek({
+            end,
+            week: { codes: ["1", "2"], rows: [sold("1", "7", "Clark Beverage"), sold("2", "9", "AWG")] },
+            stores: {},
+            names: {},
+            storeCount: 1,
+          }),
+        );
+    });
 
     const behind = () => document.querySelector("[data-help=behind-lists]")!.textContent;
     const slides = within(document.querySelector<HTMLElement>("[data-help=vendor-slides]")!);

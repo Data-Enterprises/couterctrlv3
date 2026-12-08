@@ -1,6 +1,6 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
-import { useSideNames } from "../hooks/report";
+import { useSideNames, useWeekLoad } from "../hooks/report";
 import { useVendors } from "../hooks/vendors";
 
 // Redux
@@ -11,6 +11,7 @@ import { WEEKS } from "../utils/weeks";
 import { vendorFigures } from "./utils";
 
 // Components
+import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
 import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import Figures from "../components/Figures";
 import WeekChart from "../components/WeekChart";
@@ -22,6 +23,8 @@ const Vendors = () => {
   const { dispatch } = useItemCompsCtx();
   const { vendors, counted, weeks, held, total, failed, prior } = useVendors();
   const names = useSideNames();
+  // Which vendors supply a list comes from its item sales.
+  const sales = useWeekLoad().state.now;
   const notice = failed
     ? "Some of the vendor weeks didn't load, so there are no vendor totals yet."
     : prior === "failed"
@@ -38,7 +41,11 @@ const Vendors = () => {
           </button>
         </div>
       )}
-      {held === total ? (
+      {sales === "failed" ? (
+        <div className="flex-1 min-h-0 p-4">
+          <EmptyPrompt title="No vendors yet" description="Retry the weeks that didn't load" />
+        </div>
+      ) : sales === "in" && held === total ? (
         <div className="flex-1 min-h-[400px] flex flex-col">
           <Figures figures={vendorFigures(vendors, names)} />
           <div className="flex-1 min-h-0 flex gap-4 p-4">
@@ -51,7 +58,7 @@ const Vendors = () => {
           </div>
         </div>
       ) : (
-        !failed && <SkeletonRows label="Loading vendors" progress={`Loading vendors: ${held} of ${total} weeks in`} rows={10} figures={3} />
+        !failed && <SkeletonRows label="Loading vendors" progress={sales === "in" ? `Loading vendors: ${held} of ${total} weeks in` : undefined} rows={10} figures={3} />
       )}
     </div>
   );
