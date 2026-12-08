@@ -19,19 +19,40 @@ const weekRows = (s: RootState) => comps(s).weekRows;
 
 /* Each is worked out once for every component that reads it: a group's weeks run to tens of thousands of rows. */
 
-const selectCodes = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], pairCodes);
+const selectCodes = createSelector(
+  [(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair],
+  pairCodes,
+);
 
-const selectAllCodes = createSelector([selectCodes], (codes) => [...codes.A, ...codes.B]);
+const selectAllCodes = createSelector([selectCodes], (codes) => [
+  ...codes.A,
+  ...codes.B,
+]);
 
-const selectPeriods = createSelector([(s: RootState) => comps(s).searched?.weekEnding ?? ""], compPeriods);
+const selectPeriods = createSelector(
+  [(s: RootState) => comps(s).searched?.weekEnding ?? ""],
+  compPeriods,
+);
 
 const selectReport = createSelector(
-  [weekRows, selectPeriods, selectCodes, (s: RootState) => comps(s).names, (s: RootState) => comps(s).store],
+  [
+    weekRows,
+    selectPeriods,
+    selectCodes,
+    (s: RootState) => comps(s).names,
+    (s: RootState) => comps(s).store,
+  ],
   buildReport,
 );
 
 const selectDealItems = createSelector(
-  [weekRows, selectPeriods, selectCodes, (s: RootState) => comps(s).names, (s: RootState) => comps(s).store],
+  [
+    weekRows,
+    selectPeriods,
+    selectCodes,
+    (s: RootState) => comps(s).names,
+    (s: RootState) => comps(s).store,
+  ],
   (weeks, periods, codes, names, store) =>
     dealItems(
       periods.now.flatMap((d) => weeks[d.end]?.rows ?? []),
@@ -41,27 +62,53 @@ const selectDealItems = createSelector(
     ),
 );
 
-const selectGroupReport = createSelector([weekRows, selectPeriods, selectCodes], buildStores);
-
-const selectLoad = createSelector([weekRows, (s: RootState) => comps(s).failedWeeks, selectPeriods, selectAllCodes], weekLoad);
-
-/** The weeks before are left out until all of them are in. */
-const selectWeekReadouts = createSelector([selectReport, selectLoad, (s: RootState) => comps(s).metric], ({ weeks }, { state }, metric) =>
-  weekReadouts([...(state.prior === "in" ? weeks.prior : []), ...weeks.now], metric),
+const selectGroupReport = createSelector(
+  [weekRows, selectPeriods, selectCodes],
+  buildStores,
 );
 
-const selectLabels = createSelector([(s: RootState) => comps(s).stores, (s: RootState) => s.user.assignedStores], storeLabels);
+const selectLoad = createSelector(
+  [
+    weekRows,
+    (s: RootState) => comps(s).failedWeeks,
+    selectPeriods,
+    selectAllCodes,
+  ],
+  weekLoad,
+);
 
-const selectNames = createSelector([(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair], pairNames);
+/** The weeks before are left out until all of them are in. */
+const selectWeekReadouts = createSelector(
+  [selectReport, selectLoad, (s: RootState) => comps(s).metric],
+  ({ weeks }, { state }, metric) =>
+    weekReadouts(
+      [...(state.prior === "in" ? weeks.prior : []), ...weeks.now],
+      metric,
+    ),
+);
+
+const selectLabels = createSelector(
+  [(s: RootState) => comps(s).stores, (s: RootState) => s.user.assignedStores],
+  storeLabels,
+);
+
+const selectNames = createSelector(
+  [(s: RootState) => comps(s).lists, (s: RootState) => comps(s).pair],
+  pairNames,
+);
 
 /** What was searched, by name. A storeid that is two shops names both, because its figures are both. */
-const selectPlace = createSelector([(s: RootState) => comps(s).searched, (s: RootState) => comps(s).stores], (searched, stores) =>
-  !searched || searched.group
-    ? (searched?.name ?? "")
-    : combinedStoreName(
-        searched.name,
-        Object.values(stores).flatMap((s) => (s.storeid === searched.id ? [s.number] : [])),
-      ),
+const selectPlace = createSelector(
+  [(s: RootState) => comps(s).searched, (s: RootState) => comps(s).stores],
+  (searched, stores) =>
+    !searched || searched.group
+      ? (searched?.name ?? "")
+      : combinedStoreName(
+          searched.name,
+          Object.values(stores).flatMap((s) =>
+            s.storeid === searched.id ? [s.number] : [],
+          ),
+        ),
 );
 
 /** The store or group searched, by name. */

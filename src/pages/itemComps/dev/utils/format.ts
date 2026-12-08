@@ -1,5 +1,8 @@
 // Utils
-import { applyStoreNumberToName, numbersByStoreId } from "../../../../utils/storeIdentity";
+import {
+  applyStoreNumberToName,
+  numbersByStoreId,
+} from "../../../../utils/storeIdentity";
 
 // Interfaces
 import type { Store } from "../../../../interfaces";
@@ -23,7 +26,8 @@ export const shortAmount = (v: number, metric: CompMetric) => {
 };
 
 /** An amount in full, or short from a million, which is wider than its column. */
-export const fitAmount = (v: number, metric: CompMetric) => (Math.abs(v) < 999500 ? amount(v, metric) : shortAmount(v, metric));
+export const fitAmount = (v: number, metric: CompMetric) =>
+  Math.abs(v) < 999500 ? amount(v, metric) : shortAmount(v, metric);
 
 /** A change with its sign, which one that rounds to nothing doesn't have. */
 export const signedAmount = (v: number, metric: CompMetric) => {
@@ -45,14 +49,25 @@ export const changeIn = (v: number, unit: string): Change => {
 
 /** "vs prior $22,000", or that it is still loading or didn't load. */
 export const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
-  prior === "in" ? `vs prior ${was}` : prior === "loading" ? "Prior loading" : "Prior didn't load";
+  prior === "in"
+    ? `vs prior ${was}`
+    : prior === "loading"
+      ? "Prior loading"
+      : "Prior didn't load";
 
 /** The change on the weeks before, once they are in and there is something to compare against. */
-export const changeOf = ({ prior }: ByPeriod<LoadState>, change: number | null, unit: string): Figure["change"] =>
+export const changeOf = (
+  { prior }: ByPeriod<LoadState>,
+  change: number | null,
+  unit: string,
+): Figure["change"] =>
   prior === "in" && change !== null ? changeIn(change, unit) : undefined;
 
 /** Each shop's name as the user knows it, with two shops on one storeid told apart. */
-export const storeLabels = (stores: Record<string, CompStore>, assigned: Store[]): Record<string, string> => {
+export const storeLabels = (
+  stores: Record<string, CompStore>,
+  assigned: Store[],
+): Record<string, string> => {
   const numbers = numbersByStoreId(
     Object.values(stores),
     (s) => s.storeid,
@@ -60,7 +75,10 @@ export const storeLabels = (stores: Record<string, CompStore>, assigned: Store[]
   );
   return Object.fromEntries(
     Object.entries(stores).map(([key, s]) => {
-      const name = assigned.find((a) => a.storeid === s.storeid)?.store_name ?? s.name ?? String(s.storeid);
+      const name =
+        assigned.find((a) => a.storeid === s.storeid)?.store_name ??
+        s.name ??
+        String(s.storeid);
       return [key, applyStoreNumberToName(name, s.number, numbers[s.storeid])];
     }),
   );

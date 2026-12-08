@@ -23,7 +23,8 @@ const PriceSlide = ({ item }: PriceSlideProps) => {
   const most = Math.max(1, ...item.prices.map((p) => p.units));
   const notes = [
     item.cost !== null && `Recorded cost ${formatCurrency2(item.cost)} a unit`,
-    item.returned > 0 && `${plural(Math.round(item.returned * 100) / 100, "returned unit")} left out`,
+    item.returned > 0 &&
+      `${plural(Math.round(item.returned * 100) / 100, "returned unit")} left out`,
   ].filter(Boolean);
 
   return (
@@ -35,21 +36,35 @@ const PriceSlide = ({ item }: PriceSlideProps) => {
         {hasCost && <span className="text-right">Profit each</span>}
       </div>
       {item.prices.map((p) => {
-        const under = p.off === null ? p.type : `${p.type} | ${Math.round(p.off)}% off`;
+        const under =
+          p.off === null ? p.type : `${p.type} | ${Math.round(p.off)}% off`;
         return (
-          <div key={p.key} className={`${cols} h-11 border-b border-line_hair text-[13px] tabular-nums`}>
+          <div
+            key={p.key}
+            className={`${cols} h-11 border-b border-line_hair text-[13px] tabular-nums`}
+          >
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-semibold">{priceText(p)}</span>
+              <span className="block truncate font-semibold">
+                {priceText(p)}
+              </span>
               <span className="block truncate text-[11px]" title={under}>
                 {under}
               </span>
             </span>
-            <UnitsBar units={p.units} most={most} fill={p.kind === "deal" ? SIDE_FILL[item.side] : NEUTRAL_BAR} />
+            <UnitsBar
+              units={p.units}
+              most={most}
+              fill={p.kind === "deal" ? SIDE_FILL[item.side] : NEUTRAL_BAR}
+            />
             <span className="text-right">{amount(p.sales, "sales")}</span>
             {hasCost && (
               <span
                 className={`text-right font-semibold ${changeText(p.each !== null && p.each < 0 ? false : null)}`}
-                title={p.each === null ? undefined : `${amount(p.costed - p.cogs, "sales")} in all, before vendor funding`}
+                title={
+                  p.each === null
+                    ? undefined
+                    : `${amount(p.costed - p.cogs, "sales")} in all, before vendor funding`
+                }
               >
                 {p.each === null ? "No cost" : formatCurrency2(p.each)}
               </span>
@@ -57,7 +72,9 @@ const PriceSlide = ({ item }: PriceSlideProps) => {
           </div>
         );
       })}
-      {notes.length > 0 && <p className="px-2 pt-2 text-[12px]">{notes.join(" | ")}</p>}
+      {notes.length > 0 && (
+        <p className="px-2 pt-2 text-[12px]">{notes.join(" | ")}</p>
+      )}
     </div>
   );
 };

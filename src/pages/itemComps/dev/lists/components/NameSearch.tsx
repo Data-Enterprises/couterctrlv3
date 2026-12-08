@@ -41,11 +41,21 @@ const NameSearch = ({ busy, onSearch, onUpcs }: NameSearchProps) => {
           className="flex-1 min-w-0 p-0 border-0 bg-transparent outline-none focus:ring-0 text-[13px] text-content placeholder:text-brand_placeholder"
         />
       </label>
-      <button type="submit" disabled={!ready} className="cc-btn-primary text-[12px] h-[30px] px-3.5 py-0">
+      <button
+        type="submit"
+        disabled={!ready}
+        className="cc-btn-primary text-[12px] h-[30px] px-3.5 py-0"
+      >
         Search
       </button>
       <span className="w-px h-[18px] mx-1 bg-line_field" />
-      <button type="button" data-help="add-upcs" disabled={busy} onClick={onUpcs} className={EDIT_BTN}>
+      <button
+        type="button"
+        data-help="add-upcs"
+        disabled={busy}
+        onClick={onUpcs}
+        className={EDIT_BTN}
+      >
         Paste or upload UPCs
       </button>
     </form>

@@ -24,7 +24,10 @@ const CardSkeleton = ({ label }: CardSkeletonProps) => (
       ))}
     </div>
     {["58%", "66%"].map((w) => (
-      <div key={w} className={`${LINE_COLS} py-[9px] border-b border-line_hair`}>
+      <div
+        key={w}
+        className={`${LINE_COLS} py-[9px] border-b border-line_hair`}
+      >
         <Bar w={w} h={10} />
         <Bar h={10} />
         <Bar h={10} />

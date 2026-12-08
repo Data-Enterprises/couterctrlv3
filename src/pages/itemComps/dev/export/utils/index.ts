@@ -7,10 +7,21 @@ import { priceLabel } from "../../utils/priceTypes";
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CompWeek } from "../../../../../interfaces/itemComps";
 import type { AggRow } from "../../../../../utils/csvExport";
-import type { ByPeriod, CompItem, CompPeriods, LoadState, PairCodes, Period, SideSums } from "../../interfaces";
+import type {
+  ByPeriod,
+  CompItem,
+  CompPeriods,
+  LoadState,
+  PairCodes,
+  Period,
+  SideSums,
+} from "../../interfaces";
 import type { Sheet } from "../interfaces";
 
-const PERIOD_NAMES: Record<Period, string> = { now: "These weeks", prior: "Weeks before" };
+const PERIOD_NAMES: Record<Period, string> = {
+  now: "These weeks",
+  prior: "Weeks before",
+};
 
 /** What Custom can group by. */
 export const DIMS = [
@@ -35,7 +46,10 @@ const cents = (v: number) => Math.round(v * 100) / 100;
 const tenth = (v: number | null) => (v === null ? "" : Math.round(v * 10) / 10);
 
 /** A list's UPCs in one column, sold or not. */
-export const upcSheet = (codes: Set<string>): Sheet => ({ headers: ["UPC"], rows: [...codes].map((c) => [c]) });
+export const upcSheet = (codes: Set<string>): Sheet => ({
+  headers: ["UPC"],
+  rows: [...codes].map((c) => [c]),
+});
 
 /** Every item in both lists with its figures. A period that didn't load is blank, never 0. */
 export const itemSheet = (
@@ -46,7 +60,8 @@ export const itemSheet = (
   state: ByPeriod<LoadState>,
 ): Sheet => {
   const sold = new Map(items.map((i) => [i.code, i]));
-  const when = (period: Period, v: number) => (state[period] === "in" ? cents(v) : "");
+  const when = (period: Period, v: number) =>
+    state[period] === "in" ? cents(v) : "";
   return {
     headers: [
       "List",
@@ -88,7 +103,14 @@ export const storeSheet = (
   listNames: Record<Side, string>,
   state: ByPeriod<LoadState>,
 ): Sheet => ({
-  headers: ["Store", `${listNames.A} net sales`, `${listNames.B} net sales`, "Both lists", "A's share %", "Prior both lists"],
+  headers: [
+    "Store",
+    `${listNames.A} net sales`,
+    `${listNames.B} net sales`,
+    "Both lists",
+    "A's share %",
+    "Prior both lists",
+  ],
   rows: stores.map(({ name, lists }) => [
     name,
     cents(lists.now.A.sales),

@@ -37,7 +37,11 @@ export const useCardSearch = () => {
       id: group ? search.selectedGroup.id : search.selectedStore.storeid,
       name: group
         ? search.selectedGroup.group_name
-        : getStoreName(assignedStores, search.selectedStore.storeid, search.selectedStore.store_name),
+        : getStoreName(
+            assignedStores,
+            search.selectedStore.storeid,
+            search.selectedStore.store_name,
+          ),
       weekEnding: formatGoliathDate(search.singleDate),
     };
   };

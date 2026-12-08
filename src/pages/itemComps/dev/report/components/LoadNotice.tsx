@@ -14,10 +14,17 @@ const LoadNotice = () => {
   const note = loadNote(useWeekLoad());
   if (!note || (tab === "summary" && !note.retry)) return null;
   return (
-    <div role="status" className="mx-4 mt-2.5 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
+    <div
+      role="status"
+      className="mx-4 mt-2.5 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0"
+    >
       <span className="flex-1">{note.text}</span>
       {note.retry && (
-        <button type="button" onClick={() => dispatch(retryCompWeeks())} className="underline underline-offset-2">
+        <button
+          type="button"
+          onClick={() => dispatch(retryCompWeeks())}
+          className="underline underline-offset-2"
+        >
           Retry
         </button>
       )}

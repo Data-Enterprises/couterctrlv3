@@ -15,7 +15,10 @@ const DealsCard = () => {
   const report = useReport();
   const items = useDealItems();
   const ready = useWeekLoad().state.now === "in";
-  const figures = useMemo(() => (ready ? dealsCard(items, report, metric) : null), [ready, items, report, metric]);
+  const figures = useMemo(
+    () => (ready ? dealsCard(items, report, metric) : null),
+    [ready, items, report, metric],
+  );
   return <StatCard title="Deals" tab="deals" figures={figures} />;
 };
 

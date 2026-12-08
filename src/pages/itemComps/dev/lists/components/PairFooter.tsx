@@ -2,7 +2,10 @@
 import { useItemCompsCtx } from "../../hooks";
 
 // Redux
-import { setCompView, swapCompSides } from "../../../../../features/dev/devItemCompsSlice";
+import {
+  setCompView,
+  swapCompSides,
+} from "../../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { pairCodes } from "../../utils/lists";
@@ -21,11 +24,26 @@ const PairFooter = () => {
 
   return (
     <>
-      {note && <p className="mx-3 my-2.5 cc-notice border border-severity_watch_text/20 text-[12px] font-medium">{note}</p>}
-      <div className="flex items-center gap-2 h-[52px] px-3 border-t border-line_field bg-fill_soft flex-shrink-0" data-help="pair">
-        <PairSlot side="A" list={lists.find((l) => l.id === pair.A)} count={codes.A.size} />
+      {note && (
+        <p className="mx-3 my-2.5 cc-notice border border-severity_watch_text/20 text-[12px] font-medium">
+          {note}
+        </p>
+      )}
+      <div
+        className="flex items-center gap-2 h-[52px] px-3 border-t border-line_field bg-fill_soft flex-shrink-0"
+        data-help="pair"
+      >
+        <PairSlot
+          side="A"
+          list={lists.find((l) => l.id === pair.A)}
+          count={codes.A.size}
+        />
         <span className="text-[12px] text-content">vs</span>
-        <PairSlot side="B" list={lists.find((l) => l.id === pair.B)} count={codes.B.size} />
+        <PairSlot
+          side="B"
+          list={lists.find((l) => l.id === pair.B)}
+          count={codes.B.size}
+        />
         <button
           type="button"
           title="Swap A and B"

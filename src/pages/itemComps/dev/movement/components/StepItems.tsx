@@ -21,7 +21,8 @@ interface StepItemsProps {
 /** One step's items from both lists, biggest change first. */
 const StepItems = ({ items }: StepItemsProps) => {
   const { metric } = useItemCompsCtx();
-  if (!items.length) return <p className="px-2 text-[12px]">None in either list.</p>;
+  if (!items.length)
+    return <p className="px-2 text-[12px]">None in either list.</p>;
 
   return (
     <div className="cc-scroll">
@@ -36,7 +37,10 @@ const StepItems = ({ items }: StepItemsProps) => {
         const now = valueOf(i.sums.now, metric);
         const was = valueOf(i.sums.prior, metric);
         return (
-          <div key={i.code} className={`${ITEM_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}>
+          <div
+            key={i.code}
+            className={`${ITEM_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}
+          >
             <SideDot side={i.side} />
             <span className="min-w-0 leading-tight">
               <span className="block truncate font-semibold" title={i.name}>
@@ -44,9 +48,15 @@ const StepItems = ({ items }: StepItemsProps) => {
               </span>
               <span className="block text-[11px]">{i.code}</span>
             </span>
-            <span className="text-right font-semibold">{now ? amount(now, metric) : "No sales"}</span>
-            <span className="text-right">{was ? amount(was, metric) : "—"}</span>
-            <span className={`text-right font-bold ${changeText(now >= was)}`}>{signedAmount(now - was, metric)}</span>
+            <span className="text-right font-semibold">
+              {now ? amount(now, metric) : "No sales"}
+            </span>
+            <span className="text-right">
+              {was ? amount(was, metric) : "—"}
+            </span>
+            <span className={`text-right font-bold ${changeText(now >= was)}`}>
+              {signedAmount(now - was, metric)}
+            </span>
           </div>
         );
       })}

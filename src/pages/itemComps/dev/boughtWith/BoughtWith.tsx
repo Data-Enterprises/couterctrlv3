@@ -26,22 +26,38 @@ const BoughtWith = () => {
   const { parts, sums } = useCarts();
   const names = useSideNames();
   const [sort, setSort] = useState<AlongSort>("common");
-  const items = useMemo(() => alongItems(parts, sums, receiptNames), [parts, sums, receiptNames]);
+  const items = useMemo(
+    () => alongItems(parts, sums, receiptNames),
+    [parts, sums, receiptNames],
+  );
   const shown = useMemo(() => sortedAlong(items, sort), [items, sort]);
   const open = shown.find((i) => i.code === alongItem) ?? shown[0];
 
   return (
-    <div className="flex-1 min-h-[400px] flex flex-col text-content" data-help="bought-with">
+    <div
+      className="flex-1 min-h-[400px] flex flex-col text-content"
+      data-help="bought-with"
+    >
       <Figures figures={alongFigures(items, sums, names)} />
       <div className="flex-1 min-h-0 flex gap-4 p-4">
-        <AlongList items={shown} open={open?.code} sort={sort} onSort={setSort} onPick={(code) => dispatch(setCompAlongItem(code))} />
+        <AlongList
+          items={shown}
+          open={open?.code}
+          sort={sort}
+          onSort={setSort}
+          onPick={(code) => dispatch(setCompAlongItem(code))}
+        />
         {open ? (
           <AlongDetail item={open} />
         ) : (
           <EmptyPrompt
             className="flex-1"
             title="No items"
-            description={sort === "common" ? "Nothing else was in these baskets" : `Nothing leans to ${names[sort]} by a point or more`}
+            description={
+              sort === "common"
+                ? "Nothing else was in these baskets"
+                : `Nothing leans to ${names[sort]} by a point or more`
+            }
           />
         )}
       </div>

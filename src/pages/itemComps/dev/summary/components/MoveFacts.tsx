@@ -21,7 +21,12 @@ const MoveFacts = () => {
   const { state } = useWeekLoad();
   const { tip, track, clear } = useCursorTip<string>();
 
-  if (state.prior === "failed") return <p className="flex-1 flex items-center text-[13px]">The prior {WEEKS} weeks didn't load</p>;
+  if (state.prior === "failed")
+    return (
+      <p className="flex-1 flex items-center text-[13px]">
+        The prior {WEEKS} weeks didn't load
+      </p>
+    );
   if (state.now === "loading" || state.prior === "loading")
     return (
       <div aria-busy="true" className="flex-1 flex flex-col">
@@ -39,12 +44,22 @@ const MoveFacts = () => {
   return (
     <div className="flex-1 flex flex-col" onMouseLeave={clear}>
       {facts.map(({ label, side, name, change }) => (
-        <div key={label} onMouseMove={track(label)} className="flex-1 flex flex-col justify-center py-0.5 border-t border-brand_line first:border-t-0 leading-tight">
+        <div
+          key={label}
+          onMouseMove={track(label)}
+          className="flex-1 flex flex-col justify-center py-0.5 border-t border-brand_line first:border-t-0 leading-tight"
+        >
           <span className="text-[12px]">{label}</span>
           <span className="flex items-center gap-1.5 text-[14px]">
             {side && <SideDot side={side} small />}
             <strong className="flex-1 truncate font-bold">{name}</strong>
-            {change && <span className={`font-semibold tabular-nums ${changeText(change.up)}`}>{change.text}</span>}
+            {change && (
+              <span
+                className={`font-semibold tabular-nums ${changeText(change.up)}`}
+              >
+                {change.text}
+              </span>
+            )}
           </span>
         </div>
       ))}

@@ -174,7 +174,9 @@ export interface BoxText {
 }
 
 /** A box as the search it asks for: a name, or UPCs and the name their list gets. */
-export type BoxSearch = { kind: "name"; label: string } | { kind: "upcs"; label: string; name: string; upcs: string[] };
+export type BoxSearch =
+  | { kind: "name"; label: string }
+  | { kind: "upcs"; label: string; name: string; upcs: string[] };
 
 /** One price an item sold at, with the ones close to it, in every store that charged them, or the small ones together. */
 export interface DealPrice extends Sum {
@@ -210,7 +212,6 @@ export interface DealItem extends Sum {
   returned: number;
 }
 
-
 export type MeasureKey = "spend" | "items" | "small";
 
 /** Something measured on a set of carts. */
@@ -224,7 +225,6 @@ export interface CartMeasure {
   /** Deal carts less regular ones. */
   gap: (v: number) => Change;
 }
-
 
 /** Something bought alongside the lists: how many of each list's carts held it, and the percent of them. */
 export interface AlongItem {

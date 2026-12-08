@@ -24,7 +24,11 @@ const CartStores = ({ measure, stores }: CartStoresProps) => {
         <span>Store</span>
         {SIDES.flatMap((side) =>
           ["deal", "reg"].map((kind) => (
-            <span key={`${side}-${kind}`} className="flex justify-end gap-1 min-w-0" title={names[side]}>
+            <span
+              key={`${side}-${kind}`}
+              className="flex justify-end gap-1 min-w-0"
+              title={names[side]}
+            >
               <span className="truncate">{names[side]}</span>
               {kind}
             </span>
@@ -32,7 +36,10 @@ const CartStores = ({ measure, stores }: CartStoresProps) => {
         )}
       </div>
       {stores.map((s) => (
-        <div key={s.key} className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}>
+        <div
+          key={s.key}
+          className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}
+        >
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}
           </span>

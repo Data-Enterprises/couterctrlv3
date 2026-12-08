@@ -18,7 +18,10 @@ const PairCells = ({ row }: PairCellsProps) => (
     {SIDES.map((side) => {
       const value = row.values[side];
       return (
-        <span key={side} className={`text-right text-[14px] font-semibold tabular-nums ${value ? changeText(value.up) : ""}`}>
+        <span
+          key={side}
+          className={`text-right text-[14px] font-semibold tabular-nums ${value ? changeText(value.up) : ""}`}
+        >
           {value?.text ?? "—"}
         </span>
       );

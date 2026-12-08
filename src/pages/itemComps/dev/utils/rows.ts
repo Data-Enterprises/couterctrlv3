@@ -8,7 +8,8 @@ import type { SubDeptMargin } from "../../../../interfaces";
 import type { CompRow, CompStore } from "../../../../interfaces/itemComps";
 
 /** A shop's key: one storeid can be two shops. */
-export const storeKey = (storeid: number, storeNumber: string) => `${storeid}|${storeNumber}`;
+export const storeKey = (storeid: number, storeNumber: string) =>
+  `${storeid}|${storeNumber}`;
 
 /**
  * A cost this many times an item's own price is a case's, recorded with no case size.
@@ -20,9 +21,15 @@ const cents = (v: number) => Math.round(v * 100) / 100;
 
 /** The pounds a weighed item sold or came back, else its count. The shared helpers read a return's weight as nothing. */
 const unitsAndCogs = (r: SubDeptMargin) => {
-  const cogs = (qty: number, weight: number) => calculateCogs(r.net_cost ?? 0, r.cost ?? 0, r.case_size ?? 0, qty, weight);
+  const cogs = (qty: number, weight: number) =>
+    calculateCogs(r.net_cost ?? 0, r.cost ?? 0, r.case_size ?? 0, qty, weight);
   const weight = r.weight ?? 0;
-  return weight < 0 ? { units: weight, cogs: -cogs(1, -weight) } : { units: pricedUnits(r.qty ?? 0, weight), cogs: cogs(r.qty ?? 0, weight) };
+  return weight < 0
+    ? { units: weight, cogs: -cogs(1, -weight) }
+    : {
+        units: pricedUnits(r.qty ?? 0, weight),
+        cogs: cogs(r.qty ?? 0, weight),
+      };
 };
 
 /**
@@ -60,16 +67,23 @@ export const compactRows = (raw: SubDeptMargin[]) => {
     const code = normalizeProductCode(r.product_code);
     if (!code) continue;
     const store = storeKey(r.storeid, r.store_number);
-    stores[store] ??= { storeid: r.storeid, number: r.store_number, name: r.store_name };
+    stores[store] ??= {
+      storeid: r.storeid,
+      number: r.store_number,
+      name: r.store_name,
+    };
     const { units, cogs } = unitsAndCogs(r);
     // A discount's line carries the discount's name.
-    if (units && !names[code] && r.product_description) names[code] = r.product_description;
+    if (units && !names[code] && r.product_description)
+      names[code] = r.product_description;
 
     const sales = r.net_sales ?? 0;
     const posted = cents(r.price ?? 0);
     const each = units ? sales / units : 0;
     const paid = cents((r.weight ?? 0) < 0 ? each : (r.avg_unit_price ?? each));
-    const costless = hasNoUsableCost({ net_cost: r.net_cost ?? 0, cost: r.cost ?? 0 }) || (units !== 0 && cogs / units > CASE_COST * Math.max(posted, paid));
+    const costless =
+      hasNoUsableCost({ net_cost: r.net_cost ?? 0, cost: r.cost ?? 0 }) ||
+      (units !== 0 && cogs / units > CASE_COST * Math.max(posted, paid));
     const add = {
       code,
       store,
@@ -91,7 +105,16 @@ export const compactRows = (raw: SubDeptMargin[]) => {
 
   for (const r of [...days.values()].flatMap(lessDiscounts)) {
     // Days with a cost stay apart from days without, so a cost a unit is over the units that have one.
-    const key = [r.code, r.store, r.priceType, r.posted, r.paid, r.vendorId, r.vendorName, r.costed !== 0].join("\t");
+    const key = [
+      r.code,
+      r.store,
+      r.priceType,
+      r.posted,
+      r.paid,
+      r.vendorId,
+      r.vendorName,
+      r.costed !== 0,
+    ].join("\t");
     const held = rows.get(key);
     if (!held) rows.set(key, { ...r });
     else {

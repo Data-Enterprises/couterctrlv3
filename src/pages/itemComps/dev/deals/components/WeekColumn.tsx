@@ -40,7 +40,9 @@ const WeekColumn = ({ week, most, side }: WeekColumnProps) => {
           />
         ))}
       </div>
-      <span className="pt-1 text-[12px] font-semibold">{week.price === null ? "—" : formatCurrency2(week.price)}</span>
+      <span className="pt-1 text-[12px] font-semibold">
+        {week.price === null ? "—" : formatCurrency2(week.price)}
+      </span>
       <span>{rangeLabel(week.days).slice(0, 5)}</span>
     </div>
   );

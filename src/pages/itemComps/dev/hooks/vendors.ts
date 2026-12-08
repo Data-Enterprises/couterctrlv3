@@ -4,14 +4,23 @@ import { useItemCompsCtx } from ".";
 import { usePairCodes, usePeriods, useWeekLoad } from "./report";
 
 // Redux
-import { addVendorWeek, failVendorWeek, startVendorWeeks } from "../../../../features/dev/devItemCompsSlice";
+import {
+  addVendorWeek,
+  failVendorWeek,
+  startVendorWeeks,
+} from "../../../../features/dev/devItemCompsSlice";
 
 // API
 import { getRollup } from "../../../../api/rollup";
 
 // Utils
 import { createRequestQueue } from "../../../../utils/requestQueue";
-import { compactVendors, listVendors, supplierWeeks, vendorSums } from "../utils/vendors";
+import {
+  compactVendors,
+  listVendors,
+  supplierWeeks,
+  vendorSums,
+} from "../utils/vendors";
 
 // Interfaces
 import type { DayRange, LoadState } from "../interfaces";
@@ -34,7 +43,9 @@ export const useLoadVendors = () => {
     if (!searched || waiting) return;
     queue.startRun();
     dispatch(startVendorWeeks());
-    const held = dispatch((_, getState) => getState().dev.itemComps.vendorWeeks);
+    const held = dispatch(
+      (_, getState) => getState().dev.itemComps.vendorWeeks,
+    );
     for (const days of [...prior, ...now].reverse()) {
       if (held[days.end]) continue;
       queue
@@ -52,11 +63,15 @@ export const useLoadVendors = () => {
             },
             signal,
           );
-          if (data.error) throw new Error(data.msg ?? "The vendors didn't load");
+          if (data.error)
+            throw new Error(data.msg ?? "The vendors didn't load");
           return data.rows ?? [];
         })
         .then((rows) => {
-          if (rows) dispatch(addVendorWeek({ end: days.end, rows: compactVendors(rows) }));
+          if (rows)
+            dispatch(
+              addVendorWeek({ end: days.end, rows: compactVendors(rows) }),
+            );
         })
         .catch(() => dispatch(failVendorWeek(days.end)));
     }
@@ -66,7 +81,8 @@ export const useLoadVendors = () => {
 
 /** The vendors for the store picked or the whole group, and how many of the report's weeks are in. */
 export const useVendors = () => {
-  const { vendorWeeks, failedVendorWeeks, weekRows, store, noWarehouse } = useItemCompsCtx();
+  const { vendorWeeks, failedVendorWeeks, weekRows, store, noWarehouse } =
+    useItemCompsCtx();
   const { now, prior } = usePeriods();
   const codes = usePairCodes();
 
@@ -89,9 +105,16 @@ export const useVendors = () => {
       ),
     [now, prior, vendorWeeks, supplied, store],
   );
-  const counted = useMemo(() => vendors.filter((v) => !noWarehouse || v.kind !== "warehouse"), [vendors, noWarehouse]);
-  const weeks = useMemo(() => supplierWeeks(vendorWeeks, now, counted, store), [vendorWeeks, now, counted, store]);
-  const lost = (weeks: DayRange[]) => weeks.some((d) => failedVendorWeeks.includes(d.end) && !vendorWeeks[d.end]);
+  const counted = useMemo(
+    () => vendors.filter((v) => !noWarehouse || v.kind !== "warehouse"),
+    [vendors, noWarehouse],
+  );
+  const weeks = useMemo(
+    () => supplierWeeks(vendorWeeks, now, counted, store),
+    [vendorWeeks, now, counted, store],
+  );
+  const lost = (weeks: DayRange[]) =>
+    weeks.some((d) => failedVendorWeeks.includes(d.end) && !vendorWeeks[d.end]);
   return {
     vendors,
     /** The vendors without the warehouse, unless it is asked for, and what each list's sold by week. */
@@ -101,6 +124,10 @@ export const useVendors = () => {
     total: now.length,
     failed: lost(now),
     /** Whether the weeks before are all in, so there is a change to show. */
-    prior: (prior.every((d) => vendorWeeks[d.end]) ? "in" : lost(prior) ? "failed" : "loading") as LoadState,
+    prior: (prior.every((d) => vendorWeeks[d.end])
+      ? "in"
+      : lost(prior)
+        ? "failed"
+        : "loading") as LoadState,
   };
 };

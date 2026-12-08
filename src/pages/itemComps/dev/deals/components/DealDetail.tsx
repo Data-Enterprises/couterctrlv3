@@ -26,7 +26,10 @@ const DealDetail = ({ item }: DealDetailProps) => {
   const before = weeks.prior.reduce((t, w) => t + w.deal + w.rest, 0);
 
   return (
-    <div className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden text-content ${CARD}`} data-help="deal-prices">
+    <div
+      className={`flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden text-content ${CARD}`}
+      data-help="deal-prices"
+    >
       <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-line_hair flex-shrink-0 text-[12px]">
         <SideDot side={item.side} />
         <span className="truncate text-[16px] font-bold">{item.name}</span>

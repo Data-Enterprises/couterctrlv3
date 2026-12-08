@@ -17,7 +17,9 @@ interface ResultRowProps {
 
 /** One found item: ticked in, or struck through when left out. */
 const ResultRow = ({ item, on, alsoIn, onTick }: ResultRowProps) => (
-  <div className={`${RESULT_COLS} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-content`}>
+  <div
+    className={`${RESULT_COLS} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-content`}
+  >
     <Checkbox checked={on} onChange={onTick} ariaLabel={item.name} />
     <span className="flex items-center gap-2 min-w-0">
       <button
@@ -35,8 +37,12 @@ const ResultRow = ({ item, on, alsoIn, onTick }: ResultRowProps) => (
       )}
     </span>
     <span className="text-[12px] tabular-nums select-text">{item.code}</span>
-    <span className="text-right text-[13px] font-semibold tabular-nums">{Math.round(item.units).toLocaleString("en-US")}</span>
-    <span className="text-right text-[13px] tabular-nums">{item.carts.toLocaleString("en-US")}</span>
+    <span className="text-right text-[13px] font-semibold tabular-nums">
+      {Math.round(item.units).toLocaleString("en-US")}
+    </span>
+    <span className="text-right text-[13px] tabular-nums">
+      {item.carts.toLocaleString("en-US")}
+    </span>
   </div>
 );
 

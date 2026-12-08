@@ -23,10 +23,14 @@ interface WeekSlideProps {
 const WeekSlide = ({ weeks, side }: WeekSlideProps) => {
   const { state } = useWeekLoad();
   const halves = [
-    ...(state.prior === "in" ? [{ label: `Prior ${WEEKS} weeks`, weeks: weeks.prior }] : []),
+    ...(state.prior === "in"
+      ? [{ label: `Prior ${WEEKS} weeks`, weeks: weeks.prior }]
+      : []),
     { label: `Last ${WEEKS} weeks`, weeks: weeks.now },
   ];
-  const most = Math.max(...halves.flatMap((h) => h.weeks.map((w) => w.deal + w.rest)));
+  const most = Math.max(
+    ...halves.flatMap((h) => h.weeks.map((w) => w.deal + w.rest)),
+  );
 
   return (
     <div className="flex-1 min-h-[150px] flex flex-col text-[12px]">
@@ -49,7 +53,10 @@ const WeekSlide = ({ weeks, side }: WeekSlideProps) => {
       </div>
       <div className="flex-1 min-h-0 flex gap-5">
         {halves.map((h) => (
-          <div key={h.label} className="flex-1 min-w-0 flex flex-col text-center">
+          <div
+            key={h.label}
+            className="flex-1 min-w-0 flex flex-col text-center"
+          >
             <div className="flex-1 min-h-0 grid grid-cols-4">
               {h.weeks.map((w) => (
                 <WeekColumn key={w.days.end} week={w} most={most} side={side} />

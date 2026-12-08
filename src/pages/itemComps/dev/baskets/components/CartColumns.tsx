@@ -22,8 +22,13 @@ const CartColumns = ({ measure, groups }: CartColumnsProps) => {
           <div key={g.key} className="min-w-0 flex flex-col">
             <div className="flex-1 flex flex-col items-center border-b border-line_strong">
               <span style={{ flexGrow: 1 - share }} />
-              <span className="leading-5 text-[14px] font-bold tabular-nums">{measured(measure, g.sums)}</span>
-              <span className={`w-[60%] max-w-[72px] rounded-t-[3px] ${share > 0 ? "min-h-[2px]" : ""} ${g.fill}`} style={{ flexGrow: share }} />
+              <span className="leading-5 text-[14px] font-bold tabular-nums">
+                {measured(measure, g.sums)}
+              </span>
+              <span
+                className={`w-[60%] max-w-[72px] rounded-t-[3px] ${share > 0 ? "min-h-[2px]" : ""} ${g.fill}`}
+                style={{ flexGrow: share }}
+              />
             </div>
             <span className="px-1 pt-1 truncate text-[12px]" title={g.label}>
               {g.label}

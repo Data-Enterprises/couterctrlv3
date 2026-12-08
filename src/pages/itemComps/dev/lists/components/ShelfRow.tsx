@@ -2,7 +2,10 @@
 import { useItemCompsCtx } from "../../hooks";
 
 // Redux
-import { editCompList, setCompSide } from "../../../../../features/dev/devItemCompsSlice";
+import {
+  editCompList,
+  setCompSide,
+} from "../../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
@@ -22,13 +25,22 @@ const ShelfRow = ({ list }: ShelfRowProps) => {
   return (
     <div
       className={`group flex items-center gap-2 pl-3 pr-3.5 border-l-2 border-b border-b-brand_navy/15 ${
-        editing === list.id ? "cc-row-selected" : "border-l-transparent hover:bg-fill_soft"
+        editing === list.id
+          ? "cc-row-selected"
+          : "border-l-transparent hover:bg-fill_soft"
       }`}
     >
-      <button type="button" onClick={() => dispatch(editCompList(list.id))} className="flex-1 min-w-0 py-3 text-left">
-        <span className="block text-[13px] cc-row-title truncate">{listName(list)}</span>
+      <button
+        type="button"
+        onClick={() => dispatch(editCompList(list.id))}
+        className="flex-1 min-w-0 py-3 text-left"
+      >
+        <span className="block text-[13px] cc-row-title truncate">
+          {listName(list)}
+        </span>
         <span className="block text-[12px] text-content/95">
-          {plural(chosenCodes(list).size, "item")} | {plural(list.searches.length, "search", "searches")}
+          {plural(chosenCodes(list).size, "item")} |{" "}
+          {plural(list.searches.length, "search", "searches")}
         </span>
       </button>
       {SIDES.map((side) => (

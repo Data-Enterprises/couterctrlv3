@@ -21,12 +21,17 @@ const ShelfHeader = ({ onOpenSearch }: ShelfHeaderProps) => {
   return (
     <div className="cc-navy-panel-header">
       <div className="flex items-center gap-2 min-h-[26px]">
-        <span className="cc-navy-title text-[13px] flex-shrink-0">Your lists</span>
-        <span className="px-2 py-0.5 rounded-full bg-custom-white/15 text-[11px] cc-navy-title">{lists.length}</span>
+        <span className="cc-navy-title text-[13px] flex-shrink-0">
+          Your lists
+        </span>
+        <span className="px-2 py-0.5 rounded-full bg-custom-white/15 text-[11px] cc-navy-title">
+          {lists.length}
+        </span>
         <div className="flex-1" />
         {searched && (
           <span className="cc-navy-title text-[13px] truncate">
-            {searched.name} | {rangeLabel(spanOf(compPeriods(searched.weekEnding).now))}
+            {searched.name} |{" "}
+            {rangeLabel(spanOf(compPeriods(searched.weekEnding).now))}
           </span>
         )}
       </div>
@@ -42,7 +47,9 @@ const ShelfHeader = ({ onOpenSearch }: ShelfHeaderProps) => {
           + New list
         </button>
         <div className="flex-1" />
-        <span className="text-[11px] text-custom-white font-medium">Session only</span>
+        <span className="text-[11px] text-custom-white font-medium">
+          Session only
+        </span>
         <PageInfoButton page="item-comps" />
       </div>
     </div>

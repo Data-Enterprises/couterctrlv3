@@ -16,7 +16,9 @@ interface CardLinesProps {
 }
 
 /** A card's figures: each list's headline, the lines under it, then one thing named for each list. */
-const CardLines = ({ figures: { hero, heroSub, rows, caption, tops, none } }: CardLinesProps) => {
+const CardLines = ({
+  figures: { hero, heroSub, rows, caption, tops, none },
+}: CardLinesProps) => {
   const names = useSideNames();
   return (
     <div className="tabular-nums">
@@ -27,16 +29,26 @@ const CardLines = ({ figures: { hero, heroSub, rows, caption, tops, none } }: Ca
               <SideDot side={s} small />
               <span className="truncate">{names[s]}</span>
             </span>
-            <span className="block text-[24px] font-bold leading-tight">{hero[s]}</span>
+            <span className="block text-[24px] font-bold leading-tight">
+              {hero[s]}
+            </span>
           </div>
         ))}
       </div>
-      <p className="truncate pb-1.5 text-[13px] border-b border-brand_line">{heroSub}</p>
+      <p className="truncate pb-1.5 text-[13px] border-b border-brand_line">
+        {heroSub}
+      </p>
       {rows.map((r) => (
-        <div key={r.label} className={`${LINE_COLS} py-1 text-[13px] border-b border-line_hair`}>
+        <div
+          key={r.label}
+          className={`${LINE_COLS} py-1 text-[13px] border-b border-line_hair`}
+        >
           <span className="truncate">{r.label}</span>
           {SIDES.map((s) => (
-            <span key={s} className={`text-right font-semibold ${changeText(r.values[s].up)}`}>
+            <span
+              key={s}
+              className={`text-right font-semibold ${changeText(r.values[s].up)}`}
+            >
               {r.values[s].text}
             </span>
           ))}
@@ -46,7 +58,10 @@ const CardLines = ({ figures: { hero, heroSub, rows, caption, tops, none } }: Ca
       {SIDES.map((s) => (
         <p key={s} className="flex items-center gap-2 pt-0.5 text-[13px]">
           <SideDot side={s} small />
-          <span className={`flex-1 truncate ${tops[s] ? "font-semibold" : ""}`} title={tops[s]?.name}>
+          <span
+            className={`flex-1 truncate ${tops[s] ? "font-semibold" : ""}`}
+            title={tops[s]?.name}
+          >
             {tops[s]?.name ?? none}
           </span>
           <span>{tops[s]?.value}</span>

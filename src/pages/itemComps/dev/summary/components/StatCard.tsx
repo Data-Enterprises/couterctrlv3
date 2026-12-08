@@ -23,10 +23,15 @@ interface StatCardProps {
 
 /** One of the three cards. Deals, Baskets and Vendors are all this shape, so they read alike. */
 const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
-  <section aria-label={title} className={`min-w-0 flex flex-col px-3.5 py-2.5 text-content ${CARD}`}>
+  <section
+    aria-label={title}
+    className={`min-w-0 flex flex-col px-3.5 py-2.5 text-content ${CARD}`}
+  >
     <CardHead title={title} note={note} tab={tab} />
     {children ? (
-      <div className="flex-1 flex flex-col items-start justify-center gap-2.5 py-2 text-[13px]">{children}</div>
+      <div className="flex-1 flex flex-col items-start justify-center gap-2.5 py-2 text-[13px]">
+        {children}
+      </div>
     ) : figures ? (
       <CardLines figures={figures} />
     ) : (

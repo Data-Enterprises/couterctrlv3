@@ -44,17 +44,38 @@ const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
         onAt={setAt}
         above={
           <div className="flex items-center gap-3 text-[12px]">
-            <Checkbox checked={noWarehouse} onChange={(on) => dispatch(setNoWarehouse(on))} label="Leave out the warehouse" />
+            <Checkbox
+              checked={noWarehouse}
+              onChange={(on) => dispatch(setNoWarehouse(on))}
+              label="Leave out the warehouse"
+            />
             <span className="flex-1 truncate text-right tabular-nums">
-              {store ? labels[store] : searched?.group ? "Whole group" : place} | {amount(total, "sales")}
+              {store ? labels[store] : searched?.group ? "Whole group" : place}{" "}
+              | {amount(total, "sales")}
             </span>
           </div>
         }
         slides={[
-          { label: "All vendors", body: <VendorTable vendors={vendors} total={total} priorIn={priorIn} /> },
+          {
+            label: "All vendors",
+            body: (
+              <VendorTable vendors={vendors} total={total} priorIn={priorIn} />
+            ),
+          },
           ...SIDES.map((side) => {
             const own = suppliersOf(vendors, side);
-            return { label: slides[side], count: own.length, body: <VendorTable vendors={own} total={total} priorIn={priorIn} side={side} /> };
+            return {
+              label: slides[side],
+              count: own.length,
+              body: (
+                <VendorTable
+                  vendors={own}
+                  total={total}
+                  priorIn={priorIn}
+                  side={side}
+                />
+              ),
+            };
           }),
         ]}
       />

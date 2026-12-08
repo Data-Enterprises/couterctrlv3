@@ -27,18 +27,25 @@ const StoreListHeader = ({ lists, onOpenSearch }: StoreListHeaderProps) => {
   const periods = usePeriods();
   const { state } = useWeekLoad();
   const now = bothOf(lists.now, metric);
-  const change = state.prior === "in" ? changePct(now, bothOf(lists.prior, metric)) : null;
+  const change =
+    state.prior === "in" ? changePct(now, bothOf(lists.prior, metric)) : null;
 
   return (
     <div className="cc-navy-panel-header">
       <div className="flex items-center gap-2 min-h-[26px]">
-        <span className="cc-navy-title text-[13px] flex-shrink-0">{rangeLabel(spanOf(periods.now))}</span>
+        <span className="cc-navy-title text-[13px] flex-shrink-0">
+          {rangeLabel(spanOf(periods.now))}
+        </span>
         <div className="flex-1" />
         {state.now === "in" && (
           <>
-            <span className="text-[14px] cc-navy-title">{amount(now, metric)}</span>
+            <span className="text-[14px] cc-navy-title">
+              {amount(now, metric)}
+            </span>
             {change !== null && (
-              <span className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${headerDeltaPill(change, 1, 1, "last week", true).cls}`}>
+              <span
+                className={`text-[12px] font-semibold px-2 py-0.5 rounded-full ${headerDeltaPill(change, 1, 1, "last week", true).cls}`}
+              >
                 Prior {signed1(change)}%
               </span>
             )}

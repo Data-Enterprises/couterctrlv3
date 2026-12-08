@@ -18,7 +18,10 @@ interface AlongStoresProps {
 const AlongStores = ({ stores }: AlongStoresProps) => {
   const names = useSideNames();
   const labels = useStoreLabels();
-  const most = Math.max(...stores.flatMap((s) => SIDES.map((side) => s.share[side] ?? 0))) || 1;
+  const most =
+    Math.max(
+      ...stores.flatMap((s) => SIDES.map((side) => s.share[side] ?? 0)),
+    ) || 1;
 
   return (
     <div className="cc-scroll">
@@ -32,17 +35,28 @@ const AlongStores = ({ stores }: AlongStoresProps) => {
         ))}
       </div>
       {stores.map((s) => (
-        <div key={s.key} className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}>
+        <div
+          key={s.key}
+          className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}
+        >
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}
           </span>
           <span className="flex flex-col gap-0.5">
             {SIDES.map((side) => (
-              <span key={side} className={`h-[7px] rounded-r ${SIDE_FILL[side]}`} style={{ width: `${((s.share[side] ?? 0) / most) * 100}%` }} />
+              <span
+                key={side}
+                className={`h-[7px] rounded-r ${SIDE_FILL[side]}`}
+                style={{ width: `${((s.share[side] ?? 0) / most) * 100}%` }}
+              />
             ))}
           </span>
           {SIDES.map((side) => (
-            <span key={side} className="text-right" title={`${amount(s.held[side], "qty")} of ${amount(s.carts[side], "qty")} ${names[side]} baskets`}>
+            <span
+              key={side}
+              className="text-right"
+              title={`${amount(s.held[side], "qty")} of ${amount(s.carts[side], "qty")} ${names[side]} baskets`}
+            >
               {shareText(s.share[side])}
             </span>
           ))}

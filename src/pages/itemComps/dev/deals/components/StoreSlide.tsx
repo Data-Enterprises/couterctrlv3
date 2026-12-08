@@ -33,13 +33,20 @@ const StoreSlide = ({ stores, side }: StoreSlideProps) => {
         <span className="text-right">Avg deal</span>
       </div>
       {stores.map((s) => (
-        <div key={s.key} className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}>
+        <div
+          key={s.key}
+          className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}
+        >
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}
           </span>
           <UnitsBar units={s.deal} most={most} fill={SIDE_FILL[side]} />
-          <span className="text-right">{s.regular === null ? "—" : formatCurrency2(s.regular)}</span>
-          <span className="text-right font-semibold">{s.price === null ? "—" : formatCurrency2(s.price)}</span>
+          <span className="text-right">
+            {s.regular === null ? "—" : formatCurrency2(s.regular)}
+          </span>
+          <span className="text-right font-semibold">
+            {s.price === null ? "—" : formatCurrency2(s.price)}
+          </span>
         </div>
       ))}
     </div>

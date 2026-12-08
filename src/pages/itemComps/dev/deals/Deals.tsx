@@ -30,12 +30,20 @@ const Deals = () => {
 
   return (
     <div className="flex-1 min-h-0 flex gap-4 p-4">
-      <div className={`w-[28%] min-w-[230px] max-w-[300px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden text-content ${CARD}`} data-help="deal-items">
+      <div
+        className={`w-[28%] min-w-[230px] max-w-[300px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden text-content ${CARD}`}
+        data-help="deal-items"
+      >
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2.5 border-b border-line_field flex-shrink-0">
-          <span className="whitespace-nowrap text-[14px] font-bold">Items on deal</span>
+          <span className="whitespace-nowrap text-[14px] font-bold">
+            Items on deal
+          </span>
           <Segments
             label="Which list"
-            options={[{ value: "both", label: "Both" }, ...SIDES.map((s) => ({ value: s, label: sideNames[s] }))]}
+            options={[
+              { value: "both", label: "Both" },
+              ...SIDES.map((s) => ({ value: s, label: sideNames[s] })),
+            ]}
             value={side}
             onPick={setSide}
           />
@@ -46,14 +54,23 @@ const Deals = () => {
         </div>
         <div className="cc-scroll">
           {shown.map((i) => (
-            <DealItemRow key={i.code} item={i} selected={i.code === open?.code} onPick={() => dispatch(setCompDealItem(i.code))} />
+            <DealItemRow
+              key={i.code}
+              item={i}
+              selected={i.code === open?.code}
+              onPick={() => dispatch(setCompDealItem(i.code))}
+            />
           ))}
         </div>
       </div>
       {open ? (
         <DealDetail item={open} />
       ) : (
-        <EmptyPrompt className="flex-1" title="No deals" description="Nothing here sold under its regular price in these weeks" />
+        <EmptyPrompt
+          className="flex-1"
+          title="No deals"
+          description="Nothing here sold under its regular price in these weeks"
+        />
       )}
     </div>
   );

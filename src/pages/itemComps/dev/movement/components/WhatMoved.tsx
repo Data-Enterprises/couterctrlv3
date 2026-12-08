@@ -26,7 +26,10 @@ const WhatMoved = ({ step, onPick }: WhatMovedProps) => {
   const { metric } = useItemCompsCtx();
   const { items } = useReport();
   const { state } = useWeekLoad();
-  const steps = { A: stepsOf(items, "A", metric), B: stepsOf(items, "B", metric) };
+  const steps = {
+    A: stepsOf(items, "A", metric),
+    B: stepsOf(items, "B", metric),
+  };
   // Sorting an item into a step needs the weeks before; until they are in, the rows hold their place.
   const ready = state.prior === "in";
   const change = (side: Side, key: Bucket) => {
@@ -44,7 +47,12 @@ const WhatMoved = ({ step, onPick }: WhatMovedProps) => {
       onPick={onPick}
       rows={STEPS.map((s) => ({
         ...s,
-        sub: ready ? plural(items.filter((i) => bucketOf(i, metric) === s.key).length, "item") : undefined,
+        sub: ready
+          ? plural(
+              items.filter((i) => bucketOf(i, metric) === s.key).length,
+              "item",
+            )
+          : undefined,
         values: { A: change("A", s.key), B: change("B", s.key) },
       }))}
     />

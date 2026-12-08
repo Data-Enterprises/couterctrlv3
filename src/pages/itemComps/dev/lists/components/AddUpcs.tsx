@@ -33,7 +33,10 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
   };
 
   return (
-    <div className="cc-modal-backdrop z-50 p-4" onClick={adding ? undefined : onClose}>
+    <div
+      className="cc-modal-backdrop z-50 p-4"
+      onClick={adding ? undefined : onClose}
+    >
       <div
         role="dialog"
         aria-label={`Add UPCs to ${listName(list)}`}
@@ -46,8 +49,16 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
         }}
       >
         <div className="flex items-center gap-2.5 h-11 px-4 bg-brand_navy text-custom-white">
-          <span className="flex-1 text-[14px] font-bold truncate">Add UPCs to {listName(list)}</span>
-          <button type="button" aria-label="Close" disabled={adding} onClick={onClose} className="cc-navy-link disabled:opacity-40">
+          <span className="flex-1 text-[14px] font-bold truncate">
+            Add UPCs to {listName(list)}
+          </span>
+          <button
+            type="button"
+            aria-label="Close"
+            disabled={adding}
+            onClick={onClose}
+            className="cc-navy-link disabled:opacity-40"
+          >
             <XMarkIcon className="w-4 h-4" />
           </button>
         </div>
@@ -63,7 +74,11 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
             className="h-[150px] resize-none px-2.5 py-2 rounded-lg border border-line_strong bg-custom-white outline-none text-[12.5px] text-content placeholder:text-brand_placeholder select-text"
           />
           <div className="flex items-center gap-2 text-[12px] text-content">
-            <button type="button" onClick={() => fileRef.current?.click()} className={EDIT_BTN}>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className={EDIT_BTN}
+            >
               Choose a CSV
             </button>
             <span className="font-bold">{plural(upcs.length, "UPC")}</span>
@@ -82,7 +97,12 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
           </div>
         </div>
         <div className="flex items-center justify-end gap-2 h-[52px] px-4 border-t border-line_field bg-fill_soft">
-          <button type="button" disabled={adding} onClick={onClose} className={EDIT_BTN}>
+          <button
+            type="button"
+            disabled={adding}
+            onClick={onClose}
+            className={EDIT_BTN}
+          >
             Cancel
           </button>
           <button

@@ -33,7 +33,9 @@ const Report = ({ onOpenSearch }: ReportProps) => {
   return (
     <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">
       <div className="flex gap-4 h-[calc(100vh-5rem)]">
-        {searched?.group && <StoreList key={searched.id} onOpenSearch={onOpenSearch} />}
+        {searched?.group && (
+          <StoreList key={searched.id} onOpenSearch={onOpenSearch} />
+        )}
         <section className="cc-panel shadow-lg flex-1 min-w-0">
           <ReportHeader onOpenSearch={onOpenSearch} />
           <FigureStrip />
@@ -44,9 +46,15 @@ const Report = ({ onOpenSearch }: ReportProps) => {
               <Summary />
             </WeeksGate>
           )}
-          {(tab === "movement" || tab === "deals") && <WeeksGate>{tab === "movement" ? <Movement /> : <Deals />}</WeeksGate>}
+          {(tab === "movement" || tab === "deals") && (
+            <WeeksGate>
+              {tab === "movement" ? <Movement /> : <Deals />}
+            </WeeksGate>
+          )}
           {(tab === "baskets" || tab === "boughtWith") && (
-            <ReceiptGate onOpenSearch={onOpenSearch}>{tab === "baskets" ? <Baskets /> : <BoughtWith />}</ReceiptGate>
+            <ReceiptGate onOpenSearch={onOpenSearch}>
+              {tab === "baskets" ? <Baskets /> : <BoughtWith />}
+            </ReceiptGate>
           )}
           {tab === "vendors" && <Vendors />}
         </section>

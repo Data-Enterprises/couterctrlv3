@@ -26,15 +26,25 @@ interface AlongListProps {
 const AlongList = ({ items, open, sort, onSort, onPick }: AlongListProps) => {
   const names = useSideNames();
   return (
-    <div className={`w-[44%] max-w-[400px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden ${CARD}`} data-help="along-items">
+    <div
+      className={`w-[44%] max-w-[400px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden ${CARD}`}
+      data-help="along-items"
+    >
       <div className="flex items-baseline gap-2 px-3.5 pt-2.5">
-        <span className="whitespace-nowrap text-[14px] font-bold">In the same baskets</span>
-        <span className="truncate text-[12px]">share of each list's baskets</span>
+        <span className="whitespace-nowrap text-[14px] font-bold">
+          In the same baskets
+        </span>
+        <span className="truncate text-[12px]">
+          share of each list's baskets
+        </span>
       </div>
       <div className="flex px-3.5 pt-2 pb-1">
         <Segments
           label="Which items"
-          options={[{ value: "common", label: "Most common" }, ...SIDES.map((s) => ({ value: s, label: `Leans ${names[s]}` }))]}
+          options={[
+            { value: "common", label: "Most common" },
+            ...SIDES.map((s) => ({ value: s, label: `Leans ${names[s]}` })),
+          ]}
           value={sort}
           onPick={onSort}
         />
@@ -48,7 +58,10 @@ const AlongList = ({ items, open, sort, onSort, onPick }: AlongListProps) => {
               key: i.code,
               label: i.name,
               sub: leanText(i.share, names),
-              values: { A: { text: shareText(i.share.A), up: null }, B: { text: shareText(i.share.B), up: null } },
+              values: {
+                A: { text: shareText(i.share.A), up: null },
+                B: { text: shareText(i.share.B), up: null },
+              },
             }}
             selected={i.code === open}
             onPick={() => onPick(i.code)}

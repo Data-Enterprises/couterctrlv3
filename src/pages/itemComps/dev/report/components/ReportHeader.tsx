@@ -43,7 +43,10 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
         <span className="cc-navy-title text-[13px] whitespace-nowrap">
           Last {WEEKS} weeks | {rangeLabel(spanOf(periods.now))}
         </span>
-        <div className="justify-self-end flex items-center gap-2" data-help="export">
+        <div
+          className="justify-self-end flex items-center gap-2"
+          data-help="export"
+        >
           <button
             type="button"
             onClick={() => dispatch(setCompView("lists"))}
@@ -52,7 +55,10 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
             Edit lists
           </button>
           {state.now === "in" && (
-            <PopupTipButton label="Export CSV" onClick={() => setExporting(true)}>
+            <PopupTipButton
+              label="Export CSV"
+              onClick={() => setExporting(true)}
+            >
               <ArrowDownTrayIcon className="w-4 h-4" />
             </PopupTipButton>
           )}
@@ -61,7 +67,9 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
       {searched && !searched.group && (
         <div className="flex items-center gap-2 mt-2.5 cc-navy-header-row">
           <ReportControls onOpenSearch={onOpenSearch} />
-          <span className="flex-1 truncate cc-navy-title text-[13px]">{place}</span>
+          <span className="flex-1 truncate cc-navy-title text-[13px]">
+            {place}
+          </span>
           <PageInfoButton page="item-comps" />
         </div>
       )}

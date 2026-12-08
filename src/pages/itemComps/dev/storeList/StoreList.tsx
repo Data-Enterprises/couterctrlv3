@@ -1,10 +1,18 @@
 // Hooks
 import { useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useSideNames, useStoreLabels, useStoreSums, useWeekLoad } from "../hooks/report";
+import {
+  useSideNames,
+  useStoreLabels,
+  useStoreSums,
+  useWeekLoad,
+} from "../hooks/report";
 
 // Redux
-import { setCompStore, setCompStoreSort } from "../../../../features/dev/devItemCompsSlice";
+import {
+  setCompStore,
+  setCompStoreSort,
+} from "../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { PERF_SORT_HEADER } from "../../../../components-dev/utils";
@@ -36,7 +44,9 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
   const group = addUp(stores);
   const shown = sortedStores(stores, labels, filter, storeSort, metric);
   // The store picked can sell neither list once they are changed. It keeps a row, so what is showing has a name.
-  const unsold = store !== null && !stores.some((s) => s.key === store && bothOf(s.lists.now, metric) !== 0);
+  const unsold =
+    store !== null &&
+    !stores.some((s) => s.key === store && bothOf(s.lists.now, metric) !== 0);
   const sort = { col: storeSort, dir: "desc" as const };
 
   return (
@@ -50,9 +60,15 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
           </span>
         ))}
         <div className="flex-1" />
-        {state.now === "in" && <span className="font-medium whitespace-nowrap">{plural(shown.length, "store")}</span>}
+        {state.now === "in" && (
+          <span className="font-medium whitespace-nowrap">
+            {plural(shown.length, "store")}
+          </span>
+        )}
       </div>
-      <div className={`${STORE_COLS} pl-3.5 pr-3 py-1.5 border-b border-line_hair flex-shrink-0`}>
+      <div
+        className={`${STORE_COLS} pl-3.5 pr-3 py-1.5 border-b border-line_hair flex-shrink-0`}
+      >
         <span className="flex items-center min-w-0">
           <StoreColFilter value={filter} onApply={setFilter} />
         </span>
@@ -78,8 +94,21 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
         <div className="cc-scroll" data-help="stores">
           {state.now === "in" && (
             <>
-              <StoreRow name="Whole group" strong sides={group.now} selected={!store} onPick={() => dispatch(setCompStore(null))} />
-              {unsold && <StoreRow name={labels[store]} sides={addUp([]).now} selected onPick={() => dispatch(setCompStore(store))} />}
+              <StoreRow
+                name="Whole group"
+                strong
+                sides={group.now}
+                selected={!store}
+                onPick={() => dispatch(setCompStore(null))}
+              />
+              {unsold && (
+                <StoreRow
+                  name={labels[store]}
+                  sides={addUp([]).now}
+                  selected
+                  onPick={() => dispatch(setCompStore(store))}
+                />
+              )}
               {shown.map((s) => (
                 <StoreRow
                   key={s.key}

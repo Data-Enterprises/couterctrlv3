@@ -15,15 +15,26 @@ export const STEPS: { key: Bucket; label: string }[] = [
 ];
 
 /** An item row: its list, name over UPC, these weeks, before, change. */
-export const ITEM_COLS = "grid grid-cols-[14px_minmax(0,1fr)_86px_94px_78px] gap-2.5 items-center px-2";
+export const ITEM_COLS =
+  "grid grid-cols-[14px_minmax(0,1fr)_86px_94px_78px] gap-2.5 items-center px-2";
 
 /** What each step did to a list. Together they are its whole change since the weeks before. */
-export const stepsOf = (items: CompItem[], side: Side, metric: CompMetric): Record<Bucket, number> => {
-  const steps: Record<Bucket, number> = { more: 0, less: 0, new: 0, stopped: 0 };
+export const stepsOf = (
+  items: CompItem[],
+  side: Side,
+  metric: CompMetric,
+): Record<Bucket, number> => {
+  const steps: Record<Bucket, number> = {
+    more: 0,
+    less: 0,
+    new: 0,
+    stopped: 0,
+  };
   for (const i of items) {
     const bucket = bucketOf(i, metric);
     if (i.side !== side || !bucket) continue;
-    steps[bucket] += valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric);
+    steps[bucket] +=
+      valueOf(i.sums.now, metric) - valueOf(i.sums.prior, metric);
   }
   return steps;
 };

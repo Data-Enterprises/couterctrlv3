@@ -26,7 +26,12 @@ interface VendorTableProps {
 const VendorTable = ({ vendors, total, priorIn, side }: VendorTableProps) => {
   const [every, setEvery] = useState<boolean>(false);
   const { shown, rest, unnamed } = vendorRows(vendors, every);
-  const row = { total, top: Math.max(1, ...shown.map((v) => v.sales)), priorIn, side };
+  const row = {
+    total,
+    top: Math.max(1, ...shown.map((v) => v.sales)),
+    priorIn,
+    side,
+  };
 
   return (
     <div className="cc-scroll">
@@ -40,9 +45,23 @@ const VendorTable = ({ vendors, total, priorIn, side }: VendorTableProps) => {
       {shown.map((v) => (
         <VendorRow key={v.key} vendor={v} {...row} />
       ))}
-      {rest.length > 0 && <VendorRow vendor={{ ...combined(rest), name: `${rest.length} other vendors`, lists: [] }} {...row} onOpen={() => setEvery(true)} />}
+      {rest.length > 0 && (
+        <VendorRow
+          vendor={{
+            ...combined(rest),
+            name: `${rest.length} other vendors`,
+            lists: [],
+          }}
+          {...row}
+          onOpen={() => setEvery(true)}
+        />
+      )}
       {unnamed && <VendorRow vendor={unnamed} {...row} />}
-      {!shown.length && !unnamed && <p className="px-2 py-2.5 text-[12px]">No vendor sales in these weeks.</p>}
+      {!shown.length && !unnamed && (
+        <p className="px-2 py-2.5 text-[12px]">
+          No vendor sales in these weeks.
+        </p>
+      )}
     </div>
   );
 };

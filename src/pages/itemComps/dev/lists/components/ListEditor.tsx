@@ -30,7 +30,11 @@ const ListEditor = ({ list }: ListEditorProps) => {
   return (
     <div className="flex-1 min-w-0 cc-panel shadow-lg">
       <EditorHeader list={list} />
-      <NameSearch busy={busy !== null} onSearch={search} onUpcs={() => setUpcsOpen(true)} />
+      <NameSearch
+        busy={busy !== null}
+        onSearch={search}
+        onUpcs={() => setUpcsOpen(true)}
+      />
       <SearchChips list={list} onPick={clearNothing} />
       {busy !== null ? (
         <SkeletonRows

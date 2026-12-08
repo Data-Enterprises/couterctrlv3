@@ -25,14 +25,31 @@ const DealCarousel = ({ item, weeks, stores }: DealCarouselProps) => {
   const slides: Slide[] = [
     { label: "By week", body: <WeekSlide weeks={weeks} side={item.side} /> },
     { label: "By price", body: <PriceSlide item={item} /> },
-    ...(stores ? [{ label: "By store", count: stores.length, body: <StoreSlide stores={stores} side={item.side} /> }] : []),
+    ...(stores
+      ? [
+          {
+            label: "By store",
+            count: stores.length,
+            body: <StoreSlide stores={stores} side={item.side} />,
+          },
+        ]
+      : []),
   ];
   const at = Math.max(
     0,
     slides.findIndex((s) => s.label === picked),
   );
 
-  return <Carousel bare fill helpAnchor="deal-slides" slides={slides} at={at} onAt={(i) => setPicked(slides[i].label)} />;
+  return (
+    <Carousel
+      bare
+      fill
+      helpAnchor="deal-slides"
+      slides={slides}
+      at={at}
+      onAt={(i) => setPicked(slides[i].label)}
+    />
+  );
 };
 
 export default DealCarousel;

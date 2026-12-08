@@ -29,32 +29,64 @@ interface WeekColumnsProps {
 }
 
 /** Both lists week by week, a pair of columns each, on one scale from zero, filling the height given. */
-const WeekColumns = ({ weeks, what, readouts, show, short = show, top }: WeekColumnsProps) => {
+const WeekColumns = ({
+  weeks,
+  what,
+  readouts,
+  show,
+  short = show,
+  top,
+}: WeekColumnsProps) => {
   const names = useSideNames();
   const { tip, track, clear } = useCursorTip<string>();
-  const most = top ?? Math.max(...weeks.flatMap((w) => SIDES.map((s) => w.values[s] ?? 0)));
+  const most =
+    top ??
+    Math.max(...weeks.flatMap((w) => SIDES.map((s) => w.values[s] ?? 0)));
   const text = (value: number | null) => (value === null ? "—" : show(value));
   const over = tip && weeks.find((w) => w.days.end === tip.key);
-  const readout = over && (readouts?.[tip.key] ?? { title: rangeLabel(over.days), pair: true, rows: [{ label: what, values: SIDES.map((s) => plain(text(over.values[s]))) }] });
+  const readout =
+    over &&
+    (readouts?.[tip.key] ?? {
+      title: rangeLabel(over.days),
+      pair: true,
+      rows: [
+        { label: what, values: SIDES.map((s) => plain(text(over.values[s]))) },
+      ],
+    });
 
   return (
     <div
       className="flex-1 min-h-0 grid grid-cols-4 text-center tabular-nums"
       role="img"
-      aria-label={SIDES.map((s) => `${names[s]} by week: ${weeks.map((w) => text(w.values[s])).join(", ")}`).join(". ")}
+      aria-label={SIDES.map(
+        (s) =>
+          `${names[s]} by week: ${weeks.map((w) => text(w.values[s])).join(", ")}`,
+      ).join(". ")}
       onMouseLeave={clear}
     >
       {weeks.map((w) => (
-        <div key={w.days.end} onMouseMove={track(w.days.end)} className="flex flex-col">
+        <div
+          key={w.days.end}
+          onMouseMove={track(w.days.end)}
+          className="flex flex-col"
+        >
           <div className="flex-1 flex justify-center gap-1 border-b border-line_strong">
             {SIDES.map((s) => {
               const value = w.values[s];
               const share = columnShare(value ?? 0, most);
               return (
-                <div key={s} className="w-[40%] max-w-[44px] flex flex-col items-center">
+                <div
+                  key={s}
+                  className="w-[40%] max-w-[44px] flex flex-col items-center"
+                >
                   <span style={{ flexGrow: 1 - share }} />
-                  <span className="leading-4 font-semibold whitespace-nowrap">{value === null ? "—" : short(value)}</span>
-                  <span className={`w-full rounded-t-[3px] ${share > 0 ? "min-h-[2px]" : ""} ${SIDE_FILL[s]}`} style={{ flexGrow: share }} />
+                  <span className="leading-4 font-semibold whitespace-nowrap">
+                    {value === null ? "—" : short(value)}
+                  </span>
+                  <span
+                    className={`w-full rounded-t-[3px] ${share > 0 ? "min-h-[2px]" : ""} ${SIDE_FILL[s]}`}
+                    style={{ flexGrow: share }}
+                  />
                 </div>
               );
             })}

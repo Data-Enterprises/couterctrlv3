@@ -34,9 +34,14 @@ const DealItemRow = ({ item, selected, onPick }: DealItemRowProps) => (
     </span>
     <span className="w-full flex items-center gap-2 pl-[18px]">
       <span className="flex-1 h-1.5 rounded-full overflow-hidden bg-fill_track">
-        <span className={`block h-full ${SIDE_FILL[item.side]}`} style={{ width: `${(item.deal.sales / item.sales) * 100}%` }} />
+        <span
+          className={`block h-full ${SIDE_FILL[item.side]}`}
+          style={{ width: `${(item.deal.sales / item.sales) * 100}%` }}
+        />
       </span>
-      <span className="w-[38px] text-right text-[12px]">{partOf(item.deal.sales, item.sales)}</span>
+      <span className="w-[38px] text-right text-[12px]">
+        {partOf(item.deal.sales, item.sales)}
+      </span>
     </span>
   </button>
 );

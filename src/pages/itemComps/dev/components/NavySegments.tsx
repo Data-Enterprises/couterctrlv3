@@ -8,8 +8,19 @@ interface NavySegmentsProps<V extends string | number> {
 }
 
 /** A small switch in a navy header, as Sales' Sales | Qty. */
-const NavySegments = <V extends string | number>({ label, helpAnchor, options, value, onPick }: NavySegmentsProps<V>) => (
-  <div role="group" aria-label={label} data-help={helpAnchor} className="flex items-center h-[22px] flex-shrink-0 rounded overflow-hidden">
+const NavySegments = <V extends string | number>({
+  label,
+  helpAnchor,
+  options,
+  value,
+  onPick,
+}: NavySegmentsProps<V>) => (
+  <div
+    role="group"
+    aria-label={label}
+    data-help={helpAnchor}
+    className="flex items-center h-[22px] flex-shrink-0 rounded overflow-hidden"
+  >
     {options.map((o) => (
       <button
         key={o.value}

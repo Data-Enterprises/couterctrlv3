@@ -12,7 +12,8 @@ import type { DealStore, DealWeek } from "../interfaces";
 const itemRows = (all: CompRow[], code: string, store: string | null) => {
   const regularOf = regularPrices(all);
   const kindOf = (r: CompRow) => soldAs(r.priceType, r.paid, regularOf(r));
-  const typeOf = (r: CompRow) => (kindOf(r) === "regular" ? "Regular" : priceLabel(r.priceType));
+  const typeOf = (r: CompRow) =>
+    kindOf(r) === "regular" ? "Regular" : priceLabel(r.priceType);
   const rows = soldRows(
     all.filter((r) => r.code === code && (!store || r.store === store)),
     typeOf,
@@ -21,7 +22,12 @@ const itemRows = (all: CompRow[], code: string, store: string | null) => {
 };
 
 /** The item week by week: how many went on deal, how many didn't, and the average price paid. */
-export const dealWeeks = (weeks: Record<string, CompWeek>, days: DayRange[], code: string, store: string | null): DealWeek[] => {
+export const dealWeeks = (
+  weeks: Record<string, CompWeek>,
+  days: DayRange[],
+  code: string,
+  store: string | null,
+): DealWeek[] => {
   const { rows, onDeal } = itemRows(
     days.flatMap((d) => weeks[d.end]?.rows ?? []),
     code,
@@ -32,7 +38,12 @@ export const dealWeeks = (weeks: Record<string, CompWeek>, days: DayRange[], cod
     const week = (weeks[d.end]?.rows ?? []).filter((r) => sold.has(r));
     const all = sumOf(week);
     const deal = sumOf(week.filter(onDeal)).units;
-    return { days: d, deal: Math.max(0, deal), rest: Math.max(0, all.units - deal), price: all.units > 0 ? all.sales / all.units : null };
+    return {
+      days: d,
+      deal: Math.max(0, deal),
+      rest: Math.max(0, all.units - deal),
+      price: all.units > 0 ? all.sales / all.units : null,
+    };
   });
 };
 

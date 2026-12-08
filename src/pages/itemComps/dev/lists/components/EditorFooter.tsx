@@ -30,11 +30,23 @@ const EditorFooter = ({ list }: EditorFooterProps) => {
 
   return (
     <div className="flex items-center gap-1.5 h-[52px] px-4 border-t border-line_field bg-fill_soft flex-shrink-0">
-      <span className="flex-1 text-[13px] font-semibold text-content">{plural(codes.length, "item")} chosen</span>
-      <button type="button" disabled={!codes.length} onClick={copy} className={EDIT_BTN}>
+      <span className="flex-1 text-[13px] font-semibold text-content">
+        {plural(codes.length, "item")} chosen
+      </span>
+      <button
+        type="button"
+        disabled={!codes.length}
+        onClick={copy}
+        className={EDIT_BTN}
+      >
         Copy UPCs
       </button>
-      <button type="button" disabled={!list.searches.length} onClick={() => dispatch(clearCompList(list.id))} className={EDIT_BTN}>
+      <button
+        type="button"
+        disabled={!list.searches.length}
+        onClick={() => dispatch(clearCompList(list.id))}
+        className={EDIT_BTN}
+      >
         Clear
       </button>
     </div>

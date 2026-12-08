@@ -22,13 +22,17 @@ export const compPeriods = (weekEnding: string): CompPeriods => ({
 });
 
 /** A period's first and last day. */
-export const spanOf = (weeks: DayRange[]): DayRange => ({ start: weeks[0].start, end: weeks[weeks.length - 1].end });
+export const spanOf = (weeks: DayRange[]): DayRange => ({
+  start: weeks[0].start,
+  end: weeks[weeks.length - 1].end,
+});
 
 /** "2026-12-05" as "12/05". */
 const monthDay = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}`;
 
 /** "11/08 - 12/05". */
-export const rangeLabel = ({ start, end }: DayRange) => `${monthDay(start)} - ${monthDay(end)}`;
+export const rangeLabel = ({ start, end }: DayRange) =>
+  `${monthDay(start)} - ${monthDay(end)}`;
 
 /** The store or group and weeks a search ran on, to tell when its units and carts are from somewhere else. */
 export const searchScope = (s: CompSearch) =>

@@ -34,16 +34,26 @@ const Vendors = () => {
   return (
     <div className="cc-scroll flex flex-col text-content" data-help="vendors">
       {notice && (
-        <div role="status" className="m-4 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0">
+        <div
+          role="status"
+          className="m-4 cc-notice border border-severity_watch_text/20 flex items-center gap-3 text-[12px] font-semibold flex-shrink-0"
+        >
           <span className="flex-1">{notice}</span>
-          <button type="button" onClick={() => dispatch(retryVendorWeeks())} className="underline underline-offset-2">
+          <button
+            type="button"
+            onClick={() => dispatch(retryVendorWeeks())}
+            className="underline underline-offset-2"
+          >
             Retry
           </button>
         </div>
       )}
       {sales === "failed" ? (
         <div className="flex-1 min-h-0 p-4">
-          <EmptyPrompt title="No vendors yet" description="Retry the weeks that didn't load" />
+          <EmptyPrompt
+            title="No vendors yet"
+            description="Retry the weeks that didn't load"
+          />
         </div>
       ) : sales === "in" && held === total ? (
         <div className="flex-1 min-h-[400px] flex flex-col">
@@ -58,7 +68,18 @@ const Vendors = () => {
           </div>
         </div>
       ) : (
-        !failed && <SkeletonRows label="Loading vendors" progress={sales === "in" ? `Loading vendors: ${held} of ${total} weeks in` : undefined} rows={10} figures={3} />
+        !failed && (
+          <SkeletonRows
+            label="Loading vendors"
+            progress={
+              sales === "in"
+                ? `Loading vendors: ${held} of ${total} weeks in`
+                : undefined
+            }
+            rows={10}
+            figures={3}
+          />
+        )
       )}
     </div>
   );

@@ -26,12 +26,18 @@ const ItemComps = () => {
   const { dispatch, searched, view } = useItemCompsCtx();
   const cardSearch = useCardSearch();
   const { building, build } = useBuildLists();
-  const [boxes, setBoxes] = useState<Record<Side, BoxText>>({ A: { text: "", file: null }, B: { text: "", file: null } });
+  const [boxes, setBoxes] = useState<Record<Side, BoxText>>({
+    A: { text: "", file: null },
+    B: { text: "", file: null },
+  });
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
 
   const searches = { A: boxSearch(boxes.A, 1), B: boxSearch(boxes.B, 2) };
   const asked = SIDES.flatMap((s) => searches[s] ?? []);
-  const short = SIDES.filter((s) => searches[s]?.kind === "name" && searches[s].label.length < MIN_SEARCH);
+  const short = SIDES.filter(
+    (s) =>
+      searches[s]?.kind === "name" && searches[s].label.length < MIN_SEARCH,
+  );
   const blocked = !asked.length
     ? "Type an item name or add UPCs for at least one list"
     : short.length
@@ -87,7 +93,9 @@ const ItemComps = () => {
             }}
             loading={false}
             onBack={() => setSearchOpen(false)}
-            backLabel={view === "report" ? "Back to the report" : "Back to your lists"}
+            backLabel={
+              view === "report" ? "Back to the report" : "Back to your lists"
+            }
           />
         </SearchPopup>
       )}

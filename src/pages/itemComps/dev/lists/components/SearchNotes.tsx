@@ -18,7 +18,11 @@ const SearchNotes = ({ elsewhere, missing, onAgain }: SearchNotesProps) => {
           : `${missing.join(" and ")} didn't search, so an item that only sold then may be missing.`}
       </span>
       {onAgain && (
-        <button type="button" onClick={onAgain} className="font-semibold underline underline-offset-2">
+        <button
+          type="button"
+          onClick={onAgain}
+          className="font-semibold underline underline-offset-2"
+        >
           Search again
         </button>
       )}

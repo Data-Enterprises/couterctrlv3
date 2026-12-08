@@ -10,8 +10,21 @@ import { storeKey } from "./rows";
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
 import type { TransactionListItem } from "../../../../interfaces";
-import type { CartPart, CartSums, ListCarts, ReceiptBatch } from "../../../../interfaces/itemComps";
-import type { BasketSums, Cart, DayRange, PairCodes, ReceiptLoad, StoreParts, WeekParts } from "../interfaces";
+import type {
+  CartPart,
+  CartSums,
+  ListCarts,
+  ReceiptBatch,
+} from "../../../../interfaces/itemComps";
+import type {
+  BasketSums,
+  Cart,
+  DayRange,
+  PairCodes,
+  ReceiptLoad,
+  StoreParts,
+  WeekParts,
+} from "../interfaces";
 
 /** Above this many stores, reading every receipt is asked about first. */
 export const MANY_STORES = 50;
@@ -31,7 +44,12 @@ export const planOf = (ids: string[], end: string): ReceiptBatch[] => {
     if (held) held.push(id);
     else byStore.set(store, [id]);
   }
-  return [...byStore].flatMap(([store, all]) => inBatches(all, BATCH_IDS).map((batch, i) => ({ key: `${end}|${store}|${i}`, ids: batch })));
+  return [...byStore].flatMap(([store, all]) =>
+    inBatches(all, BATCH_IDS).map((batch, i) => ({
+      key: `${end}|${store}|${i}`,
+      ids: batch,
+    })),
+  );
 };
 
 /**
@@ -54,12 +72,23 @@ export const addLines = (
 ) => {
   for (const l of lines) {
     const code = normalizeProductCode(l.product_code);
-    if (!code || (code === MONEY_ORDER.code && companyOf(l.storeid) === MONEY_ORDER.company)) continue;
+    if (
+      !code ||
+      (code === MONEY_ORDER.code &&
+        companyOf(l.storeid) === MONEY_ORDER.company)
+    )
+      continue;
     const store = storeKey(l.storeid, l.store_number);
     const key = `${store}|${l.sale_id}`;
     let cart = carts.get(key);
     if (!cart) {
-      cart = { store, items: 0, spend: 0, codes: new Set(), kinds: { A: new Set(), B: new Set() } };
+      cart = {
+        store,
+        items: 0,
+        spend: 0,
+        codes: new Set(),
+        kinds: { A: new Set(), B: new Set() },
+      };
       carts.set(key, cart);
     }
     const items = l.qty || Math.sign(l.weight ?? 0);
@@ -68,11 +97,18 @@ export const addLines = (
     cart.spend += spend;
     if (items <= 0) continue;
     cart.codes.add(code);
-    if (!names[code] && l.product_description) names[code] = l.product_description;
+    if (!names[code] && l.product_description)
+      names[code] = l.product_description;
     const side = sideOf(codes, code);
     if (side) {
       const paid = spend / (pricedUnits(l.qty ?? 0, l.weight) || 1);
-      cart.kinds[side].add(soldAs(l.price_type ?? "", paid, regular.get(`${store}|${code}`) ?? null));
+      cart.kinds[side].add(
+        soldAs(
+          l.price_type ?? "",
+          paid,
+          regular.get(`${store}|${code}`) ?? null,
+        ),
+      );
     }
   }
 };
@@ -87,13 +123,31 @@ const addCart = (sums: CartSums, cart: Cart) => {
 };
 
 /** Carts added up by store. One holding a list at a deal price and at the regular one is a deal cart. */
-export const tallyCarts = (carts: Iterable<Cart>, codes: PairCodes): CartPart[] => {
-  const parts = new Map<string, { sums: Record<Side, Omit<ListCarts, "codes" | "counts">>; along: Record<Side, Map<string, number>>; both: number }>();
+export const tallyCarts = (
+  carts: Iterable<Cart>,
+  codes: PairCodes,
+): CartPart[] => {
+  const parts = new Map<
+    string,
+    {
+      sums: Record<Side, Omit<ListCarts, "codes" | "counts">>;
+      along: Record<Side, Map<string, number>>;
+      both: number;
+    }
+  >();
   for (const cart of carts) {
     let part = parts.get(cart.store);
     if (!part) {
-      const sums = () => ({ all: noCarts(), deal: noCarts(), regular: noCarts() });
-      part = { sums: { A: sums(), B: sums() }, along: { A: new Map(), B: new Map() }, both: 0 };
+      const sums = () => ({
+        all: noCarts(),
+        deal: noCarts(),
+        regular: noCarts(),
+      });
+      part = {
+        sums: { A: sums(), B: sums() },
+        along: { A: new Map(), B: new Map() },
+        both: 0,
+      };
       parts.set(cart.store, part);
     }
     for (const side of SIDES) {
@@ -103,14 +157,23 @@ export const tallyCarts = (carts: Iterable<Cart>, codes: PairCodes): CartPart[] 
       if (kinds.has("deal")) addCart(part.sums[side].deal, cart);
       else if (kinds.has("regular")) addCart(part.sums[side].regular, cart);
       const along = part.along[side];
-      for (const code of cart.codes) if (!sideOf(codes, code)) along.set(code, (along.get(code) ?? 0) + 1);
+      for (const code of cart.codes)
+        if (!sideOf(codes, code)) along.set(code, (along.get(code) ?? 0) + 1);
     }
     if (cart.kinds.A.size && cart.kinds.B.size) part.both += 1;
   }
   return [...parts].map(([store, p]) => ({
     store,
-    A: { ...p.sums.A, codes: [...p.along.A.keys()], counts: [...p.along.A.values()] },
-    B: { ...p.sums.B, codes: [...p.along.B.keys()], counts: [...p.along.B.values()] },
+    A: {
+      ...p.sums.A,
+      codes: [...p.along.A.keys()],
+      counts: [...p.along.A.values()],
+    },
+    B: {
+      ...p.sums.B,
+      codes: [...p.along.B.keys()],
+      counts: [...p.along.B.values()],
+    },
     both: p.both,
   }));
 };
@@ -137,7 +200,13 @@ export const weekParts = (
 ): WeekParts[] =>
   now.map((days) => {
     const load = receiptLoad(plan, parts, failed, [days]);
-    return { days, parts: load.done && !load.lostWeek ? partsOf(plan, parts, [days], store) : null };
+    return {
+      days,
+      parts:
+        load.done && !load.lostWeek
+          ? partsOf(plan, parts, [days], store)
+          : null,
+    };
   });
 
 /** Every store's own parts, added up, most carts first. */
@@ -148,8 +217,11 @@ export const storeParts = (parts: CartPart[]): StoreParts[] => {
     if (held) held.push(p);
     else byStore.set(p.store, [p]);
   }
-  const count = ({ sums }: StoreParts) => sums.A.all.carts + sums.B.all.carts - sums.both;
-  return [...byStore].map(([key, own]) => ({ key, parts: own, sums: basketSums(own) })).sort((a, b) => count(b) - count(a));
+  const count = ({ sums }: StoreParts) =>
+    sums.A.all.carts + sums.B.all.carts - sums.both;
+  return [...byStore]
+    .map(([key, own]) => ({ key, parts: own, sums: basketSums(own) }))
+    .sort((a, b) => count(b) - count(a));
 };
 
 /** Every part together. */
@@ -181,7 +253,15 @@ export const receiptLoad = (
   failed: string[],
   now: DayRange[],
 ): ReceiptLoad => {
-  const load: ReceiptLoad = { planned: true, weeks: 0, read: 0, total: 0, missing: 0, lostWeek: false, done: true };
+  const load: ReceiptLoad = {
+    planned: true,
+    weeks: 0,
+    read: 0,
+    total: 0,
+    missing: 0,
+    lostWeek: false,
+    done: true,
+  };
   for (const { end } of now) {
     const batches = plan[end];
     if (!batches) {

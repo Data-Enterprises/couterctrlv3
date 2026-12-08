@@ -15,7 +15,12 @@ const NEAR = 0.03;
 
 export const sumOf = (rows: CompRow[]): Sum =>
   rows.reduce(
-    (t, r) => ({ sales: t.sales + r.sales, units: t.units + r.units, costed: t.costed + r.costed, cogs: t.cogs + r.cogs }),
+    (t, r) => ({
+      sales: t.sales + r.sales,
+      units: t.units + r.units,
+      costed: t.costed + r.costed,
+      cogs: t.cogs + r.cogs,
+    }),
     { sales: 0, units: 0, costed: 0, cogs: 0 },
   );
 
@@ -26,7 +31,10 @@ const SMALL_SHARE = 0.03;
 const MOST_PRICES = 8;
 
 /** Percent under the regular price these rows sold at, over the ones whose regular price is known. */
-const offOf = (rows: CompRow[], regularOf: (r: CompRow) => number | null): number | null => {
+const offOf = (
+  rows: CompRow[],
+  regularOf: (r: CompRow) => number | null,
+): number | null => {
   let sales = 0;
   let full = 0;
   for (const r of rows) {
@@ -39,32 +47,58 @@ const offOf = (rows: CompRow[], regularOf: (r: CompRow) => number | null): numbe
 };
 
 /** One item's rows by price, every store together. `typeOf` is the price type a row counts as. */
-const priceGroups = (rows: CompRow[], typeOf: (r: CompRow) => string): CompRow[][] => {
+const priceGroups = (
+  rows: CompRow[],
+  typeOf: (r: CompRow) => string,
+): CompRow[][] => {
   const groups: CompRow[][] = [];
-  const sorted = [...rows].sort((a, b) => typeOf(a).localeCompare(typeOf(b)) || a.paid - b.paid);
+  const sorted = [...rows].sort(
+    (a, b) => typeOf(a).localeCompare(typeOf(b)) || a.paid - b.paid,
+  );
   for (const r of sorted) {
     const g = groups[groups.length - 1];
-    if (g && typeOf(g[0]) === typeOf(r) && r.paid - g[0].paid <= SAME_PRICE + 1e-9) g.push(r);
+    if (
+      g &&
+      typeOf(g[0]) === typeOf(r) &&
+      r.paid - g[0].paid <= SAME_PRICE + 1e-9
+    )
+      g.push(r);
     else groups.push([r]);
   }
   return groups;
 };
 
 /** An item's rows without the prices that only came back. */
-export const soldRows = (rows: CompRow[], typeOf: (r: CompRow) => string): CompRow[] =>
+export const soldRows = (
+  rows: CompRow[],
+  typeOf: (r: CompRow) => string,
+): CompRow[] =>
   priceGroups(rows, typeOf)
     .filter((g) => sumOf(g).units > 0)
     .flat();
 
 /** Prices gathered around the ones that sold most. */
-const nearPrices = (groups: CompRow[][], typeOf: (r: CompRow) => string): CompRow[][][] => {
-  const priceOf = (g: CompRow[]) => commonest(g.map((r) => ({ price: r.paid, units: r.units })));
-  let left = groups.map((rows) => ({ rows, type: typeOf(rows[0]), price: priceOf(rows), units: sumOf(rows).units })).sort((a, b) => b.units - a.units);
+const nearPrices = (
+  groups: CompRow[][],
+  typeOf: (r: CompRow) => string,
+): CompRow[][][] => {
+  const priceOf = (g: CompRow[]) =>
+    commonest(g.map((r) => ({ price: r.paid, units: r.units })));
+  let left = groups
+    .map((rows) => ({
+      rows,
+      type: typeOf(rows[0]),
+      price: priceOf(rows),
+      units: sumOf(rows).units,
+    }))
+    .sort((a, b) => b.units - a.units);
   const bands: CompRow[][][] = [];
   while (left.length) {
     const best = left[0];
     const reach = Math.max(SAME_PRICE, best.price * NEAR) + 1e-9;
-    const near = left.filter((g) => g.type === best.type && Math.abs(g.price - best.price) <= reach);
+    const near = left.filter(
+      (g) => g.type === best.type && Math.abs(g.price - best.price) <= reach,
+    );
     bands.push(near.map((g) => g.rows));
     left = left.filter((g) => !near.includes(g));
   }
@@ -79,10 +113,15 @@ const eachOf = (rows: CompRow[]): number | null => {
 };
 
 /** The prices that sold most as they are, and the small ones as one row at the end. The main regular price is always kept. */
-const foldSmall = (prices: (DealPrice & { rows: CompRow[] })[], units: number): DealPrice[] => {
+const foldSmall = (
+  prices: (DealPrice & { rows: CompRow[] })[],
+  units: number,
+): DealPrice[] => {
   const ranked = [...prices].sort((a, b) => b.units - a.units);
   const regular = ranked.find((p) => p.kind === "regular");
-  const kept = new Set(ranked.slice(0, MOST_PRICES).filter((p) => p.units >= units * SMALL_SHARE));
+  const kept = new Set(
+    ranked.slice(0, MOST_PRICES).filter((p) => p.units >= units * SMALL_SHARE),
+  );
   if (regular) kept.add(regular);
   const small = ranked.filter((p) => !kept.has(p));
   if (small.length < 2) return prices;
@@ -104,10 +143,16 @@ const foldSmall = (prices: (DealPrice & { rows: CompRow[] })[], units: number): 
 };
 
 /** Every compared item that sold at a deal price in these weeks, with the prices it sold at, most deal sales first. */
-export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string, string>, store: string | null): DealItem[] => {
+export const dealItems = (
+  all: CompRow[],
+  codes: PairCodes,
+  names: Record<string, string>,
+  store: string | null,
+): DealItem[] => {
   const regularOf = regularPrices(all);
   const kindOf = (r: CompRow) => soldAs(r.priceType, r.paid, regularOf(r));
-  const typeOf = (r: CompRow) => (kindOf(r) === "regular" ? "Regular" : priceLabel(r.priceType));
+  const typeOf = (r: CompRow) =>
+    kindOf(r) === "regular" ? "Regular" : priceLabel(r.priceType);
   const byCode = new Map<string, CompRow[]>();
   for (const r of all) {
     if (!sideOf(codes, r.code) || (store && r.store !== store)) continue;
@@ -118,7 +163,10 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
 
   return [...byCode]
     .map(([code, every]): DealItem => {
-      const groups = priceGroups(every, typeOf).map((rows) => ({ rows, sum: sumOf(rows) }));
+      const groups = priceGroups(every, typeOf).map((rows) => ({
+        rows,
+        sum: sumOf(rows),
+      }));
       const sold = groups.filter((g) => g.sum.units > 0);
       const rows = sold.flatMap((g) => g.rows);
       const deals = rows.filter((r) => kindOf(r) === "deal");
@@ -131,7 +179,9 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
           const g = band.flat();
           const kind = kindOf(g[0]);
           const type = typeOf(g[0]);
-          const price = commonest(g.map((r) => ({ price: r.paid, units: r.units })));
+          const price = commonest(
+            g.map((r) => ({ price: r.paid, units: r.units })),
+          );
           return {
             ...sumOf(g),
             rows: g,
@@ -152,7 +202,10 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
         return price && r.units > 0 ? [{ price, units: r.units }] : [];
       });
       const total = sumOf(rows);
-      const costedUnits = rows.reduce((t, r) => (r.costed !== 0 ? t + r.units : t), 0);
+      const costedUnits = rows.reduce(
+        (t, r) => (r.costed !== 0 ? t + r.units : t),
+        0,
+      );
       return {
         ...total,
         code,
@@ -166,10 +219,14 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
               high: Math.max(...regulars.map((r) => r.price)),
             }
           : null,
-        cost: costedUnits > 0 && total.cogs > 0 ? total.cogs / costedUnits : null,
+        cost:
+          costedUnits > 0 && total.cogs > 0 ? total.cogs / costedUnits : null,
         deal: sumOf(deals),
         dealOff: offOf(deals, regularOf),
-        returned: groups.reduce((t, g) => (g.sum.units < 0 ? t - g.sum.units : t), 0),
+        returned: groups.reduce(
+          (t, g) => (g.sum.units < 0 ? t - g.sum.units : t),
+          0,
+        ),
       };
     })
     .filter((i) => i.deal.units > 0)
@@ -177,4 +234,5 @@ export const dealItems = (all: CompRow[], codes: PairCodes, names: Record<string
 };
 
 /** A part as a whole percent of the total. */
-export const partOf = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—");
+export const partOf = (part: number, whole: number) =>
+  whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—";

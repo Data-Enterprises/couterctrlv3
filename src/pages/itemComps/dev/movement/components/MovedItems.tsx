@@ -29,12 +29,20 @@ const MovedItems = ({ step, onPick }: MovedItemsProps) => {
   // Sorting an item into a step needs the weeks before.
   if (state.prior !== "in")
     return (
-      <div className={`flex-1 min-w-0 flex items-center justify-center text-[13px] font-medium text-content ${CARD}`} data-help="movers">
-        {state.prior === "loading" ? `Loading the prior ${WEEKS} weeks` : `The prior ${WEEKS} weeks didn't load`}
+      <div
+        className={`flex-1 min-w-0 flex items-center justify-center text-[13px] font-medium text-content ${CARD}`}
+        data-help="movers"
+      >
+        {state.prior === "loading"
+          ? `Loading the prior ${WEEKS} weeks`
+          : `The prior ${WEEKS} weeks didn't load`}
       </div>
     );
 
-  const lists = STEPS.map((s) => ({ ...s, items: bucketItems(report.items, s.key, metric) }));
+  const lists = STEPS.map((s) => ({
+    ...s,
+    items: bucketItems(report.items, s.key, metric),
+  }));
   const at = STEPS.findIndex((s) => s.key === step);
 
   return (
@@ -46,7 +54,11 @@ const MovedItems = ({ step, onPick }: MovedItemsProps) => {
         at={at}
         onAt={(i) => onPick(STEPS[i].key)}
         above={<StepHead items={lists[at].items} />}
-        slides={lists.map((l) => ({ label: l.label, count: l.items.length, body: <StepItems items={l.items} /> }))}
+        slides={lists.map((l) => ({
+          label: l.label,
+          count: l.items.length,
+          body: <StepItems items={l.items} />,
+        }))}
       />
     </div>
   );

@@ -49,7 +49,9 @@ const ListBox = ({ side, value, upcs, onChange, onEnter }: ListBoxProps) => {
         <label htmlFor={id}>List {side}</label>
         <div className="flex-1" />
         {noUpcs ? (
-          <span className="truncate text-[12px] text-severity_critical_text">No UPCs in {noUpcs}</span>
+          <span className="truncate text-[12px] text-severity_critical_text">
+            No UPCs in {noUpcs}
+          </span>
         ) : (
           upcs > 0 && (
             <span className="truncate text-[12px]">
@@ -74,7 +76,11 @@ const ListBox = ({ side, value, upcs, onChange, onEnter }: ListBoxProps) => {
             e.preventDefault();
             onEnter();
           }}
-          placeholder={side === "A" ? "Item name (coke) or UPCs" : "Item name (pepsi) or UPCs"}
+          placeholder={
+            side === "A"
+              ? "Item name (coke) or UPCs"
+              : "Item name (pepsi) or UPCs"
+          }
           className="flex-1 min-w-0 h-[38px] resize-none overflow-hidden px-3 py-0 leading-9 rounded-md border border-line_strong bg-custom-white text-sm text-content placeholder:text-brand_placeholder"
         />
         <button

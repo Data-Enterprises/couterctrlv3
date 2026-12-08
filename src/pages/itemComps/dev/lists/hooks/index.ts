@@ -26,7 +26,13 @@ export const useNameSearch = (listId: string) => {
     try {
       const found = await lookup({ searchString: label });
       if (!found) return;
-      if (found.items.length) dispatch(addListSearch({ id: listId, search: { label, kind: "name", ...found } }));
+      if (found.items.length)
+        dispatch(
+          addListSearch({
+            id: listId,
+            search: { label, kind: "name", ...found },
+          }),
+        );
       else setNothing(label);
     } catch (err) {
       toast.error(`"${label}" didn't search: ${reasonOf(err)}`);
@@ -50,7 +56,12 @@ export const useAddUpcs = (listId: string) => {
     try {
       const found = await lookup(upcs);
       if (!found) return false;
-      dispatch(addListSearch({ id: listId, search: { label, kind: "upcs", ...found } }));
+      dispatch(
+        addListSearch({
+          id: listId,
+          search: { label, kind: "upcs", ...found },
+        }),
+      );
       toast.success(addedNote(found.items));
       return true;
     } catch (err) {

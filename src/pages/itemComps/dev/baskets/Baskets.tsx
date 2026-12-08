@@ -25,7 +25,10 @@ const Baskets = () => {
   const [picked, setPicked] = useState<MeasureKey>("spend");
 
   return (
-    <div className="flex-1 min-h-[400px] flex flex-col text-content" data-help="baskets">
+    <div
+      className="flex-1 min-h-[400px] flex flex-col text-content"
+      data-help="baskets"
+    >
       <Figures figures={basketFigures(sums, names)} />
       <div className="flex-1 min-h-0 flex gap-4 p-4">
         {/* Scrolls on a short window; the padding leaves room for the cards' shadows. */}
@@ -36,7 +39,12 @@ const Baskets = () => {
             helpAnchor="deal-carts"
             picked={picked}
             onPick={setPicked}
-            rows={MEASURES.map((m) => ({ key: m.key, label: m.label, sub: m.sub, values: { A: dealGap(m, sums.A), B: dealGap(m, sums.B) } }))}
+            rows={MEASURES.map((m) => ({
+              key: m.key,
+              label: m.label,
+              sub: m.sub,
+              values: { A: dealGap(m, sums.A), B: dealGap(m, sums.B) },
+            }))}
           />
           <WeekChart sub="baskets" metric="qty" weeks={cartWeeks(weeks)} />
         </div>
@@ -47,7 +55,10 @@ const Baskets = () => {
             helpAnchor="cart-slides"
             at={MEASURES.findIndex((m) => m.key === picked)}
             onAt={(i) => setPicked(MEASURES[i].key)}
-            slides={MEASURES.map((m) => ({ label: m.label, body: <CartSlide measure={m} sums={sums} stores={stores} /> }))}
+            slides={MEASURES.map((m) => ({
+              label: m.label,
+              body: <CartSlide measure={m} sums={sums} stores={stores} />,
+            }))}
           />
         </div>
       </div>

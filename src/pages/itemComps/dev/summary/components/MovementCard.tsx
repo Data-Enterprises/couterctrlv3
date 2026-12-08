@@ -25,9 +25,22 @@ const MovementCard = () => {
   const most = tallest(report, metric);
 
   return (
-    <section aria-label="Movement" className={`col-span-3 min-w-0 flex text-content ${CARD}`}>
+    <section
+      aria-label="Movement"
+      className={`col-span-3 min-w-0 flex text-content ${CARD}`}
+    >
       <aside className="flex-none w-[250px] my-2.5 px-3.5 border-r-2 border-brand_navy/85 flex flex-col">
-        <CardHead title="Movement" note={waiting ? `${held} of ${total} weeks in` : metric === "qty" ? "units" : "net sales"} tab="movement" />
+        <CardHead
+          title="Movement"
+          note={
+            waiting
+              ? `${held} of ${total} weeks in`
+              : metric === "qty"
+                ? "units"
+                : "net sales"
+          }
+          tab="movement"
+        />
         <MoveFacts />
       </aside>
       <div className="flex-1 min-w-0 min-h-[140px] flex gap-5 px-3.5 pt-2.5 pb-2 text-[11px]">
@@ -35,8 +48,18 @@ const MovementCard = () => {
           <WeeksSkeleton />
         ) : (
           <>
-            {state.prior === "in" && <WeekHalf label={`Prior ${WEEKS} weeks`} weeks={report.weeks.prior} most={most} />}
-            <WeekHalf label={`Last ${WEEKS} weeks`} weeks={report.weeks.now} most={most} />
+            {state.prior === "in" && (
+              <WeekHalf
+                label={`Prior ${WEEKS} weeks`}
+                weeks={report.weeks.prior}
+                most={most}
+              />
+            )}
+            <WeekHalf
+              label={`Last ${WEEKS} weeks`}
+              weeks={report.weeks.now}
+              most={most}
+            />
           </>
         )}
       </div>

@@ -12,7 +12,9 @@ interface SideDotProps {
 
 /** A list's colour as a dot: A navy, B blue. */
 const SideDot = ({ side, small = false }: SideDotProps) => (
-  <span className={`flex-shrink-0 rounded-full ${small ? "w-2 h-2" : "w-2.5 h-2.5"} ${SIDE_FILL[side]}`} />
+  <span
+    className={`flex-shrink-0 rounded-full ${small ? "w-2 h-2" : "w-2.5 h-2.5"} ${SIDE_FILL[side]}`}
+  />
 );
 
 export default SideDot;

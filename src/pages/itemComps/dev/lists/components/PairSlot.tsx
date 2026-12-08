@@ -19,8 +19,14 @@ interface PairSlotProps {
 const PairSlot = ({ side, list, count }: PairSlotProps) => (
   <span className="flex items-center gap-2 min-w-0 pl-1 pr-3 py-1 rounded-full border border-line_field bg-custom-white whitespace-nowrap">
     <ListBadge side={side} />
-    <span className="truncate text-[13px] font-bold text-content">{list ? listName(list) : "Pick a list"}</span>
-    {list && <span className="text-[11.5px] text-content">{plural(count, "item")}</span>}
+    <span className="truncate text-[13px] font-bold text-content">
+      {list ? listName(list) : "Pick a list"}
+    </span>
+    {list && (
+      <span className="text-[11.5px] text-content">
+        {plural(count, "item")}
+      </span>
+    )}
   </span>
 );
 

@@ -4,10 +4,18 @@ import { useItemCompsCtx } from ".";
 import { useAllCodes, usePeriods } from "./report";
 
 // Redux
-import { addCompWeek, failCompWeek, startCompWeeks } from "../../../../features/dev/devItemCompsSlice";
+import {
+  addCompWeek,
+  failCompWeek,
+  startCompWeeks,
+} from "../../../../features/dev/devItemCompsSlice";
 
 // API
-import { getItemActions, ITEM_ACTIONS_MAX_CODES, type ItemActionsResp } from "../../../../api/subMargins";
+import {
+  getItemActions,
+  ITEM_ACTIONS_MAX_CODES,
+  type ItemActionsResp,
+} from "../../../../api/subMargins";
 
 // Utils
 import { inBatches } from "../../../../utils/paging";
@@ -34,7 +42,9 @@ export const useLoadWeeks = () => {
     dispatch(startCompWeeks());
     const held = dispatch((_, getState) => getState().dev.itemComps.weekRows);
 
-    for (const days of [periods.now, periods.prior].flatMap((p) => [...p].reverse())) {
+    for (const days of [periods.now, periods.prior].flatMap((p) =>
+      [...p].reverse(),
+    )) {
       const wanted = missingCodes(held, days, codes);
       if (!wanted.length) continue;
       queue
@@ -58,9 +68,19 @@ export const useLoadWeeks = () => {
         })
         .then((answers) => {
           if (!answers) return;
-          const { rows, stores, names } = compactRows(answers.flatMap((a) => a.data));
+          const { rows, stores, names } = compactRows(
+            answers.flatMap((a) => a.data),
+          );
           const storeCount = answers[0]?.store_count ?? 0;
-          dispatch(addCompWeek({ end: days.end, week: { codes: wanted, rows }, stores, names, storeCount }));
+          dispatch(
+            addCompWeek({
+              end: days.end,
+              week: { codes: wanted, rows },
+              stores,
+              names,
+              storeCount,
+            }),
+          );
         })
         .catch(() => dispatch(failCompWeek(days.end)));
     }

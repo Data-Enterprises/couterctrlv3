@@ -21,12 +21,21 @@ interface StoreRowProps {
 }
 
 /** A store's two lists side by side: their totals, the split as a bar, A's share, and both together. */
-const StoreRow = ({ name, sides, selected, onPick, strong = false }: StoreRowProps) => {
+const StoreRow = ({
+  name,
+  sides,
+  selected,
+  onPick,
+  strong = false,
+}: StoreRowProps) => {
   const { metric } = useItemCompsCtx();
   const share = shareOfA(sides, metric);
   const a = valueOf(sides.A, metric);
   const b = valueOf(sides.B, metric);
-  const width = { A: share ?? (a > 0 ? 100 : 0), B: share === null ? (b > 0 ? 100 : 0) : 100 - share };
+  const width = {
+    A: share ?? (a > 0 ? 100 : 0),
+    B: share === null ? (b > 0 ? 100 : 0) : 100 - share,
+  };
 
   return (
     <button
@@ -38,21 +47,43 @@ const StoreRow = ({ name, sides, selected, onPick, strong = false }: StoreRowPro
       }`}
     >
       <span className="min-w-0">
-        <span className={`block truncate text-[13px] text-content ${strong ? "font-bold" : "font-medium"}`}>{name}</span>
+        <span
+          className={`block truncate text-[13px] text-content ${strong ? "font-bold" : "font-medium"}`}
+        >
+          {name}
+        </span>
         <span className="block truncate text-[12px] text-content/95">
-          A <span className="font-semibold">{a ? amount(a, metric) : "No sales"}</span> | B{" "}
-          <span className="font-semibold">{b ? amount(b, metric) : "No sales"}</span>
+          A{" "}
+          <span className="font-semibold">
+            {a ? amount(a, metric) : "No sales"}
+          </span>{" "}
+          | B{" "}
+          <span className="font-semibold">
+            {b ? amount(b, metric) : "No sales"}
+          </span>
         </span>
       </span>
       <span className="flex h-4 rounded overflow-hidden bg-fill_track">
         {SIDES.map((s) => (
-          <span key={s} className={SIDE_FILL[s]} style={{ width: `${width[s]}%` }} />
+          <span
+            key={s}
+            className={SIDE_FILL[s]}
+            style={{ width: `${width[s]}%` }}
+          />
         ))}
       </span>
       <span className="justify-self-end px-1.5 py-1 rounded bg-fill_track text-[12.5px] font-semibold text-content whitespace-nowrap tabular-nums">
-        {share !== null ? `${share.toFixed(1)}%` : a > 0 ? "Only A" : b > 0 ? "Only B" : "—"}
+        {share !== null
+          ? `${share.toFixed(1)}%`
+          : a > 0
+            ? "Only A"
+            : b > 0
+              ? "Only B"
+              : "—"}
       </span>
-      <span className="text-right text-[13px] font-semibold text-content tabular-nums">{amount(bothOf(sides, metric), metric)}</span>
+      <span className="text-right text-[13px] font-semibold text-content tabular-nums">
+        {amount(bothOf(sides, metric), metric)}
+      </span>
     </button>
   );
 };

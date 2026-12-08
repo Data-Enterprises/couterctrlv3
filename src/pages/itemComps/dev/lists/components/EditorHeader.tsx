@@ -2,7 +2,10 @@
 import { useItemCompsCtx } from "../../hooks";
 
 // Redux
-import { removeCompList, renameCompList } from "../../../../../features/dev/devItemCompsSlice";
+import {
+  removeCompList,
+  renameCompList,
+} from "../../../../../features/dev/devItemCompsSlice";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
@@ -18,12 +21,19 @@ interface EditorHeaderProps {
 /** The editor's navy header: the list's name, to type over, where it stands in the pair, and Delete. */
 const EditorHeader = ({ list }: EditorHeaderProps) => {
   const { dispatch, pair } = useItemCompsCtx();
-  const place = pair.A === list.id ? "List A" : pair.B === list.id ? "List B" : "Not in A or B";
+  const place =
+    pair.A === list.id
+      ? "List A"
+      : pair.B === list.id
+        ? "List B"
+        : "Not in A or B";
   return (
     <div className="flex items-center gap-2.5 h-11 px-4 bg-brand_navy rounded-t-xl flex-shrink-0">
       <input
         value={list.name}
-        onChange={(e) => dispatch(renameCompList({ id: list.id, name: e.target.value }))}
+        onChange={(e) =>
+          dispatch(renameCompList({ id: list.id, name: e.target.value }))
+        }
         placeholder="Name this list"
         aria-label="List name"
         maxLength={40}
@@ -41,7 +51,10 @@ const EditorHeader = ({ list }: EditorHeaderProps) => {
         {place}
       </span>
       <div className="flex-1" />
-      <PopupTipButton label="Delete list" onClick={() => dispatch(removeCompList(list.id))}>
+      <PopupTipButton
+        label="Delete list"
+        onClick={() => dispatch(removeCompList(list.id))}
+      >
         <TrashIcon className="w-4 h-4" />
       </PopupTipButton>
     </div>

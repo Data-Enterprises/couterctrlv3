@@ -9,17 +9,23 @@ import type { PairCodes } from "../../interfaces";
 export const ROWS_SHOWN = 100;
 
 /** A results row: tick, name, UPC, units, carts. */
-export const RESULT_COLS = "grid grid-cols-[18px_minmax(0,1fr)_120px_80px_80px] gap-2.5 items-center px-2";
+export const RESULT_COLS =
+  "grid grid-cols-[18px_minmax(0,1fr)_120px_80px_80px] gap-2.5 items-center px-2";
 
 /** The editor's outline buttons. */
-export const EDIT_BTN = "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";
+export const EDIT_BTN =
+  "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";
 
 /** What stops A and B being compared, or that some items are in both. Empty when there is nothing to say. */
 export const pairNote = ({ A, B, shared }: PairCodes): string => {
   const short = [
     A.size ? "" : "List A needs items",
     // Every one of B's items can be A's.
-    B.size ? "" : shared ? "Every item in List B is also in List A" : "List B needs items",
+    B.size
+      ? ""
+      : shared
+        ? "Every item in List B is also in List A"
+        : "List B needs items",
   ].filter(Boolean);
   if (short.length) return short.join(" | ");
   if (!shared) return "";
@@ -40,5 +46,7 @@ export const pasteLabel = (list: CompList): string => {
 export const shorterForms = (text: string): string[] => {
   const word = text.trim().toLowerCase().split(/\s+/)[0] ?? "";
   const bare = word.charAt(0) + word.slice(1).replace(/[aeiou]/g, "");
-  return [...new Set([word.slice(0, 4), bare.slice(0, 4)])].filter((f) => f.length >= MIN_SEARCH && f !== text.trim().toLowerCase());
+  return [...new Set([word.slice(0, 4), bare.slice(0, 4)])].filter(
+    (f) => f.length >= MIN_SEARCH && f !== text.trim().toLowerCase(),
+  );
 };

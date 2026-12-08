@@ -13,11 +13,14 @@ const NothingFound = ({ text, onTry }: NothingFoundProps) => {
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center gap-1 pt-[72px] px-4 text-center text-content">
       <span className="text-[14px] font-semibold">
-        No items named "{text}" sold here in these {WEEKS} weeks or the {WEEKS} before
+        No items named "{text}" sold here in these {WEEKS} weeks or the {WEEKS}{" "}
+        before
       </span>
       {forms.length > 0 && (
         <>
-          <span className="text-[12px]">Receipts often shorten names. Try a shorter form:</span>
+          <span className="text-[12px]">
+            Receipts often shorten names. Try a shorter form:
+          </span>
           <span className="flex gap-1.5 mt-2">
             {forms.map((f) => (
               <button
