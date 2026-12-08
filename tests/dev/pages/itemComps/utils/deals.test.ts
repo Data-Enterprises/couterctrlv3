@@ -43,6 +43,14 @@ describe("an item's prices", () => {
     expect(one(row("SALE", 5, 5), row("TPR", 5, 5)).prices).toHaveLength(2);
   });
 
+  it("takes the regular price from what sold off deal where the deal's own price is on file", () => {
+    const item = one(row("REG", 5, 10, { posted: 5 }), row("SALE", 3.5, 100, { posted: 3.5 }));
+    expect(item.deal.units).toBe(100);
+    expect(Math.round(item.dealOff!)).toBe(30);
+    // At a regular price that went up, the price on file still decides.
+    expect(one(row("REG", 5, 10, { posted: 5 }), row("SALE", 4, 5, { posted: 6 })).prices[1]).toMatchObject({ kind: "deal", off: expect.closeTo(33.3, 1) });
+  });
+
   it("raises the price on file at a store that adds 10% at the register", () => {
     const item = one(row("REG", 11, 10, { posted: 10 }), row("SALE", 5.5, 10, { posted: 10 }));
     expect(item.regular?.price).toBe(11);

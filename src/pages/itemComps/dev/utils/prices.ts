@@ -36,10 +36,10 @@ export const commonest = (pairs: { price: number; units: number }[]): number => 
 /** The regular price each row was up against, or null when it isn't known. */
 export const regularPrices = (rows: CompRow[]): ((r: CompRow) => number | null) => {
   const rates = registerRates(rows);
-  // Where the price on file is the one charged, the regular price is what the item sold at off deal in that store.
+  // What each item sold at off deal in each store, for where the price on file is the one charged.
   const offDeal = new Map<string, { price: number; units: number }[]>();
   for (const r of rows) {
-    if (r.priceType !== "Regular" || r.units <= 0) continue;
+    if (priceKind(r.priceType) !== "regular" || r.units <= 0) continue;
     const key = `${r.store}|${r.code}`;
     const held = offDeal.get(key);
     if (held) held.push({ price: r.paid, units: r.units });
@@ -47,9 +47,13 @@ export const regularPrices = (rows: CompRow[]): ((r: CompRow) => number | null) 
   }
   const atStore = new Map([...offDeal].map(([key, pairs]) => [key, commonest(pairs)]));
   return (r) => {
-    if (POSTED_IS_PAID.has(r.priceType)) return atStore.get(`${r.store}|${r.code}`) ?? null;
+    const seen = atStore.get(`${r.store}|${r.code}`) ?? null;
+    if (POSTED_IS_PAID.has(r.priceType)) return seen;
     if (priceKind(r.priceType) === "other" || r.posted <= 0) return null;
-    return Math.round(r.posted * (rates.get(r.store) ?? 1) * 100) / 100;
+    const onFile = Math.round(r.posted * (rates.get(r.store) ?? 1) * 100) / 100;
+    // A deal charged at the price on file: some stores file the deal's price, so what it sold at off deal decides.
+    const filedDeal = priceKind(r.priceType) === "deal" && r.paid >= onFile - AT_REGULAR - 1e-9;
+    return filedDeal && seen && seen > onFile ? seen : onFile;
   };
 };
 
