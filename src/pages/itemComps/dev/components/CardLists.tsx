@@ -10,7 +10,8 @@ import { searchScope } from "../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { BoxProblem, BoxSearch, UpcFile } from "../interfaces";
+import type { UpcFile } from "../../../../interfaces/itemComps";
+import type { BoxProblem, BoxSearch } from "../interfaces";
 
 // Components
 import FileRow from "./FileRow";

@@ -1,6 +1,5 @@
 // Interfaces
-import type { FoundItem } from "../../../../interfaces/itemComps";
-import type { UpcFile } from "../interfaces";
+import type { FoundItem, UpcFile } from "../../../../interfaces/itemComps";
 
 /** Stands in for the name of a pasted UPC that never sold here. */
 export const NO_SALES = "No sales";

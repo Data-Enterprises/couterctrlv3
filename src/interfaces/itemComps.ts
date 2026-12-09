@@ -137,3 +137,15 @@ export interface AlongPart {
   A: number[];
   B: number[];
 }
+
+/** A CSV of UPCs. On the search card, each list's name picks its items out of it. */
+export interface UpcFile {
+  name: string;
+  upcs: string[];
+  /** Each list's own UPCs, by name, when the file has a List column. */
+  lists: Record<string, string[]>;
+  /** Whether Excel cut any of the UPCs short. */
+  cutShort: boolean;
+  /** Why it can't be used, or null. */
+  error: string | null;
+}

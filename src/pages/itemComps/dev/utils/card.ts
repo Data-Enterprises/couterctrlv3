@@ -5,8 +5,12 @@ import { boxUpcs, cleanName, CUT_SHORT, NO_SALES } from "./upcs";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { CompList, ListSearch } from "../../../../interfaces/itemComps";
-import type { BoxSearch, UpcFile } from "../interfaces";
+import type {
+  CompList,
+  ListSearch,
+  UpcFile,
+} from "../../../../interfaces/itemComps";
+import type { BoxSearch } from "../interfaces";
 
 /** The most names in one box: each is its own search of every week. */
 const MAX_NAMES = 10;

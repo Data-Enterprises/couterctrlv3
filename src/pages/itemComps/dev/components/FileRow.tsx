@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { plural } from "../utils/lists";
 
 // Interfaces
-import type { UpcFile } from "../interfaces";
+import type { UpcFile } from "../../../../interfaces/itemComps";
 
 // Components
 import { XMarkIcon } from "@heroicons/react/16/solid";

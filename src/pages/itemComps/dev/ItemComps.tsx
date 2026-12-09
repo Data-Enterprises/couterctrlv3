@@ -13,7 +13,7 @@ import { blockedBy, boxSearch, searchWords } from "./utils/card";
 
 // Interfaces
 import type { Side } from "../../../components-dev/compare/interfaces";
-import type { UpcFile } from "./interfaces";
+import type { UpcFile } from "../../../interfaces/itemComps";
 
 // Components
 import SearchCard from "../../../components-dev/SearchCard";

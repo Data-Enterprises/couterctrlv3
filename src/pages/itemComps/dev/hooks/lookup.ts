@@ -29,13 +29,12 @@ import type {
   ProductLookupProduct,
   ProductLookupResp,
 } from "../../../../interfaces";
-import type { CompSearch } from "../../../../interfaces/itemComps";
+import type { CompSearch, UpcFile } from "../../../../interfaces/itemComps";
 import type {
   BoxAnswer,
   BoxProblem,
   BoxSearch,
   DayRange,
-  UpcFile,
 } from "../interfaces";
 
 /** Four weeks at a time, both lists' searches together. */

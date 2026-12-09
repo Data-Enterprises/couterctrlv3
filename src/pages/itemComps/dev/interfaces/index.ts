@@ -183,18 +183,6 @@ export interface Figure {
   tip?: string;
 }
 
-/** A CSV of UPCs. On the search card, each list's name picks its items out of it. */
-export interface UpcFile {
-  name: string;
-  upcs: string[];
-  /** Each list's own UPCs, by name, when the file has a List column. */
-  lists: Record<string, string[]>;
-  /** Whether Excel cut any of the UPCs short. */
-  cutShort: boolean;
-  /** Why it can't be used, or null. */
-  error: string | null;
-}
-
 /** A box on the search card as the search it asks for: names, UPCs and the name their list gets, or why it can't be searched. */
 export type BoxSearch =
   | { kind: "names"; names: string[] }

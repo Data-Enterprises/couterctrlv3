@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { asName, blockedBy, boxSearch, sameItems, swapName } from "@/pages/itemComps/dev/utils/card";
 import type { ListSearch } from "@/interfaces/itemComps";
-import type { UpcFile } from "@/pages/itemComps/dev/interfaces";
+import type { UpcFile } from "@/interfaces/itemComps";
 
 const file = (over: Partial<UpcFile> = {}): UpcFile => ({ name: "ad.csv", upcs: ["1"], lists: {}, cutShort: false, error: null, ...over });
 const read = (text: string, from: UpcFile | null = null) => boxSearch(text, 1, from);
