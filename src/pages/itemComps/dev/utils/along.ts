@@ -61,6 +61,28 @@ export const alongItems = (
   });
 };
 
+/** What was in either list's carts in the weeks before and in neither's in these, with no share of these. */
+export const stoppedAlong = (
+  parts: ByPeriod<AlongPart[]>,
+  sums: ByPeriod<BasketSums>,
+  names: Record<string, string>,
+): AlongItem[] => {
+  const now = heldBy(parts.now);
+  const none = { A: 0, B: 0 };
+  return [...heldBy(parts.prior)]
+    .filter(([code, then]) => {
+      const held = now.get(code);
+      return then.A + then.B > 0 && !(held && held.A + held.B > 0);
+    })
+    .map(([code, then]) => ({
+      code,
+      name: names[code] ?? code,
+      carts: none,
+      share: shareOf(none, sums.now),
+      prior: { carts: then, share: shareOf(then, sums.prior) },
+    }));
+};
+
 /** An item's change in points of each list's carts, or "New" when none of the weeks before's had it. */
 export const alongMoved = (
   { carts, share, prior }: AlongItem,
@@ -83,17 +105,19 @@ export const leanOf = ({ A, B }: AlongItem["share"]) =>
     ? null
     : { side: (A > B ? "A" : "B") as Side, by: Math.abs(A - B) };
 
-/** The most common items, or the ones leaning to a list, furthest first. Leaning is by points, so something rare never leads it. */
+/** The most common items, or the ones leaning to a list, furthest first. Leaning is by points, so something rare never leads it. `of` picks the shares to rank on: the weeks before's, for what stopped. */
 export const sortedAlong = (
   items: AlongItem[],
   sort: AlongSort,
+  of: (i: AlongItem) => AlongItem["share"] = (i) => i.share,
 ): AlongItem[] => {
-  const rank = ({ share }: AlongItem) => {
+  const rank = (i: AlongItem) => {
+    const share = of(i);
     const [a, b] = [share.A ?? 0, share.B ?? 0];
     return sort === "common" ? a + b : sort === "A" ? a - b : b - a;
   };
   return items
-    .filter((i) => sort === "common" || leanOf(i.share)?.side === sort)
+    .filter((i) => sort === "common" || leanOf(of(i))?.side === sort)
     .sort((x, y) => rank(y) - rank(x))
     .slice(0, TOP_ITEMS);
 };

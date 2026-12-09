@@ -1,7 +1,12 @@
 // Hooks
 import { useMemo, useState } from "react";
 import { useItemCompsCtx } from "../hooks";
-import { useAlongItems, useAlongLoad, useCartSums } from "../hooks/carts";
+import {
+  useAlongItems,
+  useAlongLoad,
+  useCartSums,
+  useStoppedAlong,
+} from "../hooks/carts";
 import { useSideNames } from "../hooks/report";
 
 // Redux
@@ -20,16 +25,28 @@ import Figures from "../components/Figures";
 import AlongDetail from "./components/AlongDetail";
 import AlongList from "./components/AlongList";
 
-/** What else was in the carts: the items on the left, and the open one by week and store on the right. */
+/** What else was in the carts: the items on the left, then what stopped, and the open one by week and store on the right. */
 const BoughtWith = () => {
   const { dispatch, alongItem } = useItemCompsCtx();
   const sums = useCartSums();
   const items = useAlongItems();
+  const stopped = useStoppedAlong();
   const { state } = useAlongLoad();
   const names = useSideNames();
   const [sort, setSort] = useState<AlongSort>("common");
   const shown = useMemo(() => sortedAlong(items, sort), [items, sort]);
-  const open = shown.find((i) => i.code === alongItem) ?? shown[0];
+  // What stopped waits for every prior week, and ranks on its share then.
+  const ended = useMemo(
+    () =>
+      state.prior === "in"
+        ? sortedAlong(stopped, sort, (i) => i.prior.share)
+        : [],
+    [stopped, sort, state.prior],
+  );
+  const open =
+    [...shown, ...ended].find((i) => i.code === alongItem) ??
+    shown[0] ??
+    ended[0];
 
   return (
     <div
@@ -40,6 +57,7 @@ const BoughtWith = () => {
       <div className="flex-1 min-h-0 flex gap-4 p-4">
         <AlongList
           items={shown}
+          stopped={ended}
           prior={state.prior}
           open={open?.code}
           sort={sort}

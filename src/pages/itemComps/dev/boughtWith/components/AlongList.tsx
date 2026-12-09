@@ -4,7 +4,7 @@ import { useSideNames } from "../../hooks/report";
 // Utils
 import { CARD, SIDES } from "../../utils";
 import { alongMoved } from "../../utils/along";
-import { listedLean, shareText } from "../utils";
+import { listedLean, shareText, stoppedLean } from "../utils";
 
 // Interfaces
 import type { AlongItem, AlongSort, LoadState } from "../../interfaces";
@@ -13,9 +13,12 @@ import type { AlongItem, AlongSort, LoadState } from "../../interfaces";
 import PairButton from "../../components/PairButton";
 import PairHead from "../../components/PairHead";
 import Segments from "../../components/Segments";
+import StoppedHead from "../../components/StoppedHead";
 
 interface AlongListProps {
   items: AlongItem[];
+  /** What was in the carts only in the weeks before, listed after them. */
+  stopped: AlongItem[];
   /** Whether the prior weeks are in, for each item's change. */
   prior: LoadState;
   /** The code of the item showing beside it. */
@@ -25,9 +28,10 @@ interface AlongListProps {
   onPick: (code: string) => void;
 }
 
-/** The items in the same carts, each with its share of both lists' carts and which it leans to. */
+/** The items in the same carts, each with its share of both lists' carts and which it leans to, then the ones that stopped. */
 const AlongList = ({
   items,
+  stopped,
   prior,
   open,
   sort,
@@ -35,6 +39,23 @@ const AlongList = ({
   onPick,
 }: AlongListProps) => {
   const names = useSideNames();
+  const row = (i: AlongItem, sub: string) => (
+    <PairButton
+      key={i.code}
+      row={{
+        key: i.code,
+        label: i.name,
+        sub,
+        values: {
+          A: { text: shareText(i.share.A), up: null },
+          B: { text: shareText(i.share.B), up: null },
+        },
+        changes: alongMoved(i, prior),
+      }}
+      selected={i.code === open}
+      onPick={() => onPick(i.code)}
+    />
+  );
   return (
     <div
       className={`w-[44%] max-w-[400px] flex-shrink-0 flex flex-col min-h-0 overflow-hidden ${CARD}`}
@@ -61,23 +82,13 @@ const AlongList = ({
       </div>
       <PairHead label="Item" />
       <div className="cc-scroll">
-        {items.map((i) => (
-          <PairButton
-            key={i.code}
-            row={{
-              key: i.code,
-              label: i.name,
-              sub: listedLean(i.share, names),
-              values: {
-                A: { text: shareText(i.share.A), up: null },
-                B: { text: shareText(i.share.B), up: null },
-              },
-              changes: alongMoved(i, prior),
-            }}
-            selected={i.code === open}
-            onPick={() => onPick(i.code)}
-          />
-        ))}
+        {items.map((i) => row(i, listedLean(i.share, names)))}
+        {stopped.length > 0 && (
+          <>
+            <StoppedHead count={stopped.length} did="In the baskets" />
+            {stopped.map((i) => row(i, stoppedLean(i, names)))}
+          </>
+        )}
       </div>
     </div>
   );

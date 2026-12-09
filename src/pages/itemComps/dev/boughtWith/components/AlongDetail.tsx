@@ -5,6 +5,7 @@ import {
   useCartStores,
   useCartSums,
   useCartWeeks,
+  usePriorCartStores,
 } from "../../hooks/carts";
 import { useSideNames } from "../../hooks/report";
 
@@ -32,6 +33,7 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
   const sums = useCartSums();
   const weeks = useCartWeeks();
   const stores = useCartStores();
+  const before = usePriorCartStores();
   const { state } = useAlongLoad();
   const names = useSideNames();
   const [picked, setPicked] = useState<string>("By week");
@@ -44,11 +46,15 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
   );
   const byStore = useMemo(
     () =>
-      stores?.map((s) => ({
-        key: s.key,
-        ...alongIn(s.carts, s.along, item.code),
-      })),
-    [stores, item.code],
+      stores?.map((s) => {
+        const then = before[s.key];
+        return {
+          key: s.key,
+          ...alongIn(s.carts, s.along, item.code),
+          prior: then ? alongIn(then.carts, then.along, item.code).share : null,
+        };
+      }),
+    [stores, before, item.code],
   );
   const slides: Slide[] = [
     {
@@ -70,7 +76,7 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
           {
             label: "By store",
             count: byStore.length,
-            body: <AlongStores stores={byStore} />,
+            body: <AlongStores stores={byStore} prior={state.prior} />,
           },
         ]
       : []),
@@ -93,7 +99,7 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
         <div className="flex-1" />
         <span className="whitespace-nowrap">vs prior {WEEKS} weeks</span>
       </div>
-      <Figures figures={itemFigures(item, sums.now, names, state.prior)} />
+      <Figures figures={itemFigures(item, sums, names, state.prior)} />
       <div className="flex-1 min-h-0">
         <Carousel
           bare

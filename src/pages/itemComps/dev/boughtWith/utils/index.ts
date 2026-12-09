@@ -2,8 +2,9 @@
 import { SIDES } from "../../utils";
 import { alongMoved, leanOf, sortedAlong } from "../../utils/along";
 import { basketSums } from "../../utils/carts";
-import { amount, changeOf } from "../../utils/format";
+import { amount, changeIn, changeOf } from "../../utils/format";
 import { changePct } from "../../utils/report";
+import { WEEKS } from "../../utils/weeks";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -14,10 +15,11 @@ import type {
   ByPeriod,
   Figure,
   LoadState,
+  Moved,
   WeekPair,
   WeekParts,
 } from "../../interfaces";
-import type { AlongCarts } from "../interfaces";
+import type { AlongCarts, AlongStore } from "../interfaces";
 
 /** A store row: its name, the two shares as bars, then each as a figure. */
 export const STORE_COLS =
@@ -46,6 +48,30 @@ export const listedLean = (
   return lean
     ? `Leans ${names[lean.side]} by ${lean.by.toFixed(1)}`
     : leanText(share, names);
+};
+
+/** The lean a stopped item had in the weeks before: "Leaned Coke by 5.1". */
+export const stoppedLean = (
+  { prior }: Pick<AlongItem, "prior">,
+  names: Record<Side, string>,
+) => {
+  const lean = leanOf(prior.share);
+  return lean
+    ? `Leaned ${names[lean.side]} by ${lean.by.toFixed(1)}`
+    : prior.share.A === null || prior.share.B === null
+      ? "—"
+      : "Was even";
+};
+
+/** A store's share of each list's carts against the weeks before, in points. None for a store with no carts then. */
+export const storeMoved = (
+  { share, prior }: AlongStore,
+  side: Side,
+  state: LoadState,
+): Moved => {
+  if (state !== "in") return changeOf({ prior: state }, null, " pts");
+  const [now, then] = [share[side], prior?.[side] ?? null];
+  return now === null || then === null ? undefined : changeIn(now - then, " pts");
 };
 
 /** The item in these carts: how many of each list's held it. */
@@ -92,10 +118,12 @@ const leanWas = (
 /** The open item: its share of each list's carts and which it leans to, each with what it was. */
 export const itemFigures = (
   item: AlongItem,
-  sums: BasketSums,
+  sums: ByPeriod<BasketSums>,
   names: Record<Side, string>,
   prior: LoadState,
 ): Figure[] => {
+  const held = (carts: number, all: BasketSums, side: Side) =>
+    `${amount(carts, "qty")} of ${amount(all[side].all.carts, "qty")}`;
   const lean = leanOf(item.share);
   const less = lean && item.share[lean.side === "A" ? "B" : "A"];
   const empty = SIDES.find((s) => item.share[s] === null);
@@ -115,10 +143,14 @@ export const itemFigures = (
       value: shareText(item.share[side]),
       change: moved[side],
       sub: withWas(
-        `${amount(item.carts[side], "qty")} of ${amount(sums[side].all.carts, "qty")}`,
+        held(item.carts[side], sums.now, side),
         prior,
-        shareText(item.prior.share[side]),
+        held(item.prior.carts[side], sums.prior, side),
       ),
+      tip:
+        prior === "in"
+          ? `${shareText(item.prior.share[side])} of ${names[side]} baskets in the prior ${WEEKS} weeks`
+          : undefined,
     })),
     {
       key: "lean",
@@ -136,15 +168,20 @@ export const alongFigures = (
   names: Record<Side, string>,
   state: ByPeriod<LoadState>,
 ): Figure[] => {
-  const part = (side: Side) =>
-    `${now[side].all.carts ? ((now.both / now[side].all.carts) * 100).toFixed(1) : "0.0"}% of ${names[side]}`;
+  const pct = (sums: BasketSums, side: Side) =>
+    `${sums[side].all.carts ? ((sums.both / sums[side].all.carts) * 100).toFixed(1) : "0.0"}%`;
+  const part = (side: Side) => `${pct(now, side)} of ${names[side]}`;
   return [
     {
       key: "both",
       label: "Had both lists",
       value: amount(now.both, "qty"),
       change: changeOf(state, changePct(now.both, prior.both), "%"),
-      sub: `${part("A")} | ${part("B")}`,
+      sub: withWas(
+        `${part("A")} | ${part("B")}`,
+        state.prior,
+        `${pct(prior, "A")} | ${pct(prior, "B")}`,
+      ),
     },
     ...SIDES.flatMap((side): Figure[] => {
       const top = items.reduce<AlongItem | undefined>(

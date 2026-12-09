@@ -5,17 +5,23 @@ import { useSideNames, useStoreLabels } from "../../hooks/report";
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { SIDES, TABLE_HEAD } from "../../utils";
 import { amount } from "../../utils/format";
-import { shareText, STORE_COLS } from "../utils";
+import { shareText, storeMoved, STORE_COLS } from "../utils";
 
 // Interfaces
+import type { LoadState } from "../../interfaces";
 import type { AlongStore } from "../interfaces";
+
+// Components
+import ValueOver from "../../components/ValueOver";
 
 interface AlongStoresProps {
   stores: AlongStore[];
+  /** Whether the weeks before are in, for each share's change. */
+  prior: LoadState;
 }
 
-/** The item's share of each list's carts at every store, the busiest first. */
-const AlongStores = ({ stores }: AlongStoresProps) => {
+/** The item's share of each list's carts at every store, the busiest first, each over its change on the prior weeks. */
+const AlongStores = ({ stores, prior }: AlongStoresProps) => {
   const names = useSideNames();
   const labels = useStoreLabels();
   const most =
@@ -37,7 +43,7 @@ const AlongStores = ({ stores }: AlongStoresProps) => {
       {stores.map((s) => (
         <div
           key={s.key}
-          className={`${STORE_COLS} h-9 border-b border-line_hair text-[13px] tabular-nums`}
+          className={`${STORE_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}
         >
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}
@@ -54,10 +60,12 @@ const AlongStores = ({ stores }: AlongStoresProps) => {
           {SIDES.map((side) => (
             <span
               key={side}
-              className="text-right"
+              className="flex justify-end"
               title={`${amount(s.held[side], "qty")} of ${amount(s.carts[side], "qty")} ${names[side]} baskets`}
             >
-              {shareText(s.share[side])}
+              <ValueOver change={storeMoved(s, side, prior)}>
+                {shareText(s.share[side])}
+              </ValueOver>
             </span>
           ))}
         </div>

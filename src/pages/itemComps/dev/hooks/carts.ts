@@ -7,7 +7,7 @@ import { BASKET_MAX_CODES } from "../../../../api/baskets";
 
 // Utils
 import { createSelector } from "@reduxjs/toolkit";
-import { alongItems } from "../utils/along";
+import { alongItems, stoppedAlong } from "../utils/along";
 import { basketSums, cartLoad, storeParts, weekParts } from "../utils/carts";
 
 // Interfaces
@@ -91,6 +91,12 @@ const selectPriorStores = createSelector([selectWeeks], ({ prior }) =>
   Object.fromEntries(storeParts(prior).map((p) => [p.key, p])),
 );
 
+const selectStoppedAlong = createSelector(
+  [selectWeeks, selectSums, (s: RootState) => comps(s).alongNames],
+  ({ now, prior }, sums, names) =>
+    stoppedAlong({ now: alongOf(now), prior: alongOf(prior) }, sums, names),
+);
+
 const selectAlongItems = createSelector(
   [selectWeeks, selectSums, (s: RootState) => comps(s).alongNames],
   ({ now, prior }, sums, names) =>
@@ -120,6 +126,9 @@ export const useCartStores = () =>
   useAppSelector((s) =>
     comps(s).searched?.group && !store(s) ? selectStores(s) : null,
   );
+
+/** What was in the carts in the weeks before and not in these. Partial until the weeks before are all in. */
+export const useStoppedAlong = () => useAppSelector(selectStoppedAlong);
 
 /** Every store's carts in the weeks before, by store. Partial until they are all in. */
 export const usePriorCartStores = (): Partial<Record<string, StoreParts>> =>

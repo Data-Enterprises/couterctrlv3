@@ -212,12 +212,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Choose the order",
-          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more. The change under each share is on the prior 4 weeks. New means no basket with that list had the item then.",
+          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more. The change under each share is on the prior 4 weeks. New means no basket with that list had the item then. Under Stopped are the items in the baskets in the prior 4 weeks and not the last 4.",
           anchor: "along-items",
         },
         {
           title: "Open an item",
-          pre: "Click one for its share of each list's baskets, the number of baskets behind it, and the same by week and, on a whole group, by store.",
+          pre: "Click one for its share of each list's baskets, the number of baskets behind it then and now, and the same by week and, on a whole group, by store with each store's change.",
           anchor: "along-item",
         },
       ],
