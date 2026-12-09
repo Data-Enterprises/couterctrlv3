@@ -34,7 +34,7 @@ describe("an item on deal", () => {
     const before = then(row("REG", 10, 12, { posted: 10 }), row("SALE", 8, 8, { posted: 10 }));
     const figures = dealFigures(item, before, { now: "in", prior: "in" });
     expect(figures.map((f) => f.value)).toEqual(["100", "$5.00", "75%", "-$75"]);
-    expect(figures.map((f) => f.sub)).toEqual(["vs prior 20", "50% off | prior $8.00", "vs prior 40%", "vs prior $44"]);
+    expect(figures.map((f) => f.sub)).toEqual(["vs prior 20", "50% off | prior $8.00", "vs prior 40%", "No vendor funding on record | prior $44"]);
     expect(figures.map((f) => f.change)).toEqual([
       { text: "+400.0%", up: true },
       // A lower price is neither good nor bad.
@@ -47,7 +47,7 @@ describe("an item on deal", () => {
   it("compares with an item that wasn't on deal before, or didn't sell at all", () => {
     const item = one(row("SALE", 5, 75, { posted: 10 }));
     const regular = dealFigures(item, then(row("REG", 10, 20, { posted: 10 })), { now: "in", prior: "in" });
-    expect(regular.map((f) => f.sub)).toEqual(["vs prior 20", "50% off | no prior deal", "vs prior 0%", "vs prior $60"]);
+    expect(regular.map((f) => f.sub)).toEqual(["vs prior 20", "50% off | no prior deal", "vs prior 0%", "No vendor funding on record | prior $60"]);
     expect([regular[1].change, regular[2].change]).toEqual([undefined, { text: "+100 pts", up: true }]);
     expect(dealFigures(item, undefined, { now: "in", prior: "in" }).map((f) => f.change)).toEqual([undefined, undefined, undefined, undefined]);
   });

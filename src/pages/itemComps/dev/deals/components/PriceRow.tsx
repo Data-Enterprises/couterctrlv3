@@ -2,7 +2,7 @@
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { formatCurrency2 } from "../../../../../utils";
 import { changeText, NEUTRAL_BAR } from "../../utils";
-import { amount } from "../../utils/format";
+import { amount, NO_FUNDING } from "../../utils/format";
 import { PRICE_COLS, PRICE_COLS_NO_COST, priceText } from "../utils";
 
 // Interfaces
@@ -47,7 +47,7 @@ const PriceRow = ({ price: p, side, most, hasCost }: PriceRowProps) => {
           title={
             p.each === null
               ? undefined
-              : `${amount(p.costed - p.cogs, "sales")} in all, before vendor funding`
+              : `${amount(p.costed - p.cogs, "sales")} in all | ${NO_FUNDING}`
           }
         >
           {p.each === null ? "No cost" : formatCurrency2(p.each)}

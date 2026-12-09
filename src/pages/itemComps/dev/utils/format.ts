@@ -81,6 +81,9 @@ export const wasLine = ({ prior }: ByPeriod<LoadState>, was: string) =>
       ? "Prior loading"
       : "Prior didn't load";
 
+/** Profit and margin are price less recorded cost: what a vendor pays toward a deal is nowhere in the sales. */
+export const NO_FUNDING = "No vendor funding on record";
+
 /** The change on the weeks before, once they are in and there is something to compare against. */
 export const changeOf = (
   { prior }: Pick<ByPeriod<LoadState>, "prior">,

@@ -4,6 +4,7 @@ import { partOf, SAME_PRICE } from "../../utils/deals";
 import {
   amount,
   changeOf,
+  NO_FUNDING,
   uncoloured,
   wasLine,
 } from "../../utils/format";
@@ -136,12 +137,12 @@ export const dealFigures = (
           )
         : undefined,
       sub: costed
-        ? wasLine(state, wasProfit === null ? "—" : amount(wasProfit, "sales"))
+        ? `${NO_FUNDING} | ${state.prior === "in" ? `prior ${wasProfit === null ? "—" : amount(wasProfit, "sales")}` : wasLine(state, "—")}`
         : "No recorded cost",
       tip:
         cost === null
           ? undefined
-          : `On a recorded cost of ${formatCurrency2(cost)} a unit, before vendor funding`,
+          : `On a recorded cost of ${formatCurrency2(cost)} a unit | ${NO_FUNDING}`,
     },
   ];
 };

@@ -1,5 +1,5 @@
 // Utils
-import { amount, changeOf, wasLine } from "../../utils/format";
+import { amount, changeOf, NO_FUNDING, wasLine } from "../../utils/format";
 import {
   bothOf,
   changePct,
@@ -105,7 +105,7 @@ const marginFigure = (
         : wasLine(state, "—"),
     tip: none
       ? undefined
-      : `${names.A} | ${names.B}, on recorded cost, before vendor funding${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
+      : `${names.A} | ${names.B}, on recorded cost | ${NO_FUNDING}${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
   };
 };
 

@@ -64,7 +64,7 @@ describe("vendors", () => {
       return vendorMargin(vendor);
     };
     expect([of([100, 70]).text, of([100, 0]).text, of([100, 945]).text]).toEqual(["30.0%", "—", "—"]);
-    expect(of([66, 52.8], [34, 0])).toEqual({ text: "20.0%", tip: "On recorded cost, before vendor funding | No usable cost on 34% of sales" });
+    expect(of([66, 52.8], [34, 0])).toEqual({ text: "20.0%", tip: "On recorded cost | No vendor funding on record | No usable cost on 34% of sales" });
     expect(of([95, 71.25], [5, 47.25]).text).toBe("25.0%");
   });
 });

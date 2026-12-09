@@ -1,6 +1,6 @@
 // Utils
 import { SIDES } from "../../utils";
-import { amount, fitAmount } from "../../utils/format";
+import { amount, fitAmount, NO_FUNDING } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { plain } from "../../utils/readouts";
 import {
@@ -182,6 +182,6 @@ export const vendorMargin = ({
   const costless = Math.round((1 - costed / sales) * 100);
   return {
     text: `${(((costed - cogs) / costed) * 100).toFixed(1)}%`,
-    tip: `On recorded cost, before vendor funding${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
+    tip: `On recorded cost | ${NO_FUNDING}${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
   };
 };

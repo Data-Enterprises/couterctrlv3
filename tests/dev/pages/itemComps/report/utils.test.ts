@@ -15,7 +15,7 @@ describe("the margin on top", () => {
       value: "30.0% | 40.0%",
       changes: [{ text: "-10.0 pts", up: false }, { text: "+2.0 pts", up: true }],
       sub: "vs prior",
-      tip: "Coke | Pepsi, on recorded cost, before vendor funding",
+      tip: "Coke | Pepsi, on recorded cost | No vendor funding on record",
     });
   });
 

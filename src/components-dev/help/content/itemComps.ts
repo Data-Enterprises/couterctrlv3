@@ -172,7 +172,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Read its four figures",
-          pre: "Units over the 4 weeks, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit before vendor funding. Each has its change on the prior 4 weeks.",
+          pre: "Units over the 4 weeks, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit, with no vendor funding on record. Each has its change on the prior 4 weeks.",
           anchor: "deal-prices",
         },
         {
@@ -388,7 +388,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         {
           id: "funding",
           tone: "ok",
-          badge: "Before vendor funding",
+          badge: "No vendor funding on record",
           title: "The deal price is under the recorded cost",
           why: "What a vendor pays toward a deal isn't on record, so a deal it helps pay for reads lower here than it really was.",
           todo: ["Open the item in Deals, then By price: the recorded cost is under the prices."],
@@ -509,7 +509,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
     },
     {
       term: "Margin",
-      def: "On the cost recorded with each sale, before vendor funding. Sales with no usable cost are left out of it.",
+      def: "On the cost recorded with each sale, with no vendor funding on record. Sales with no usable cost are left out of it.",
       anchor: "figures",
     },
     {
