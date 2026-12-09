@@ -229,12 +229,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Compare the two sides",
-          pre: "Behind each list adds a list's vendors together, so a brand with several bottlers reads as one. The change on the prior 4 weeks is under each figure.",
+          pre: "Behind each list adds a list's vendors together, so a brand with several bottlers reads as one. A vendor that supplied the list in either period counts, so one that stopped is compared too. The change on the prior 4 weeks is under each figure.",
           anchor: "behind-lists",
         },
         {
           title: "Look through the vendors",
-          pre: "Every vendor by sales, then each list's own. The lists' vendors have a navy or blue bar.",
+          pre: "Every vendor by sales, then each list's own. The lists' vendors have a navy or blue bar. Under Stopped are the vendors that sold in the prior 4 weeks and not the last 4.",
           anchor: "vendor-slides",
         },
         {

@@ -11,6 +11,7 @@ import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { LoadState, VendorSums, VendorTotals } from "../../interfaces";
 
 // Components
+import StoppedHead from "../../components/StoppedHead";
 import VendorRow from "./VendorRow";
 
 interface VendorTableProps {
@@ -22,10 +23,19 @@ interface VendorTableProps {
   side?: Side;
 }
 
-/** Vendors by sales, the small ones in one row until it is opened. It scrolls under its own headings. */
+/** Vendors by sales, the small ones in one row until it is opened, then the ones that stopped. It scrolls under its own headings. */
 const VendorTable = ({ vendors, total, prior, side }: VendorTableProps) => {
   const [every, setEvery] = useState<boolean>(false);
-  const { shown, rest, unnamed } = vendorRows(vendors, every);
+  const { shown, rest, unnamed, stopped, stoppedRest } = vendorRows(
+    vendors,
+    every,
+    prior,
+  );
+  const others = (list: VendorSums[]) => ({
+    ...combined(list),
+    name: `${list.length} other vendors`,
+    lists: [],
+  });
   const row = {
     total,
     top: Math.max(1, ...shown.map((v) => v.sales)),
@@ -46,16 +56,30 @@ const VendorTable = ({ vendors, total, prior, side }: VendorTableProps) => {
       ))}
       {rest.length > 0 && (
         <VendorRow
-          vendor={{
-            ...combined(rest),
-            name: `${rest.length} other vendors`,
-            lists: [],
-          }}
+          vendor={others(rest)}
           {...row}
           onOpen={() => setEvery(true)}
         />
       )}
       {unnamed && <VendorRow vendor={unnamed} {...row} />}
+      {stopped.length + stoppedRest.length > 0 && (
+        <>
+          <StoppedHead
+            count={stopped.length + stoppedRest.length}
+            did="Sold"
+          />
+          {stopped.map((v) => (
+            <VendorRow key={v.key} vendor={v} {...row} />
+          ))}
+          {stoppedRest.length > 0 && (
+            <VendorRow
+              vendor={others(stoppedRest)}
+              {...row}
+              onOpen={() => setEvery(true)}
+            />
+          )}
+        </>
+      )}
       {!shown.length && !unnamed && (
         <p className="px-2 py-2.5 text-[12px]">
           No vendor sales in these weeks.

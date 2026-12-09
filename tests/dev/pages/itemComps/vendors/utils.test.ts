@@ -18,20 +18,33 @@ describe("vendors", () => {
     const many = Array.from({ length: 25 }, (_, i) => row(`${100 + i}`, `Vendor ${i}`, 1000 - i));
     const gone = compactVendors([row("300", "Gone Since", 5000)]);
     const vendors = vendorSums(compactVendors([...many, row("7", "Clark Beverage", 1), row("", "", 2000)]), gone, clark, null);
-    const { shown, rest, unnamed } = vendorRows(vendors, false);
+    const { shown, rest, unnamed, stopped, stoppedRest } = vendorRows(vendors, false, "in");
     expect(shown).toHaveLength(21);
     expect(shown.at(-1)?.name).toBe("Clark Beverage");
     expect(rest).toHaveLength(5);
     expect(unnamed?.sales).toBe(2000);
-    expect(vendorRows(vendors, true).rest).toHaveLength(0);
+    expect(vendorRows(vendors, true, "in").rest).toHaveLength(0);
+    // One that sold only in the weeks before is listed under Stopped, once they are all in.
+    expect([stopped.map((v) => v.name), stoppedRest]).toEqual([["Gone Since"], []]);
+    expect(vendorRows(vendors, false, "loading").stopped).toEqual([]);
+  });
+
+  it("puts the small stopped vendors in one row too", () => {
+    const gone = compactVendors(Array.from({ length: 23 }, (_, i) => row(`${200 + i}`, `Gone ${i}`, 500 - i)));
+    const { stopped, stoppedRest } = vendorRows(vendorSums([], gone, clark, null), false, "in");
+    expect([stopped.length, stoppedRest.length, stopped[0].name]).toEqual([20, 3, "Gone 0"]);
+    expect(vendorRows(vendorSums([], gone, clark, null), true, "in").stopped).toHaveLength(23);
   });
 
   it("counts only vendors that deliver direct, and says what it left out", () => {
     const now = compactVendors([row("9", "AWG", 500), row("7", "Clark Beverage", 50), row("", "", 10)]);
     const [direct, coke, pepsi] = vendorFigures(vendorSums(now, compactVendors([row("9", "AWG", 900), row("7", "Clark Beverage", 40)]), clark, null), names, "in");
-    expect(direct).toMatchObject({ value: "$50", change: { text: "+25.0%", up: true }, sub: "warehouse $500 and no-vendor $10 not counted" });
+    expect(direct).toMatchObject({ value: "$50", change: { text: "+25.0%", up: true }, sub: "was $40 | warehouse $500 and no-vendor $10 not counted" });
     expect(coke).toMatchObject({ label: "Coke's vendors", value: "1 vendor", sub: "Largest: Clark Beverage" });
     expect(pepsi).toMatchObject({ value: "0 vendors", sub: "None deliver it direct" });
+    // A list's vendor that has stopped selling isn't counted.
+    const stopped = vendorSums(compactVendors([row("9", "AWG", 500)]), compactVendors([row("7", "Clark Beverage", 40)]), clark, null);
+    expect(vendorFigures(stopped, names, "in")[1]).toMatchObject({ value: "0 vendors" });
   });
 
   it("adds each list's vendors together, against each other", () => {

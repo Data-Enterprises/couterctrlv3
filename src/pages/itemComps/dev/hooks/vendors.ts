@@ -85,14 +85,15 @@ export const useVendors = () => {
   const { now, prior } = usePeriods();
   const codes = usePairCodes();
 
+  // A vendor that supplied a list in either period is one of its vendors, so one that stopped is compared too.
   const supplied = useMemo(
     () =>
       listVendors(
-        now.flatMap((d) => weekRows[d.end]?.rows ?? []),
+        [...now, ...prior].flatMap((d) => weekRows[d.end]?.rows ?? []),
         codes,
         store,
       ),
-    [now, weekRows, codes, store],
+    [now, prior, weekRows, codes, store],
   );
   const vendors = useMemo(
     () =>

@@ -82,25 +82,44 @@ export const supplierRows = (
   ];
 };
 
-/** The rows to list, for the vendors that sold in these weeks, and the small ones the last row stands for. The lists' own vendors always get a row; sales with no vendor go last. */
+/** Past the most listed, the small vendors that one row stands for, unless every one is asked for. The lists' own vendors always get a row. */
+const smallOnes = (named: VendorSums[], all: boolean) => {
+  const small = all
+    ? []
+    : named.filter((v, i) => i >= TOP_VENDORS && !v.lists.length);
+  return small.length > 1 ? small : [];
+};
+
+/** The rows to list, for the vendors that sold in these weeks, and the small ones the last row stands for; sales with no vendor go last. Then, once the weeks before are in, the vendors that sold then and not since, biggest then first. */
 export const vendorRows = (
   vendors: VendorSums[],
   all: boolean,
+  prior: LoadState,
 ): {
   shown: VendorSums[];
   rest: VendorSums[];
   unnamed: VendorSums | undefined;
+  stopped: VendorSums[];
+  stoppedRest: VendorSums[];
 } => {
   const selling = vendors.filter((v) => v.sales !== 0);
   const named = selling.filter((v) => v.kind !== "none");
-  const small = all
-    ? []
-    : named.filter((v, i) => i >= TOP_VENDORS && !v.lists.length);
-  const rest = small.length > 1 ? small : [];
+  const rest = smallOnes(named, all);
+  const ended =
+    prior === "in"
+      ? vendors
+          .filter(
+            (v) => v.kind !== "none" && v.sales === 0 && v.prior.sales !== 0,
+          )
+          .sort((a, b) => b.prior.sales - a.prior.sales)
+      : [];
+  const stoppedRest = smallOnes(ended, all);
   return {
     shown: named.filter((v) => !rest.includes(v)),
     rest,
     unnamed: selling.find((v) => v.kind === "none"),
+    stopped: ended.filter((v) => !stoppedRest.includes(v)),
+    stoppedRest,
   };
 };
 
@@ -114,7 +133,7 @@ export const vendorFigures = (
     combined(vendors.filter((v) => v.kind === kind));
   const of = (kind: VendorKind) => sum(kind).sales;
   const direct = sum("direct");
-  const left = [
+  const notCounted = [
     of("warehouse") && `warehouse ${amount(of("warehouse"), "sales")}`,
     of("none") && `no-vendor ${amount(of("none"), "sales")}`,
   ].filter(Boolean);
@@ -124,12 +143,20 @@ export const vendorFigures = (
       label: "Direct-delivery sales",
       value: amount(direct.sales, "sales"),
       change: vendorMoves(direct, direct, prior).sales,
-      sub: left.length
-        ? `${left.join(" and ")} not counted`
-        : "Every vendor here delivers direct",
+      sub: [
+        prior === "in" && `was ${amount(direct.prior.sales, "sales")}`,
+        notCounted.length
+          ? `${notCounted.join(" and ")} not counted`
+          : "Every vendor here delivers direct",
+      ]
+        .filter(Boolean)
+        .join(" | "),
     },
     ...SIDES.map((side): Figure => {
-      const own = suppliersOf(vendors, side).filter((v) => v.kind === "direct");
+      // A vendor that has stopped is on the list's slide, not in its count.
+      const own = suppliersOf(vendors, side).filter(
+        (v) => v.kind === "direct" && v.sales !== 0,
+      );
       return {
         key: side,
         label: `${names[side]}'s vendors`,
