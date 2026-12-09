@@ -19,7 +19,7 @@ interface ReportHeaderProps {
 }
 
 /**
- * The report's navy header: the two lists, both sets of weeks and the export. One
+ * The report's navy header: both sets of weeks, the two lists in the middle and the export. One
  * store has no store list beside it, so its name and the controls get a row here.
  */
 const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
@@ -32,15 +32,18 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
   return (
     <div className="px-4 py-2.5 bg-brand_navy flex-shrink-0">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-        <div className="flex items-center gap-2 min-w-0" data-help="list-bar">
+        <span
+          className="cc-navy-title text-[13px] whitespace-nowrap truncate"
+          title={`Last ${WEEKS} weeks against the ${WEEKS} before`}
+        >
+          {rangeLabel(spanOf(periods.now))} vs{" "}
+          {rangeLabel(spanOf(periods.prior))}
+        </span>
+        <div className="flex items-center gap-2" data-help="list-bar">
           <ListPill side="A" />
           <span className="text-[12px] text-custom-white">vs</span>
           <ListPill side="B" />
         </div>
-        <span className="cc-navy-title text-[13px] whitespace-nowrap">
-          Last {WEEKS} weeks {rangeLabel(spanOf(periods.now))} | Prior{" "}
-          {rangeLabel(spanOf(periods.prior))}
-        </span>
         <div
           className="justify-self-end flex items-center gap-2"
           data-help="export"

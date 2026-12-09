@@ -499,7 +499,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
   terms: [
     {
       term: "Last 4 weeks, prior",
-      def: "The 28 days ending on the date you picked, and the 4 weeks before them. Figures are the last 4, and a change is against the prior 4. Week labels are each week's first day.",
+      def: "The 28 days ending on the date you picked, and the 4 weeks before them. Figures are the last 4, and a change is against the prior 4. The report's header shows both, last 4 vs prior 4. Week labels are each week's first day.",
       anchor: "figures",
     },
     {

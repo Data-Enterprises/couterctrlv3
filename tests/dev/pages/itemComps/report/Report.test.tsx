@@ -81,7 +81,7 @@ describe("the report", () => {
     await loaded();
     expect(actions).toHaveBeenCalledTimes(8);
     expect(screen.getByText("Coke's share").parentElement?.parentElement).toHaveTextContent("68.8%");
-    expect(screen.getByText("Last 4 weeks 11/08 - 12/05 | Prior 10/11 - 11/07")).toBeInTheDocument();
+    expect(screen.getByText("11/08 - 12/05 vs 10/11 - 11/07")).toBeInTheDocument();
     // 100 | 50 a week against 50 | 50: A's share is up from 50.0% to 66.7%, and both together from 100 to 150.
     expect(screen.getByRole("button", { name: /STORE 101/ })).toHaveTextContent("66.7%+16.7 pts$600+50.0%");
     expect(screen.getByRole("button", { name: /STORE 102/ })).toHaveTextContent("Only A$400.0%");
