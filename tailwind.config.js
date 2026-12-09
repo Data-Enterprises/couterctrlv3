@@ -306,6 +306,19 @@ export default {
           "0%": { transform: "translateY(0)", opacity: 1 },
           "100%": { transform: "translateY(-8px)", opacity: 0 },
         },
+        // A chart's bars growing from the axis, and its lines drawn left to right.
+        growX: {
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
+        },
+        growY: {
+          "0%": { transform: "scaleY(0)" },
+          "100%": { transform: "scaleY(1)" },
+        },
+        wipe: {
+          "0%": { clipPath: "inset(-8px 100% -8px -8px)" },
+          "100%": { clipPath: "inset(-8px -8px -8px -8px)" },
+        },
       },
 
       animation: {
@@ -332,6 +345,11 @@ export default {
         // Matches slidedown's duration, with the easing mirrored too: out of
         // the ease on the way in, into it on the way out.
         slideup: "slideup 0.15s ease-in forwards",
+        "grow-x": "growX 0.6s cubic-bezier(0.2,0.7,0.2,1) both",
+        "grow-y": "growY 0.6s cubic-bezier(0.2,0.7,0.2,1) both",
+        wipe: "wipe 0.9s cubic-bezier(0.4,0,0.2,1) both",
+        // A column's figure, once its column has grown.
+        "fade-late": "windowIn 0.3s ease-out 0.4s both",
       },
       textShadow: {
         custom: "1px 1px 4px var(--tw-shadow-color)",

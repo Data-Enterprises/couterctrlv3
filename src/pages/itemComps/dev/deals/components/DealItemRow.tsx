@@ -41,7 +41,7 @@ const DealItemRow = ({ item, change, selected, onPick }: DealItemRowProps) => (
       </span>
       <span className="flex-1 h-1.5 rounded-full overflow-hidden bg-fill_track">
         <span
-          className={`block h-full ${SIDE_FILL[item.side]}`}
+          className={`block h-full cc-bar-x ${SIDE_FILL[item.side]}`}
           style={{ width: `${(item.deal.sales / item.sales) * 100}%` }}
         />
       </span>

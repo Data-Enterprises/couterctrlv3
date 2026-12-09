@@ -46,7 +46,7 @@ const AlongStores = ({ stores }: AlongStoresProps) => {
             {SIDES.map((side) => (
               <span
                 key={side}
-                className={`h-[7px] rounded-r ${SIDE_FILL[side]}`}
+                className={`h-[7px] rounded-r cc-bar-x ${SIDE_FILL[side]}`}
                 style={{ width: `${((s.share[side] ?? 0) / most) * 100}%` }}
               />
             ))}

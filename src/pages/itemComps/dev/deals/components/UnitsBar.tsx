@@ -22,7 +22,7 @@ const UnitsBar = ({ units, most, fill, change }: UnitsBarProps) => (
   <span className="flex items-center gap-2">
     <span className="flex-1 h-3">
       <span
-        className={`block h-full rounded-r ${fill}`}
+        className={`block h-full rounded-r cc-bar-x ${fill}`}
         style={{ width: `${(units / most) * 100}%` }}
       />
     </span>

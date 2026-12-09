@@ -79,7 +79,7 @@ const StoreRow = ({
         {SIDES.map((s) => (
           <span
             key={s}
-            className={SIDE_FILL[s]}
+            className={`cc-bar-x ${s === "B" ? "origin-right" : ""} ${SIDE_FILL[s]}`}
             style={{ width: `${width[s]}%` }}
           />
         ))}

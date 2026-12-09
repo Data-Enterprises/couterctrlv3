@@ -79,12 +79,15 @@ const WeekColumns = ({
                   key={s}
                   className="w-[40%] max-w-[44px] flex flex-col items-center"
                 >
-                  <span style={{ flexGrow: 1 - share }} />
-                  <span className="leading-4 font-semibold whitespace-nowrap">
+                  <span
+                    className="motion-safe:transition-[flex-grow] motion-safe:duration-500 motion-safe:ease-out"
+                    style={{ flexGrow: 1 - share }}
+                  />
+                  <span className="leading-4 font-semibold whitespace-nowrap motion-safe:animate-fade-late">
                     {value === null ? "—" : short(value)}
                   </span>
                   <span
-                    className={`w-full rounded-t-[3px] ${share > 0 ? "min-h-[2px]" : ""} ${SIDE_FILL[s]}`}
+                    className={`w-full rounded-t-[3px] cc-bar-y ${share > 0 ? "min-h-[2px]" : ""} ${SIDE_FILL[s]}`}
                     style={{ flexGrow: share }}
                   />
                 </div>

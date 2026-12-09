@@ -50,11 +50,13 @@ const WeekPlot = ({
         <Bar h="100%" />
       </span>
     )}
+    {/* Keyed on the columns, so the lines draw again when the prior weeks join them. */}
     <svg
+      key={cols}
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
       aria-hidden
-      className="absolute inset-0 w-full h-full overflow-visible"
+      className="absolute inset-0 w-full h-full overflow-visible cc-line-draw"
     >
       {/* The first line is drawn last, so it is on top where they cross. */}
       {lines
@@ -77,7 +79,7 @@ const WeekPlot = ({
         ))
         .reverse()}
     </svg>
-    <div className={`absolute inset-0 grid ${cols}`}>
+    <div key={cols} className={`absolute inset-0 grid cc-line-draw ${cols}`}>
       {weeks.map(({ days, values }) => (
         <div
           key={days.end}

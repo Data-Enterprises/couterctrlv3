@@ -67,7 +67,7 @@ const DealBlock = ({ side, measure }: DealBlockProps) => {
         >
           <span>{label}</span>
           <span
-            className={`h-3 rounded-r-[3px] ${fill[side]}`}
+            className={`h-3 rounded-r-[3px] cc-bar-x ${fill[side]}`}
             style={{
               width: `${columnShare(measure.of(now[side][kind]) ?? 0, most) * 100}%`,
             }}

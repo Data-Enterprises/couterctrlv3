@@ -62,7 +62,7 @@ const VendorRow = ({
       )}
       <span className="h-2.5">
         <span
-          className={`block h-full rounded-r ${list ? SIDE_FILL[list] : NEUTRAL_BAR}`}
+          className={`block h-full rounded-r cc-bar-x ${list ? SIDE_FILL[list] : NEUTRAL_BAR}`}
           style={{
             width: `${Math.min(100, Math.max(0, (vendor.sales / top) * 100))}%`,
           }}
