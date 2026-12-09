@@ -122,6 +122,15 @@ describe("the report", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Net sales$60$50");
   });
 
+  it("goes back to the list builder from Edit lists, beside the two lists", async () => {
+    rollup.mockImplementation((_u, _t, _s, start) => Promise.resolve(answer(start)));
+    const store = draw();
+    const lists = screen.getByRole("button", { name: "Edit lists" }).parentElement!;
+    expect(within(lists).getByText("Coke")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit lists" }));
+    expect(store.getState().dev.itemComps.view).toBe("lists");
+  });
+
   it("opens its own help panel, which can point at the page's figures", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
