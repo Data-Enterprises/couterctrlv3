@@ -17,9 +17,11 @@ import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type {
   BasketSums,
   ByPeriod,
+  CartMeasure,
   Figure,
   LoadState,
   MeasureKey,
+  Moved,
   PairRow,
   WeekPair,
   WeekParts,
@@ -52,6 +54,26 @@ export const cartGroups = (sums: BasketSums): CartGroup[] =>
       sums: sums[side][kind],
     })),
   );
+
+/** A store's four sets of carts, each with its change on the weeks before. A store with none then has no change. */
+export const storeCells = (
+  m: CartMeasure,
+  now: BasketSums,
+  prior: BasketSums | undefined,
+  state: LoadState,
+): { key: string; value: string; change: Moved }[] => {
+  const was = prior && cartGroups(prior);
+  return cartGroups(now).map((g, i) => ({
+    key: g.key,
+    value: measured(m, g.sums),
+    change:
+      state !== "in"
+        ? measureMoved(m, { now: g.sums, prior: g.sums }, state)
+        : was
+          ? measureMoved(m, { now: g.sums, prior: was[i].sums }, state)
+          : undefined,
+  }));
+};
 
 /** A percent, or a dash with nothing to work it out on. */
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);

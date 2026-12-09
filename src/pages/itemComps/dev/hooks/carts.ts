@@ -12,7 +12,7 @@ import { basketSums, cartLoad, storeParts, weekParts } from "../utils/carts";
 
 // Interfaces
 import type { RootState } from "../../../../store";
-import type { WeekParts } from "../interfaces";
+import type { StoreParts, WeekParts } from "../interfaces";
 
 const comps = (s: RootState) => s.dev.itemComps;
 const store = (s: RootState) => comps(s).store;
@@ -87,6 +87,10 @@ const selectStores = createSelector([selectWeeks], ({ now }) =>
   storeParts(now),
 );
 
+const selectPriorStores = createSelector([selectWeeks], ({ prior }) =>
+  Object.fromEntries(storeParts(prior).map((p) => [p.key, p])),
+);
+
 const selectAlongItems = createSelector(
   [selectWeeks, selectSums, (s: RootState) => comps(s).alongNames],
   ({ now, prior }, sums, names) =>
@@ -116,6 +120,10 @@ export const useCartStores = () =>
   useAppSelector((s) =>
     comps(s).searched?.group && !store(s) ? selectStores(s) : null,
   );
+
+/** Every store's carts in the weeks before, by store. Partial until they are all in. */
+export const usePriorCartStores = (): Partial<Record<string, StoreParts>> =>
+  useAppSelector(selectPriorStores);
 
 /** Everything else in the carts, with its share of each list's. */
 export const useAlongItems = () => useAppSelector(selectAlongItems);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basketFigures, basketRows, cartGroups } from "@/pages/itemComps/dev/baskets/utils";
+import { basketFigures, basketRows, cartGroups, storeCells } from "@/pages/itemComps/dev/baskets/utils";
 import { measured, MEASURES } from "@/pages/itemComps/dev/utils/carts";
 import type { BasketSums } from "@/pages/itemComps/dev/interfaces";
 
@@ -35,6 +35,17 @@ describe("baskets", () => {
     expect(rows.map((r) => r.values.A?.text)).toEqual(["$60.00", "10.0", "20.0%"]);
     expect(rows.map((r) => r.changes?.A)).toEqual([{ text: "+20.0%", up: true }, { text: "+1.0", up: true }, { text: "-5.0 pts", up: null }]);
     expect(rows.map((r) => r.changes?.B)).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("gives a store's four sets of carts their change on the weeks before, and none for a store that had no carts then", () => {
+    const [spend] = MEASURES;
+    const cells = storeCells(spend, now, prior, "in");
+    expect(cells.map((c) => c.value)).toEqual(["$66.00", "$50.00", "—", "$30.00"]);
+    expect(cells.map((c) => c.change)).toEqual([undefined, undefined, undefined, undefined]);
+    const before: BasketSums = { ...prior, A: { ...prior.A, deal: { ...none, carts: 40, spend: 2400 }, regular: { ...none, carts: 40, spend: 2000 } } };
+    expect(storeCells(spend, now, before, "in").map((c) => c.change)).toEqual([{ text: "+10.0%", up: true }, { text: "0.0%", up: null }, undefined, undefined]);
+    expect(storeCells(spend, now, undefined, "in").map((c) => c.change)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(storeCells(spend, now, undefined, "loading")[0].change).toBe("loading");
   });
 
   it("averages over the carts, with a dash where there are none", () => {
