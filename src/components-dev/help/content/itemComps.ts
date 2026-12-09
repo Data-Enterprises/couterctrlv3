@@ -167,12 +167,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Pick an item",
-          pre: "Every item that sold under its regular price, most deal sales first. The percent is how much of its sales were on deal, and the change is in its deal sales. An item on deal only in the prior 4 weeks isn't listed.",
+          pre: "Every item that sold under its regular price, most deal sales first. The percent is how much of its sales were on deal, with its change in points, and the change on the right is in its deal sales. Under Stopped are the items on deal in the prior 4 weeks and not the last 4.",
           anchor: "deal-items",
         },
         {
           title: "Read its four figures",
-          pre: "Units a week, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit before vendor funding. Each has its change on the prior 4 weeks.",
+          pre: "Units over the 4 weeks, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit before vendor funding. Each has its change on the prior 4 weeks.",
           anchor: "deal-prices",
         },
         {

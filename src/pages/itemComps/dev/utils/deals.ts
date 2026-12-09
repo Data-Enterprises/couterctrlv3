@@ -232,12 +232,48 @@ export const pricedItems = (
     .filter((i) => i.units > 0);
 };
 
-/** The ones that sold at a deal price, most deal sales first. */
-export const dealItems = (...args: Parameters<typeof pricedItems>) =>
-  pricedItems(...args)
+/** Of these items, the ones that sold at a deal price, most deal sales first. */
+export const onDealFirst = (items: DealItem[]) =>
+  items
     .filter((i) => i.deal.units > 0)
     .sort((a, b) => b.deal.sales - a.deal.sales);
+
+/** The ones that sold at a deal price, most deal sales first. */
+export const dealItems = (...args: Parameters<typeof pricedItems>) =>
+  onDealFirst(pricedItems(...args));
 
 /** A part as a whole percent of the total. */
 export const partOf = (part: number, whole: number) =>
   whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—";
+
+/** Nothing sold. */
+const NO_SUM: Sum = { sales: 0, units: 0, costed: 0, cogs: 0 };
+
+/** An item that didn't sell at all in these weeks. */
+const unsold = ({ code, name, side }: DealItem): DealItem => ({
+  ...NO_SUM,
+  code,
+  name,
+  side,
+  prices: [],
+  regular: null,
+  cost: null,
+  deal: NO_SUM,
+  dealOff: null,
+  returned: 0,
+});
+
+/** The items on deal in the weeks before and not in these, as they sold in these (nothing, if not at all), most deal sales before first. `now` is every item that sold in these weeks. */
+export const stoppedDeals = (
+  now: DealItem[],
+  before: Partial<Record<string, DealItem>>,
+): DealItem[] => {
+  const byCode = new Map(now.map((i) => [i.code, i]));
+  return Object.values(before)
+    .filter(
+      (i): i is DealItem =>
+        !!i && i.deal.units > 0 && !(byCode.get(i.code)?.deal.units ?? 0),
+    )
+    .sort((a, b) => b.deal.sales - a.deal.sales)
+    .map((i) => byCode.get(i.code) ?? unsold(i));
+};

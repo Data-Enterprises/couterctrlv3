@@ -6,7 +6,6 @@ import {
   changeOf,
   uncoloured,
   wasLine,
-  weekly,
 } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { changePct } from "../../utils/report";
@@ -18,6 +17,7 @@ import type {
   DealPrice,
   Figure,
   LoadState,
+  Moved,
 } from "../../interfaces";
 
 /** A price row: the price over its type, units as a bar and a number, sales, and profit on each where there is a cost. */
@@ -42,6 +42,25 @@ export const priceText = ({ price, low, high }: DealPrice) =>
 const onDeal = ({ deal, units }: DealItem) =>
   units > 0 ? Math.round((deal.units / units) * 100) : 0;
 
+/** How much of its sales were on deal, in whole percent as `partOf` shows it. Null with no sales. */
+export const dealSalesPct = ({ deal, sales }: DealItem) =>
+  sales > 0 ? Math.round((deal.sales / sales) * 100) : null;
+
+/** A change between two whole percents, in whole points. */
+export const wholePoints = (
+  state: ByPeriod<LoadState>,
+  now: number | null,
+  then: number | null,
+): Moved => {
+  if (state.prior !== "in" || now === null || then === null)
+    return changeOf(state, null, " pts");
+  const points = now - then;
+  return {
+    text: `${points > 0 ? "+" : ""}${points} pts`,
+    up: points === 0 ? null : points > 0,
+  };
+};
+
 /** The open item's four figures, each with its change. `before` is the same item in the weeks before, when it sold then. */
 export const dealFigures = (
   item: DealItem,
@@ -50,29 +69,37 @@ export const dealFigures = (
 ): Figure[] => {
   const { regular, cost, deal, dealOff, units, costed, cogs } = item;
   const varies = regular !== null && regular.high > regular.low;
-  const price = deal.sales / deal.units;
+  // An item whose deal stopped has no deal price in these weeks.
+  const price = deal.units > 0 ? deal.sales / deal.units : null;
   const was =
     before && before.deal.units > 0
       ? before.deal.sales / before.deal.units
       : null;
   const off =
-    dealOff === null ? "No regular price" : `${Math.round(dealOff)}% off`;
-  const points = before ? onDeal(item) - onDeal(before) : null;
+    price === null
+      ? "Not on deal"
+      : dealOff === null
+        ? "No regular price"
+        : `${Math.round(dealOff)}% off`;
   const wasProfit = before?.costed ? before.costed - before.cogs : null;
   return [
     {
       key: "units",
-      label: "Units a week",
-      value: weekly(units, "qty"),
+      label: "Units",
+      value: amount(units, "qty"),
       change: changeOf(state, changePct(units, before?.units ?? 0), "%"),
-      sub: wasLine(state, weekly(before?.units ?? 0, "qty")),
+      sub: wasLine(state, amount(before?.units ?? 0, "qty")),
     },
     {
       key: "average",
       label: "Avg deal price",
-      value: formatCurrency2(price),
+      value: price === null ? "—" : formatCurrency2(price),
       change: uncoloured(
-        changeOf(state, was === null ? null : changePct(price, was), "%"),
+        changeOf(
+          state,
+          was === null || price === null ? null : changePct(price, was),
+          "%",
+        ),
       ),
       sub:
         state.prior === "in"
@@ -89,13 +116,11 @@ export const dealFigures = (
       label: "Sold on deal",
       value: partOf(deal.units, units),
       // Whole points, as the two percents are.
-      change:
-        state.prior === "in" && points !== null
-          ? {
-              text: `${points > 0 ? "+" : ""}${points} pts`,
-              up: points === 0 ? null : points > 0,
-            }
-          : changeOf(state, null, " pts"),
+      change: wholePoints(
+        state,
+        onDeal(item),
+        before ? onDeal(before) : null,
+      ),
       sub: wasLine(state, before ? `${onDeal(before)}%` : "—"),
       tip: `${amount(deal.units, "qty")} of ${plural(Math.round(units), "unit")}`,
     },

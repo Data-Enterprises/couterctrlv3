@@ -4,7 +4,7 @@ import { useAppSelector } from "../../../../hooks";
 // Utils
 import { createSelector } from "@reduxjs/toolkit";
 import { combinedStoreName } from "../../../../utils/storeIdentity";
-import { dealItems, pricedItems } from "../utils/deals";
+import { onDealFirst, pricedItems, stoppedDeals } from "../utils/deals";
 import { storeLabels } from "../utils/format";
 import { foundCodes, pairCodes, pairNames } from "../utils/lists";
 import { weekReadouts } from "../utils/readouts";
@@ -74,7 +74,8 @@ const selectReport = createSelector(
   buildReport,
 );
 
-const selectDealItems = createSelector(
+/** Every item that sold in these weeks, on deal or not. */
+const selectNowItems = createSelector(
   [
     weekRows,
     selectPeriods,
@@ -83,13 +84,15 @@ const selectDealItems = createSelector(
     (s: RootState) => comps(s).store,
   ],
   (weeks, periods, codes, names, store) =>
-    dealItems(
+    pricedItems(
       periods.now.flatMap((d) => weeks[d.end]?.rows ?? []),
       codes,
       names,
       store,
     ),
 );
+
+const selectDealItems = createSelector([selectNowItems], onDealFirst);
 
 /** Every item in the weeks before, by code, on deal then or not. */
 const selectPriorItems = createSelector(
@@ -109,6 +112,11 @@ const selectPriorItems = createSelector(
         store,
       ).map((i) => [i.code, i]),
     ),
+);
+
+const selectStoppedDeals = createSelector(
+  [selectNowItems, selectPriorItems],
+  stoppedDeals,
 );
 
 const selectGroupReport = createSelector(
@@ -189,6 +197,9 @@ export const useDealItems = () => useAppSelector(selectDealItems);
 
 /** What each item sold in the weeks before, by code, for its change. An item that didn't sell then isn't there. */
 export const usePriorItems = () => useAppSelector(selectPriorItems);
+
+/** The items on deal in the weeks before and not in these, as they sold in these. Partial until the weeks before are all in. */
+export const useStoppedDeals = () => useAppSelector(selectStoppedDeals);
 
 /** Every store's figures. */
 export const useStoreSums = () => useAppSelector(selectGroupReport);
