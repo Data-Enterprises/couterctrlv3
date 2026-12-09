@@ -6,8 +6,8 @@ import {
   amount,
   changeIn,
   changeOf,
+  fitAmount,
   signedAmount,
-  weekly,
 } from "../../utils/format";
 import { plural } from "../../utils/lists";
 import { plain } from "../../utils/readouts";
@@ -57,7 +57,7 @@ const NAMED = 6;
 const wasText = (prior: LoadState, was: string) =>
   prior === "failed" ? "prior didn't load" : `was ${was}`;
 
-/** What each list sold on deal in an average week, how much of its sales that was, and its biggest deal. `items` are the ones that had a deal, and `before` is every item in the weeks before. */
+/** What each list sold on deal across the 4 weeks, how much of its sales that was, and its biggest deal. `items` are the ones that had a deal, and `before` is every item in the weeks before. */
 export const dealsCard = (
   items: DealItem[],
   before: Partial<Record<string, DealItem>>,
@@ -93,9 +93,9 @@ export const dealsCard = (
       .filter((i) => i.side === side)
       .sort((a, b) => valueOf(b.deal, metric) - valueOf(a.deal, metric));
     return {
-      value: weekly(now.deal, metric),
+      value: fitAmount(now.deal, metric),
       change: changeOf({ prior }, changePct(now.deal, then.deal), "%"),
-      was: wasText(prior, weekly(then.deal, metric)),
+      was: wasText(prior, fitAmount(then.deal, metric)),
       second: {
         value: shareOf(now.deal, now.all),
         words: `of ${metric === "qty" ? "units" : "sales"} on deal`,
@@ -109,7 +109,7 @@ export const dealsCard = (
         ? {
             word: "Top deal",
             name: top.name,
-            value: weekly(valueOf(top.deal, metric), metric),
+            value: fitAmount(valueOf(top.deal, metric), metric),
           }
         : null,
       none: "No deals",
@@ -150,7 +150,7 @@ export const basketsCard = (
   });
 };
 
-/** Everything each list's vendors sold in an average week, their share of all vendor sales, and the biggest of them. */
+/** Everything each list's vendors sold across the 4 weeks, their share of all vendor sales, and the biggest of them. */
 export const vendorsCard = (
   vendors: VendorSums[],
   prior: LoadState,
@@ -163,9 +163,9 @@ export const vendorsCard = (
     const sums = combined(own);
     const moves = vendorMoves(sums, all, prior);
     return {
-      value: weekly(sums.sales, "sales"),
+      value: fitAmount(sums.sales, "sales"),
       change: moves.sales,
-      was: wasText(prior, weekly(sums.prior.sales, "sales")),
+      was: wasText(prior, fitAmount(sums.prior.sales, "sales")),
       second: {
         value: shareOf(sums.sales, all.sales),
         words: "of all vendor sales",
@@ -174,7 +174,7 @@ export const vendorsCard = (
       top: {
         word: "Top",
         name: own[0].name,
-        value: weekly(own[0].sales, "sales"),
+        value: fitAmount(own[0].sales, "sales"),
       },
       none,
     };

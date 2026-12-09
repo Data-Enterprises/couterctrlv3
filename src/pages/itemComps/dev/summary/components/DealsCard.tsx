@@ -9,12 +9,13 @@ import {
 } from "../../hooks/report";
 
 // Utils
+import { WEEKS } from "../../utils/weeks";
 import { dealsCard } from "../utils";
 
 // Components
 import StatCard from "./StatCard";
 
-/** Deals' answer: what each list sold on deal in an average week. */
+/** Deals' answer: what each list sold on deal across the 4 weeks. */
 const DealsCard = () => {
   const { metric } = useItemCompsCtx();
   const report = useReport();
@@ -29,7 +30,11 @@ const DealsCard = () => {
   return (
     <StatCard
       title="Deals"
-      note={metric === "qty" ? "units on deal, a week" : "sold on deal, a week"}
+      note={
+        metric === "qty"
+          ? `units on deal, ${WEEKS} weeks`
+          : `sold on deal, ${WEEKS} weeks`
+      }
       tab="deals"
       figures={figures}
     />

@@ -115,7 +115,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Read Summary",
-          pre: "It has the main answer from each tab, a block for each list. Deals and Vendors are an average week, and Baskets is the average basket, each with what it was in the prior 4. Click",
+          pre: "It has the main answer from each tab, a block for each list. Deals and Vendors are totals for the last 4 weeks, and Baskets is the average basket across them, each with what it was in the prior 4. Click",
           chip: "Open",
           post: "on a card to go to its tab. Hold the mouse over a week or an item on the Movement card for the figures behind it.",
           see: "Each card fills in as its own figures arrive. Baskets and Vendors take longest. You can use the other tabs while it loads.",

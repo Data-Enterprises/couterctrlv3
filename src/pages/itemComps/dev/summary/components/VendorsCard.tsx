@@ -8,12 +8,13 @@ import { useVendors } from "../../hooks/vendors";
 import { retryVendorWeeks } from "../../../../../features/dev/devItemCompsSlice";
 
 // Utils
+import { WEEKS } from "../../utils/weeks";
 import { vendorsCard } from "../utils";
 
 // Components
 import StatCard from "./StatCard";
 
-/** Vendors' answer: what the vendors behind each list sold in an average week. */
+/** Vendors' answer: what the vendors behind each list sold across the 4 weeks. */
 const VendorsCard = () => {
   const { dispatch, noWarehouse } = useItemCompsCtx();
   const { counted, held, total, failed, prior } = useVendors();
@@ -33,8 +34,8 @@ const VendorsCard = () => {
         !ready && !waiting
           ? `${held} of ${total} weeks in`
           : noWarehouse
-            ? "a week, no warehouse"
-            : "a week, with the warehouse"
+            ? `${WEEKS} weeks, no warehouse`
+            : `${WEEKS} weeks, with the warehouse`
       }
       figures={figures}
     >
