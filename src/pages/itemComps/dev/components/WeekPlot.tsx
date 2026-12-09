@@ -50,9 +50,9 @@ const WeekPlot = ({
         <Bar h="100%" />
       </span>
     )}
-    {/* Keyed on the columns, so the lines draw again when the prior weeks join them. */}
+    {/* Keyed on the columns, so the lines draw again when the prior weeks join them. The two keys differ, or React leaves an old drawing behind. */}
     <svg
-      key={cols}
+      key={`lines ${cols}`}
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
       aria-hidden
@@ -79,7 +79,7 @@ const WeekPlot = ({
         ))
         .reverse()}
     </svg>
-    <div key={cols} className={`absolute inset-0 grid cc-line-draw ${cols}`}>
+    <div key={`dots ${cols}`} className={`absolute inset-0 grid cc-line-draw ${cols}`}>
       {weeks.map(({ days, values }) => (
         <div
           key={days.end}
