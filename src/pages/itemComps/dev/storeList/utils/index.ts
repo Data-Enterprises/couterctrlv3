@@ -39,3 +39,23 @@ export const sortedStores = (
     )
     .map(({ s }) => s);
 };
+
+/** Stores named like the filter that sold the lists in the weeks before and not in these, the biggest then first. */
+export const stoppedStores = (
+  stores: StoreSums[],
+  labels: Record<string, string>,
+  filter: string,
+  metric: CompMetric,
+): StoreSums[] => {
+  const text = filter.trim().toLowerCase();
+  return stores
+    .filter(
+      (s) =>
+        bothOf(s.lists.now, metric) === 0 &&
+        bothOf(s.lists.prior, metric) !== 0 &&
+        (labels[s.key] ?? "").toLowerCase().includes(text),
+    )
+    .sort(
+      (a, b) => bothOf(b.lists.prior, metric) - bothOf(a.lists.prior, metric),
+    );
+};

@@ -130,7 +130,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Look at one store",
-          pre: "On a group, each store has its change under its share and total. Click a store and every tab changes to it. Click Whole group to go back. Click the A's share or Total heading to sort the stores.",
+          pre: "On a group, each store has its change under its share and total. Click a store and every tab changes to it. Click Whole group to go back. Click the A's share or Total heading to sort the stores. Under Stopped are the stores that sold the lists in the prior 4 weeks and not the last 4.",
           anchor: "stores",
         },
       ],
