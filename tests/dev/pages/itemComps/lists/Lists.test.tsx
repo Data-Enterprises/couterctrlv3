@@ -118,6 +118,22 @@ describe("Your lists", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows every item from every search on All items, saying which search found each", async () => {
+    draw();
+    lookup.mockResolvedValue(answer(product("1", "PEPSI 12PK", 5), product("2", "MTN DEW 12PK", 4)));
+    searchFor("pepsi");
+    await screen.findByText("PEPSI 12PK");
+    lookup.mockResolvedValue(answer(product("2", "MTN DEW 12PK", 4), product("3", "CODE RED", 3)));
+    searchFor("dew");
+    await screen.findByText("CODE RED");
+    expect(screen.queryByText("PEPSI 12PK")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "All items 3" }));
+    expect(screen.getByText("PEPSI 12PK")).toBeInTheDocument();
+    expect(screen.getByText('"pepsi" | "dew"')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: '"pepsi" 2' }));
+    expect(screen.queryByText("CODE RED")).not.toBeInTheDocument();
+  });
+
   it("keeps the first paste when a second is added", async () => {
     draw();
     for (const [upc, name] of [

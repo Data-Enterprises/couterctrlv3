@@ -8,7 +8,9 @@ import reducer, {
   addCompList,
   addCompWeek,
   addListSearch,
+  editCompList,
   refreshListSearch,
+  removeListSearch,
   showListSearch,
   tickListItems,
   tickListSub,
@@ -81,6 +83,16 @@ describe("the lists", () => {
     expect(s.lists[0].off).toEqual(["1"]);
     s = reducer(s, addListSearch({ id: "list-1", search: { ...coke, label: "Pasted UPCs", kind: "upcs" } }));
     expect(s.lists[0].off).toEqual([]);
+  });
+
+  it("opens a list on every item, and goes back to every item when the shown search is taken out", () => {
+    let s = [addListSearch({ id: "list-1", search: found("coke") }), addListSearch({ id: "list-1", search: found("pepsi") })].reduce(reducer, fresh());
+    expect(s.lists[0].shown).toBe("pepsi");
+    s = reducer(s, editCompList("list-1"));
+    expect(s.lists[0].shown).toBeNull();
+    s = reducer(s, showListSearch({ id: "list-1", label: "coke" }));
+    s = reducer(s, removeListSearch({ id: "list-1", label: "coke" }));
+    expect(s.lists[0].shown).toBeNull();
   });
 
   it("drops a late answer for a list that was deleted", () => {

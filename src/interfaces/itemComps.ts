@@ -38,7 +38,7 @@ export interface CompList {
   off: string[];
   /** Sub departments left out whole, so an item that turns up in one later is left out too. */
   offSubs: string[];
-  /** The search whose results are showing, by label. */
+  /** The search the editor shows, or null for every item. */
   shown: string | null;
 }
 

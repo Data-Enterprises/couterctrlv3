@@ -9,7 +9,16 @@ import { tickListItems } from "../../../../../features/dev/devItemCompsSlice";
 // Utils
 import { searchScope } from "../../utils/weeks";
 import { chosenCodes, listName } from "../../utils/lists";
-import { discountItems, foundTags, RESULT_COLS, ROWS_SHOWN } from "../utils";
+import {
+  allItems,
+  discountItems,
+  foundTags,
+  RESULT_COLS,
+  RESULT_COLS_SEARCH,
+  ROWS_SHOWN,
+  searchNames,
+  shownSearch,
+} from "../utils";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
@@ -27,22 +36,37 @@ interface ResultsProps {
   onAgain: (text: string) => void;
 }
 
-/** The shown search's items, best sellers first, each ticked into the list or out of it. */
+/** The shown search's items, or every item in the list, best sellers first, each ticked into the list or out of it. */
 const Results = ({ list, onAgain }: ResultsProps) => {
   const { dispatch, lists, pair, searched, subs } = useItemCompsCtx();
   const { tags, loading, failed } = useListSubs(list);
   const [all, setAll] = useState<boolean>(false);
   const discounts = useMemo(() => discountItems(list), [list]);
-  const search = list.searches.find((s) => s.label === list.shown);
-  if (!search)
+  // Which search found each item, once a list has more than one.
+  const names = useMemo(
+    () => (list.searches.length > 1 ? searchNames(list) : null),
+    [list],
+  );
+  const one = shownSearch(list);
+  if (!list.searches.length)
     return (
       <EmptyPrompt
         title="No items yet"
         description="Search by name, or paste or upload UPCs"
       />
     );
-  if (!search.items.length)
-    return <NothingFound text={search.label} onTry={onAgain} />;
+  if (one && !one.items.length)
+    return <NothingFound text={one.label} onTry={onAgain} />;
+
+  const items = one ? one.items : allItems(list);
+  const scope = searched ? searchScope(searched) : null;
+  // What to say about the shown search, or about any search when every item shows.
+  const noted = (one ? [one] : list.searches).filter(
+    (s) => (scope !== null && s.scope !== scope) || s.missing.length > 0,
+  );
+  const elsewhere = noted.find((s) => scope !== null && s.scope !== scope);
+  const again = noted.filter((s) => s.kind === "name");
+  const cols = names ? RESULT_COLS_SEARCH : RESULT_COLS;
 
   const other = lists.find(
     (l) =>
@@ -51,20 +75,18 @@ const Results = ({ list, onAgain }: ResultsProps) => {
   );
   const theirs = chosenCodes(other);
   const off = new Set(list.off);
-  const ticked = search.items.filter((i) => !off.has(i.code)).length;
-  const rows = all ? search.items : search.items.slice(0, ROWS_SHOWN);
+  const ticked = items.filter((i) => !off.has(i.code)).length;
+  const rows = all ? items : items.slice(0, ROWS_SHOWN);
 
   return (
     <>
       <SearchNotes
-        elsewhere={
-          searched && search.scope !== searchScope(searched)
-            ? search.scope
-            : null
-        }
-        missing={search.missing}
+        elsewhere={elsewhere?.scope ?? null}
+        missing={[...new Set(noted.flatMap((s) => s.missing))]}
         onAgain={
-          search.kind === "name" ? () => onAgain(search.label) : undefined
+          again.length
+            ? () => again.forEach((s) => onAgain(s.label))
+            : undefined
         }
       />
       <TagRow
@@ -75,27 +97,32 @@ const Results = ({ list, onAgain }: ResultsProps) => {
         failed={failed}
       />
       <div
-        className={`${RESULT_COLS} h-[26px] mx-4 rounded-md bg-fill_soft cc-caps text-[10px] flex-shrink-0`}
+        className={`${cols} h-[26px] mx-4 rounded-md bg-fill_soft cc-caps text-[10px] flex-shrink-0`}
       >
         <Checkbox
-          ariaLabel="Every item in this search"
-          checked={ticked === search.items.length}
-          mixed={ticked > 0 && ticked < search.items.length}
+          ariaLabel={
+            one ? "Every item in this search" : "Every item in this list"
+          }
+          checked={ticked === items.length}
+          mixed={ticked > 0 && ticked < items.length}
           onChange={(on) =>
             dispatch(
               tickListItems({
                 id: list.id,
-                codes: search.items.map((i) => i.code),
+                codes: items.map((i) => i.code),
                 on,
               }),
             )
           }
         />
         <span>
-          {search.kind === "name"
-            ? `Results for "${search.label}"`
-            : search.label}
+          {!one
+            ? "All items"
+            : one.kind === "name"
+              ? `Results for "${one.label}"`
+              : one.label}
         </span>
+        {names && <span>Search</span>}
         <span>Sub department</span>
         <span>UPC</span>
         <span className="text-right">Units</span>
@@ -111,18 +138,19 @@ const Results = ({ list, onAgain }: ResultsProps) => {
             loading={loading}
             discount={discounts.get(item.code)}
             alsoIn={theirs.has(item.code) ? listName(other) : null}
+            searches={names ? (names.get(item.code) ?? "") : undefined}
             onTick={(on) =>
               dispatch(tickListItems({ id: list.id, codes: [item.code], on }))
             }
           />
         ))}
-        {rows.length < search.items.length && (
+        {rows.length < items.length && (
           <button
             type="button"
             onClick={() => setAll(true)}
             className="mt-1.5 px-2 py-1 text-[12px] font-semibold text-brand_navy underline underline-offset-2"
           >
-            Show all {search.items.length.toLocaleString("en-US")} results
+            Show all {items.length.toLocaleString("en-US")} results
           </button>
         )}
       </div>

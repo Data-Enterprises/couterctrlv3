@@ -1,6 +1,6 @@
 // Utils
 import { NO_SALES } from "../../utils/upcs";
-import { RESULT_COLS } from "../utils";
+import { RESULT_COLS, RESULT_COLS_SEARCH } from "../utils";
 
 // Interfaces
 import type { FoundItem } from "../../../../../interfaces/itemComps";
@@ -19,6 +19,8 @@ interface ResultRowProps {
   discount: string | undefined;
   /** The other compared list, when it holds this item too. */
   alsoIn: string | null;
+  /** The searches that found it, when the list has more than one. */
+  searches?: string;
   onTick: (on: boolean) => void;
 }
 
@@ -30,10 +32,11 @@ const ResultRow = ({
   loading,
   discount,
   alsoIn,
+  searches,
   onTick,
 }: ResultRowProps) => (
   <div
-    className={`${RESULT_COLS} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-content`}
+    className={`${searches === undefined ? RESULT_COLS : RESULT_COLS_SEARCH} h-[34px] rounded-md even:bg-row_stripe hover:bg-fill_soft text-content`}
   >
     <Checkbox checked={on} onChange={onTick} ariaLabel={item.name} />
     <span className="flex items-center gap-2 min-w-0">
@@ -56,6 +59,11 @@ const ResultRow = ({
         </span>
       )}
     </span>
+    {searches !== undefined && (
+      <span className="text-[12px] truncate" title={searches}>
+        {searches}
+      </span>
+    )}
     <span className="text-[12px] truncate" title={sub}>
       {sub ?? (loading && item.name !== NO_SALES && <Bar w="58px" h={10} />)}
     </span>

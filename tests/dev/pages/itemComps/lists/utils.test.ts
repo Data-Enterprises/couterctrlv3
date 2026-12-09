@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discountItems, foundTags, pairNote, pasteLabel } from "@/pages/itemComps/dev/lists/utils";
+import { allItems, discountItems, foundTags, pairNote, pasteLabel, searchNames, shownSearch } from "@/pages/itemComps/dev/lists/utils";
 import { chosenCodes, foundItems, pairCodes, pairNames, shorterForms } from "@/pages/itemComps/dev/utils/lists";
 import type { CompList } from "@/interfaces/itemComps";
 import type { ProductLookupProduct } from "@/interfaces";
@@ -15,6 +15,31 @@ const list = (id: string, codes: string[], off: string[] = []): CompList => ({
   searches: [
     { label: "x", kind: "name", scope: "", missing: [], items: codes.map((code) => ({ code, name: code, units: 1, carts: 1 })) },
   ],
+});
+
+describe("every item in a list", () => {
+  const two: CompList = {
+    ...list("pepsi", []),
+    shown: null,
+    searches: [
+      { label: "pepsi", kind: "name", scope: "", missing: [], items: [{ code: "1", name: "PEPSI", units: 5, carts: 5 }, { code: "2", name: "DEW", units: 9, carts: 9 }] },
+      { label: "Pasted UPCs", kind: "upcs", scope: "", missing: [], items: [{ code: "2", name: "DEW", units: 9, carts: 9 }, { code: "3", name: "STARRY", units: 1, carts: 1 }] },
+    ],
+  };
+
+  it("lists each item once, best sellers first", () => {
+    expect(allItems(two).map((i) => i.code)).toEqual(["2", "1", "3"]);
+  });
+
+  it("names the searches that found each item", () => {
+    expect(Object.fromEntries(searchNames(two))).toEqual({ "1": '"pepsi"', "2": '"pepsi" | Pasted UPCs', "3": "Pasted UPCs" });
+  });
+
+  it("shows every item until a search is picked, and a list of one search always shows it", () => {
+    expect(shownSearch(two)).toBeNull();
+    expect(shownSearch({ ...two, shown: "pepsi" })?.label).toBe("pepsi");
+    expect(shownSearch({ ...two, searches: [two.searches[0]] })?.label).toBe("pepsi");
+  });
 });
 
 describe("found items", () => {

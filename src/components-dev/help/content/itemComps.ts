@@ -60,7 +60,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "Find items by name",
           pre: "Type a name, or part of one, and press",
           chip: "Search",
-          post: ". Search as many names as you need: each one is added to the list as a chip, and its × takes it out again.",
+          post: ". Search as many names as you need: each one is added to the list as a chip, and its × takes it out again. All items shows every item from every search, with the search that found it. Click a chip to see only its items.",
           anchor: "name-search",
         },
         {

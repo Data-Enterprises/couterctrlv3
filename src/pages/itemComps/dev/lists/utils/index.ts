@@ -2,7 +2,11 @@
 import { foundCodes } from "../../utils/lists";
 
 // Interfaces
-import type { CompList } from "../../../../../interfaces/itemComps";
+import type {
+  CompList,
+  FoundItem,
+  ListSearch,
+} from "../../../../../interfaces/itemComps";
 import type { PairCodes } from "../../interfaces";
 import type { FoundTag, ItemTag } from "../interfaces";
 
@@ -12,6 +16,40 @@ export const ROWS_SHOWN = 100;
 /** A results row: tick, name, sub department, UPC, units, carts. */
 export const RESULT_COLS =
   "grid grid-cols-[18px_minmax(0,1fr)_130px_110px_70px_70px] gap-2.5 items-center px-2";
+
+/** A results row with the Search column, for a list of more than one search. */
+export const RESULT_COLS_SEARCH =
+  "grid grid-cols-[18px_minmax(0,1fr)_128px_130px_110px_70px_70px] gap-2.5 items-center px-2";
+
+/** The search the editor shows, or null for every item. A list of one search always shows it. */
+export const shownSearch = (list: CompList): ListSearch | null =>
+  list.searches.find((s) => s.label === list.shown) ??
+  (list.searches.length === 1 ? list.searches[0] : null);
+
+/** Every item a list's searches found, once each, best sellers first. */
+export const allItems = (list: CompList): FoundItem[] => {
+  const items = new Map<string, FoundItem>();
+  for (const s of list.searches)
+    for (const i of s.items) if (!items.has(i.code)) items.set(i.code, i);
+  return [...items.values()].sort(
+    (a, b) => b.units - a.units || a.name.localeCompare(b.name),
+  );
+};
+
+/** Each item's searches as their chips name them: "pepsi" | "dew". */
+export const searchNames = (list: CompList): Map<string, string> => {
+  const names = new Map<string, string[]>();
+  for (const s of list.searches) {
+    const name = s.kind === "name" ? `"${s.label}"` : s.label;
+    for (const i of s.items)
+      names.set(i.code, [...(names.get(i.code) ?? []), name]);
+  }
+  return new Map([...names].map(([code, n]) => [code, n.join(" | ")]));
+};
+
+/** A search chip's look, picked or not. */
+export const CHIP_ON = "bg-brand_navy border-brand_navy text-custom-white";
+export const CHIP_OFF = "bg-custom-white border-brand_line_2 text-content";
 
 /** The editor's outline buttons. */
 export const EDIT_BTN =

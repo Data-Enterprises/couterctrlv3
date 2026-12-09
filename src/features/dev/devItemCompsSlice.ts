@@ -170,8 +170,11 @@ const devItemCompsSlice = createSlice({
       if (state.pair.B === action.payload) state.pair.B = null;
       if (state.editing === action.payload) state.editing = state.lists[0]?.id ?? null;
     },
+    /** Opens a list in the editor, on every item it holds. */
     editCompList: (state, action: PayloadAction<string>) => {
       state.editing = action.payload;
+      const list = state.lists.find((l) => l.id === action.payload);
+      if (list) list.shown = null;
     },
     /** Puts a list in A or B. One already in the other slot changes places. */
     setCompSide: (state, action: PayloadAction<{ side: keyof CompPair; id: string }>) => {
@@ -217,9 +220,10 @@ const devItemCompsSlice = createSlice({
       const list = state.lists.find((l) => l.id === action.payload.id);
       if (!list) return;
       list.searches = list.searches.filter((s) => s.label !== action.payload.label);
-      if (list.shown === action.payload.label) list.shown = list.searches[0]?.label ?? null;
+      if (list.shown === action.payload.label) list.shown = null;
     },
-    showListSearch: (state, action: PayloadAction<{ id: string; label: string }>) => {
+    /** Shows one search's items in the editor, or every item with null. */
+    showListSearch: (state, action: PayloadAction<{ id: string; label: string | null }>) => {
       const list = state.lists.find((l) => l.id === action.payload.id);
       if (list) list.shown = action.payload.label;
     },
