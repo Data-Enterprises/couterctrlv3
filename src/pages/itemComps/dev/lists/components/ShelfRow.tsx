@@ -15,11 +15,14 @@ import { SIDES } from "../../utils";
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
 
+// Components
+import ListMenu from "./ListMenu";
+
 interface ShelfRowProps {
   list: CompList;
 }
 
-/** One list on the shelf: click it to edit, or put it in A or B. */
+/** One list on the shelf: click it to edit, put it in A or B, or open its ⋯ menu. */
 const ShelfRow = ({ list }: ShelfRowProps) => {
   const { dispatch, editing, pair } = useItemCompsCtx();
   return (
@@ -60,6 +63,7 @@ const ShelfRow = ({ list }: ShelfRowProps) => {
           {side}
         </button>
       ))}
+      <ListMenu list={list} />
     </div>
   );
 };

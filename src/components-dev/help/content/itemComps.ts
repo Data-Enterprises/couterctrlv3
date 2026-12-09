@@ -90,6 +90,13 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "results",
         },
         {
+          title: "Tidy up your lists",
+          pre: "Each list's",
+          chip: "⋯",
+          post: "duplicates it, clears its items or deletes it; the last list stays. Start over, next to + Add list, swaps every list for two empty ones. The × on A or B takes a list out of the comparison without deleting it.",
+          anchor: "shelf",
+        },
+        {
           title: "Choose A and B, then compare",
           pre: "The A and B buttons on each list choose which two are compared, and the arrows at the foot swap them. Then press",
           chip: "Compare",

@@ -6,6 +6,9 @@ import reducer, {
   matchCarts,
   retryCarts,
   addCompList,
+  clearCompSide,
+  copyCompList,
+  startOverCompLists,
   addCompWeek,
   addListSearch,
   editCompList,
@@ -66,6 +69,36 @@ describe("the lists", () => {
     s = reducer(s, addCompList());
     expect(s.pair.B).toBe("list-3");
     expect(s.editing).toBe("list-3");
+  });
+
+  it("never deletes the last list, and opens the next one down when the open list goes", () => {
+    let s = [addCompList(), editCompList("list-2")].reduce(reducer, fresh());
+    s = reducer(s, removeCompList("list-2"));
+    expect([s.lists.map((l) => l.id), s.editing]).toEqual([["list-1", "list-3"], "list-3"]);
+    s = reducer(reducer(s, removeCompList("list-3")), removeCompList("list-1"));
+    expect(s.lists.map((l) => l.id)).toEqual(["list-1"]);
+  });
+
+  it("duplicates a list under it, searches and ticks, open and in neither A nor B", () => {
+    let s = [addListSearch({ id: "list-1", search: { ...found("coke"), items: [{ code: "1", name: "COKE", units: 1, carts: 1 }] } }), tickListItems({ id: "list-1", codes: ["1"], on: false })].reduce(reducer, fresh());
+    s = reducer(s, copyCompList({ id: "list-1", name: "Coke copy" }));
+    expect(s.lists.map((l) => [l.id, l.name, l.searches.length, l.off])).toEqual([
+      ["list-1", "Coke", 1, ["1"]],
+      ["list-3", "Coke copy", 1, ["1"]],
+      ["list-2", "", 0, []],
+    ]);
+    expect([s.editing, s.pair]).toEqual(["list-3", { A: "list-1", B: "list-2" }]);
+  });
+
+  it("starts over with two empty lists in A and B, new ids, and takes one out of a side", () => {
+    let s = reducer(fresh(), addListSearch({ id: "list-1", search: found("coke") }));
+    s = reducer(s, startOverCompLists());
+    expect([s.lists.map((l) => [l.id, l.searches.length]), s.pair, s.editing]).toEqual([
+      [["list-3", 0], ["list-4", 0]],
+      { A: "list-3", B: "list-4" },
+      "list-3",
+    ]);
+    expect(reducer(s, clearCompSide("B")).pair).toEqual({ A: "list-3", B: null });
   });
 
   it("replaces a search run again rather than adding a second", () => {

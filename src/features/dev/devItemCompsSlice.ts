@@ -4,7 +4,7 @@
  */
 
 // Utils
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, current, type PayloadAction } from "@reduxjs/toolkit";
 
 // Interfaces
 import type {
@@ -164,11 +164,35 @@ const devItemCompsSlice = createSlice({
       const list = state.lists.find((l) => l.id === action.payload.id);
       if (list) list.name = action.payload.name;
     },
+    /** Deletes a list, but never the last one. The next list down opens if it was open. */
     removeCompList: (state, action: PayloadAction<string>) => {
-      state.lists = state.lists.filter((l) => l.id !== action.payload);
+      const at = state.lists.findIndex((l) => l.id === action.payload);
+      if (at < 0 || state.lists.length < 2) return;
+      state.lists.splice(at, 1);
       if (state.pair.A === action.payload) state.pair.A = null;
       if (state.pair.B === action.payload) state.pair.B = null;
-      if (state.editing === action.payload) state.editing = state.lists[0]?.id ?? null;
+      if (state.editing === action.payload) state.editing = state.lists[Math.min(at, state.lists.length - 1)].id;
+    },
+    /** A copy of a list, searches and ticks, after it and open, in neither A nor B. */
+    copyCompList: (state, action: PayloadAction<{ id: string; name: string }>) => {
+      const at = state.lists.findIndex((l) => l.id === action.payload.id);
+      if (at < 0) return;
+      state.made += 1;
+      const copy = { ...structuredClone(current(state.lists[at])), id: `list-${state.made}`, name: action.payload.name };
+      state.lists.splice(at + 1, 0, copy);
+      state.editing = copy.id;
+    },
+    /** Every list goes, for two empty ones in A and B, as the page first opens. */
+    startOverCompLists: (state) => {
+      const lists = [emptyList(state.made + 1), emptyList(state.made + 2)];
+      state.made += 2;
+      state.lists = lists;
+      state.pair = { A: lists[0].id, B: lists[1].id };
+      state.editing = lists[0].id;
+    },
+    /** Takes a list out of A or B without deleting it. */
+    clearCompSide: (state, action: PayloadAction<keyof CompPair>) => {
+      state.pair[action.payload] = null;
     },
     /** Opens a list in the editor, on every item it holds. */
     editCompList: (state, action: PayloadAction<string>) => {
@@ -364,6 +388,9 @@ export const {
   addCompList,
   renameCompList,
   removeCompList,
+  copyCompList,
+  startOverCompLists,
+  clearCompSide,
   editCompList,
   setCompSide,
   swapCompSides,

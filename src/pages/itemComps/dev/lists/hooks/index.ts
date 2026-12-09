@@ -1,5 +1,5 @@
 // Hooks
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { useToast } from "../../../../../components/toasts/hooks/useToast";
 import { useItemCompsCtx } from "../../hooks";
 import { useLookup, useUpcLookup } from "../../hooks/lookup";
@@ -16,6 +16,29 @@ import { subTags } from "../utils";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
+
+/** Closes a pop-up on a click outside `ref`, or on Escape. */
+export const useDismiss = (
+  ref: RefObject<HTMLElement | null>,
+  open: boolean,
+  onClose: () => void,
+) => {
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) onClose();
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+};
 
 /** The editor's name search. `busy` is the text being searched, `nothing` the last text that found no items. */
 export const useNameSearch = (listId: string) => {

@@ -2,23 +2,16 @@
 import { useItemCompsCtx } from "../../hooks";
 
 // Redux
-import {
-  removeCompList,
-  renameCompList,
-} from "../../../../../features/dev/devItemCompsSlice";
+import { renameCompList } from "../../../../../features/dev/devItemCompsSlice";
 
 // Interfaces
 import type { CompList } from "../../../../../interfaces/itemComps";
-
-// Components
-import { TrashIcon } from "@heroicons/react/16/solid";
-import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 
 interface EditorHeaderProps {
   list: CompList;
 }
 
-/** The editor's navy header: the list's name, to type over, where it stands in the pair, and Delete. */
+/** The editor's navy header: the list's name, to type over, and where it stands in the pair. */
 const EditorHeader = ({ list }: EditorHeaderProps) => {
   const { dispatch, pair } = useItemCompsCtx();
   const place =
@@ -50,13 +43,6 @@ const EditorHeader = ({ list }: EditorHeaderProps) => {
       >
         {place}
       </span>
-      <div className="flex-1" />
-      <PopupTipButton
-        label="Delete list"
-        onClick={() => dispatch(removeCompList(list.id))}
-      >
-        <TrashIcon className="w-4 h-4" />
-      </PopupTipButton>
     </div>
   );
 };

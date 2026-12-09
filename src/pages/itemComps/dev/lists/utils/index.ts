@@ -51,6 +51,10 @@ export const searchNames = (list: CompList): Map<string, string> => {
 export const CHIP_ON = "bg-brand_navy border-brand_navy text-custom-white";
 export const CHIP_OFF = "bg-custom-white border-brand_line_2 text-content";
 
+/** A row of a list's ⋯ menu. */
+export const MENU_ITEM =
+  "w-full flex items-center gap-2 px-3 h-8 text-[13px] text-content hover:bg-fill_soft disabled:opacity-40 disabled:hover:bg-transparent";
+
 /** The editor's outline buttons. */
 export const EDIT_BTN =
   "cc-btn-outline h-[30px] px-3 py-0 rounded-md text-[12px] text-content bg-custom-white disabled:opacity-40";

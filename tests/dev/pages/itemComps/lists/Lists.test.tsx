@@ -134,6 +134,37 @@ describe("Your lists", () => {
     expect(screen.queryByText("CODE RED")).not.toBeInTheDocument();
   });
 
+  it("duplicates, clears and deletes a list from its ⋯ menu, but never the last one", async () => {
+    lookup.mockResolvedValue(answer(product("4900002891", "COKE 12PK", 460)));
+    const store = draw();
+    searchFor("coke");
+    await screen.findByText("COKE 12PK");
+    fireEvent.click(screen.getByRole("button", { name: "Coke actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    expect(screen.getByLabelText("List name")).toHaveValue("Coke copy");
+    fireEvent.click(screen.getByRole("button", { name: "Coke copy actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Clear items" }));
+    expect(screen.getByText("No items yet")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Coke copy actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete list" }));
+    expect(store.getState().dev.itemComps.lists.map((l) => l.name)).toEqual(["Coke", ""]);
+    fireEvent.click(screen.getByRole("button", { name: "Untitled list actions" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete list" }));
+    fireEvent.click(screen.getByRole("button", { name: "Coke actions" }));
+    expect(screen.getByRole("menuitem", { name: "Delete list" })).toBeDisabled();
+  });
+
+  it("starts over with two empty lists, and takes a list out of B from its slot", async () => {
+    lookup.mockResolvedValue(answer(product("4900002891", "COKE 12PK", 460)));
+    const store = draw();
+    searchFor("coke");
+    await screen.findByText("COKE 12PK");
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    expect(store.getState().dev.itemComps.lists.map((l) => l.searches.length)).toEqual([0, 0]);
+    fireEvent.click(screen.getByRole("button", { name: "Take Untitled list out of B" }));
+    expect(screen.getByText("Pick a list")).toBeInTheDocument();
+  });
+
   it("keeps the first paste when a second is added", async () => {
     draw();
     for (const [upc, name] of [
