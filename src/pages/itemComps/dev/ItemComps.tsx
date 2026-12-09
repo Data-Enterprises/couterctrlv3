@@ -1,7 +1,7 @@
 // Hooks
 import { useState } from "react";
 import { useCardSearch, useItemCompsCtx } from "./hooks";
-import { useBuildLists } from "./hooks/lookup";
+import { useBuildLists, useFollowSearch } from "./hooks/lookup";
 import { useLoadWeeks } from "./hooks/weeks";
 
 // Redux
@@ -32,6 +32,7 @@ const ItemComps = () => {
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
 
   useLoadWeeks();
+  useFollowSearch();
 
   const searches = {
     A: boxSearch(boxes.A, 1, file),

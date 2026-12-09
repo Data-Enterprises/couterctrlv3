@@ -255,7 +255,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "Change the store, group or date",
           pre: "Click",
           chip: "Back",
-          post: ", pick again and press Update. Your lists stay as they are.",
+          post: ", pick again and press Update. Your lists search again there by themselves, and what you unticked stays unticked.",
           anchor: "search",
         },
         {
@@ -358,8 +358,8 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "warn",
           badge: "Old search",
           title: "The store, group or date changed after this search",
-          why: "The report uses the new one, but the list only has the items the old search found.",
-          todo: ["Click Search again to find the items there. Pasted UPCs have to be added again."],
+          why: "The list searches again there by itself. The note stays only until that is done, or if it didn't work.",
+          todo: ["Wait a moment for the new search.", "If the note stays, click Search again. Pasted UPCs have to be added again."],
         },
         {
           id: "compare",

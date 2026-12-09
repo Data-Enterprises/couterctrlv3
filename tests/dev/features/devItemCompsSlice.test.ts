@@ -8,6 +8,8 @@ import reducer, {
   addCompList,
   addCompWeek,
   addListSearch,
+  refreshListSearch,
+  showListSearch,
   tickListItems,
   tickListSub,
   removeCompList,
@@ -86,6 +88,29 @@ describe("the lists", () => {
     expect(reducer(s, addListSearch({ id: "list-1", search: found("coke") }))).toEqual(s);
   });
 
+  it("swaps in a search run again elsewhere, keeping the open search and every tick", () => {
+    const item = (code: string) => ({ code, name: code, units: 1, carts: 1 });
+    const coke = { ...found("coke"), items: [item("1"), item("2")] };
+    let s = [
+      addListSearch({ id: "list-1", search: coke }),
+      addListSearch({ id: "list-1", search: { ...found("Pasted UPCs"), kind: "upcs" as const, items: [item("9")] } }),
+      showListSearch({ id: "list-1", label: "coke" }),
+      tickListItems({ id: "list-1", codes: ["2", "9"], on: false }),
+    ].reduce(reducer, fresh());
+    s = reducer(s, refreshListSearch({ id: "list-1", search: { ...coke, scope: "store 12", items: [item("2"), item("3")] } }));
+    s = reducer(s, refreshListSearch({ id: "list-1", search: { ...found("Pasted UPCs"), kind: "upcs", scope: "store 12", items: [item("9")] } }));
+    expect(s.lists[0].searches.map((x) => [x.label, x.scope, x.items.map((i) => i.code)])).toEqual([
+      ["coke", "store 12", ["2", "3"]],
+      ["Pasted UPCs", "store 12", ["9"]],
+    ]);
+    expect([s.lists[0].shown, s.lists[0].off]).toEqual(["coke", ["2", "9"]]);
+  });
+
+  it("drops a search run again that was taken out meanwhile", () => {
+    const s = reducer(fresh(), addListSearch({ id: "list-1", search: found("coke") }));
+    expect(reducer(s, refreshListSearch({ id: "list-1", search: found("pepsi") }))).toEqual(s);
+  });
+
   it("keeps the lists when another store or group is searched", () => {
     let s = reducer(fresh(), addListSearch({ id: "list-1", search: found("coke") }));
     s = reducer(s, startComps({ ...search, id: 12 }));
@@ -138,6 +163,12 @@ describe("sub departments", () => {
   it("stops leaving later ones out once an item in it is ticked by hand", () => {
     const s = reducer(noTobacco(), tickListItems({ id: "list-1", codes: ["zyn"], on: true }));
     expect(off(reducer(s, week("2026-11-07", { oldzyn: "Tobacco" })))).toEqual([]);
+  });
+
+  it("leaves out what a search run again finds in it", () => {
+    const known = reducer(noTobacco(), week("2026-12-05", { zynmint: "Tobacco" }));
+    const again = refreshListSearch({ id: "list-1", search: { ...items("coffee", "folgers", "zyn", "zynmint"), scope: "store 12" } });
+    expect(off(reducer(known, again))).toEqual(["zyn", "zynmint"]);
   });
 
   it("files an item where it sold most", () => {

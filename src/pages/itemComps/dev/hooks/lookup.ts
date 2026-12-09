@@ -1,11 +1,12 @@
 // Hooks
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "../../../../components/toasts/hooks/useToast";
 import { useCardSearch, useItemCompsCtx } from ".";
 
 // Redux
 import {
   addListSearch,
+  refreshListSearch,
   renameCompList,
   startComps,
 } from "../../../../features/dev/devItemCompsSlice";
@@ -112,6 +113,46 @@ export const useUpcLookup = () => {
     );
     return found && { ...found, items: matchUpcs(upcs, found.items) };
   };
+};
+
+/**
+ * Runs each list's searches again wherever the store, group or date has changed since,
+ * so a list holds what sold where the report looks. What was unticked stays so. A search
+ * that fails keeps its old items, with its note and Search again.
+ */
+export const useFollowSearch = () => {
+  const { dispatch, searched } = useItemCompsCtx();
+  const lookup = useLookup();
+  const upcLookup = useUpcLookup();
+  const running = useRef<Set<string>>(new Set());
+  const scope = searched ? searchScope(searched) : null;
+
+  useEffect(() => {
+    if (!scope) return;
+    const lists = dispatch((_, getState) => getState().dev.itemComps.lists);
+    for (const list of lists)
+      for (const s of list.searches) {
+        const key = `${list.id}|${s.label}|${scope}`;
+        if (s.scope === scope || running.current.has(key)) continue;
+        running.current.add(key);
+        (s.kind === "name"
+          ? lookup({ searchString: s.label })
+          : upcLookup(s.items.map((i) => i.code))
+        )
+          .then((found) => {
+            // Only where the report still looks: the store or date may have moved again.
+            const now = dispatch(
+              (_, getState) => getState().dev.itemComps.searched,
+            );
+            if (found && now && found.scope === searchScope(now))
+              dispatch(
+                refreshListSearch({ id: list.id, search: { ...s, ...found } }),
+              );
+          })
+          .catch(() => undefined)
+          .finally(() => running.current.delete(key));
+      }
+  }, [scope]);
 };
 
 /** The card's latest search. It outlives the card, which forgets one still running when the page is left. */

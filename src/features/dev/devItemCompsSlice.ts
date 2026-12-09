@@ -202,6 +202,17 @@ const devItemCompsSlice = createSlice({
       }
       if (!list.name && search.kind === "name") list.name = asName(search.label);
     },
+    /** A search run again where the report now looks. Unlike a new search it keeps the open search and every tick; a new item in a sub department left out stays out. */
+    refreshListSearch: (state, action: PayloadAction<{ id: string; search: ListSearch }>) => {
+      const { id, search } = action.payload;
+      const list = state.lists.find((l) => l.id === id);
+      const at = list?.searches.findIndex((s) => s.label === search.label) ?? -1;
+      if (!list || at < 0) return;
+      const had = codesIn(list);
+      list.searches[at] = search;
+      const out = search.items.map((i) => i.code).filter((c) => !had.has(c) && hasSub(list.offSubs, state.subs[c]));
+      if (out.length) tick(list, out, false, state.subs);
+    },
     removeListSearch: (state, action: PayloadAction<{ id: string; label: string }>) => {
       const list = state.lists.find((l) => l.id === action.payload.id);
       if (!list) return;
@@ -353,6 +364,7 @@ export const {
   setCompSide,
   swapCompSides,
   addListSearch,
+  refreshListSearch,
   removeListSearch,
   showListSearch,
   tickListItems,
