@@ -10,6 +10,7 @@ import { createSlice, current, type PayloadAction } from "@reduxjs/toolkit";
 import type {
   AlongPart,
   CartPart,
+  CompCard,
   CompList,
   CompMetric,
   CompPair,
@@ -21,11 +22,14 @@ import type {
   CompView,
   CompWeek,
   ListSearch,
+  UpcFile,
 } from "../../interfaces/itemComps";
 
 interface DevItemCompsState {
   /** What was searched, kept apart from the search bar, which other pages move. */
   searched: CompSearch | null;
+  /** The search card's boxes and file, as last filled in. */
+  card: CompCard;
   view: CompView;
   /** The lists, for this session. They outlive a new search. */
   lists: CompList[];
@@ -100,6 +104,7 @@ const emptyList = (n: number): CompList => ({ id: `list-${n}`, name: "", searche
 
 const initialState: DevItemCompsState = {
   searched: null,
+  card: { boxes: { A: "", B: "" }, file: null },
   view: "lists",
   lists: [emptyList(1), emptyList(2)],
   made: 2,
@@ -147,6 +152,12 @@ const devItemCompsSlice = createSlice({
       state.tab = "summary";
       // Another store can file the same items differently. What was unticked stays so.
       for (const list of state.lists) list.offSubs = [];
+    },
+    setCompBoxes: (state, action: PayloadAction<CompCard["boxes"]>) => {
+      state.card.boxes = action.payload;
+    },
+    setCompFile: (state, action: PayloadAction<UpcFile | null>) => {
+      state.card.file = action.payload;
     },
     setCompView: (state, action: PayloadAction<CompView>) => {
       state.view = action.payload;
@@ -384,6 +395,8 @@ const devItemCompsSlice = createSlice({
 
 export const {
   startComps,
+  setCompBoxes,
+  setCompFile,
   setCompView,
   addCompList,
   renameCompList,

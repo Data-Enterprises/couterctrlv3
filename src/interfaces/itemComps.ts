@@ -138,6 +138,12 @@ export interface AlongPart {
   B: number[];
 }
 
+/** The search card as it was last filled in, so Back opens it the same way. */
+export interface CompCard {
+  boxes: { A: string; B: string };
+  file: UpcFile | null;
+}
+
 /** A CSV of UPCs. On the search card, each list's name picks its items out of it. */
 export interface UpcFile {
   name: string;

@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { setupStore } from "@/store";
 import { resetAppSlice, setToken } from "@/features/appSlice";
 import { setSelectedGroup, setSingleDate, setType } from "@/features/searchSlice";
+import { setCompView } from "@/features/dev/devItemCompsSlice";
 import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
 const api = vi.hoisted(() => ({ lookup: vi.fn(), error: vi.fn(), success: vi.fn() }));
@@ -53,6 +54,29 @@ describe("the search card", () => {
     expect(api.lookup).toHaveBeenCalledTimes(16);
     expect(api.lookup.mock.calls[0].slice(2)).toEqual(["2026-11-08", "2026-11-14", 1, 886, 0, { searchString: "coke" }]);
     expect(screen.getByRole("button", { name: "Compare" })).toBeEnabled();
+  });
+
+  it("opens filled in from Back, and a new search replaces A and B and lands on the lists", async () => {
+    const store = draw();
+    type("A", "Coke");
+    type("B", "pepsi");
+    fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
+    await screen.findByText("COKE 12PK");
+    act(() => {
+      store.dispatch(setCompView("report"));
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: "Back to the search" })[0]);
+    expect(screen.getByLabelText("List A")).toHaveValue("Coke");
+    expect(screen.getByLabelText("List B")).toHaveValue("pepsi");
+    type("B", "dew");
+    fireEvent.click(screen.getByRole("button", { name: "Find the items" }));
+    await waitFor(() => expect(screen.queryByLabelText("List A")).not.toBeInTheDocument());
+    const s = store.getState().dev.itemComps;
+    expect(s.view).toBe("lists");
+    expect(s.lists.map((l) => [l.name, l.searches.map((x) => x.label)])).toEqual([
+      ["Coke", ["coke"]],
+      ["Dew", ["dew"]],
+    ]);
   });
 
   it("drops a search still running when the user signs out", async () => {

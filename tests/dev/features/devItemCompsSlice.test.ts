@@ -20,6 +20,7 @@ import reducer, {
   removeCompList,
   setCompSide,
   setCompTab,
+  setCompBoxes,
   startComps,
 } from "@/features/dev/devItemCompsSlice";
 import { resetAppSlice } from "@/features/appSlice";
@@ -45,6 +46,7 @@ describe("the Item Comps slice", () => {
   it("empties on sign-out", () => {
     const store = setupStore();
     store.dispatch(startComps(search));
+    store.dispatch(setCompBoxes({ A: "coke", B: "pepsi" }));
     store.dispatch(resetAppSlice());
     expect(store.getState().dev.itemComps).toEqual(fresh());
   });

@@ -262,7 +262,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "Change the store, group or date",
           pre: "Click",
           chip: "Back",
-          post: ", pick again and press Update. Your lists search again there by themselves, and what you unticked stays unticked.",
+          post: ". The search opens as you filled it in. Change the store, group, date or what each list finds, and press Find the items: lists A and B are found again in place of what they held, and the lists open so you can set them. Close it to change nothing. Your other lists search again at the new store or date by themselves.",
           anchor: "search",
         },
         {

@@ -5,9 +5,12 @@ import { useCardSearch, useItemCompsCtx } from ".";
 
 // Redux
 import {
+  addCompList,
   addListSearch,
+  clearCompList,
   refreshListSearch,
   renameCompList,
+  setCompView,
   startComps,
 } from "../../../../features/dev/devItemCompsSlice";
 
@@ -158,7 +161,8 @@ export const useFollowSearch = () => {
 let latest = 0;
 
 /**
- * The search card's button: finds each list's items, then opens the lists with them in.
+ * The search card's button: finds each list's items, puts them in lists A and B in place of
+ * what they held, and opens the lists. It says whether it did.
  * A name finds every item called that, or only the ones in the file when there is one.
  *
  * It opens them only when both have something that sold and they aren't the same items.
@@ -166,7 +170,7 @@ let latest = 0;
  * box. Only the latest search counts.
  */
 export const useBuildLists = () => {
-  const { dispatch, pair } = useItemCompsCtx();
+  const { dispatch } = useItemCompsCtx();
   const cardSearch = useCardSearch();
   const lookup = useLookup();
   const upcLookup = useUpcLookup();
@@ -240,9 +244,9 @@ export const useBuildLists = () => {
     boxes: Record<Side, string>,
     searches: Record<Side, BoxSearch | null>,
     file: UpcFile | null,
-  ) => {
+  ): Promise<boolean> => {
     const at = cardSearch();
-    if (!at.id) return;
+    if (!at.id) return false;
     setBuilding(true);
     setProblems({});
     const run = ++latest;
@@ -250,7 +254,7 @@ export const useBuildLists = () => {
       SIDES.map((side) => find(searches[side], at, file)),
     );
     setBuilding(false);
-    if (run !== latest || !A || !B) return;
+    if (run !== latest || !A || !B) return false;
 
     const asking = (side?: Side) =>
       askedFor(searchScope(at), file, boxes, side);
@@ -259,20 +263,26 @@ export const useBuildLists = () => {
         ...(Array.isArray(A) ? {} : { A: { ...A, asked: asking("A") } }),
         ...(Array.isArray(B) ? {} : { B: { ...B, asked: asking("B") } }),
       });
-      return;
+      return false;
     }
     const found = { A, B };
     if (sameItems(found)) {
       setProblems({
         B: { text: "These are the same items as List A", asked: asking() },
       });
-      return;
+      return false;
     }
 
     dispatch(startComps(at));
+    // Every new search lands on the list builder, to set the lists before comparing.
+    dispatch(setCompView("lists"));
     for (const side of SIDES) {
-      const [id, search] = [pair[side], searches[side]];
-      if (!id) continue;
+      // The search replaces what A and B held. A side taken out gets a new list.
+      const pairNow = () => dispatch((_, get) => get().dev.itemComps.pair);
+      if (!pairNow()[side]) dispatch(addCompList());
+      const id = pairNow()[side]!;
+      const search = searches[side];
+      dispatch(clearCompList(id));
       for (const s of found[side]) dispatch(addListSearch({ id, search: s }));
       const [first] = found[side];
       const name =
@@ -296,6 +306,7 @@ export const useBuildLists = () => {
           `${left} of ${plural(file.upcs.length, "UPC")} in ${file.name} fit neither list`,
         );
     }
+    return true;
   };
 
   return { building, problems, build };
