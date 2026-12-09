@@ -122,11 +122,11 @@ describe("the report", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Net sales$60$50");
   });
 
-  it("goes back to the list builder from Edit lists, beside the two lists", async () => {
+  it("goes back to the list builder from Edit lists, next to Back", async () => {
     rollup.mockImplementation((_u, _t, _s, start) => Promise.resolve(answer(start)));
     const store = draw();
-    const lists = screen.getByRole("button", { name: "Edit lists" }).parentElement!;
-    expect(within(lists).getByText("Coke")).toBeInTheDocument();
+    const row = screen.getByRole("button", { name: "Edit lists" }).parentElement!;
+    expect(within(row).getByRole("button", { name: "Back to the search" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit lists" }));
     expect(store.getState().dev.itemComps.view).toBe("lists");
   });

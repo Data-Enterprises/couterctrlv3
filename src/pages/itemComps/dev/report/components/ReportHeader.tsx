@@ -3,14 +3,11 @@ import { useState } from "react";
 import { useItemCompsCtx } from "../../hooks";
 import { usePeriods, usePlace, useWeekLoad } from "../../hooks/report";
 
-// Redux
-import { setCompView } from "../../../../../features/dev/devItemCompsSlice";
-
 // Utils
 import { rangeLabel, spanOf, WEEKS } from "../../utils/weeks";
 
 // Components
-import { ArrowDownTrayIcon, PencilIcon } from "@heroicons/react/20/solid";
+import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
 import PageInfoButton from "../../../../../components-dev/PageInfoButton";
 import PopupTipButton from "../../../../../components-dev/PopupTipButton";
 import ReportControls from "../../components/ReportControls";
@@ -22,11 +19,11 @@ interface ReportHeaderProps {
 }
 
 /**
- * The report's navy header: the two lists with Edit lists beside them, both sets of weeks and the export. One
+ * The report's navy header: the two lists, both sets of weeks and the export. One
  * store has no store list beside it, so its name and the controls get a row here.
  */
 const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
-  const { dispatch, searched } = useItemCompsCtx();
+  const { searched } = useItemCompsCtx();
   const periods = usePeriods();
   const place = usePlace();
   const { state } = useWeekLoad();
@@ -39,14 +36,6 @@ const ReportHeader = ({ onOpenSearch }: ReportHeaderProps) => {
           <ListPill side="A" />
           <span className="text-[12px] text-custom-white">vs</span>
           <ListPill side="B" />
-          <button
-            type="button"
-            onClick={() => dispatch(setCompView("lists"))}
-            className="flex flex-shrink-0 items-center gap-1.5 h-[26px] px-2.5 rounded-md border border-custom-white/25 hover:bg-custom-white/10 text-[12px] font-medium text-custom-white whitespace-nowrap transition-colors"
-          >
-            <PencilIcon className="w-3.5 h-3.5" />
-            Edit lists
-          </button>
         </div>
         <span className="cc-navy-title text-[13px] whitespace-nowrap">
           Last {WEEKS} weeks {rangeLabel(spanOf(periods.now))} | Prior{" "}
