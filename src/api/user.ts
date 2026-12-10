@@ -1,4 +1,5 @@
 import axios from "axios";
+import { impersonatedBy } from "../utils/session";
 
 interface PrefsParams {
   userid: number;
@@ -46,6 +47,9 @@ export const setUserPrefs = async (
   token: string,
   prefs: PrefsParams,
 ) => {
+  // Signed in as someone, for support or a demo: nothing is saved to their
+  // account, so they find their last page, store and group as they left them.
+  if (impersonatedBy(token)) return null;
   const json = await axios({
     method: "POST",
     headers: {
