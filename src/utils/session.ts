@@ -132,6 +132,12 @@ export const tokenUsable = (token: string, now: number = Date.now()): boolean =>
   return typeof exp !== "number" || exp * 1000 > now;
 };
 
+/** Who a session belongs to: the username its token names, or null. */
+export const sessionUsername = (token: string): string | null => {
+  const sub = tokenClaim(token, "sub");
+  return typeof sub === "string" && sub ? sub : null;
+};
+
 /** Your session as the store holds it, to keep aside before signing in as someone. */
 export const ownSessionFrom = (
   app: { apiEnv: "dev" | "prod"; devToken: string; prodToken: string; legacyToken: string },

@@ -8,6 +8,9 @@ import { setUserLevel, setUsername } from "@/features/userSlice";
 import { ownSessionFrom } from "@/utils/session";
 import AvatarDropdown from "./AvatarDropdown";
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => toast }));
+
 /*
  * The avatar menu: everyone gets their name and Sign out; dev mode adds Report
  * an issue; level 7+ gets the Environment panel with Mode; level 9 adds View,
@@ -121,6 +124,7 @@ describe("AvatarDropdown", () => {
     expect(store.getState().user.userLevel).toBe(9);
     expect(store.getState().app.token).toBe("my-dev");
     expect(store.getState().app.ownSession).toBeNull();
+    expect(toast.success).toHaveBeenCalledWith("Back on your own account");
   });
 
   it("opens Sign in as another user and closes the menu", async () => {

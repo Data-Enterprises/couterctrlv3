@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../hooks";
+import { useToast } from "../components/toasts/hooks/useToast";
 
 // Redux
 import {
@@ -21,6 +22,7 @@ import {
   applySession,
   impersonateFailureText,
   ownSessionFrom,
+  sessionUsername,
   tokenUsable,
 } from "../utils/session";
 
@@ -57,6 +59,7 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
   const navigate = useNavigate();
   const context = useAppSelector((state) => state.app);
   const user = useAppSelector((state) => state.user);
+  const toast = useToast();
   const [username, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -86,6 +89,7 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
         applySession(dispatch, j, "dev");
         if (prodToken) dispatch(setProdToken(prodToken));
         dispatch(setOwnSession(own));
+        toast.success(`Signed in as ${sessionUsername(j.access_token) ?? who}`);
       })
       .catch((err) => {
         setBusy(false);

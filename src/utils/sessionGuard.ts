@@ -1,6 +1,6 @@
 import axios, { type AxiosError } from "axios";
-import { resetAppSlice } from "../features/appSlice";
-import { restoreOwnSession } from "./session";
+import { resetAppSlice, setSessionNotice } from "../features/appSlice";
+import { restoreOwnSession, sessionUsername } from "./session";
 import type { AppDispatch } from "../store";
 import type { OwnSession } from "../interfaces/session";
 
@@ -72,13 +72,19 @@ export const shouldSignOut = (
 
 type GuardStore = {
   getState: () => {
-    app: { loggedIn: boolean; apiEnv: "dev" | "prod"; ownSession: OwnSession | null };
+    app: {
+      loggedIn: boolean;
+      apiEnv: "dev" | "prod";
+      token: string;
+      ownSession: OwnSession | null;
+    };
   };
   dispatch: AppDispatch;
 };
 
-/** Install once, before the first render — beside `armPageCalls`. */
-export const armSessionGuard = (store: GuardStore) => {
+/** Install once, before the first render — beside `armPageCalls`. Returns the
+ *  interceptor's id. */
+export const armSessionGuard = (store: GuardStore) =>
   axios.interceptors.response.use(
     (resp) => resp,
     (error: AxiosError) => {
@@ -86,9 +92,13 @@ export const armSessionGuard = (store: GuardStore) => {
         return Promise.reject(error);
       }
       // Signed in as someone, their hour running out takes you back to yours.
-      const own = store.getState().app.ownSession;
+      const { ownSession: own, token } = store.getState().app;
       if (own) {
+        const them = sessionUsername(token) ?? "them";
         restoreOwnSession(store.dispatch, own);
+        store.dispatch(
+          setSessionNotice(`Your session as ${them} ended. You're back on your own account.`),
+        );
       } else {
         const data = error.response?.data as { detail?: unknown } | undefined;
         pendingReason = signOutReasonFor(data?.detail);
@@ -101,4 +111,3 @@ export const armSessionGuard = (store: GuardStore) => {
       return new Promise(() => undefined);
     },
   );
-};

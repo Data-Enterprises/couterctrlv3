@@ -14,6 +14,8 @@ import SignInAsModal from "@/components-dev/SignInAsModal";
  */
 
 vi.mock("@/api/login", () => ({ impersonate: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => toast }));
 
 const DEV = "https://dev.example.test/";
 const PROD = "https://api.example.test/";
@@ -76,6 +78,7 @@ describe("SignInAsModal", () => {
     expect(user.userLevel).toBe(3);
     expect(app.ownSession?.username).toBe("C5m7b4");
     expect(app.ownSession?.prodToken).toBe("my-prod");
+    expect(toast.success).toHaveBeenCalledWith("Signed in as tjsmith");
   });
 
   it("still signs in as them when prod refuses", async () => {

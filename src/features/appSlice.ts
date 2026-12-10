@@ -49,6 +49,8 @@ interface AppState {
   legacyToken: string;
   /** Yours, while you are signed in as someone; any sign-out clears it. */
   ownSession: OwnSession | null;
+  /** Said once by the title bar as a toast, for a session change made outside a page. */
+  sessionNotice: string | null;
 }
 
 /**
@@ -95,6 +97,7 @@ export const initialState: AppState = {
   devToken: "",
   legacyToken: "",
   ownSession: null,
+  sessionNotice: null,
 };
 
 export const appSlice = createSlice({
@@ -133,6 +136,9 @@ export const appSlice = createSlice({
     },
     setOwnSession: (state, action: PayloadAction<OwnSession | null>) => {
       state.ownSession = action.payload;
+    },
+    setSessionNotice: (state, action: PayloadAction<string | null>) => {
+      state.sessionNotice = action.payload;
     },
     setApiEnv: (state, action: PayloadAction<"dev" | "prod">) => {
       state.apiEnv = action.payload;
@@ -181,6 +187,7 @@ export const {
   setLegacyLastRoute,
   setLegacyToken,
   setOwnSession,
+  setSessionNotice,
   setToken,
   setLoggedIn,
   setForgotPassword,

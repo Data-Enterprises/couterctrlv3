@@ -2,6 +2,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useToast } from "../toasts/hooks/useToast";
 import { useNavCtx } from "./hooks";
+import { useAppDispatch } from "../../hooks";
+
+// Redux
+import { setSessionNotice } from "../../features/appSlice";
 
 // API
 import { setUserPrefs } from "../../api/user";
@@ -25,6 +29,7 @@ import DevPill from "./components/DevPill";
  *  the DEV MODE pill and the avatar menu, plus the phone's bottom tab bar. */
 const TitleBar = () => {
   const toast = useToast();
+  const dispatch = useAppDispatch();
   const { app, user, lastRoute, onNavy, currentPath, currentPage } =
     useNavCtx();
 
@@ -41,6 +46,13 @@ const TitleBar = () => {
   };
   const [signInAsOpen, setSignInAsOpen] = useState(false);
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
+
+  // A session change made outside a page, such as Sign in as running out, said once.
+  useEffect(() => {
+    if (!app.sessionNotice) return;
+    toast.warning(app.sessionNotice);
+    dispatch(setSessionNotice(null));
+  }, [app.sessionNotice]);
 
   // Persist last route whenever it changes
   useEffect(() => {

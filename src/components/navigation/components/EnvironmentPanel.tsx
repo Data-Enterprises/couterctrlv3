@@ -2,6 +2,7 @@
 import { useAppDispatch } from "../../../hooks";
 import { useNavigate } from "react-router";
 import { useNavCtx } from "../hooks";
+import { useToast } from "../../toasts/hooks/useToast";
 
 // Redux
 import { setApiEnv, setUiMode, SHOW_API_ENV_SWITCH } from "../../../features/appSlice";
@@ -29,6 +30,7 @@ interface EnvironmentPanelProps {
 const EnvironmentPanel = ({ onSignInAs, onBack, first }: EnvironmentPanelProps) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const toast = useToast();
   const { app: context, user, pathname } = useNavCtx();
 
   // Signed in as someone, everything follows them except Mode, which stays so
@@ -104,6 +106,7 @@ const EnvironmentPanel = ({ onSignInAs, onBack, first }: EnvironmentPanelProps) 
               onClick={() => {
                 navigate("/");
                 restoreOwnSession(dispatch, own);
+                toast.success("Back on your own account");
                 onBack();
               }}
             />
