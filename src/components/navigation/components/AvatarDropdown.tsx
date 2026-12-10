@@ -145,7 +145,8 @@ const AvatarDropdown = ({
                 {/* An impersonated session looks like theirs, so say so. */}
                 {realUser && (
                   <div className="text-[12px] font-medium text-severity_watch_text mt-1">
-                    Signed in as them by {realUser}. Back to my account returns you.
+                    <div>Signed in as {user.username}</div>
+                    <div>Back to my account returns to you</div>
                   </div>
                 )}
               </div>

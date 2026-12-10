@@ -119,6 +119,8 @@ describe("AvatarDropdown", () => {
       </Provider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    expect(screen.getByText("Signed in as tjsmith")).toBeTruthy();
+    expect(screen.getByText("Back to my account returns to you")).toBeTruthy();
     fireEvent.click(screen.getByText("Back to my account"));
     expect(store.getState().user.username).toBe("C5m7b4");
     expect(store.getState().user.userLevel).toBe(9);
