@@ -14,6 +14,20 @@ import SignInAsModal from "@/components-dev/SignInAsModal";
  */
 
 vi.mock("@/api/login", () => ({ impersonate: vi.fn() }));
+vi.mock("@/api/user", () => ({
+  getAllUsers: vi.fn(() =>
+    Promise.resolve({
+      data: {
+        error: 0,
+        users: [
+          { username: "tjsmith", first_name: "Tj", last_name: "Smith", active: 1 },
+          { username: "C5m7b4", first_name: "Me", last_name: "Myself", active: 1 },
+          { username: "gone", first_name: "Old", last_name: "Account", active: 0 },
+        ],
+      },
+    }),
+  ),
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => toast }));
 
@@ -52,7 +66,7 @@ const signInAs = () => {
       </MemoryRouter>
     </Provider>,
   );
-  fireEvent.change(screen.getByPlaceholderText("tjsmith"), { target: { value: "tjsmith" } });
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "tjsmith" } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in as them" }));
   return store;
 };
@@ -83,6 +97,27 @@ describe("SignInAsModal", () => {
     expect(app.ownSession?.username).toBe("C5m7b4");
     expect(app.ownSession?.prodToken).toBe("my-prod");
     expect(toast.success).toHaveBeenCalledWith("Signed in as tjsmith");
+  });
+
+  it("lists the people you can sign in as, by name, never yourself", async () => {
+    const store = setupStore();
+    store.dispatch(setUsername("C5m7b4"));
+    store.dispatch(setUserLevel(9));
+    store.dispatch(setDevToken("my-dev"));
+    store.dispatch(setApiEnv("dev"));
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <SignInAsModal onClose={vi.fn()} />
+        </MemoryRouter>
+      </Provider>,
+    );
+    fireEvent.focus(screen.getByRole("combobox"));
+    expect(await screen.findByText("Tj Smith")).toBeTruthy();
+    expect(screen.queryByText("Me Myself")).toBeNull();
+    expect(screen.queryByText("Old Account")).toBeNull();
+    fireEvent.mouseDown(screen.getByText("Tj Smith"));
+    expect((screen.getByRole("combobox") as HTMLInputElement).value).toBe("tjsmith");
   });
 
   it("still signs in as them when prod refuses", async () => {

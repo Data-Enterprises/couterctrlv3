@@ -126,3 +126,9 @@ export interface Slide {
   /** Drawn just after this slide's tab while it is the slide showing: a control only this slide has. */
   tabAction?: ReactNode;
 }
+
+/** One person Sign in as can pick: who they are and their username. */
+export interface PickUser {
+  username: string;
+  name: string;
+}

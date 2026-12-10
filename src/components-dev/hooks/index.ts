@@ -1,16 +1,21 @@
 // Hooks
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch } from "../../hooks";
 
 // Redux
 import { setItemReportHandoff } from "../../features/dev/devItemReportSlice";
 
+// API
+import { getAllUsers } from "../../api/user";
+
 // Utils
 import { normalizeProductCode } from "../../utils/productCode";
+import { pickUsers } from "../utils";
 
 // Interfaces
-import type { CriticalHandoffInput } from "../interfaces";
+import type { User } from "../../interfaces";
+import type { CriticalHandoffInput, PickUser } from "../interfaces";
 
 /**
  * "See item actions" — the hop from a graded page into Item Actions.
@@ -81,4 +86,26 @@ export const useCriticalReport = () => {
     },
     [dispatch, navigate],
   );
+};
+
+/**
+ * Who Sign in as can pick, read once when the window opens. Null while it
+ * loads; empty if the read fails, when a username can still be typed.
+ */
+export const usePickUsers = (url: string, token: string, me: string): PickUser[] | null => {
+  const [users, setUsers] = useState<PickUser[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    getAllUsers(url, token)
+      .then((resp) => {
+        if (live) setUsers(resp.data?.error === 0 ? pickUsers((resp.data.users ?? []) as User[], me) : []);
+      })
+      .catch(() => {
+        if (live) setUsers([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [url, token, me]);
+  return users;
 };

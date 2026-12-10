@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { useToast } from "../components/toasts/hooks/useToast";
+import { usePickUsers } from "./hooks";
 
 // Redux
 import {
@@ -27,7 +28,7 @@ import {
 
 // Components
 import Modal from "./Modal";
-import TextField from "./inputs/TextField";
+import UserPicker from "./inputs/UserPicker";
 
 interface SignInAsModalProps {
   onClose: () => void;
@@ -59,6 +60,7 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
   const context = useAppSelector((state) => state.app);
   const user = useAppSelector((state) => state.user);
   const toast = useToast();
+  const users = usePickUsers(context.url, context.token, user.username);
   const [username, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -110,14 +112,15 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
             Back to my account, in your menu, returns you.
           </p>
         </div>
-        <TextField
+        <UserPicker
           label="Username"
           value={username}
           onChange={(v) => {
             setName(v);
             setProblem(null);
           }}
-          placeholder="tjsmith"
+          users={users}
+          placeholder="Search a name or username"
         />
         {problem && (
           <p role="alert" className="text-[12px] text-brand_danger m-0">
