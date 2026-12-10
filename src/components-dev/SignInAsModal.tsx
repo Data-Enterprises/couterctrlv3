@@ -22,7 +22,6 @@ import {
   applySession,
   impersonateFailureText,
   ownSessionFrom,
-  sessionUsername,
   tokenUsable,
 } from "../utils/session";
 
@@ -89,7 +88,7 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
         applySession(dispatch, j, "dev");
         if (prodToken) dispatch(setProdToken(prodToken));
         dispatch(setOwnSession(own));
-        toast.success(`Signed in as ${sessionUsername(j.access_token) ?? who}`);
+        toast.success(`Signed in as ${who}`);
       })
       .catch((err) => {
         setBusy(false);

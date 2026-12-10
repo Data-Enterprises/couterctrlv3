@@ -18,6 +18,9 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.
 vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => toast }));
 
 const DEV = "https://dev.example.test/";
+// Shaped like a dev token: `sub` is the user's id, never their username.
+const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, "");
+const THEIR_DEV = `${b64({ alg: "HS256" })}.${b64({ sub: "525", name: "tjsmith", imp: "1" })}.sig`;
 const PROD = "https://api.example.test/";
 
 const session = (token: string) => ({
@@ -63,16 +66,17 @@ describe("SignInAsModal", () => {
 
   it("holds their dev and prod sessions, and keeps yours aside", async () => {
     vi.mocked(impersonate).mockImplementation((url) =>
-      Promise.resolve(session(url === PROD ? "their-prod" : "their-dev")) as never,
+      Promise.resolve(session(url === PROD ? "their-prod" : THEIR_DEV)) as never,
     );
+    // The toast names the username typed, never the token's id.
     const store = signInAs();
     await waitFor(() => expect(store.getState().user.username).toBe("tjsmith"));
     const { app, user } = store.getState();
     expect(impersonate).toHaveBeenCalledWith(PROD, "my-prod", "tjsmith");
     expect([app.apiEnv, app.token, app.devToken, app.prodToken]).toEqual([
       "dev",
-      "their-dev",
-      "their-dev",
+      THEIR_DEV,
+      THEIR_DEV,
       "their-prod",
     ]);
     expect(user.userLevel).toBe(3);
@@ -83,11 +87,11 @@ describe("SignInAsModal", () => {
 
   it("still signs in as them when prod refuses", async () => {
     vi.mocked(impersonate).mockImplementation((url) =>
-      (url === PROD ? Promise.reject(new Error("no")) : Promise.resolve(session("their-dev"))) as never,
+      (url === PROD ? Promise.reject(new Error("no")) : Promise.resolve(session(THEIR_DEV))) as never,
     );
     const store = signInAs();
     await waitFor(() => expect(store.getState().user.username).toBe("tjsmith"));
-    expect(store.getState().app.token).toBe("their-dev");
+    expect(store.getState().app.token).toBe(THEIR_DEV);
     expect(store.getState().app.prodToken).toBe("");
   });
 });

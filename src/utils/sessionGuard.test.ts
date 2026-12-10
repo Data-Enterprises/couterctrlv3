@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import axios from "axios";
 import { setupStore } from "../store";
 import { setApiEnv, setDevToken, setLoggedIn, setOwnSession } from "../features/appSlice";
+import { setUsername } from "../features/userSlice";
 import { armSessionGuard, shouldSignOut, signOutReasonFor } from "./sessionGuard";
 
 const DEV = "https://dev.example.test/";
@@ -73,7 +74,9 @@ describe("armSessionGuard, signed in as someone", () => {
     vi.stubEnv("VITE_API_URL_PROD", PROD);
     const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, "");
     const store = setupStore();
-    store.dispatch(setDevToken(`${b64({ alg: "HS256" })}.${b64({ sub: "tjsmith", imp: 1 })}.sig`));
+    store.dispatch(setUsername("tjsmith"));
+    // A dev token names people by id.
+    store.dispatch(setDevToken(`${b64({ alg: "HS256" })}.${b64({ sub: "525", imp: "1" })}.sig`));
     store.dispatch(setApiEnv("dev"));
     store.dispatch(setLoggedIn(true));
     store.dispatch(

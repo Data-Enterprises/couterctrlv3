@@ -1,6 +1,6 @@
 import axios, { type AxiosError } from "axios";
 import { resetAppSlice, setSessionNotice } from "../features/appSlice";
-import { restoreOwnSession, sessionUsername } from "./session";
+import { restoreOwnSession } from "./session";
 import type { AppDispatch } from "../store";
 import type { OwnSession } from "../interfaces/session";
 
@@ -75,9 +75,9 @@ type GuardStore = {
     app: {
       loggedIn: boolean;
       apiEnv: "dev" | "prod";
-      token: string;
       ownSession: OwnSession | null;
     };
+    user: { username: string };
   };
   dispatch: AppDispatch;
 };
@@ -92,9 +92,10 @@ export const armSessionGuard = (store: GuardStore) =>
         return Promise.reject(error);
       }
       // Signed in as someone, their hour running out takes you back to yours.
-      const { ownSession: own, token } = store.getState().app;
+      const own = store.getState().app.ownSession;
       if (own) {
-        const them = sessionUsername(token) ?? "them";
+        // The username Sign in as was given; a dev token's `sub` is an id.
+        const them = store.getState().user.username || "them";
         restoreOwnSession(store.dispatch, own);
         store.dispatch(
           setSessionNotice(`Your session as ${them} ended. You're back on your own account.`),
