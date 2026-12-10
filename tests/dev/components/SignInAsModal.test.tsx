@@ -1,0 +1,90 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { Provider } from "react-redux";
+import { setupStore } from "@/store";
+import { setApiEnv, setDevToken, setProdToken } from "@/features/appSlice";
+import { setUserLevel, setUsername } from "@/features/userSlice";
+import { impersonate } from "@/api/login";
+import SignInAsModal from "@/components-dev/SignInAsModal";
+
+/*
+ * Sign in as: their session on dev and on prod, so Mode still switches, and
+ * yours kept aside for Back to my account.
+ */
+
+vi.mock("@/api/login", () => ({ impersonate: vi.fn() }));
+
+const DEV = "https://dev.example.test/";
+const PROD = "https://api.example.test/";
+
+const session = (token: string) => ({
+  data: {
+    error: 0,
+    access_token: token,
+    first_name: "Tj",
+    last_name: "Smith",
+    email: "tj@example.test",
+    role: 1,
+    user_level: 3,
+    password_change_needed: 0,
+    security_question_id: 1,
+    companies: [],
+  },
+});
+
+const signInAs = () => {
+  const store = setupStore();
+  store.dispatch(setUsername("C5m7b4"));
+  store.dispatch(setUserLevel(9));
+  store.dispatch(setDevToken("my-dev"));
+  store.dispatch(setProdToken("my-prod"));
+  store.dispatch(setApiEnv("dev"));
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <SignInAsModal onClose={vi.fn()} />
+      </MemoryRouter>
+    </Provider>,
+  );
+  fireEvent.change(screen.getByPlaceholderText("tjsmith"), { target: { value: "tjsmith" } });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in as them" }));
+  return store;
+};
+
+describe("SignInAsModal", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_API_URL_DEV", DEV);
+    vi.stubEnv("VITE_API_URL_PROD", PROD);
+    vi.mocked(impersonate).mockReset();
+  });
+
+  it("holds their dev and prod sessions, and keeps yours aside", async () => {
+    vi.mocked(impersonate).mockImplementation((url) =>
+      Promise.resolve(session(url === PROD ? "their-prod" : "their-dev")) as never,
+    );
+    const store = signInAs();
+    await waitFor(() => expect(store.getState().user.username).toBe("tjsmith"));
+    const { app, user } = store.getState();
+    expect(impersonate).toHaveBeenCalledWith(PROD, "my-prod", "tjsmith");
+    expect([app.apiEnv, app.token, app.devToken, app.prodToken]).toEqual([
+      "dev",
+      "their-dev",
+      "their-dev",
+      "their-prod",
+    ]);
+    expect(user.userLevel).toBe(3);
+    expect(app.ownSession?.username).toBe("C5m7b4");
+    expect(app.ownSession?.prodToken).toBe("my-prod");
+  });
+
+  it("still signs in as them when prod refuses", async () => {
+    vi.mocked(impersonate).mockImplementation((url) =>
+      (url === PROD ? Promise.reject(new Error("no")) : Promise.resolve(session("their-dev"))) as never,
+    );
+    const store = signInAs();
+    await waitFor(() => expect(store.getState().user.username).toBe("tjsmith"));
+    expect(store.getState().app.token).toBe("their-dev");
+    expect(store.getState().app.prodToken).toBe("");
+  });
+});

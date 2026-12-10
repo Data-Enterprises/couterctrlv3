@@ -8,29 +8,46 @@ import { setApiEnv, setUiMode, SHOW_API_ENV_SWITCH } from "../../../features/app
 
 // Utils
 import { legacyEntryPath } from "../../../constants/legacyPages";
+import { impersonatedBy, restoreOwnSession, tokenUsable } from "../../../utils/session";
 
 // Components
-import { UsersIcon } from "@heroicons/react/24/outline";
+import { ArrowUturnLeftIcon, UsersIcon } from "@heroicons/react/24/outline";
 import MenuToggle from "./MenuToggle";
 import MenuItem from "./MenuItem";
 
 interface EnvironmentPanelProps {
   onSignInAs: () => void;
+  /** Closes the menu once Back to my account has run. */
+  onBack: () => void;
   /** Nothing above it but the name, so it brings its own top rule. */
   first?: boolean;
 }
 
 /** The avatar menu's boxed Environment panel: View (level 9), Mode (7+) and
- *  Sign in as another user (level 9, dev API). Nothing shows below level 7. */
-const EnvironmentPanel = ({ onSignInAs, first }: EnvironmentPanelProps) => {
+ *  Sign in as another user (level 9, dev API). Nothing shows below level 7,
+ *  except Mode and Back to my account while a level 9 is signed in as someone. */
+const EnvironmentPanel = ({ onSignInAs, onBack, first }: EnvironmentPanelProps) => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { app: context, user, pathname } = useNavCtx();
 
-  const showView = SHOW_API_ENV_SWITCH && user.userLevel >= 9;
-  const showMode = SHOW_API_ENV_SWITCH && user.userLevel >= 7;
-  const showSignInAs = context.apiEnv === "dev" && user.userLevel === 9;
-  if (!showView && !showMode && !showSignInAs) return null;
+  // Signed in as someone, everything follows them except Mode, which stays so
+  // the level 9 behind the session can still switch between dev and prod.
+  const signedInAs = impersonatedBy(context.token) !== null;
+  const showView = SHOW_API_ENV_SWITCH && !signedInAs && user.userLevel >= 9;
+  const showMode = SHOW_API_ENV_SWITCH && (signedInAs || user.userLevel >= 7);
+  const showSignInAs = !signedInAs && context.apiEnv === "dev" && user.userLevel === 9;
+  const own = signedInAs ? context.ownSession : null;
+  if (!showView && !showMode && !showSignInAs && !own) return null;
+
+  // Switching only swaps tokens, so a missing or expired one would fail every call.
+  const otherToken = context.apiEnv === "dev" ? context.prodToken : context.devToken;
+  const modeBlocked =
+    context.uiMode === "legacy"
+      ? "Legacy pages always use the prod API"
+      : !tokenUsable(otherToken)
+        ? "Sign out and back in to switch"
+        : undefined;
 
   return (
     <div className={`px-2.5 pb-2.5 ${first ? "border-t border-brand_line pt-2.5" : ""}`}>
@@ -69,13 +86,27 @@ const EnvironmentPanel = ({ onSignInAs, first }: EnvironmentPanelProps) => {
               { id: "prod", label: "Prod" },
             ]}
             onPick={(env) => dispatch(setApiEnv(env))}
-            disabledReason={context.uiMode === "legacy" ? "Legacy pages always use the prod API" : undefined}
+            disabledReason={modeBlocked}
           />
         ) : null}
         {/* Checked again by the server. */}
         {showSignInAs ? (
           <div className="mt-0.5 -mx-1.5 border-t border-brand_line pt-0.5">
             <MenuItem icon={UsersIcon} label="Sign in as another user" opens inPanel onClick={onSignInAs} />
+          </div>
+        ) : null}
+        {own ? (
+          <div className="mt-0.5 -mx-1.5 border-t border-brand_line pt-0.5">
+            <MenuItem
+              icon={ArrowUturnLeftIcon}
+              label="Back to my account"
+              inPanel
+              onClick={() => {
+                navigate("/");
+                restoreOwnSession(dispatch, own);
+                onBack();
+              }}
+            />
           </div>
         ) : null}
       </div>

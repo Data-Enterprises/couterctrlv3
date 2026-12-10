@@ -8,6 +8,8 @@ import {
   resetAppSlice,
   setApiEnv,
   setFetchingCredentials,
+  setOwnSession,
+  setProdToken,
 } from "../features/appSlice";
 import { setUsername } from "../features/userSlice";
 
@@ -15,7 +17,12 @@ import { setUsername } from "../features/userSlice";
 import { impersonate } from "../api/login";
 
 // Utils
-import { applySession, impersonateFailureText } from "../utils/session";
+import {
+  applySession,
+  impersonateFailureText,
+  ownSessionFrom,
+  tokenUsable,
+} from "../utils/session";
 
 // Components
 import Modal from "./Modal";
@@ -26,7 +33,7 @@ interface SignInAsModalProps {
 }
 
 /**
- * Sign in as someone else. Level 9, dev only.
+ * Sign in as someone else. Level 9, from dev mode.
  *
  * Replaced the impersonate checkbox on the sign-in page (22 Oct), which a
  * hardcoded username and password unlocked and which sent an `ov` flag the
@@ -39,15 +46,17 @@ interface SignInAsModalProps {
  * taken in by the same `applySession` the sign-in page uses. Their stores,
  * groups and last page load exactly as they would for them.
  *
- * Dev only because `/auth/impersonate` is on the dev API alone so far. The
- * session it opens is on dev for the same reason, and holds no prod or legacy
- * token: switching Mode while signed in as someone has nothing to switch to.
- * It lasts 60 minutes; Sign out ends it sooner.
+ * It opens on dev and asks prod for their session too, with your prod token,
+ * so Mode still switches while you are them. A prod refusal is not fatal: Mode
+ * then says to sign out instead. There is no legacy token, so no View switch.
+ * Your own session is kept aside for Back to my account. It lasts 60
+ * minutes; Sign out ends it and yours.
  */
 const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const context = useAppSelector((state) => state.app);
+  const user = useAppSelector((state) => state.user);
   const [username, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -58,8 +67,16 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
     if (!who || busy) return;
     setBusy(true);
     setProblem(null);
-    impersonate(context.url, context.token, who)
-      .then((resp) => {
+    // Taken before the store is emptied, which takes your own session with it.
+    const own = ownSessionFrom(context, user);
+    const prodSession = tokenUsable(context.prodToken)
+      ? impersonate(import.meta.env.VITE_API_URL_PROD, context.prodToken, who).then(
+          (resp) => (resp.data?.access_token ? (resp.data.access_token as string) : null),
+          () => null,
+        )
+      : Promise.resolve(null);
+    Promise.all([impersonate(context.url, context.token, who), prodSession])
+      .then(([resp, prodToken]) => {
         const j = resp.data;
         navigate("/");
         dispatch(resetAppSlice());
@@ -67,6 +84,8 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
         dispatch(setApiEnv("dev"));
         dispatch(setUsername(who));
         applySession(dispatch, j, "dev");
+        if (prodToken) dispatch(setProdToken(prodToken));
+        dispatch(setOwnSession(own));
       })
       .catch((err) => {
         setBusy(false);
@@ -84,8 +103,8 @@ const SignInAsModal = ({ onClose }: SignInAsModalProps) => {
         <div>
           <h2 className="text-[17px] font-semibold">Sign in as</h2>
           <p className="text-[12.5px] text-content/95 mt-1">
-            You will see the app as they do, on dev, for up to an hour. Sign
-            out to come back as yourself.
+            You will see the app as they do, starting on dev, for up to an hour.
+            Back to my account, in your menu, returns you.
           </p>
         </div>
         <TextField

@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { OwnSession } from "../interfaces/session";
 
 interface AppState {
   url: string;
@@ -46,6 +47,8 @@ interface AppState {
   devToken: string;
   /** Legacy runs on its own API, so it has its own credential. */
   legacyToken: string;
+  /** Yours, while you are signed in as someone; any sign-out clears it. */
+  ownSession: OwnSession | null;
 }
 
 /**
@@ -91,6 +94,7 @@ export const initialState: AppState = {
   prodToken: "",
   devToken: "",
   legacyToken: "",
+  ownSession: null,
 };
 
 export const appSlice = createSlice({
@@ -126,6 +130,9 @@ export const appSlice = createSlice({
     },
     setLegacyToken: (state, action: PayloadAction<string>) => {
       state.legacyToken = action.payload;
+    },
+    setOwnSession: (state, action: PayloadAction<OwnSession | null>) => {
+      state.ownSession = action.payload;
     },
     setApiEnv: (state, action: PayloadAction<"dev" | "prod">) => {
       state.apiEnv = action.payload;
@@ -173,6 +180,7 @@ export const {
   setUiMode,
   setLegacyLastRoute,
   setLegacyToken,
+  setOwnSession,
   setToken,
   setLoggedIn,
   setForgotPassword,

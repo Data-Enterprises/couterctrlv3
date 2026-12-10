@@ -1,5 +1,8 @@
 import axios, { type AxiosError } from "axios";
 import { resetAppSlice } from "../features/appSlice";
+import { restoreOwnSession } from "./session";
+import type { AppDispatch } from "../store";
+import type { OwnSession } from "../interfaces/session";
 
 /**
  * Signs somebody out when the API says their session is over.
@@ -68,8 +71,10 @@ export const shouldSignOut = (
 };
 
 type GuardStore = {
-  getState: () => { app: { loggedIn: boolean; apiEnv: "dev" | "prod" } };
-  dispatch: (action: ReturnType<typeof resetAppSlice>) => unknown;
+  getState: () => {
+    app: { loggedIn: boolean; apiEnv: "dev" | "prod"; ownSession: OwnSession | null };
+  };
+  dispatch: AppDispatch;
 };
 
 /** Install once, before the first render — beside `armPageCalls`. */
@@ -80,9 +85,15 @@ export const armSessionGuard = (store: GuardStore) => {
       if (!shouldSignOut(error, store.getState().app)) {
         return Promise.reject(error);
       }
-      const data = error.response?.data as { detail?: unknown } | undefined;
-      pendingReason = signOutReasonFor(data?.detail);
-      store.dispatch(resetAppSlice());
+      // Signed in as someone, their hour running out takes you back to yours.
+      const own = store.getState().app.ownSession;
+      if (own) {
+        restoreOwnSession(store.dispatch, own);
+      } else {
+        const data = error.response?.data as { detail?: unknown } | undefined;
+        pendingReason = signOutReasonFor(data?.detail);
+        store.dispatch(resetAppSlice());
+      }
       // Back to the root, as Sign out does. BrowserRouter only hears about a
       // history change made outside it through popstate.
       window.history.replaceState(null, "", "/");

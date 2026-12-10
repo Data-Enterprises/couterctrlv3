@@ -145,7 +145,7 @@ const AvatarDropdown = ({
                 {/* An impersonated session looks like theirs, so say so. */}
                 {realUser && (
                   <div className="text-[12px] font-medium text-severity_watch_text mt-1">
-                    Signed in as them by {realUser}. Sign out to return.
+                    Signed in as them by {realUser}. Back to my account returns you.
                   </div>
                 )}
               </div>
@@ -190,6 +190,7 @@ const AvatarDropdown = ({
                 setAvatarOpen(false);
                 setSignInAsOpen(true);
               }}
+              onBack={() => setAvatarOpen(false)}
             />
 
             <div className="border-t border-brand_line p-1.5">
