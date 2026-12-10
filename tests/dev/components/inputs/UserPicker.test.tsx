@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { matchUsers, pickUsers } from "@/components-dev/utils";
@@ -47,6 +47,19 @@ describe("UserPicker", () => {
     fireEvent.mouseDown(screen.getByText("Avery Cole"));
     expect(box().value).toBe("acole");
     expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  // A browser removes the row before the document hears the click, so a
+  // modal's outside-click check would read the pick as a click outside it.
+  it("keeps the pick's click from reaching the page, so a modal stays open", () => {
+    render(<Harness />);
+    fireEvent.focus(box());
+    const heard = vi.fn();
+    document.addEventListener("mousedown", heard);
+    fireEvent.mouseDown(screen.getByText("Avery Cole"));
+    document.removeEventListener("mousedown", heard);
+    expect(heard).not.toHaveBeenCalled();
+    expect(box().value).toBe("acole");
   });
 
   it("moves with the arrow keys and picks on Enter", () => {

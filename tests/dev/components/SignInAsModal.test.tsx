@@ -100,6 +100,7 @@ describe("SignInAsModal", () => {
   });
 
   it("lists the people you can sign in as, by name, never yourself", async () => {
+    const onClose = vi.fn();
     const store = setupStore();
     store.dispatch(setUsername("C5m7b4"));
     store.dispatch(setUserLevel(9));
@@ -108,7 +109,7 @@ describe("SignInAsModal", () => {
     render(
       <Provider store={store}>
         <MemoryRouter>
-          <SignInAsModal onClose={vi.fn()} />
+          <SignInAsModal onClose={onClose} />
         </MemoryRouter>
       </Provider>,
     );
@@ -118,6 +119,9 @@ describe("SignInAsModal", () => {
     expect(screen.queryByText("Old Account")).toBeNull();
     fireEvent.mouseDown(screen.getByText("Tj Smith"));
     expect((screen.getByRole("combobox") as HTMLInputElement).value).toBe("tjsmith");
+    // Picking keeps the window open, ready for Sign in as them.
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Sign in as them" })).toBeTruthy();
   });
 
   it("still signs in as them when prod refuses", async () => {

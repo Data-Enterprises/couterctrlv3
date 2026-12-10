@@ -26,9 +26,12 @@ const UserOption = ({ user, active, onPick, onHover }: UserOptionProps) => {
       ref={ref}
       role="option"
       aria-selected={active}
-      // Picked on mouse down, before the field's blur closes the list.
+      // Picked on mouse down, before the field's blur closes the list. Kept from
+      // the document too: picking removes this row, so a modal's outside-click
+      // check would no longer find it inside and would close.
       onMouseDown={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         onPick();
       }}
       onMouseEnter={onHover}
