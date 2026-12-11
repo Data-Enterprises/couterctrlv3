@@ -36,6 +36,11 @@ import type {
   RecapMix,
 } from "../../pages/sales/dev/storePanel/summary/interfaces/index";
 import type {
+  PopupStoreData,
+  StoreRead,
+  TopItemsEntry,
+} from "../../pages/sales/dev/storePanel/interfaces";
+import type {
   Cause,
   Col,
 } from "../../pages/sales/dev/investigate/interfaces";
@@ -121,36 +126,6 @@ export interface InvestigationTarget {
    * rather than an empty grid.
    */
   focus?: "ringing" | "orders" | "price" | "mix" | "unknown";
-}
-
-/**
- * One store-week's top items, all three windows.
- *
- * The baselines are held WITH the rows rather than beside them: a hit that
- * restored this week but not last week would send all three calls out again,
- * which is the whole cost the cache exists to avoid.
- */
-export interface TopItemsEntry {
-  rows: TopItemRow[];
-  points: TopItemPricePoint[];
-  lw: TopItemRow[];
-  ly: TopItemRow[];
-}
-
-/** Which store and week the popup's live rows are for, and whether they are in. */
-export interface StoreRead {
-  key: string | null;
-  status: "loading" | "ready" | "error";
-}
-
-/** One store's popup rows, as the six calls return them. */
-export interface PopupStoreData {
-  rawSubs: SubSale[];
-  rawLWSubs: SubSale[];
-  rawLYSubs: SubSale[];
-  rawHourly: HourlySale[];
-  rawLWHourly: HourlySale[];
-  rawLYHourly: HourlySale[];
 }
 
 /** The open investigation's Items grid: what it is filtered, sorted and paged

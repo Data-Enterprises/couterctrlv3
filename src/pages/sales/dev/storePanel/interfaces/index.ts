@@ -1,5 +1,6 @@
 // Interfaces
-import type { DayDot } from "../../../../../interfaces";
+import type { TopItemPricePoint, TopItemRow } from "../../../../../api/topItems";
+import type { DayDot, HourlySale, SubSale } from "../../../../../interfaces";
 import type { DayMatchedTotals, LyWindow } from "../../utils/ledgerUtils";
 
 export type PopupTab =
@@ -44,4 +45,34 @@ export interface HeaderTotals {
   headerLWDays: number;
   headerDays: number;
   noLyHistory: boolean;
+}
+
+/**
+ * One store-week's top items, all three windows.
+ *
+ * The baselines are held WITH the rows rather than beside them: a hit that
+ * restored this week but not last week would send all three calls out again,
+ * which is the whole cost the cache exists to avoid.
+ */
+export interface TopItemsEntry {
+  rows: TopItemRow[];
+  points: TopItemPricePoint[];
+  lw: TopItemRow[];
+  ly: TopItemRow[];
+}
+
+/** Which store and week the popup's live rows are for, and whether they are in. */
+export interface StoreRead {
+  key: string | null;
+  status: "loading" | "ready" | "error";
+}
+
+/** One store's popup rows, as the six calls return them. */
+export interface PopupStoreData {
+  rawSubs: SubSale[];
+  rawLWSubs: SubSale[];
+  rawLYSubs: SubSale[];
+  rawHourly: HourlySale[];
+  rawLWHourly: HourlySale[];
+  rawLYHourly: HourlySale[];
 }
