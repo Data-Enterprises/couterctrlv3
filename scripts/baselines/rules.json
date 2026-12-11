@@ -182,9 +182,6 @@
   "src/components/toasts/ToastContext.ts": {
     "labels": 1
   },
-  "src/components/toasts/ToastProvider.tsx": {
-    "labels": 1
-  },
   "src/components/toasts/hooks/useToast.ts": {
     "labels": 1
   },
