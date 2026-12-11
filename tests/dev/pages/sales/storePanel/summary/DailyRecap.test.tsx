@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import {
+  failStorePart,
+  landStorePart,
+  openStoreRead,
   setLedgerSelectedDate,
-  setRawHourly,
-  setRawSubs,
+  setSearchedDate,
 } from "@/features/dev/devSalesLedgerSlice";
+import { buildWeekWindow, storeReadKey } from "@/pages/sales/dev/storePanel/utils";
 import type { DayDot, HourlySale, SubDeptMargin, SubSale } from "@/interfaces";
 import DailyRecap from "@/pages/sales/dev/storePanel/summary/DailyRecap";
 
@@ -54,19 +57,27 @@ const hour = (d: string, h: number, net: number, transactions: number) =>
     transactions,
   }) as HourlySale;
 
+const WEEK = "10/31/2026";
+const KEY = storeReadKey(942, "942", buildWeekWindow(WEEK).twStart);
+const SUBS = [sub("2026-10-30", "Burgers", 1080, 80), sub("2026-10-29", "Burgers", 540, 40)];
+const HOURS = [
+  hour("2026-10-30", 11, 300, 30),
+  hour("2026-10-30", 12, 550, 50),
+  hour("2026-10-30", 13, 200, 20),
+  hour("2026-10-29", 12, 500, 50),
+];
+
 /** Renders the tab against a store, re-rendering as the picked day changes,
- *  the way the popup passes `selectedDate` down from the slice. */
-const setup = (selectedDate: string | null = null) => {
+ *  the way the popup passes `selectedDate` down from the slice. This week's
+ *  subs and hours land as the popup lands them, unless `landed` is false. */
+const setup = (selectedDate: string | null = null, landed = true) => {
   const store = setupStore();
-  store.dispatch(setRawSubs([sub("2026-10-30", "Burgers", 1080, 80), sub("2026-10-29", "Burgers", 540, 40)]));
-  store.dispatch(
-    setRawHourly([
-      hour("2026-10-30", 11, 300, 30),
-      hour("2026-10-30", 12, 550, 50),
-      hour("2026-10-30", 13, 200, 20),
-      hour("2026-10-29", 12, 500, 50),
-    ]),
-  );
+  store.dispatch(setSearchedDate(WEEK));
+  store.dispatch(openStoreRead(KEY));
+  if (landed) {
+    store.dispatch(landStorePart({ key: KEY, part: "rawSubs", rows: SUBS }));
+    store.dispatch(landStorePart({ key: KEY, part: "rawHourly", rows: HOURS }));
+  }
   store.dispatch(setLedgerSelectedDate(selectedDate));
   const view = () => (
     <Provider store={store}>
@@ -155,6 +166,104 @@ describe("Daily recap", () => {
     const exceptions = screen.getByRole("region", { name: "Exceptions" });
     await waitFor(() => expect(within(exceptions).getByText("Voided")).toBeTruthy());
     expect(within(exceptions).getByText("transactions | $17.50")).toBeTruthy();
+  });
+
+  it("holds the exceptions, Items and price mix in place with bars until their reads land", async () => {
+    let land!: () => void;
+    const gate = new Promise<void>((r) => (land = r));
+    const exceptionsAnswer = getExceptions.getMockImplementation()!;
+    getExceptions.mockImplementation(async (...args: unknown[]) => {
+      await gate;
+      return exceptionsAnswer(...args);
+    });
+    const rowsAnswer = fetchRows.getMockImplementation()!;
+    fetchRows.mockImplementation(async (...args: unknown[]) => {
+      await gate;
+      return rowsAnswer(...args);
+    });
+    setup();
+
+    // What the store's own reads give is already in; the rest waits as bars, not text.
+    expect(within(screen.getByRole("region", { name: "Money" })).getByText("$1,500.00")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Baskets" })).getByText("Items")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Exceptions" }).getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByText("…")).toBeNull();
+    expect(screen.queryByText(/reading/i)).toBeNull();
+
+    land();
+    await waitFor(() =>
+      expect(within(screen.getByRole("region", { name: "Exceptions" })).getByText("Voided")).toBeTruthy(),
+    );
+    expect(screen.getByRole("region", { name: "Exceptions" }).getAttribute("aria-busy")).toBeNull();
+    await waitFor(() =>
+      expect(within(screen.getByRole("region", { name: "Baskets" })).getByText("3")).toBeTruthy(),
+    );
+    expect(within(screen.getByRole("region", { name: "Money" })).getByText("Price mix not reported")).toBeTruthy();
+  });
+
+  it("fills each card in as its own read lands, not when every read has", async () => {
+    const { store } = setup(null, false);
+    const busy = (name: string) => screen.getByRole("region", { name }).getAttribute("aria-busy");
+    expect(busy("Money")).toBe("true");
+    expect(busy("Baskets")).toBe("true");
+    expect(busy("Hourly")).toBe("true");
+    // Exceptions and the item rows are asked for at once, not after the store's reads.
+    expect(getExceptions).toHaveBeenCalled();
+    expect(fetchRows).toHaveBeenCalled();
+
+    // The subs alone: Money is in; Baskets also needs the hours.
+    act(() => {
+      store.dispatch(landStorePart({ key: KEY, part: "rawSubs", rows: SUBS }));
+    });
+    expect(busy("Money")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Money" })).getByText("$1,620.00")).toBeTruthy();
+    expect(busy("Baskets")).toBe("true");
+    expect(busy("Hourly")).toBe("true");
+
+    act(() => {
+      store.dispatch(landStorePart({ key: KEY, part: "rawHourly", rows: HOURS }));
+    });
+    expect(within(screen.getByRole("region", { name: "Baskets" })).getByText("150")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Hourly" })).getByText("150 total")).toBeTruthy();
+  });
+
+  it("never draws another store's rows while this store's are on the way", () => {
+    const { store } = setup(null, false);
+    act(() => {
+      const other = storeReadKey(18, "018", buildWeekWindow(WEEK).twStart);
+      store.dispatch(openStoreRead(other));
+      store.dispatch(landStorePart({ key: other, part: "rawSubs", rows: SUBS }));
+    });
+    expect(screen.getByRole("region", { name: "Money" }).getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByText("$1,620.00")).toBeNull();
+  });
+
+  it("says this week's subs or hours could not be read, on the cards that use them", () => {
+    const { store } = setup(null, false);
+    act(() => {
+      store.dispatch(landStorePart({ key: KEY, part: "rawSubs", rows: SUBS }));
+      store.dispatch(failStorePart({ key: KEY, part: "rawHourly" }));
+    });
+    expect(within(screen.getByRole("region", { name: "Money" })).getByText("$1,620.00")).toBeTruthy();
+    for (const name of ["Baskets", "Hourly"]) {
+      const card = screen.getByRole("region", { name });
+      expect(within(card).getByText("could not be read")).toBeTruthy();
+      expect(card.getAttribute("aria-busy")).toBeNull();
+    }
+  });
+
+  it("says a read failed rather than waiting on it for ever", async () => {
+    getExceptions.mockImplementation(() => Promise.reject(new Error("down")));
+    fetchRows.mockImplementation(() => Promise.reject(new Error("down")));
+    setup();
+    const exceptions = () => screen.getByRole("region", { name: "Exceptions" });
+    await waitFor(() => expect(within(exceptions()).getByText("could not be read")).toBeTruthy());
+    expect(exceptions().getAttribute("aria-busy")).toBeNull();
+    await waitFor(() =>
+      expect(within(screen.getByRole("region", { name: "Money" })).getByText("Price mix could not be read")).toBeTruthy(),
+    );
+    const baskets = screen.getByRole("region", { name: "Baskets" });
+    expect(within(baskets).getByText("Items").parentElement?.textContent).toBe("Items—");
   });
 
   it("has no day table and no By day: hourly stays hourly", () => {

@@ -180,4 +180,6 @@ export interface StatRow {
   label: string;
   value: string;
   sub?: string;
+  /** The figure is still being read: a bar stands where it will go. */
+  pending?: boolean;
 }

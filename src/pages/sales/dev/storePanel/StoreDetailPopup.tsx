@@ -125,7 +125,20 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
 
         {/* Content — fills remaining height */}
         <div className="flex-1 overflow-hidden">
-          {loading ? (
+          {tab === "dailyrecap" ? (
+            /* Always the open store, counterpart or not: a recap is a summary
+               of one store's week, not a comparison. Not held for the six
+               reads: each card waits on its own. Keyed on the store so its
+               open rows and its read items start again with a new one. */
+            <DailyRecap
+              key={`${selection.storeId}__${selection.storeNumber}`}
+              storeId={selection.storeId}
+              storeNumber={selection.storeNumber}
+              dates={twRealDates}
+              days={selection.days}
+              selectedDate={selectedDate}
+            />
+          ) : loading ? (
             <div className="relative h-full">
               <LoadingIndicator message="Loading store detail" />
             </div>
@@ -139,18 +152,6 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
                 openStoreName={headerStoreName}
               />
             ) : null
-          ) : tab === "dailyrecap" ? (
-            /* Always the open store, counterpart or not: a recap is a summary
-               of one store's week, not a comparison. Keyed on the store so its
-               open rows and its read items start again with a new one. */
-            <DailyRecap
-              key={`${selection.storeId}__${selection.storeNumber}`}
-              storeId={selection.storeId}
-              storeNumber={selection.storeNumber}
-              dates={twRealDates}
-              days={selection.days}
-              selectedDate={selectedDate}
-            />
           ) : tab === "topitems" ? (
             /* Same rule as Sub depts above: with a counterpart chosen in
                Stores, this tab IS the comparison. Without one it is the

@@ -1,5 +1,5 @@
 // Hooks
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import {
   useAppDispatch,
   useAppSelector,
@@ -108,7 +108,9 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
     twStart,
   );
 
-  useEffect(() => {
+  // A layout effect, so these six go out ahead of Summary's own reads, which
+  // its cards' effects send in the same commit.
+  useLayoutEffect(() => {
     // Remounting on this exact store (e.g. navigating away and back) keeps
     // its rows and what was open in it.
     const inFlight = inFlightStores.has(storeKey);
@@ -207,6 +209,17 @@ export const useStorePanelFetch = (selection: StoreSelection) => {
   }, [storeKey]);
 
   return readOf(storeRead, storeKey, ALL_PARTS) === "loading";
+};
+
+/** Where the given reads stand for this store's panel this week. */
+export const useStoreReadOf = (
+  storeId: number,
+  storeNumber: string,
+  parts: PopupPart[],
+) => {
+  const { storeRead } = useSalesCtx();
+  const { twStart } = useWeekWindow();
+  return readOf(storeRead, storeReadKey(storeId, storeNumber, twStart), parts);
 };
 
 /** Narrows the open store's rows to the picked day (or the matched week) for
