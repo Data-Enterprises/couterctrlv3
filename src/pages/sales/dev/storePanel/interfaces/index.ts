@@ -1,6 +1,7 @@
 // Interfaces
 import type { TopItemPricePoint, TopItemRow } from "../../../../../api/topItems";
 import type { DayDot, HourlySale, SubSale } from "../../../../../interfaces";
+import type { PopupReadStatus } from "../../interfaces";
 import type { DayMatchedTotals, LyWindow } from "../../utils/ledgerUtils";
 
 export type PopupTab =
@@ -61,10 +62,11 @@ export interface TopItemsEntry {
   ly: TopItemRow[];
 }
 
-/** Which store and week the popup's live rows are for, and whether they are in. */
+/** Which store and week the popup's live rows are for, and how each of its
+ *  six reads stands, so a tab can draw once the reads it uses are in. */
 export interface StoreRead {
   key: string | null;
-  status: "loading" | "ready" | "error";
+  parts: Record<PopupPart, PopupReadStatus>;
 }
 
 /** One store's popup rows, as the six calls return them. */
@@ -76,3 +78,6 @@ export interface PopupStoreData {
   rawLWHourly: HourlySale[];
   rawLYHourly: HourlySale[];
 }
+
+/** One of the six. */
+export type PopupPart = keyof PopupStoreData;
