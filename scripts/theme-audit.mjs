@@ -211,7 +211,7 @@ const RULES = [
     why: "the colour name isn't a token or a Tailwind colour, so Tailwind emits nothing and the element renders uncoloured (bg-cusom-white, bg-severity_ok_text)",
     re: /(?<![\w\-.$])(?:[a-z0-9-]+:)*(?:bg|text|border(?:-[trblxyse])?|divide|ring(?:-offset)?|outline|accent|fill|stroke|from|via|to|decoration|caret|shadow)-([a-z][a-z0-9_-]*?)(?:\/(?:\d+|\[[\d.]+\]))?(?![\w\-\[])/g,
     // A name ending in "-" is the front half of an interpolated class, judged by its own rule.
-    keep: (m) => !m[1].endsWith("-") && !COLOURS.has(m[1]) && !NOT_A_COLOUR.test(m[1]) && !/^(?:sm|md|lg|xl|2xl|inner|none|card|card-sm|rail)$/.test(m[1]),
+    keep: (m) => !m[1].endsWith("-") && !COLOURS.has(m[1]) && !NOT_A_COLOUR.test(m[1]) && !/^(?:sm|md|lg|xl|2xl|inner|none|card|card-sm|rail|toast)$/.test(m[1]),
   },
   {
     id: "darkened-backdrop",
