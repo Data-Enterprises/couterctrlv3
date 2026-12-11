@@ -24,10 +24,10 @@ const draw = (desktop: boolean) => {
 };
 
 describe("dev mode's toasts", () => {
-  it("sit top right on a desktop, above pop-ups, three at most with the error among them", () => {
+  it("sit top right under the title bar on a desktop, above pop-ups, three at most with the error among them", () => {
     draw(true);
     const place = screen.getByRole("region", { name: "Notifications" });
-    expect(place).toHaveClass("top-[120px]", "right-6", "z-[6000]");
+    expect(place).toHaveClass("top-[60px]", "right-3", "z-[6000]");
     expect(screen.getAllByTestId("toast-message").map((m) => m.textContent)).toEqual([
       "Copied",
       "Pick a store",

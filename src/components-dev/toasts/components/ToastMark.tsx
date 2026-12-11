@@ -1,32 +1,24 @@
 // Utils
-import { TOAST_FILL, TOAST_ICON, TOAST_LABEL, TOAST_PILL } from "../utils";
+import { TOAST_FILL, TOAST_ICON } from "../utils";
 
 // Interfaces
 import type { ToastType } from "../../../components/toasts/types";
 
 interface ToastMarkProps {
   type: ToastType;
-  phone: boolean;
 }
 
-/** What starts a toast: the type's pill on a desktop, a solid icon tile on a phone. */
-const ToastMark = ({ type, phone }: ToastMarkProps) => {
+/** What starts a toast: a solid tile in the type's colour, with its icon. */
+const ToastMark = ({ type }: ToastMarkProps) => {
   const Icon = TOAST_ICON[type];
-  return phone ? (
+  return (
     <span
-      className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg ${TOAST_FILL[type]}`}
+      className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] ${TOAST_FILL[type]}`}
     >
       <Icon
         aria-hidden="true"
         className="h-[18px] w-[18px] text-custom-white"
       />
-      <span className="sr-only">{TOAST_LABEL[type]}: </span>
-    </span>
-  ) : (
-    <span
-      className={`inline-flex min-w-16 shrink-0 justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${TOAST_PILL[type]}`}
-    >
-      {TOAST_LABEL[type]}
     </span>
   );
 };

@@ -10,7 +10,7 @@ import type { ToastContainerProps } from "../../components/toasts/interfaces";
 // Components
 import ToastCard from "./components/ToastCard";
 
-/** Dev mode's toasts: top right on a desktop, bottom centre on a phone, three at most. */
+/** Dev mode's toasts: top right under the title bar on a desktop, bottom centre on a phone, three at most. */
 const ToastContainer = ({ toasts, removeToast }: ToastContainerProps) => {
   const phone = !useAppSelector((s) => s.app.isDesktop);
   return (

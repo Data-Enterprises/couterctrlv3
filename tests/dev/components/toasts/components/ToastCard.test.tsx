@@ -19,15 +19,20 @@ describe("a dev toast", () => {
     ["warning", "Warning"],
     ["error", "Error"],
     ["info", "Info"],
-  ] as const)("shows a %s pill on a desktop", (type, word) => {
+  ] as const)("titles a %s toast, over its message", (type, word) => {
     draw(type);
-    expect(screen.getByText(word)).toBeInTheDocument();
+    expect(screen.getByText(word).tagName).toBe("STRONG");
     expect(screen.getByTestId("toast-message")).toHaveTextContent("Copied 12 UPCs");
   });
 
-  it("shows a tile on a phone, with the type read out", () => {
+  it("outlines the card in the type's colour", () => {
+    draw("success");
+    expect(screen.getByTestId("toast")).toHaveClass("bg-custom-white", "border-signal_good/60");
+  });
+
+  it("looks the same on a phone, with a bigger X to tap", () => {
     draw("warning", true);
-    expect(screen.getByText("Warning:")).toHaveClass("sr-only");
+    expect(screen.getByText("Warning")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toHaveClass("h-11", "w-11");
   });
 

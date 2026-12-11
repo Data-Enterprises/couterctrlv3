@@ -133,6 +133,9 @@
   "src/components-dev/modals/ExportModal.tsx": {
     "any-in-props": 1
   },
+  "src/components-dev/toasts/utils/index.ts": {
+    "commented-code": 1
+  },
   "src/components/Carousel.tsx": {
     "doc-comment": 1,
     "labels": 1

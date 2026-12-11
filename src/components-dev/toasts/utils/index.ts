@@ -48,15 +48,15 @@ export const visibleToasts = (toasts: ToastProps[]): ToastProps[] => {
   return toasts.filter((t) => shown.has(t.id));
 };
 
-/** Where the toasts sit: top right on a desktop, bottom centre over a phone's tab bar. */
+/** Where the toasts sit: top right just under the title bar on a desktop, bottom centre over a phone's tab bar. */
 export const TOAST_PLACE = {
   desktop:
-    "pointer-events-none fixed right-6 top-[120px] z-[6000] flex w-96 flex-col gap-2",
+    "pointer-events-none fixed right-3 top-[60px] z-[6000] flex w-96 flex-col gap-2",
   phone:
     "pointer-events-none fixed inset-x-2.5 bottom-[68px] z-[6000] mx-auto flex max-w-96 flex-col gap-2",
 };
 
-/** Each type's word, on the pill and read out on a phone. */
+/** Each type's word, the toast's title. */
 export const TOAST_LABEL: Record<ToastType, string> = {
   success: "Success",
   warning: "Warning",
@@ -64,15 +64,31 @@ export const TOAST_LABEL: Record<ToastType, string> = {
   info: "Info",
 };
 
-/** The desktop pill, a severity pair for each type. */
-export const TOAST_PILL: Record<ToastType, string> = {
-  success: "bg-severity_healthy_bg text-severity_healthy_text",
-  warning: "bg-severity_watch_bg text-severity_watch_text",
-  error: "bg-severity_critical_bg text-severity_critical_text",
-  info: "bg-fill_muted text-content",
+/** The card's outline, in the type's colour, around the white card. */
+export const TOAST_TINT: Record<ToastType, string> = {
+  success: "border-signal_good/60",
+  warning: "border-signal_warn/80",
+  error: "border-signal_bad/60",
+  info: "border-brand_navy/40",
 };
 
-/** The phone's tile and the bar along the bottom. */
+// THE FALLBACK FOR EXPERIMENTAL STYLING, IN CASE THE MAIN ONE FAILS
+// export const TOAST_TINT: Record<ToastType, string> = {
+//   success: "bg-severity_healthy_bg border-signal_good/60",
+//   warning: "bg-severity_watch_bg border-signal_warn/80",
+//   error: "bg-severity_critical_bg border-signal_bad/60",
+//   info: "bg-fill_muted border-brand_navy/40",
+// };
+
+/** The title's colour, the dark of the card's pale fill. */
+export const TOAST_TITLE: Record<ToastType, string> = {
+  success: "text-severity_healthy_text",
+  warning: "text-severity_watch_text",
+  error: "text-severity_critical_text",
+  info: "text-brand_navy",
+};
+
+/** The solid tile and the bar along the bottom. */
 export const TOAST_FILL: Record<ToastType, string> = {
   success: "bg-signal_good",
   warning: "bg-signal_warn",
@@ -80,7 +96,7 @@ export const TOAST_FILL: Record<ToastType, string> = {
   info: "bg-brand_navy",
 };
 
-/** The phone tile's icon. */
+/** The tile's icon. */
 export const TOAST_ICON: Record<
   ToastType,
   ComponentType<SVGProps<SVGSVGElement>>

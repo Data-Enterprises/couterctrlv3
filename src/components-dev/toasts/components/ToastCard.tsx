@@ -2,7 +2,14 @@
 import { useRef, useState } from "react";
 
 // Utils
-import { TOAST_FILL, TOAST_HOLD_MS, toastMs } from "../utils";
+import {
+  TOAST_FILL,
+  TOAST_HOLD_MS,
+  TOAST_LABEL,
+  TOAST_TINT,
+  TOAST_TITLE,
+  toastMs,
+} from "../utils";
 
 // Interfaces
 import type { ToastProps } from "../../../components/toasts/interfaces";
@@ -47,7 +54,7 @@ const ToastCard = ({ toast, phone, onClose }: ToastCardProps) => {
     <div
       role={type === "error" ? "alert" : "status"}
       data-testid="toast"
-      className={`pointer-events-auto relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-[10px] border border-brand_navy/15 bg-custom-white shadow-toast motion-reduce:animate-none ${phone ? "animate-toast-up py-2 pl-3 pr-1" : "animate-toast-in px-3 py-2.5"}`}
+      className={`pointer-events-auto relative flex cursor-pointer items-center gap-3 overflow-hidden rounded-xl border-[2px] shadow-toast motion-reduce:animate-none bg-custom-white ${TOAST_TINT[type]} ${phone ? "animate-toast-up py-2 pl-2.5 pr-1" : "animate-toast-in py-2.5 pl-2.5 pr-2"}`}
       onClick={click}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -58,17 +65,22 @@ const ToastCard = ({ toast, phone, onClose }: ToastCardProps) => {
       onPointerUp={release}
       onPointerCancel={() => setHeld(false)}
     >
-      <ToastMark type={type} phone={phone} />
-      <p
-        data-testid="toast-message"
-        className="min-w-0 flex-1 break-words text-[13px] text-content"
-      >
-        {message}
-      </p>
+      <ToastMark type={type} />
+      <div className="flex min-w-0 flex-1 flex-col leading-snug">
+        <strong className={`text-[13.5px] font-bold ${TOAST_TITLE[type]}`}>
+          {TOAST_LABEL[type]}
+        </strong>
+        <p
+          data-testid="toast-message"
+          className="break-words text-[14.5px] font-semibold text-content"
+        >
+          {message}
+        </p>
+      </div>
       <button
         type="button"
         aria-label="Close"
-        className={`flex shrink-0 items-center justify-center rounded-md text-brand_navy hover:bg-fill_soft ${phone ? "h-11 w-11" : "h-6 w-6"}`}
+        className={`flex shrink-0 items-center justify-center rounded-md text-brand_navy hover:bg-brand_navy/10 ${phone ? "h-11 w-11" : "h-6 w-6"}`}
         onClick={(e) => {
           e.stopPropagation();
           onClose();
