@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useAppSelector } from "./hooks";
 
 import Cashiers from "./pages/cashiers/Cashiers.tsx";
@@ -30,6 +31,8 @@ import SubDeptMarginsLegacy from "./legacy/pages/subDepts/SubDeptMarginsLegacy.t
 import TitleBar from "./components/navigation/TitleBar.tsx";
 import TitleBarLegacy from "./legacy/components/navigation/TitleBarLegacy.tsx";
 import SideBarLegacy from "./legacy/components/navigation/SideBarLegacy.tsx";
+import { ToastProvider } from "./components/toasts/ToastProvider.tsx";
+import DevToastContainer from "./components-dev/toasts/ToastContainer.tsx";
 
 /**
  * Which generation of a page to render.
@@ -62,6 +65,24 @@ export const NavSwitch = () =>
   ) : (
     <TitleBar />
   );
+
+/**
+ * The toasts. Dev mode draws the new ones, which time themselves; prod, Legacy
+ * and the login keep today's.
+ */
+export const ToastSwitch = ({ children }: { children: ReactNode }) => {
+  const dev = useAppSelector((s) => s.app.apiEnv) === "dev";
+  return (
+    <ToastProvider
+      autoClose={true}
+      duration={4000}
+      container={dev ? DevToastContainer : undefined}
+      selfTimed={dev}
+    >
+      {children}
+    </ToastProvider>
+  );
+};
 
 export const CashiersPage = () => (useLegacy() ? <CashiersLegacy /> : <Cashiers />);
 

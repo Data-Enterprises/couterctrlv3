@@ -5,7 +5,6 @@ import "./fonts.css";
 import { store } from "./store";
 import { Provider } from "react-redux";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import { ToastProvider } from "./components/toasts/ToastProvider.tsx";
 // Pages
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import App from "./App.tsx";
@@ -37,6 +36,7 @@ import {
   OrganizationPage,
   ForecastPage,
   SubDeptMarginsPage,
+  ToastSwitch,
 } from "./DevPages.tsx";
 import Settings from "./pages/settings/Settings.tsx";
 import Dashboard from "./pages/quicksight/Dashboard.tsx";
@@ -58,7 +58,7 @@ createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <Provider store={store}>
         <BrowserRouter>
-          <ToastProvider autoClose={true} duration={4000}>
+          <ToastSwitch>
             <Routes>
               <Route path="/" element={<App />}>
                 <Route index element={<Home />} />
@@ -113,7 +113,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="*" element={<Navigate to="/sales" replace />} />
               </Route>
             </Routes>
-          </ToastProvider>
+          </ToastSwitch>
         </BrowserRouter>
       </Provider>
     </ErrorBoundary>
