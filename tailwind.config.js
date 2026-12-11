@@ -120,6 +120,9 @@ export default {
           "rgb(var(--color-severity-healthy-bg) / <alpha-value>)",
         severity_healthy_text:
           "rgb(var(--color-severity-healthy-text) / <alpha-value>)",
+        signal_good: "rgb(var(--color-signal-good) / <alpha-value>)",
+        signal_warn: "rgb(var(--color-signal-warn) / <alpha-value>)",
+        signal_bad: "rgb(var(--color-signal-bad) / <alpha-value>)",
         delta_positive_bg:
           "rgb(var(--color-delta-positive-bg) / <alpha-value>)",
         delta_positive_text:

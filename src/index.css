@@ -270,6 +270,11 @@ body {
     --color-severity-watch-text: 127 77 0;
     --color-severity-healthy-bg: 216 235 225;
     --color-severity-healthy-text: 14 99 49;
+    /* Solid signal colours for a dot, a bar or a toast's tile: the same pixels as
+       emerald-500, amber-400 and red-500. Neutral names, because a toast is not a grade. */
+    --color-signal-good: 16 185 129;
+    --color-signal-warn: 251 191 36;
+    --color-signal-bad: 239 68 68;
     --color-delta-positive-bg: 209 242 225;
     --color-delta-positive-text: 16 96 56;
     /* A lighter stop for the same job, where the delta is a GRAPHIC rather
