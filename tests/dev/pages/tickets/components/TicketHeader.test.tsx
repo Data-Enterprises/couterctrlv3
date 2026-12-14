@@ -25,6 +25,13 @@ describe("TicketHeader", () => {
     expect(screen.queryByText("Internal")).not.toBeInTheDocument();
   });
 
+  it("tags urgent in the critical colours, not the error red", () => {
+    render(<TicketHeader ticket={ticket({ priority: "urgent" })} />);
+    const tag = screen.getByText("Urgent");
+    expect(tag.className).toContain("bg-severity_critical_bg");
+    expect(tag.className).not.toContain("brand_danger");
+  });
+
   it("marks an Internal ticket", () => {
     render(<TicketHeader ticket={ticket({ is_internal: true })} />);
     expect(screen.getByText("Internal")).toBeInTheDocument();

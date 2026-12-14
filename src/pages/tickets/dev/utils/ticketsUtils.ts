@@ -32,8 +32,9 @@ export const STATUS_CLASS: Record<TicketStatus, string> = {
   closed: "bg-brand_green_tint text-brand_green_darker",
 };
 
+/** Urgent is a grade, so it is severity-critical; `brand_danger` is for errors and removing. */
 export const PRIORITY_CLASS: Record<string, string> = {
-  urgent: "bg-brand_danger_bg text-brand_danger",
+  urgent: "bg-severity_critical_bg text-severity_critical_text",
   high: "bg-severity_watch_bg text-severity_watch_text",
   normal: "bg-row_selected text-content/95",
   low: "bg-row_selected text-content/95",
