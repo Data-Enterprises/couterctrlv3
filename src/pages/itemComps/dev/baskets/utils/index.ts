@@ -3,6 +3,7 @@ import { SIDES } from "../../utils";
 import {
   basketSums,
   cartCount,
+  dealGap,
   measured,
   measureMoved,
   MEASURES,
@@ -20,16 +21,15 @@ import type {
   Figure,
   LoadState,
   MeasureKey,
-  Moved,
   PairRow,
   WeekPair,
   WeekParts,
 } from "../../interfaces";
-import type { CartGroup } from "../interfaces";
+import type { CartGroup, StoreCell, StoreSide } from "../interfaces";
 
-/** A store row: its name, then the four sets of carts. */
+/** A store row: its name, then each list. */
 export const STORE_COLS =
-  "grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
+  "grid grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))] items-center px-2";
 
 /** A list's deal carts, then its regular ones. */
 export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
@@ -62,7 +62,7 @@ export const storeCells = (
   now: BasketSums,
   prior: BasketSums | undefined,
   state: LoadState,
-): { key: string; value: string; change: Moved }[] => {
+): StoreCell[] => {
   const was = prior && cartGroups(prior);
   return cartGroups(now).map((g, i) => ({
     key: g.key,
@@ -152,3 +152,19 @@ export const cartWeeks = (weeks: WeekParts[]): WeekPair[] =>
       values: { A: sums && sums.A.all.carts, B: sums && sums.B.all.carts },
     };
   });
+
+/** A store's two lists, each with its deal over regular gap and its deal and regular carts. */
+export const storeSides = (
+  m: CartMeasure,
+  now: BasketSums,
+  prior: BasketSums | undefined,
+  state: LoadState,
+): StoreSide[] => {
+  const cells = storeCells(m, now, prior, state);
+  return SIDES.map((side, i) => ({
+    side,
+    gap: dealGap(m, now[side]),
+    deal: cells[i * 2],
+    regular: cells[i * 2 + 1],
+  }));
+};

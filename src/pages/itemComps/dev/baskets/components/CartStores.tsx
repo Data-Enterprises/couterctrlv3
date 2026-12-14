@@ -3,21 +3,22 @@ import { useCartLoad, usePriorCartStores } from "../../hooks/carts";
 import { useSideNames, useStoreLabels } from "../../hooks/report";
 
 // Utils
-import { SIDES, TABLE_HEAD } from "../../utils";
-import { storeCells, STORE_COLS } from "../utils";
+import { SIDES } from "../../utils";
+import { SIDE_RULE, storeSides, STORE_COLS } from "../utils";
 
 // Interfaces
 import type { CartMeasure, StoreParts } from "../../interfaces";
 
 // Components
-import ValueOver from "../../components/ValueOver";
+import SideDot from "../../components/SideDot";
+import StoreGap from "./StoreGap";
 
 interface CartStoresProps {
   measure: CartMeasure;
   stores: StoreParts[];
 }
 
-/** The four sets of carts at every store, each over its change on the prior weeks. It scrolls under its own headings. */
+/** Every store's deal over regular gap for each list, with its deal and regular carts under it. It scrolls under its own headings. */
 const CartStores = ({ measure, stores }: CartStoresProps) => {
   const names = useSideNames();
   const labels = useStoreLabels();
@@ -25,34 +26,34 @@ const CartStores = ({ measure, stores }: CartStoresProps) => {
   const state = useCartLoad().state.prior;
   return (
     <div className="min-h-0 mt-3 overflow-y-auto thin-scrollbar">
-      <div className={`${STORE_COLS} sticky top-0 z-10 h-7 ${TABLE_HEAD}`}>
+      <div
+        className={`${STORE_COLS} sticky top-0 z-10 h-[30px] bg-custom-white cc-caps text-[11px]`}
+      >
         <span>Store</span>
-        {SIDES.flatMap((side) =>
-          ["deal", "reg"].map((kind) => (
-            <span
-              key={`${side}-${kind}`}
-              className="flex justify-end gap-1 min-w-0"
-              title={names[side]}
-            >
-              <span className="truncate">{names[side]}</span>
-              {kind}
-            </span>
-          )),
-        )}
+        {SIDES.map((side) => (
+          <span
+            key={side}
+            className={`h-full flex items-center justify-end gap-1.5 min-w-0 px-3 border-b-2 ${SIDE_RULE[side]}`}
+            title={names[side]}
+          >
+            <SideDot side={side} small />
+            <span className="truncate">{names[side]} deal over regular</span>
+          </span>
+        ))}
       </div>
-      {stores.map((s) => (
+      {stores.map((s, i) => (
         <div
           key={s.key}
-          className={`${STORE_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}
+          className={`${STORE_COLS} h-[54px] rounded-md text-[13px] tabular-nums ${i % 2 ? "bg-row_stripe" : ""}`}
         >
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}
           </span>
-          {storeCells(measure, s.sums, before[s.key]?.sums, state).map((c) => (
-            <ValueOver key={c.key} change={c.change}>
-              {c.value}
-            </ValueOver>
-          ))}
+          {storeSides(measure, s.sums, before[s.key]?.sums, state).map(
+            (c) => (
+              <StoreGap key={c.side} cell={c} />
+            ),
+          )}
         </div>
       ))}
     </div>
