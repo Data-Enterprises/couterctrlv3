@@ -5,9 +5,12 @@ import { useStoreSales } from "../hooks/sales";
 import { useStorePicker } from "../hooks/store";
 import { useStoreSignals, useTypeTotals } from "../hooks/totals";
 
+// Utils
+import { LEDGER_SKELETON_COLS } from "../ledger/utils";
+
 // Components
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import PageSkeleton from "../../../../components-dev/skeleton/PageSkeleton";
 import SearchCard from "../../../../components-dev/SearchCard";
 import SearchPopup from "../../../../components-dev/SearchPopup";
 import GroupSharePanel from "../group/GroupSharePanel";
@@ -36,9 +39,12 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
   // false with saleTypes still empty, so this falls straight back to the card.
   if (cashier.loadingSaleTypes) {
     return (
-      <div className="w-full h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading exception types..." />
-      </div>
+      <PageSkeleton
+        label="Loading exception types"
+        listWidth="30%"
+        listCols={LEDGER_SKELETON_COLS}
+        dot
+      />
     );
   }
 
@@ -67,9 +73,12 @@ const LPDesktop = ({ getSaleTypes }: LPDesktopProps) => {
 
   if (cashier.loadingTypeTotals && !cashier.typeTotals) {
     return (
-      <div className="w-full h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading exception totals..." />
-      </div>
+      <PageSkeleton
+        label="Loading exception totals"
+        listWidth="30%"
+        listCols={LEDGER_SKELETON_COLS}
+        dot
+      />
     );
   }
 

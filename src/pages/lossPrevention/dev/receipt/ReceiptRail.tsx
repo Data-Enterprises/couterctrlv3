@@ -17,7 +17,7 @@ import { RAIL_ICON_BUTTON } from "./utils";
 import type { ReceiptRef } from "../interfaces";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import ReceiptSkeleton from "../../../../components-dev/skeleton/ReceiptSkeleton";
 import ReceiptPaper from "./components/ReceiptPaper";
 import { ArrowDownTrayIcon, EnvelopeIcon, XMarkIcon } from "@heroicons/react/20/solid";
 
@@ -81,9 +81,7 @@ const ReceiptRail = ({ receipt: row, storeId, storeName, onClose }: ReceiptRailP
             {error ? (
               <div className="cc-notice text-[12px]">{error}</div>
             ) : (
-              <div className="relative w-full h-40">
-                <LoadingIndicator message="Reading the receipt" />
-              </div>
+              <ReceiptSkeleton label="Reading the receipt" />
             )}
           </div>
         ) : (

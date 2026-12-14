@@ -7,7 +7,7 @@ import { setInvestigation } from "../../../../features/dev/devLossPreventionSlic
 
 // Components
 import BackButton from "../../../../components-dev/BackButton";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonPanel from "../../../../components-dev/skeleton/SkeletonPanel";
 import CashierNotebook from "./cashier/CashierNotebook";
 import StoreNotebook from "./store/StoreNotebook";
 
@@ -29,8 +29,8 @@ const LpInvestigation = () => {
   }
   if (loading) {
     return (
-      <div className="h-full cc-panel shadow-card-sm relative">
-        <LoadingIndicator message="Loading the investigation" />
+      <div className="h-full flex">
+        <SkeletonPanel label="Loading the investigation" kpis={4} rows={8} />
       </div>
     );
   }
