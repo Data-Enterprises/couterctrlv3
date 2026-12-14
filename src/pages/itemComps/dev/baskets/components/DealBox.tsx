@@ -23,7 +23,7 @@ interface DealBoxProps {
 const DealBox = ({ now, prior, measure }: DealBoxProps) => {
   const state = useCartLoad().state.prior;
   return (
-    <div className="mt-1.5 px-3 pt-1.5 pb-1 rounded-lg border border-brand_line bg-fill_soft text-[12.5px]">
+    <div className="mt-1.5 px-3 pt-1.5 pb-1 rounded-lg border border-brand_line bg-fill_soft shadow-card-sm text-[12.5px]">
       <div className={`${DEAL_BOX_COLS} h-5 cc-caps text-[10.5px]`}>
         <span />
         {DEAL_ROWS.map(({ kind, label }) => (
