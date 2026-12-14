@@ -3,8 +3,6 @@ import {
   alsoFrom,
   initialsOf,
   openerStats,
-  STATUS_CLASS,
-  STATUS_LABEL,
   whenText,
 } from "../utils/ticketsUtils";
 import { companyText } from "../utils";
@@ -15,6 +13,7 @@ import type { Ticket } from "../../../../api/tickets";
 // Components
 import Caption from "./Caption";
 import Fact from "./Fact";
+import StatusTag from "./StatusTag";
 
 interface TicketSidebarProps {
   ticket: Ticket;
@@ -97,11 +96,11 @@ const TicketSidebar = ({ ticket, tickets, onSelect }: TicketSidebarProps) => {
                     {whenText(t.updated_at)}
                   </span>
                 </span>
-                <span
-                  className={`mt-1 inline-block rounded px-1.5 py-[1px] text-[10px] font-semibold ${STATUS_CLASS[t.status]}`}
-                >
-                  {STATUS_LABEL[t.status]}
-                </span>
+                <StatusTag
+                  status={t.status}
+                  size="row"
+                  className="mt-1 inline-block"
+                />
               </button>
             ))}
           </div>

@@ -9,7 +9,7 @@ import { STATUS_LABEL, attachmentProblem } from "../../utils/ticketsUtils";
 import EditStoresModal from "../../desk/scope/EditStoresModal";
 import Bar from "../../../../../components-dev/skeleton/Bar";
 import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
-import DetailHeader from "./components/DetailHeader";
+import TicketHeader from "../TicketHeader";
 import TicketFacts from "./components/TicketFacts";
 import ManageBar from "./components/ManageBar";
 import ClosedStrip from "./components/ClosedStrip";
@@ -129,7 +129,7 @@ const TicketDetail = () => {
 
   return (
     <div className="flex-1 min-h-0 cc-panel shadow-lg">
-      <DetailHeader ticket={ticket} />
+      <TicketHeader ticket={ticket} />
 
       <div className="flex-shrink-0 px-4 py-2.5 bg-custom-white border-b border-brand_line flex flex-col gap-2">
         <TicketFacts

@@ -39,6 +39,16 @@ export const PRIORITY_CLASS: Record<string, string> = {
   low: "bg-row_selected text-content/95",
 };
 
+/** A tag's size: on the ticket's navy header, or on a list row. */
+export const TAG_SIZE: Record<"head" | "row", string> = {
+  head: "text-[11.5px] font-semibold rounded px-2 py-0.5",
+  row: "text-[10px] font-semibold rounded px-1.5 py-[1px]",
+};
+
+/** How a priority reads: "urgent" is "Urgent". */
+export const priorityLabel = (priority: string) =>
+  priority[0].toUpperCase() + priority.slice(1);
+
 /**
  * Is this one mine? Compares `assignee_id` (a users.id), not
  * `assigned_tech_id`, which is a ticket_techs id.

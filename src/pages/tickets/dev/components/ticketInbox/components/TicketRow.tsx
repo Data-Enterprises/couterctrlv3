@@ -2,15 +2,16 @@
 import { companyText, storeChipText, storesOf } from "../../../utils";
 import {
   initialsOf,
-  PRIORITY_CLASS,
-  STATUS_CLASS,
-  STATUS_LABEL,
   visibleLabels,
   whenText,
 } from "../../../utils/ticketsUtils";
 
 // Interfaces
 import type { Ticket } from "../../../../../../api/tickets";
+
+// Components
+import PriorityTag from "../../PriorityTag";
+import StatusTag from "../../StatusTag";
 
 interface TicketRowProps {
   ticket: Ticket;
@@ -90,17 +91,9 @@ const TicketRow = ({
               Internal
             </span>
           )}
-          <span
-            className={`rounded px-1.5 py-[1px] text-[10px] font-semibold ${STATUS_CLASS[ticket.status]}`}
-          >
-            {STATUS_LABEL[ticket.status]}
-          </span>
+          <StatusTag status={ticket.status} size="row" />
           {ticket.priority !== "normal" && (
-            <span
-              className={`rounded px-1.5 py-[1px] text-[10px] font-semibold ${PRIORITY_CLASS[ticket.priority]}`}
-            >
-              {ticket.priority}
-            </span>
+            <PriorityTag priority={ticket.priority} size="row" />
           )}
           {storesOf(ticket).length > 0 && (
             <span
