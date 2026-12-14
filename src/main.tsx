@@ -1,11 +1,17 @@
-import { StrictMode } from "react";
+// Redux
+import { store } from "./store";
+
+// Utils
 import { createRoot } from "react-dom/client";
+import { armPageCalls } from "./utils/pageCalls.ts";
+import { armSessionGuard } from "./utils/sessionGuard.ts";
 import "./index.css";
 import "./fonts.css";
-import { store } from "./store";
+
+// Components
+import { StrictMode } from "react";
 import { Provider } from "react-redux";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-// Pages
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import App from "./App.tsx";
 import Home from "./pages/home/Home.tsx";
@@ -22,6 +28,7 @@ import ExportBuilder from "./pages/exportBuilder/ExportBuilder.tsx";
 import UpcScanner from "./pages/upcScanner/UpcScanner.tsx";
 // Suggested Weight — commented out for publish; dev-API only (see navigation/categoryPages/comingSoon.ts)
 // import Suggested from "./pages/suggested/Suggested.tsx";
+// These are all pages that have Legacy versions so the view toggle determines which route to display these pages as
 import {
   SalesPage,
   LossPreventionPage,
@@ -43,8 +50,6 @@ import Dashboard from "./pages/quicksight/Dashboard.tsx";
 import Tickets from "./pages/tickets/Tickets.tsx";
 import Markdowns from "./pages/markdowns/Markdowns.tsx";
 import ItemComps from "./pages/itemComps/ItemComps.tsx";
-import { armPageCalls } from "./utils/pageCalls.ts";
-import { armSessionGuard } from "./utils/sessionGuard.ts";
 
 // Before the first render, so nothing is missed — a ticket filed about the
 // screen somebody is looking at wants every call that drew it.
@@ -102,7 +107,10 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="categories" element={<Categories />} />
                 <Route path="vendors" element={<Vendors />} />
                 <Route path="admin" element={<AdminPage />} />
-                <Route path="sub-dept-margins" element={<SubDeptMarginsPage />} />
+                <Route
+                  path="sub-dept-margins"
+                  element={<SubDeptMarginsPage />}
+                />
                 <Route path="cashiers" element={<CashiersPage />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="tickets" element={<Tickets />} />

@@ -84,7 +84,8 @@ export const ToastSwitch = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const CashiersPage = () => (useLegacy() ? <CashiersLegacy /> : <Cashiers />);
+export const CashiersPage = () =>
+  useLegacy() ? <CashiersLegacy /> : <Cashiers />;
 
 export const SalesPage = () => (useLegacy() ? <SalesLegacy /> : <Sales />);
 
@@ -93,7 +94,8 @@ export const LossPreventionPage = () =>
 
 export const OrdersPage = () => (useLegacy() ? <OrdersLegacy /> : <Orders />);
 
-export const CouponsPage = () => (useLegacy() ? <CouponsLegacy /> : <Coupons />);
+export const CouponsPage = () =>
+  useLegacy() ? <CouponsLegacy /> : <Coupons />;
 
 export const ReceiversPage = () =>
   useLegacy() ? <ReceiversLegacy /> : <Receivers />;
