@@ -152,18 +152,3 @@ export const cartWeeks = (weeks: WeekParts[]): WeekPair[] =>
       values: { A: sums && sums.A.all.carts, B: sums && sums.B.all.carts },
     };
   });
-
-/** How far a list's deal carts moved from its regular ones over the weeks before: the gap now less the gap then. */
-export const gapMoved = (
-  m: CartMeasure,
-  sums: ByPeriod<BasketSums[Side]>,
-  prior: LoadState,
-): Moved => {
-  if (prior !== "in") return prior === "loading" ? "loading" : undefined;
-  const gap = ({ deal, regular }: BasketSums[Side]) => {
-    const [on, off] = [m.of(deal), m.of(regular)];
-    return on === null || off === null ? null : on - off;
-  };
-  const [now, then] = [gap(sums.now), gap(sums.prior)];
-  return now === null || then === null ? undefined : m.gap(now - then);
-};
