@@ -21,6 +21,7 @@ import { UNKNOWN_NOTE } from "./utils";
 
 // Components
 import ConfirmModal from "../../../../components-dev/ConfirmModal";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import StoreToolbar from "./components/StoreToolbar";
 import StoreTableHead from "./components/StoreTableHead";
 import StoreRow from "./components/StoreRow";
@@ -117,11 +118,7 @@ const StoreRecords = () => {
               No stores found
             </div>
           )}
-          {stores === null && (
-            <div className="flex items-center justify-center py-8 text-[12px] text-content">
-              Loading stores…
-            </div>
-          )}
+          {stores === null && <SkeletonRows label="Loading stores" rows={10} figures={3} />}
         </div>
       </div>
 
