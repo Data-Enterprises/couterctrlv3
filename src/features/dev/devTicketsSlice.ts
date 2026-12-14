@@ -80,6 +80,10 @@ export interface TicketsState {
   newOpen: boolean;
   closingOpen: boolean;
 
+  /** The server has answered once, so the page knows which view to draw. */
+  answered: boolean;
+  /** The client list's folded groups, by key ("reply", "2026-10"). */
+  folded: string[];
 }
 
 export interface TicketFilters {
@@ -126,6 +130,8 @@ export const initialState: TicketsState = {
   filters: noFilters,
   newOpen: false,
   closingOpen: false,
+  answered: false,
+  folded: [],
 };
 
 const devTicketsSlice = createSlice({
@@ -148,6 +154,7 @@ const devTicketsSlice = createSlice({
       state.tickets = action.payload.tickets;
       state.caps = action.payload.caps;
       state.scope = action.payload.scope ?? null;
+      state.answered = true;
       // This IS the up-to-date list, so there is nothing left to offer.
       state.pending = null;
     },
@@ -332,6 +339,12 @@ const devTicketsSlice = createSlice({
     openClosing: (state, action: PayloadAction<boolean>) => {
       state.closingOpen = action.payload;
     },
+    toggleFolded: (state, action: PayloadAction<string>) => {
+      const key = action.payload;
+      state.folded = state.folded.includes(key)
+        ? state.folded.filter((k) => k !== key)
+        : [...state.folded, key];
+    },
     resetTickets: () => initialState,
   },
 });
@@ -362,6 +375,7 @@ export const {
   clearFilters,
   openNew,
   openClosing,
+  toggleFolded,
   resetTickets,
 } = devTicketsSlice.actions;
 

@@ -1,5 +1,5 @@
 // Hooks
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "../../../../hooks";
 import { useDevApi } from "../../../../hooks/useDevApi";
 import { useToast } from "../../../../components/toasts/hooks/useToast";
@@ -523,6 +523,13 @@ export const useTicketsCtx = () => {
       .catch(failed("Could not open that file"));
   };
 
+  /** A poll has already fetched the newer queue, so applying it is instant and
+   *  costs no call. With nothing held, it fetches. */
+  const refresh = () => {
+    if (tickets.pending) dispatch(applyPending());
+    else load();
+  };
+
   return {
     ...tickets,
     dispatch,
@@ -540,6 +547,7 @@ export const useTicketsCtx = () => {
     poll,
     pollList,
     applyPending: () => dispatch(applyPending()),
+    refresh,
     open,
     file: fileTicket,
     reply,
@@ -553,3 +561,44 @@ export const useTicketsCtx = () => {
 };
 
 export type TicketsCtx = ReturnType<typeof useTicketsCtx>;
+
+/**
+ * Runs `run` every `ms` while `on` and the tab is visible, one call at a time.
+ * Each tick calls the newest `run`, so it asks with the latest render's state.
+ */
+export const usePolling = (
+  run: () => Promise<unknown>,
+  ms: number,
+  on: boolean,
+) => {
+  const latest = useRef(run);
+  useEffect(() => {
+    latest.current = run;
+  });
+  useEffect(() => {
+    if (!on) return;
+    let inFlight = false;
+    const handle = window.setInterval(() => {
+      if (inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
+      void latest.current().finally(() => {
+        inFlight = false;
+      });
+    }, ms);
+    return () => window.clearInterval(handle);
+  }, [ms, on]);
+};
+
+/**
+ * Keeps a thread scrolled to its newest message, unless the reader has
+ * scrolled up to look for something. Hand `thread` and `wasAtBottom` to Thread.
+ */
+export const useFollowThread = (count: number) => {
+  const thread = useRef<HTMLDivElement>(null);
+  const wasAtBottom = useRef(true);
+  useEffect(() => {
+    const box = thread.current;
+    if (box && wasAtBottom.current) box.scrollTop = box.scrollHeight;
+  }, [count]);
+  return { thread, wasAtBottom };
+};
