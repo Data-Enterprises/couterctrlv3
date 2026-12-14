@@ -11,10 +11,10 @@ import {
 } from "../../../features/dev/devCashiersSlice";
 
 // Utils
-import { dayDiff, MAX_RANGE_DAYS } from "./utils";
+import { dayDiff, LENS_COLUMN, MAX_RANGE_DAYS } from "./utils";
 
 // Components
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../components-dev/skeleton/SkeletonRows";
 import CashiersExportModal from "./exportModal/CashiersExportModal";
 import CashiersHeader from "./components/CashiersHeader";
 import ExplorerKpiStrip from "./components/ExplorerKpiStrip";
@@ -87,8 +87,18 @@ const Cashiers = () => {
         <ExplorerKpiStrip totals={totals} />
 
         {ctx.explorerLoading ? (
-          <div className="flex-1 relative">
-            <LoadingIndicator message={ctx.explorerMessage || "Loading…"} />
+          // The lens list and the detail beside it, as bars; the message
+          // names the step of the walk that is running.
+          <div className="flex-1 min-h-0 flex">
+            <div className={LENS_COLUMN}>
+              <SkeletonRows
+                label="Loading exceptions"
+                progress={ctx.explorerMessage || undefined}
+                rows={12}
+                figures={1}
+              />
+            </div>
+            <SkeletonRows rows={10} figures={3} />
           </div>
         ) : exceptionRows.length === 0 ? (
           <div className="flex-1 flex items-center justify-center text-[13px] font-medium text-content/95">
