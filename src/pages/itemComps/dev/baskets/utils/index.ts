@@ -33,19 +33,9 @@ export const STORE_COLS =
 
 /** A list's deal carts, then its regular ones. */
 export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
-  { kind: "deal", label: "Deal baskets" },
-  { kind: "regular", label: "Regular baskets" },
+  { kind: "deal", label: "Deal" },
+  { kind: "regular", label: "Regular" },
 ];
-
-/** A list's colour under its name in the deal table. */
-export const SIDE_RULE: Record<Side, string> = {
-  A: "border-brand_navy",
-  B: "border-compare_b",
-};
-
-/** A line of the deal table: what it is, then each list's figure and its change. */
-export const DEAL_COLS =
-  "grid grid-cols-[minmax(0,1fr)_112px_80px_112px_80px] gap-x-3 items-center";
 
 /** The four sets of carts, in the order a store row has them. */
 export const cartGroups = (sums: BasketSums): CartGroup[] =>
