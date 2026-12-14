@@ -42,13 +42,12 @@ const DealBlock = ({ side, measure }: DealBlockProps) => {
         <span className="truncate">{names[side]}</span>
       </span>
       <p className="flex items-baseline gap-1.5 pt-2 text-[13.5px] whitespace-nowrap tabular-nums">
-        Deal baskets
         <span
           className={`text-[20px] font-bold leading-7 ${changeText(gap?.up ?? null)}`}
         >
           {gap?.text ?? "—"}
         </span>
-        vs regular
+        on deal vs regular
         {moved && (
           <span className="ml-auto text-[12.5px]">
             <MovedText change={moved} /> vs prior
