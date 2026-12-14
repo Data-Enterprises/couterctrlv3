@@ -14,7 +14,7 @@ interface CardRowProps {
 
 /** One line of a card: what it is, then each list's figure in the colour of its direction. */
 const CardRow = ({ line: { label, cells } }: CardRowProps) => (
-  <div className={`${LINE_COLS} py-1 text-[13.5px] border-b border-line_hair`}>
+  <div className={`${LINE_COLS} py-[3px] text-[13.5px] border-b border-line_hair`}>
     <span className="truncate">{label}</span>
     {SIDES.map((s) => {
       const cell = cells[s];
