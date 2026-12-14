@@ -18,9 +18,9 @@ import { buildLedgerRows, regradeLedgerRows } from "../utils/ledgerUtils";
 import { selectionFor } from "../utils/storeComparison";
 import { PCT_COL_W, type SevFilter } from "../utils/index";
 import { PERF_SORT_HEADER } from "../../../../components-dev/utils";
+import { PERF_LIST_COLS } from "../../../../components-dev/skeleton/utils";
 import {
   filterLedgerRows,
-  LEDGER_SKELETON_COLS,
   ledgerHeadline,
   severityBuckets,
   weekRangeLabel,
@@ -150,7 +150,7 @@ const SalesLedger = () => {
     <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">
       {loading ? (
         <div className="flex gap-4 h-[calc(100vh-5rem)]">
-          <SkeletonPanel width="33%" rows={14} cols={LEDGER_SKELETON_COLS} dot />
+          <SkeletonPanel width="33%" rows={14} cols={PERF_LIST_COLS} dot />
           <SkeletonPanel label="Loading store ledger" kpis={4} rows={8} />
         </div>
       ) : investigation ? (
