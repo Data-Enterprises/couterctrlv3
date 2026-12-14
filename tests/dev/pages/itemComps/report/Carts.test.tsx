@@ -101,7 +101,7 @@ describe("loading baskets", () => {
     expect(screen.getByText("Coke baskets").parentElement?.parentElement).toHaveTextContent("40+25.0% vs prior 32");
     const block = part("cart-slides").getAllByText("Deal over regular")[0].parentElement!.parentElement!;
     expect(block).toHaveTextContent(
-      "CokeDeal over regular+$10.00Prior 4 weeks+$10.00DealLast 4 weeks$45.00Vs prior+21.6%RegularLast 4 weeks$35.00Vs prior+29.6%",
+      "CokeDeal over regular+$10.00Prior 4 weeks+$10.00DealRegularLast 4 weeks$45.00$35.00Vs prior+21.6%+29.6%",
     );
   });
 

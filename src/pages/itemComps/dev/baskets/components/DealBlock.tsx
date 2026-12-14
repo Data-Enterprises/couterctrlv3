@@ -6,7 +6,7 @@ import { useSideNames } from "../../hooks/report";
 import { changeText } from "../../utils";
 import { dealGap } from "../../utils/carts";
 import { WEEKS } from "../../utils/weeks";
-import { DEAL_ROWS, SIDE_RULE } from "../utils";
+import { SIDE_RULE } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -15,14 +15,14 @@ import type { CartMeasure } from "../../interfaces";
 // Components
 import Bar from "../../../../../components-dev/skeleton/Bar";
 import SideDot from "../../components/SideDot";
-import DealCell from "./DealCell";
+import DealBox from "./DealBox";
 
 interface DealBlockProps {
   side: Side;
   measure: CartMeasure;
 }
 
-/** One list's deal baskets against its regular ones: the gap and what it was, then the two side by side, each with its figure and change. */
+/** One list's deal baskets against its regular ones: the gap and what it was, then the two side by side as columns, each with its figure and change. */
 const DealBlock = ({ side, measure }: DealBlockProps) => {
   const names = useSideNames();
   const { now, prior } = useCartSums();
@@ -59,17 +59,7 @@ const DealBlock = ({ side, measure }: DealBlockProps) => {
           </span>
         )}
       </div>
-      <div className="grid grid-cols-2 mt-1.5 rounded-lg border border-brand_line bg-fill_soft">
-        {DEAL_ROWS.map(({ kind, label }) => (
-          <DealCell
-            key={kind}
-            label={label}
-            now={now[side][kind]}
-            prior={prior[side][kind]}
-            measure={measure}
-          />
-        ))}
-      </div>
+      <DealBox now={now[side]} prior={prior[side]} measure={measure} />
     </div>
   );
 };
