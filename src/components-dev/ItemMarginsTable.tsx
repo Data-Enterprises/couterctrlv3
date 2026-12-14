@@ -46,6 +46,7 @@ import {
   ChevronUpIcon,
 } from "@heroicons/react/20/solid";
 import ThresholdFilter from "./filters/ThresholdFilter";
+import SkeletonRows from "./skeleton/SkeletonRows";
 import ColFilter from "./filters/ColFilter";
 import UpcContextMenu from "./UpcContextMenu";
 import ItemSeverityBadge from "./ItemSeverityBadge";
@@ -359,10 +360,7 @@ const ItemMarginsTable = ({
 
   if (loading) {
     return (
-      <div className="flex-1 min-h-0 flex items-center justify-center gap-2">
-        <div className="cc-spinner border-t-brand_navy" />
-        <span className="text-[11px] text-content">Loading items…</span>
-      </div>
+      <SkeletonRows label="Loading items" rows={12} cols={["92px", "92px", "92px"]} subline dot />
     );
   }
 
