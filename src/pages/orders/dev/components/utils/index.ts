@@ -40,3 +40,6 @@ export const FLAG_TITLE: Record<OrderFlag, string> = {
     "No case size — usually ordered by the unit, so case cost and unit cost are the same",
   highMargin: "Margin over the threshold, usually a wrong cost",
 };
+
+/** Field bars in the configuration panel's skeleton, one per filter it holds. */
+export const CONFIG_FIELD_BARS = ["34%", "22%", "40%", "28%", "36%", "24%", "30%", "26%"];
