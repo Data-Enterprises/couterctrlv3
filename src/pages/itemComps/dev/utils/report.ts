@@ -181,6 +181,10 @@ export const bothOf = (sides: SideSums, metric: CompMetric) =>
 export const changePct = (now: number, then: number) =>
   then > 0 ? ((now - then) / then) * 100 : null;
 
+/** Change in points, or null when either side of it is missing. */
+export const changePts = (now: number | null, then: number | null) =>
+  now === null || then === null ? null : now - then;
+
 /** List A's share of the two, 0 to 100. Null when only one of them sold. */
 export const shareOfA = (sides: SideSums, metric: CompMetric) => {
   const a = valueOf(sides.A, metric);
@@ -189,7 +193,7 @@ export const shareOfA = (sides: SideSums, metric: CompMetric) => {
 };
 
 /** Margin on the sales that have a cost, 0 to 100, or null when none do. */
-export const marginOf = (sum: Sum) =>
+export const marginOf = (sum: Pick<Sum, "costed" | "cogs">) =>
   sum.costed > 0 ? ((sum.costed - sum.cogs) / sum.costed) * 100 : null;
 
 /** Whether there was anything to count. A return counts. */

@@ -14,6 +14,8 @@ export interface FoundItem {
   name: string;
   units: number;
   carts: number;
+  /** The discount a name search found it by, when the name is only in that. Null when it is in the item's own name; left out for UPCs. */
+  discount?: string | null;
 }
 
 /** One search in a list: a name typed in, or UPCs pasted or uploaded. */
@@ -34,7 +36,9 @@ export interface CompList {
   name: string;
   searches: ListSearch[];
   off: string[];
-  /** The search whose results are showing, by label. */
+  /** Sub departments left out whole, so an item that turns up in one later is left out too. */
+  offSubs: string[];
+  /** The search the editor shows, or null for every item. */
   shown: string | null;
 }
 
@@ -115,12 +119,9 @@ export interface ListCarts {
   all: CartSums;
   deal: CartSums;
   regular: CartSums;
-  /** What else was in them, neither list's items: each code beside how many of the carts had it. */
-  codes: string[];
-  counts: number[];
 }
 
-/** A batch of receipts added up for one store. */
+/** One shop's carts in one week. */
 export interface CartPart {
   store: string;
   A: ListCarts;
@@ -129,11 +130,28 @@ export interface CartPart {
   both: number;
 }
 
-/** The receipts of one store in one week, as one read. */
-export interface ReceiptBatch {
-  key: string;
-  ids: string[];
+/** What else was in one shop's carts in one week, neither list's items: each code beside how many of each list's carts had it. */
+export interface AlongPart {
+  store: string;
+  codes: string[];
+  A: number[];
+  B: number[];
 }
 
-/** Whether receipts are being read. `idle` hasn't been asked for yet. */
-export type ReceiptRun = "idle" | "on" | "stopped";
+/** The search card as it was last filled in, so Back opens it the same way. */
+export interface CompCard {
+  boxes: { A: string; B: string };
+  file: UpcFile | null;
+}
+
+/** A CSV of UPCs. On the search card, each list's name picks its items out of it. */
+export interface UpcFile {
+  name: string;
+  upcs: string[];
+  /** Each list's own UPCs, by name, when the file has a List column. */
+  lists: Record<string, string[]>;
+  /** Whether Excel cut any of the UPCs short. */
+  cutShort: boolean;
+  /** Why it can't be used, or null. */
+  error: string | null;
+}

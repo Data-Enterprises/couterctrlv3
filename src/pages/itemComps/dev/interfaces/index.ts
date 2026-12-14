@@ -1,6 +1,11 @@
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { CartPart, CartSums } from "../../../../interfaces/itemComps";
+import type {
+  AlongPart,
+  CartPart,
+  CartSums,
+  ListSearch,
+} from "../../../../interfaces/itemComps";
 import type { PriceKind } from "../utils/priceTypes";
 
 /** A run of days, both ends included, as yyyy-mm-dd. */
@@ -18,12 +23,13 @@ export interface CompPeriods {
 /** Which of the two periods a figure is from. */
 export type Period = keyof CompPeriods;
 
-/** The codes being compared. One in both lists is A's. */
+/** The codes being compared. One in both lists counts for the smaller list only. */
 export interface PairCodes {
   A: Set<string>;
   B: Set<string>;
-  /** How many of B's items A took. */
+  /** How many were in both, and the list they count for. */
   shared: number;
+  keeper: Side;
 }
 
 /** What some rows add up to. Margin is worked out on `costed`, the sales that have a cost. */
@@ -80,16 +86,6 @@ export interface WeekLoad {
   total: number;
 }
 
-/** One receipt, gathered from however many pages its lines came on. */
-export interface Cart {
-  store: string;
-  items: number;
-  spend: number;
-  codes: Set<string>;
-  /** Each list's price kinds in the cart; empty when it held none of the list. */
-  kinds: Record<Side, Set<PriceKind>>;
-}
-
 /** Both lists' carts, for the store picked or the whole group. */
 export interface BasketSums {
   A: Record<"all" | "deal" | "regular", CartSums>;
@@ -104,6 +100,8 @@ export interface PairRow<K extends string> {
   sub?: string;
   /** Null draws a dash. */
   values: Record<Side, Change | null>;
+  /** Each value's change on the prior weeks, under it. */
+  changes?: Record<Side, Moved>;
 }
 
 /** One week of the week chart. */
@@ -113,31 +111,44 @@ export interface WeekPair {
   values: Record<Side, number | null>;
 }
 
-/** One week's carts. */
-export interface WeekParts {
-  days: DayRange;
-  /** Null until all of the week is read. */
-  parts: CartPart[] | null;
+/** One line of the line chart, in its colour. */
+export interface ChartLine {
+  name: string;
+  /** Its dots and its key, then the line itself. */
+  fill: string;
+  stroke: string;
 }
 
-/** One store's carts. */
+/** One week of the line chart, with a value for each line: null where there is none. */
+export interface ChartWeek {
+  days: DayRange;
+  values: (number | null)[];
+  /** A figure under the week, over its date. */
+  under?: string;
+}
+
+/** One week's carts and what else was in them, each null until it is in. */
+export interface WeekParts {
+  days: DayRange;
+  carts: CartPart[] | null;
+  along: AlongPart[] | null;
+}
+
+/** One store's carts and what else was in them, over the report's weeks. */
 export interface StoreParts {
   key: string;
-  parts: CartPart[];
+  carts: CartPart[];
+  along: AlongPart[];
   sums: BasketSums;
 }
 
-/** How far the receipts have got. */
-export interface ReceiptLoad {
-  /** Every week's receipts have been found, so `total` is all of them. */
-  planned: boolean;
-  weeks: number;
-  read: number;
-  total: number;
-  /** Receipts left out because they didn't load, and whether a whole week's couldn't be found. */
-  missing: number;
-  lostWeek: boolean;
-  done: boolean;
+/** How the carts, or what else was in them, stand. */
+export interface CartLoad {
+  state: ByPeriod<LoadState>;
+  /** How many of the report's own weeks are in. */
+  held: number;
+  /** Whether each period's weeks have all answered, in or not. */
+  settled: ByPeriod<boolean>;
 }
 
 /** A change and which way it went: null is neither. */
@@ -145,6 +156,9 @@ export interface Change {
   text: string;
   up: boolean | null;
 }
+
+/** A change on the prior weeks: "loading" until they are in, and undefined with nothing to compare against. */
+export type Moved = Change | "loading" | undefined;
 
 /** What a tooltip reads out: a title, then a line a figure. With `pair`, each line has a value for each list. */
 export interface Readout {
@@ -160,23 +174,39 @@ export interface Figure {
   value: string;
   sub: string;
   /** A tag by the value, green up and red down. */
-  change?: Change;
+  change?: Moved;
+  /** For a value that is one figure for each list: each one's change, before `sub`. */
+  changes?: Moved[];
   /** The list it is about, as a dot by its label. */
   side?: Side;
   /** Hover text, where the line can't say it all. */
   tip?: string;
 }
 
-/** What one of the search card's two boxes holds. `file` is the CSV its UPCs came from. */
-export interface BoxText {
+/** A box on the search card as the search it asks for: names, UPCs and the name their list gets, or why it can't be searched. */
+export type BoxSearch =
+  | { kind: "names"; names: string[] }
+  | {
+      kind: "upcs";
+      label: string;
+      name: string;
+      upcs: string[];
+      listed: boolean;
+    }
+  | { kind: "bad"; why: string };
+
+/** Why a box's search can't go on to the lists, with other names to try. */
+export interface BoxProblem {
   text: string;
-  file: string | null;
+  /** The name that found nothing, and shorter forms of it. */
+  name?: string;
+  forms?: string[];
+  /** What was asked, as `askedFor` writes it. The problem goes once that changes. */
+  asked: string;
 }
 
-/** A box as the search it asks for: a name, or UPCs and the name their list gets. */
-export type BoxSearch =
-  | { kind: "name"; label: string }
-  | { kind: "upcs"; label: string; name: string; upcs: string[] };
+/** What a box's search came to: its searches, or what is wrong. Null when the user signed out meanwhile. */
+export type BoxAnswer = ListSearch[] | Omit<BoxProblem, "asked"> | null;
 
 /** One price an item sold at, with the ones close to it, in every store that charged them, or the small ones together. */
 export interface DealPrice extends Sum {
@@ -224,6 +254,8 @@ export interface CartMeasure {
   show: (v: number) => string;
   /** Deal carts less regular ones. */
   gap: (v: number) => Change;
+  /** Now against the weeks before. Null with nothing to compare against. */
+  move: (now: number, then: number) => Change | null;
 }
 
 /** Something bought alongside the lists: how many of each list's carts held it, and the percent of them. */
@@ -233,6 +265,8 @@ export interface AlongItem {
   carts: Record<Side, number>;
   /** Percent of each list's carts. Null for a list with no carts. */
   share: Record<Side, number | null>;
+  /** The same in the weeks before, for its change. */
+  prior: Pick<AlongItem, "carts" | "share">;
 }
 
 /** How the items are listed: most common in either, or only those leaning to one list. */
@@ -241,17 +275,19 @@ export type AlongSort = "common" | Side;
 /** What a row stands for: a vendor that delivers itself, the warehouse, or the sales with no vendor name. */
 export type VendorKind = "direct" | "warehouse" | "none";
 
-/** A vendor over the report's weeks, for the store picked or the whole group. */
-export interface VendorSums {
+/** What some vendors sold, and the part of it that has a usable recorded cost, with that cost. */
+export type VendorTotal = Pick<Sum, "sales" | "costed" | "cogs">;
+
+/** The same over the report's weeks and the weeks before. */
+export interface VendorTotals extends VendorTotal {
+  prior: VendorTotal;
+}
+
+/** A vendor over the report's weeks, for the store picked or the whole group. One that has stopped selling since the weeks before has no sales. */
+export interface VendorSums extends VendorTotals {
   key: string;
   name: string;
   kind: VendorKind;
-  sales: number;
-  /** The part of `sales` that has a usable recorded cost, and that cost. */
-  costed: number;
-  cogs: number;
-  /** Its sales in the weeks before. */
-  prior: number;
   /** The lists it supplied in these weeks. */
   lists: Side[];
 }

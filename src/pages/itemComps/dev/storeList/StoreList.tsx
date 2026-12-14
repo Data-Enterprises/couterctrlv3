@@ -19,13 +19,17 @@ import { PERF_SORT_HEADER } from "../../../../components-dev/utils";
 import { SIDES } from "../utils";
 import { plural } from "../utils/lists";
 import { addUp, bothOf } from "../utils/report";
-import { sortedStores, STORE_COLS } from "./utils";
+import { sortedStores, stoppedStores, STORE_COLS } from "./utils";
+
+// Interfaces
+import type { StoreSums } from "../interfaces";
 
 // Components
 import ListBadge from "../../../../components-dev/compare/ListBadge";
 import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import SortHeader from "../../../../components-dev/SortHeader";
 import StoreColFilter from "../../../../components-dev/StoreColFilter";
+import StoppedHead from "../components/StoppedHead";
 import StoreListHeader from "./components/StoreListHeader";
 import StoreRow from "./components/StoreRow";
 
@@ -33,7 +37,7 @@ interface StoreListProps {
   onOpenSearch: () => void;
 }
 
-/** A group's stores: the whole group first, then each store's split between the two lists. */
+/** A group's stores: the whole group first, then each store's split between the two lists, then the stores that stopped selling them. */
 const StoreList = ({ onOpenSearch }: StoreListProps) => {
   const { dispatch, metric, store, storeSort } = useItemCompsCtx();
   const [filter, setFilter] = useState<string>("");
@@ -43,10 +47,25 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
   const { state } = useWeekLoad();
   const group = addUp(stores);
   const shown = sortedStores(stores, labels, filter, storeSort, metric);
+  // Stopped stores wait for every prior week, or a missing week would list one.
+  const ended =
+    state.prior === "in"
+      ? stoppedStores(stores, labels, filter, metric)
+      : [];
   // The store picked can sell neither list once they are changed. It keeps a row, so what is showing has a name.
   const unsold =
     store !== null &&
-    !stores.some((s) => s.key === store && bothOf(s.lists.now, metric) !== 0);
+    !stores.some((s) => s.key === store && bothOf(s.lists.now, metric) !== 0) &&
+    !ended.some((s) => s.key === store);
+  const row = (s: StoreSums) => (
+    <StoreRow
+      key={s.key}
+      name={labels[s.key]}
+      lists={s.lists}
+      selected={store === s.key}
+      onPick={() => dispatch(setCompStore(s.key))}
+    />
+  );
   const sort = { col: storeSort, dir: "desc" as const };
 
   return (
@@ -97,27 +116,27 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
               <StoreRow
                 name="Whole group"
                 strong
-                sides={group.now}
+                lists={group}
                 selected={!store}
                 onPick={() => dispatch(setCompStore(null))}
               />
               {unsold && (
                 <StoreRow
                   name={labels[store]}
-                  sides={addUp([]).now}
+                  lists={
+                    stores.find((s) => s.key === store)?.lists ?? addUp([])
+                  }
                   selected
                   onPick={() => dispatch(setCompStore(store))}
                 />
               )}
-              {shown.map((s) => (
-                <StoreRow
-                  key={s.key}
-                  name={labels[s.key]}
-                  sides={s.lists.now}
-                  selected={store === s.key}
-                  onPick={() => dispatch(setCompStore(s.key))}
-                />
-              ))}
+              {shown.map(row)}
+              {ended.length > 0 && (
+                <>
+                  <StoppedHead count={ended.length} did="Sold" />
+                  {ended.map(row)}
+                </>
+              )}
             </>
           )}
         </div>

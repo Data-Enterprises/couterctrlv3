@@ -1,8 +1,18 @@
 import type { AppDispatch } from "../store";
 import type { UserCompany } from "../interfaces";
 import type { TicketTech } from "../api/tickets";
-import { setDevToken, setProdToken, setToken } from "../features/appSlice";
+import type { OwnSession } from "../interfaces/session";
 import {
+  resetAppSlice,
+  setApiEnv,
+  setDevToken,
+  setFetchingCredentials,
+  setLegacyToken,
+  setProdToken,
+  setToken,
+} from "../features/appSlice";
+import {
+  type UserState,
   setCompanies,
   setEmail,
   setFirstName,
@@ -12,6 +22,7 @@ import {
   setSecurityQuestionId,
   setTicketTech,
   setUserLevel,
+  setUsername,
 } from "../features/userSlice";
 
 /**
@@ -109,6 +120,69 @@ export const impersonatedBy = (token: string): string | null => {
   if (typeof name === "string" && name) return name;
   const imp = tokenClaim(token, "imp");
   return typeof imp === "string" && imp ? imp : null;
+};
+
+/**
+ * Whether a held token is worth switching to: there is one, and it has not
+ * run out. A token with no readable expiry counts, as the server decides.
+ */
+export const tokenUsable = (token: string, now: number = Date.now()): boolean => {
+  if (!token) return false;
+  const exp = tokenClaim(token, "exp");
+  return typeof exp !== "number" || exp * 1000 > now;
+};
+
+/** Your session as the store holds it, to keep aside before signing in as someone. */
+export const ownSessionFrom = (
+  app: { apiEnv: "dev" | "prod"; devToken: string; prodToken: string; legacyToken: string },
+  user: Pick<
+    UserState,
+    | "username"
+    | "firstName"
+    | "lastName"
+    | "email"
+    | "role"
+    | "userLevel"
+    | "ticketTech"
+    | "resetPassword"
+    | "securityQuestionId"
+    | "companies"
+  >,
+): OwnSession => ({
+  username: user.username,
+  apiEnv: app.apiEnv,
+  devToken: app.devToken,
+  prodToken: app.prodToken,
+  legacyToken: app.legacyToken,
+  session: {
+    error: 0,
+    access_token: app.apiEnv === "dev" ? app.devToken : app.prodToken,
+    first_name: user.firstName,
+    last_name: user.lastName,
+    email: user.email,
+    // Back in through setRole as it was, "*" included.
+    role: user.role as number,
+    user_level: user.userLevel,
+    ticket_tech: user.ticketTech,
+    password_change_needed: user.resetPassword,
+    security_question_id: user.securityQuestionId,
+    companies: user.companies,
+  },
+});
+
+/**
+ * Back to your own session. Emptied first, as Sign in as does, so nothing of
+ * theirs is left, then signed in from what was kept, in the mode you were in.
+ */
+export const restoreOwnSession = (dispatch: AppDispatch, own: OwnSession) => {
+  dispatch(resetAppSlice());
+  dispatch(setFetchingCredentials(true));
+  dispatch(setDevToken(own.devToken));
+  dispatch(setProdToken(own.prodToken));
+  dispatch(setLegacyToken(own.legacyToken));
+  dispatch(setUsername(own.username));
+  applySession(dispatch, own.session, own.apiEnv);
+  dispatch(setApiEnv(own.apiEnv));
 };
 
 /**

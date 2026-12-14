@@ -3,6 +3,8 @@ import { PRICED_UNITS_LABEL } from "../../utils/pricedUnits";
 
 // Interfaces
 import type { RowMetricKey } from "../../utils/itemMargins";
+import type { User } from "../../interfaces";
+import type { PickUser } from "../interfaces";
 
 /** Served straight from `public/`, so this is a path and not a fetch. */
 export const DOC = "/coming-soon.html";
@@ -66,3 +68,22 @@ export const CHIPS = [
     ring: "ring-severity_healthy_text/40",
   },
 ] as const;
+
+/** The people Sign in as offers: active ones only (the server refuses the rest), never
+ *  yourself, by name, with the username standing in for a missing name. */
+export const pickUsers = (users: User[], me: string): PickUser[] =>
+  users
+    .filter((u) => Boolean(u.active) && u.username.toLowerCase() !== me.toLowerCase())
+    .map((u) => ({
+      username: u.username,
+      name: [u.first_name, u.last_name].map((n) => n?.trim()).filter(Boolean).join(" ") || u.username,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+/** The people whose name or username holds what was typed. */
+export const matchUsers = (users: PickUser[], typed: string): PickUser[] => {
+  const q = typed.trim().toLowerCase();
+  return q
+    ? users.filter((u) => u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q))
+    : users;
+};

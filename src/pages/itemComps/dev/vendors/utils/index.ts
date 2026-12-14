@@ -1,23 +1,30 @@
 // Utils
 import { SIDES } from "../../utils";
-import { amount, fitAmount } from "../../utils/format";
+import { amount, fitAmount, NO_FUNDING } from "../../utils/format";
 import { plural } from "../../utils/lists";
-import { combined, shareOf, suppliersOf, vsPrior } from "../../utils/vendors";
-import { WEEKS } from "../../utils/weeks";
+import { plain } from "../../utils/readouts";
+import {
+  combined,
+  shareOf,
+  suppliersOf,
+  vendorMoves,
+} from "../../utils/vendors";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type {
-  Change,
   Figure,
+  LoadState,
   PairRow,
   VendorKind,
   VendorSums,
+  VendorTotal,
+  VendorTotals,
 } from "../../interfaces";
 
-/** A vendor row: name and lists, sales as a bar and a figure, share, change, margin. */
+/** A vendor row: name and lists, sales as a bar and a figure, share, margin. */
 export const VENDOR_COLS =
-  "grid grid-cols-[minmax(152px,1.2fr)_minmax(0,1fr)_78px_48px_62px_52px] gap-2.5 items-center px-2";
+  "grid grid-cols-[minmax(152px,1.2fr)_minmax(0,1fr)_80px_64px_64px] gap-2.5 items-center px-2";
 
 /** The longest the two names can be together before they push the carousel's arrows off its bar. */
 const TAB_LETTERS = 22;
@@ -36,67 +43,97 @@ const TOP_VENDORS = 20;
 /** Each list's vendors added together, against each other. A brand is often split across several local bottlers. */
 export const supplierRows = (
   vendors: VendorSums[],
-  priorIn: boolean,
+  prior: LoadState,
 ): PairRow<string>[] => {
-  const total = combined(vendors).sales;
+  const all = combined(vendors);
   const row = (
-    key: string,
+    key: "sales" | "share" | "margin",
     label: string,
     sub: string,
-    of: (sum: ReturnType<typeof combined>) => Change | null,
+    of: (sum: VendorTotals) => string | null,
   ): PairRow<string> => {
-    const value = (side: Side) => {
+    const sums = (side: Side) => {
       const own = suppliersOf(vendors, side);
-      return own.length ? of(combined(own)) : null;
+      return own.length ? combined(own) : null;
     };
-    return { key, label, sub, values: { A: value("A"), B: value("B") } };
+    const value = (side: Side) => {
+      const sum = sums(side);
+      const text = sum && of(sum);
+      return text === null ? null : plain(text);
+    };
+    const change = (side: Side) => {
+      const sum = sums(side);
+      return sum ? vendorMoves(sum, all, prior)[key] : undefined;
+    };
+    return {
+      key,
+      label,
+      sub,
+      values: { A: value("A"), B: value("B") },
+      changes: { A: change("A"), B: change("B") },
+    };
   };
-  const plain = (text: string): Change => ({ text, up: null });
   return [
-    row("sales", "Sales", "all they sell", (s) =>
-      plain(fitAmount(s.sales, "sales")),
-    ),
-    row("change", "Change", `vs prior ${WEEKS} weeks`, (s) =>
-      priorIn ? (vsPrior(s.sales, s.prior) ?? null) : null,
-    ),
+    row("sales", "Sales", "all they sell", (s) => fitAmount(s.sales, "sales")),
     row("share", "Share", "of all vendors", (s) =>
-      total > 0 ? plain(shareOf(s.sales, total)) : null,
+      all.sales > 0 ? shareOf(s.sales, all.sales) : null,
     ),
-    row("margin", "Margin", "recorded cost", (s) =>
-      plain(vendorMargin(s).text),
-    ),
+    row("margin", "Margin", "recorded cost", (s) => vendorMargin(s).text),
   ];
 };
 
-/** The rows to list, and the small vendors the last row stands for. The lists' own vendors always get a row; sales with no vendor go last. */
+/** Past the most listed, the small vendors that one row stands for, unless every one is asked for. The lists' own vendors always get a row. */
+const smallOnes = (named: VendorSums[], all: boolean) => {
+  const small = all
+    ? []
+    : named.filter((v, i) => i >= TOP_VENDORS && !v.lists.length);
+  return small.length > 1 ? small : [];
+};
+
+/** The rows to list, for the vendors that sold in these weeks, and the small ones the last row stands for; sales with no vendor go last. Then, once the weeks before are in, the vendors that sold then and not since, biggest then first. */
 export const vendorRows = (
   vendors: VendorSums[],
   all: boolean,
+  prior: LoadState,
 ): {
   shown: VendorSums[];
   rest: VendorSums[];
   unnamed: VendorSums | undefined;
+  stopped: VendorSums[];
+  stoppedRest: VendorSums[];
 } => {
-  const named = vendors.filter((v) => v.kind !== "none");
-  const small = all
-    ? []
-    : named.filter((v, i) => i >= TOP_VENDORS && !v.lists.length);
-  const rest = small.length > 1 ? small : [];
+  const selling = vendors.filter((v) => v.sales !== 0);
+  const named = selling.filter((v) => v.kind !== "none");
+  const rest = smallOnes(named, all);
+  const ended =
+    prior === "in"
+      ? vendors
+          .filter(
+            (v) => v.kind !== "none" && v.sales === 0 && v.prior.sales !== 0,
+          )
+          .sort((a, b) => b.prior.sales - a.prior.sales)
+      : [];
+  const stoppedRest = smallOnes(ended, all);
   return {
     shown: named.filter((v) => !rest.includes(v)),
     rest,
-    unnamed: vendors.find((v) => v.kind === "none"),
+    unnamed: selling.find((v) => v.kind === "none"),
+    stopped: ended.filter((v) => !stoppedRest.includes(v)),
+    stoppedRest,
   };
 };
 
-/** The three figures: what direct vendors sold, then how many of them supply each list and the biggest. */
+/** The three figures: what direct vendors sold and its change, then how many of them supply each list and the biggest. */
 export const vendorFigures = (
   vendors: VendorSums[],
   names: Record<Side, string>,
+  prior: LoadState,
 ): Figure[] => {
-  const of = (kind: VendorKind) =>
-    combined(vendors.filter((v) => v.kind === kind)).sales;
-  const left = [
+  const sum = (kind: VendorKind) =>
+    combined(vendors.filter((v) => v.kind === kind));
+  const of = (kind: VendorKind) => sum(kind).sales;
+  const direct = sum("direct");
+  const notCounted = [
     of("warehouse") && `warehouse ${amount(of("warehouse"), "sales")}`,
     of("none") && `no-vendor ${amount(of("none"), "sales")}`,
   ].filter(Boolean);
@@ -104,13 +141,22 @@ export const vendorFigures = (
     {
       key: "direct",
       label: "Direct-delivery sales",
-      value: amount(of("direct"), "sales"),
-      sub: left.length
-        ? `${left.join(" and ")} not counted`
-        : "Every vendor here delivers direct",
+      value: amount(direct.sales, "sales"),
+      change: vendorMoves(direct, direct, prior).sales,
+      sub: [
+        prior === "in" && `was ${amount(direct.prior.sales, "sales")}`,
+        notCounted.length
+          ? `${notCounted.join(" and ")} not counted`
+          : "Every vendor here delivers direct",
+      ]
+        .filter(Boolean)
+        .join(" | "),
     },
     ...SIDES.map((side): Figure => {
-      const own = suppliersOf(vendors, side).filter((v) => v.kind === "direct");
+      // A vendor that has stopped is on the list's slide, not in its count.
+      const own = suppliersOf(vendors, side).filter(
+        (v) => v.kind === "direct" && v.sales !== 0,
+      );
       return {
         key: side,
         label: `${names[side]}'s vendors`,
@@ -128,7 +174,7 @@ export const vendorMargin = ({
   sales,
   costed,
   cogs,
-}: Pick<VendorSums, "sales" | "costed" | "cogs">): {
+}: VendorTotal): {
   text: string;
   tip: string;
 } => {
@@ -136,6 +182,6 @@ export const vendorMargin = ({
   const costless = Math.round((1 - costed / sales) * 100);
   return {
     text: `${(((costed - cogs) / costed) * 100).toFixed(1)}%`,
-    tip: `On recorded cost, before vendor funding${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
+    tip: `On recorded cost | ${NO_FUNDING}${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
   };
 };

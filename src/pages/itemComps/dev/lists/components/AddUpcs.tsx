@@ -3,8 +3,8 @@ import { useRef, useState } from "react";
 import { useAddUpcs } from "../hooks";
 
 // Utils
-import { parseUpcs } from "../../../../../utils/productCode";
-import { listName, plural, upcsFromCsv } from "../../utils/lists";
+import { listName, plural } from "../../utils/lists";
+import { pastedUpcs, readUpcFile } from "../../utils/upcs";
 import { EDIT_BTN, pasteLabel } from "../utils";
 
 // Interfaces
@@ -24,12 +24,15 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
   const { adding, add } = useAddUpcs(list.id);
   const [text, setText] = useState<string>("");
   const [file, setFile] = useState<string | null>(null);
-  const upcs = [...new Set(parseUpcs(text))];
+  const [error, setError] = useState<string | null>(null);
+  const upcs = pastedUpcs(text);
 
   const readFile = async (picked: File | undefined) => {
     if (!picked) return;
-    setText(upcsFromCsv(await picked.text()).join("\n"));
-    setFile(picked.name);
+    const read = await readUpcFile(picked);
+    setError(read.error);
+    setText(read.error ? "" : read.upcs.join("\n"));
+    setFile(read.error ? null : read.name);
   };
 
   return (
@@ -68,6 +71,7 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
             onChange={(e) => {
               setText(e.target.value);
               setFile(null);
+              setError(null);
             }}
             placeholder="Paste UPCs, or drop a CSV with a UPC column"
             aria-label="UPCs, one per line"
@@ -95,6 +99,14 @@ const AddUpcs = ({ list, onClose }: AddUpcsProps) => {
               }}
             />
           </div>
+          {error && (
+            <p
+              role="alert"
+              className="px-2.5 py-1.5 rounded-md border border-brand_danger_line bg-brand_danger_bg text-[12px] leading-snug text-content"
+            >
+              {error}
+            </p>
+          )}
         </div>
         <div className="flex items-center justify-end gap-2 h-[52px] px-4 border-t border-line_field bg-fill_soft">
           <button

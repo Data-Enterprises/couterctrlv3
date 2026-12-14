@@ -1,12 +1,18 @@
 // Hooks
 import { useMemo, useState } from "react";
-import { useCarts } from "../../hooks/receipts";
+import {
+  useAlongLoad,
+  useCartStores,
+  useCartSums,
+  useCartWeeks,
+  usePriorCartStores,
+} from "../../hooks/carts";
 import { useSideNames } from "../../hooks/report";
 
 // Utils
 import { CARD } from "../../utils";
 import { WEEKS } from "../../utils/weeks";
-import { alongIn, itemFigures, shareText } from "../utils";
+import { alongIn, alongWeeks, itemFigures, shareText } from "../utils";
 
 // Interfaces
 import type { Slide } from "../../../../../components-dev/interfaces";
@@ -15,7 +21,7 @@ import type { AlongItem } from "../../interfaces";
 // Components
 import Carousel from "../../../../../components-dev/Carousel";
 import Figures from "../../components/Figures";
-import WeekColumns from "../../components/WeekColumns";
+import ListLines from "../../components/ListLines";
 import AlongStores from "./AlongStores";
 
 interface AlongDetailProps {
@@ -24,30 +30,43 @@ interface AlongDetailProps {
 
 /** The open item: its share of each list's carts, then the same by week, and on a whole group by store. It keeps its slide from item to item. */
 const AlongDetail = ({ item }: AlongDetailProps) => {
-  const { sums, weeks, stores } = useCarts();
+  const sums = useCartSums();
+  const weeks = useCartWeeks();
+  const stores = useCartStores();
+  const before = usePriorCartStores();
+  const { state } = useAlongLoad();
   const names = useSideNames();
   const [picked, setPicked] = useState<string>("By week");
   const byWeek = useMemo(
-    () =>
-      weeks.map(({ days, parts }) => ({
-        days,
-        values: parts ? alongIn(parts, item.code).share : { A: null, B: null },
-      })),
+    () => ({
+      now: alongWeeks(weeks.now, item.code),
+      prior: alongWeeks(weeks.prior, item.code),
+    }),
     [weeks, item.code],
   );
   const byStore = useMemo(
-    () => stores?.map((s) => ({ key: s.key, ...alongIn(s.parts, item.code) })),
-    [stores, item.code],
+    () =>
+      stores?.map((s) => {
+        const then = before[s.key];
+        return {
+          key: s.key,
+          ...alongIn(s.carts, s.along, item.code),
+          prior: then ? alongIn(then.carts, then.along, item.code).share : null,
+        };
+      }),
+    [stores, before, item.code],
   );
   const slides: Slide[] = [
     {
       label: "By week",
       body: (
         <div className="flex-1 min-h-[120px] flex flex-col text-[12px]">
-          <WeekColumns
+          <ListLines
             weeks={byWeek}
+            prior={state.prior}
             what="Share of baskets"
             show={shareText}
+            tick={(v) => `${Number(v.toFixed(2))}%`}
           />
         </div>
       ),
@@ -57,7 +76,7 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
           {
             label: "By store",
             count: byStore.length,
-            body: <AlongStores stores={byStore} />,
+            body: <AlongStores stores={byStore} prior={state.prior} />,
           },
         ]
       : []),
@@ -78,9 +97,9 @@ const AlongDetail = ({ item }: AlongDetailProps) => {
         </span>
         <span className="tabular-nums">{item.code}</span>
         <div className="flex-1" />
-        <span className="whitespace-nowrap">Last {WEEKS} weeks</span>
+        <span className="whitespace-nowrap">vs prior {WEEKS} weeks</span>
       </div>
-      <Figures figures={itemFigures(item, sums, names)} />
+      <Figures figures={itemFigures(item, sums, names, state.prior)} />
       <div className="flex-1 min-h-0">
         <Carousel
           bare

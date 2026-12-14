@@ -8,6 +8,9 @@ import type { CompPeriods, DayRange } from "../interfaces";
 /** How many weeks the report covers, and how many before them it compares with. */
 export const WEEKS = 4;
 
+/** The end of a sentence about what a search found. */
+export const SOLD_HERE = `sold here in these ${WEEKS * 2} weeks`;
+
 /** The report's number of whole weeks, the last one ending on `weekEnding`, oldest first. */
 const weeksEnding = (weekEnding: string): DayRange[] =>
   Array.from({ length: WEEKS }, (_, i) => {

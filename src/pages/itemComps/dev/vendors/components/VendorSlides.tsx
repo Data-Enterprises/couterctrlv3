@@ -13,7 +13,7 @@ import { combined, suppliersOf } from "../../utils/vendors";
 import { slideNames } from "../utils";
 
 // Interfaces
-import type { VendorSums } from "../../interfaces";
+import type { LoadState, VendorSums } from "../../interfaces";
 
 // Components
 import Carousel from "../../../../../components-dev/Carousel";
@@ -22,17 +22,17 @@ import VendorTable from "./VendorTable";
 
 interface VendorSlidesProps {
   vendors: VendorSums[];
-  priorIn: boolean;
+  prior: LoadState;
 }
 
 /** Every vendor by sales, then each list's own. */
-const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
+const VendorSlides = ({ vendors, prior }: VendorSlidesProps) => {
   const { dispatch, searched, store, noWarehouse } = useItemCompsCtx();
   const slides = slideNames(useSideNames());
   const labels = useStoreLabels();
   const place = usePlace();
   const [at, setAt] = useState<number>(0);
-  const total = combined(vendors).sales;
+  const total = combined(vendors);
 
   return (
     <div className={`flex-1 min-w-0 overflow-hidden ${CARD}`}>
@@ -51,16 +51,14 @@ const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
             />
             <span className="flex-1 truncate text-right tabular-nums">
               {store ? labels[store] : searched?.group ? "Whole group" : place}{" "}
-              | {amount(total, "sales")}
+              | {amount(total.sales, "sales")}
             </span>
           </div>
         }
         slides={[
           {
             label: "All vendors",
-            body: (
-              <VendorTable vendors={vendors} total={total} priorIn={priorIn} />
-            ),
+            body: <VendorTable vendors={vendors} total={total} prior={prior} />,
           },
           ...SIDES.map((side) => {
             const own = suppliersOf(vendors, side);
@@ -71,7 +69,7 @@ const VendorSlides = ({ vendors, priorIn }: VendorSlidesProps) => {
                 <VendorTable
                   vendors={own}
                   total={total}
-                  priorIn={priorIn}
+                  prior={prior}
                   side={side}
                 />
               ),

@@ -16,7 +16,7 @@ interface DealCarouselProps {
   item: DealItem;
   weeks: ByPeriod<DealWeek[]>;
   /** Null when one store is showing. */
-  stores: DealStore[] | null;
+  stores: ByPeriod<DealStore[]> | null;
 }
 
 /** The open item by week, by price, and on a whole group by store. It keeps its place from item to item. */
@@ -29,7 +29,7 @@ const DealCarousel = ({ item, weeks, stores }: DealCarouselProps) => {
       ? [
           {
             label: "By store",
-            count: stores.length,
+            count: stores.now.length,
             body: <StoreSlide stores={stores} side={item.side} />,
           },
         ]

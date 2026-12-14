@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { shouldSignOut, signOutReasonFor } from "./sessionGuard";
+import axios from "axios";
+import { setupStore } from "../store";
+import { setApiEnv, setDevToken, setLoggedIn, setOwnSession } from "../features/appSlice";
+import { setUsername } from "../features/userSlice";
+import { armSessionGuard, shouldSignOut, signOutReasonFor } from "./sessionGuard";
 
 const DEV = "https://dev.example.test/";
 const PROD = "https://api.example.test/";
@@ -61,5 +65,51 @@ describe("signOutReasonFor", () => {
       /session has ended/,
     );
     expect(signOutReasonFor(undefined)).toMatch(/session has ended/);
+  });
+});
+
+describe("armSessionGuard, signed in as someone", () => {
+  it("takes you back to your own account when their session runs out", () => {
+    vi.stubEnv("VITE_API_URL_DEV", DEV);
+    vi.stubEnv("VITE_API_URL_PROD", PROD);
+    const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, "");
+    const store = setupStore();
+    store.dispatch(setUsername("tjsmith"));
+    // A dev token names people by id.
+    store.dispatch(setDevToken(`${b64({ alg: "HS256" })}.${b64({ sub: "525", imp: "1" })}.sig`));
+    store.dispatch(setApiEnv("dev"));
+    store.dispatch(setLoggedIn(true));
+    store.dispatch(
+      setOwnSession({
+        username: "C5m7b4",
+        apiEnv: "dev",
+        devToken: "my-dev",
+        prodToken: "my-prod",
+        legacyToken: "",
+        session: {
+          error: 0,
+          access_token: "my-dev",
+          first_name: "",
+          last_name: "",
+          email: "",
+          role: 9,
+          user_level: 9,
+          password_change_needed: 0,
+          security_question_id: 1,
+          companies: [],
+        },
+      }),
+    );
+    const id = armSessionGuard(store);
+    const handlers = (axios.interceptors.response as unknown as {
+      handlers: { rejected: (e: unknown) => unknown }[];
+    }).handlers;
+    void handlers[id].rejected(err(401, DEV + "sales/daily"));
+    axios.interceptors.response.eject(id);
+
+    const { app, user } = store.getState();
+    expect(user.username).toBe("C5m7b4");
+    expect(app.token).toBe("my-dev");
+    expect(app.sessionNotice).toBe("Your session as tjsmith ended. You're back on your own account.");
   });
 });

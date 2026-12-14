@@ -1,8 +1,9 @@
 // Utils
-import { amount, changeOf, wasLine } from "../../utils/format";
+import { amount, changeOf, NO_FUNDING, wasLine } from "../../utils/format";
 import {
   bothOf,
   changePct,
+  changePts,
   marginOf,
   shareOfA,
   valueOf,
@@ -72,34 +73,39 @@ const shareFigure = (
     key: "share",
     label: `${names.A}'s share`,
     value: now === null ? only : pct(now),
-    change: changeOf(
-      state,
-      now === null || prior === null ? null : now - prior,
-      " pts",
-    ),
+    change: changeOf(state, changePts(now, prior), " pts"),
     sub: wasLine(state, pct(prior)),
   };
 };
 
-/** Each list's margin. A deal's vendor funding isn't recorded, so a list sold mostly on deal can read below zero. */
+/** Each list's margin and its change. A deal's vendor funding isn't recorded, so a list sold mostly on deal can read below zero. */
 const marginFigure = (
-  { A, B }: SideSums,
+  { now: { A, B }, prior }: ByPeriod<SideSums>,
+  state: ByPeriod<LoadState>,
   names: Record<Side, string>,
 ): Figure => {
   const sales = A.sales + B.sales;
   const costless =
     sales > 0 ? Math.round((1 - (A.costed + B.costed) / sales) * 100) : 0;
   const none = A.costed + B.costed <= 0;
+  const changes = [
+    changePts(marginOf(A), marginOf(prior.A)),
+    changePts(marginOf(B), marginOf(prior.B)),
+  ].map((change) => changeOf(state, change, " pts"));
+  const compared = !none && changes.some((c) => c && c !== "loading");
   return {
     key: "margin",
     label: "Margin",
     value: none ? "—" : `${pct(marginOf(A))} | ${pct(marginOf(B))}`,
+    changes: compared ? changes : undefined,
     sub: none
       ? "No recorded cost"
-      : `${names.A} | ${names.B}, on recorded cost`,
+      : compared
+        ? "vs prior"
+        : wasLine(state, "—"),
     tip: none
       ? undefined
-      : `On recorded cost, before vendor funding${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
+      : `${names.A} | ${names.B}, on recorded cost | ${NO_FUNDING}${costless > 0 ? ` | No usable cost on ${costless}% of sales` : ""}`,
   };
 };
 
@@ -134,11 +140,11 @@ export const figuresOf = (
       state,
       metric,
     ),
-    marginFigure(lists.now, names),
+    marginFigure(lists, state, names),
   ];
 };
 
-/** What the load has to say, and whether Retry would help. Null once everything is in. */
+/** What the load has to say, and whether Retry would help. Null once the last weeks are in: the prior ones' places are held on every tab until they follow. */
 export const loadNote = ({
   state,
   held,
@@ -154,11 +160,10 @@ export const loadNote = ({
       text: `The prior ${WEEKS} weeks didn't load. Those figures are left out, not shown as zero.`,
       retry: true,
     };
-  if (held === total) return null;
-  const what =
-    state.now === "loading" ? `the last ${WEEKS} weeks` : "the weeks before";
-  return {
-    text: `Loading ${what}: ${held} of ${total} weeks in`,
-    retry: false,
-  };
+  return state.now === "loading"
+    ? {
+        text: `Loading the last ${WEEKS} weeks: ${held} of ${total} weeks in`,
+        retry: false,
+      }
+    : null;
 };

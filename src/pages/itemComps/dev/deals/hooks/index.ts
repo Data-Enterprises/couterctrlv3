@@ -7,13 +7,16 @@ import { usePeriods } from "../../hooks/report";
 import { dealStores, dealWeeks } from "../utils/detail";
 
 // Interfaces
-import type { ByPeriod } from "../../interfaces";
+import type { ByPeriod, DayRange } from "../../interfaces";
 import type { DealStore, DealWeek } from "../interfaces";
 
-/** The open item by week, in both periods, and by store. `stores` is null unless a whole group is showing. */
+/** The open item by week and by store, in both periods. `stores` is null unless a whole group is showing. */
 export const useDealDetail = (
   code: string,
-): { weeks: ByPeriod<DealWeek[]>; stores: DealStore[] | null } => {
+): {
+  weeks: ByPeriod<DealWeek[]>;
+  stores: ByPeriod<DealStore[]> | null;
+} => {
   const { weekRows, store, searched } = useItemCompsCtx();
   const periods = usePeriods();
   const wholeGroup = !!searched?.group && !store;
@@ -25,15 +28,15 @@ export const useDealDetail = (
     }),
     [weekRows, periods, code, store],
   );
-  const stores = useMemo(
-    () =>
-      wholeGroup
-        ? dealStores(
-            periods.now.flatMap((d) => weekRows[d.end]?.rows ?? []),
-            code,
-          )
-        : null,
-    [wholeGroup, weekRows, periods, code],
-  );
+  const stores = useMemo(() => {
+    const at = (days: DayRange[]) =>
+      dealStores(
+        days.flatMap((d) => weekRows[d.end]?.rows ?? []),
+        code,
+      );
+    return wholeGroup
+      ? { now: at(periods.now), prior: at(periods.prior) }
+      : null;
+  }, [wholeGroup, weekRows, periods, code]);
   return { weeks, stores };
 };

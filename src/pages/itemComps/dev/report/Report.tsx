@@ -1,13 +1,13 @@
 // Hooks
 import { useItemCompsCtx } from "../hooks";
-import { useLoadReceipts } from "../hooks/receipts";
+import { useAlongLoad, useCartLoad } from "../hooks/carts";
+import { useLoadCarts } from "../hooks/loadCarts";
 import { useLoadVendors } from "../hooks/vendors";
-import { useLoadWeeks } from "../hooks/weeks";
 
 // Components
 import Baskets from "../baskets/Baskets";
 import BoughtWith from "../boughtWith/BoughtWith";
-import ReceiptGate from "../components/ReceiptGate";
+import CartGate from "../components/CartGate";
 import Deals from "../deals/Deals";
 import Movement from "../movement/Movement";
 import StoreList from "../storeList/StoreList";
@@ -26,8 +26,9 @@ interface ReportProps {
 /** List A against List B: a group's stores on the left, and the store picked, or all of them, on the right. */
 const Report = ({ onOpenSearch }: ReportProps) => {
   const { searched, tab } = useItemCompsCtx();
-  useLoadWeeks();
-  useLoadReceipts();
+  const carts = useCartLoad();
+  const along = useAlongLoad();
+  useLoadCarts();
   useLoadVendors();
 
   return (
@@ -52,9 +53,9 @@ const Report = ({ onOpenSearch }: ReportProps) => {
             </WeeksGate>
           )}
           {(tab === "baskets" || tab === "boughtWith") && (
-            <ReceiptGate onOpenSearch={onOpenSearch}>
+            <CartGate load={tab === "baskets" ? carts : along}>
               {tab === "baskets" ? <Baskets /> : <BoughtWith />}
-            </ReceiptGate>
+            </CartGate>
           )}
           {tab === "vendors" && <Vendors />}
         </section>

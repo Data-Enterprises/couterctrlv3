@@ -5,6 +5,7 @@ import {
 } from "react-redux";
 import type { RootState, AppDispatch } from "../store";
 import { COMING_SOON_MIN_LEVEL } from "../utils/comingSoon";
+import { impersonatedBy } from "../utils/session";
 import { isGroupSearch } from "../features/searchSlice";
 
 export const useAppDispatch = () => useDispatch<AppDispatch>();
@@ -17,7 +18,10 @@ export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 export const useCanSeeComingSoon = (): boolean => {
   const level = useAppSelector((s) => s.user.userLevel);
   const apiEnv = useAppSelector((s) => s.app.apiEnv);
-  return apiEnv === "dev" && level >= COMING_SOON_MIN_LEVEL;
+  const token = useAppSelector((s) => s.app.token);
+  // Signed in as someone, the level 9 behind the session keeps them too.
+  const signedInAs = impersonatedBy(token) !== null;
+  return apiEnv === "dev" && (level >= COMING_SOON_MIN_LEVEL || signedInAs);
 };
 
 /**

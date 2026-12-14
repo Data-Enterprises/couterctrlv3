@@ -9,8 +9,44 @@ export const ITEM_COMPS_HELP: HelpContent = {
 
   guides: [
     {
+      id: "card",
+      title: "Search for two lists",
+      desc: "The search card: names, UPCs, or names within a CSV",
+      steps: [
+        {
+          title: "Fill in List A and List B",
+          pre: "Type an item name in each, or paste UPCs. Put commas between names to search several for one list, up to 10. A box takes names or UPCs, not both.",
+          anchor: "card-lists",
+        },
+        {
+          title: "Use only the items in a CSV",
+          pre: "Optional. Click",
+          chip: "Only use UPCs from a CSV",
+          post: "and choose one file for both lists, or drop it on them. Then type a name in each list: it gets the items with that name that are in the file. The × takes the file out.",
+          anchor: "card-file",
+        },
+        {
+          title: "Find the items",
+          pre: "Press",
+          chip: "Find the items",
+          post: ". Your lists open once both have items that sold here.",
+          see: "If not, the card stays as you typed it, with the reason under the list.",
+        },
+      ],
+      issues: [
+        {
+          q: "Can each list have its own file?",
+          a: "Not on the card. Paste each file's UPCs into its list, or open Edit lists and use Paste or upload UPCs on each one.",
+        },
+        {
+          q: "Can I use a file exported from this page?",
+          a: "Yes. If it has both lists, their names fill in and each one gets its own items back.",
+        },
+      ],
+    },
+    {
       id: "lists",
-      title: "Build the two lists",
+      title: "Change what is in a list",
       desc: "By item name, pasted UPCs or a CSV",
       steps: [
         {
@@ -24,7 +60,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "Find items by name",
           pre: "Type a name, or part of one, and press",
           chip: "Search",
-          post: ". Search as many names as you need: each one is added to the list as a chip, and its × takes it out again.",
+          post: ". Search as many names as you need: each one is added to the list as a chip, and its × takes it out again. All items shows every item from every search, with the search that found it. Click a chip to see only its items.",
           anchor: "name-search",
         },
         {
@@ -36,9 +72,29 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "add-upcs",
         },
         {
+          title: "Leave out a sub department",
+          pre: "A coffee search can also find creamer and nicotine pouches. Click a sub department over the items to leave out everything in it, from every search in the list. Click it again to put it back.",
+          see: "The ones left out crossed through. 3 of 4 means some of its items are unticked.",
+          anchor: "sub-tags",
+        },
+        {
+          title: "Check what a discount found",
+          pre: "A search also finds items by the discounts they rang with, so pepsi can find Mountain Dew. Those have the discount beside their name. Click",
+          chip: "Discount",
+          post: "under Found by to leave them all out. Look through them first: real Coke can be there too, when its own name says Coca Cola. Found by shows only when there are some.",
+          anchor: "found-tags",
+        },
+        {
           title: "Untick what doesn't belong",
           pre: "A name search can find more than you meant. Untick an item to leave it out; the box in the heading row does them all.",
           anchor: "results",
+        },
+        {
+          title: "Tidy up your lists",
+          pre: "Each list's",
+          chip: "⋯",
+          post: "duplicates it, clears its items or deletes it; the last list stays. Start over, next to + Add list, swaps every list for two empty ones. The × on A or B takes a list out of the comparison without deleting it.",
+          anchor: "shelf",
         },
         {
           title: "Choose A and B, then compare",
@@ -50,7 +106,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
       ],
       note: {
-        title: "Weeks used",
+        title: "Weeks searched",
         text: "All 8 to find items, so one that has stopped selling is still found. Units and Baskets count the last 4.",
       },
     },
@@ -61,15 +117,15 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Read the figures on top",
-          pre: "Each list's sales, List A's share of the two, both together, and each list's margin. The tag is the change on the 4 weeks before. They stay in view on every tab.",
+          pre: "Each list's sales, List A's share of the two, both together, and each list's margin. The tag is the change on the prior 4 weeks. They stay in view on every tab.",
           anchor: "figures",
         },
         {
           title: "Read Summary",
-          pre: "It has the main answer from each tab. Click",
+          pre: "It has the main answer from each tab, a block for each list. Deals and Vendors are totals for the last 4 weeks, and Baskets is the average basket across them, each with what it was in the prior 4. Click",
           chip: "Open",
           post: "on a card to go to its tab. Hold the mouse over a week or an item on the Movement card for the figures behind it.",
-          see: "Each card fills in as its own figures arrive. Baskets takes longest. You can use the other tabs while it loads.",
+          see: "Each card fills in as its own figures arrive. Baskets and Vendors take longest. You can use the other tabs while it loads.",
           anchor: "summary",
         },
         {
@@ -81,13 +137,13 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Look at one store",
-          pre: "On a group, click a store and every tab changes to it. Click Whole group to go back. Click the A's share or Total heading to sort the stores.",
+          pre: "On a group, each store has its change under its share and total. Click a store and every tab changes to it. Click Whole group to go back. Click the A's share or Total heading to sort the stores. Under Stopped are the stores that sold the lists in the prior 4 weeks and not the last 4.",
           anchor: "stores",
         },
       ],
       note: {
         title: "Weeks used",
-        text: "The figures on top are the last 4, and the tag compares them with the 4 before. Margin and the store list are the last 4 only. On Summary, Movement uses all 8, Vendors has a change on the 4 before, and Deals and Baskets are the last 4 only.",
+        text: "Every figure is the last 4 weeks, and every change is against the prior 4. The last 4 show first, then the changes fill in.",
       },
     },
     {
@@ -105,11 +161,11 @@ export const ITEM_COMPS_HELP: HelpContent = {
           pre: "The items are on the right, biggest change first. The Copy buttons over them copy each list's UPCs for that step.",
           anchor: "movers",
         },
+        {
+          title: "Follow the weeks",
+          pre: "Week by week has a line for each list across all 8 weeks. Hold the mouse over a week for its figures.",
+        },
       ],
-      note: {
-        title: "Weeks used",
-        text: "All 8. What moved compares the last 4 with the 4 before, because a change needs both. Week by week shows the last 4; Summary's Movement card has all 8.",
-      },
     },
     {
       id: "deals",
@@ -118,50 +174,37 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Pick an item",
-          pre: "Every item that sold under its regular price, most deal sales first. The percent is how much of its sales were on deal.",
+          pre: "Every item that sold under its regular price, most deal sales first. The percent is how much of its sales were on deal, with its change in points, and the change on the right is in its deal sales. Under Stopped are the items on deal in the prior 4 weeks and not the last 4.",
           anchor: "deal-items",
         },
         {
           title: "Read its four figures",
-          pre: "Units a week against the 4 weeks before, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit before vendor funding.",
+          pre: "Units over the 4 weeks, the average deal price and how far under regular it is, the share of its units sold on deal, and its profit, with no vendor funding on record. Each has its change on the prior 4 weeks.",
           anchor: "deal-prices",
         },
         {
           title: "By week, by price, by store",
-          pre: "By week has all 8 weeks, with the average price paid under each. By price has the profit on each unit at every price. By store, on a whole group, has each store's units on deal.",
+          pre: "By week has all 8 weeks, with the average price paid under each. By price has the profit on each unit at every price, the last 4 weeks and then the prior 4. By store, on a whole group, has each store's units on deal and average deal price.",
           anchor: "deal-slides",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "Mostly the last 4, because it is about the deals that just ran. An item on deal only in the 4 before isn't listed. Units a week compares with the 4 before, and By week shows all 8, so you can see what the item sold earlier.",
-      },
     },
     {
       id: "baskets",
       title: "See if a deal brings a bigger basket",
-      desc: "Baskets: deal baskets against regular baskets",
+      desc: "Baskets: their size, and deal against regular",
       steps: [
         {
-          title: "Let the receipts load",
-          pre: "They start by themselves, newest week first, and the line goes away when they are all in. Stop keeps what has loaded; Load the rest carries on. A group of more than 50 stores asks first.",
-          anchor: "receipts",
+          title: "Read each basket",
+          pre: "The average spend, the average items and the share of small baskets for each list, with the change on the prior 4 weeks. Click a row to open it on the right.",
+          anchor: "each-cart",
         },
         {
           title: "Compare deal baskets with regular ones",
-          pre: "How much more or less each list's deal baskets spent, how many more items they had, and how many were small baskets. Click a row to open it on the right.",
-          anchor: "deal-carts",
-        },
-        {
-          title: "See the baskets behind it",
-          pre: "Each list's deal and regular baskets side by side, and on a whole group every store under them.",
+          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones, with what it was in the prior 4 weeks. The two are under it as bars, and on a whole group every store is under those, each figure with its change on the prior 4.",
           anchor: "cart-slides",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "The last 4 only. It compares deal baskets with regular ones from the same weeks, so it doesn't need the 4 before. Receipts also take the longest to load.",
-      },
       issues: [
         {
           q: "Did the deal cause the bigger basket?",
@@ -172,23 +215,19 @@ export const ITEM_COMPS_HELP: HelpContent = {
     {
       id: "bought-with",
       title: "Find what else is in the basket",
-      desc: "Bought with: other items in the same receipts",
+      desc: "Bought with: other items in the same baskets",
       steps: [
         {
           title: "Choose the order",
-          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more.",
+          pre: "Most common puts the items in the most baskets first. The two Leans buttons show only items found more often with that list, by a point or more. The change under each share is on the prior 4 weeks. New means no basket with that list had the item then. Under Stopped are the items in the baskets in the prior 4 weeks and not the last 4.",
           anchor: "along-items",
         },
         {
           title: "Open an item",
-          pre: "Click one for its share of each list's baskets, the number of baskets behind it, and the same by week and, on a whole group, by store.",
+          pre: "Click one for its share of each list's baskets, the number of baskets behind it then and now, and the same by week and, on a whole group, by store with each store's change.",
           anchor: "along-item",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "The last 4 only. It uses the same receipts as Baskets, and compares the two lists with each other, not with an earlier time.",
-      },
     },
     {
       id: "vendors",
@@ -197,12 +236,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
       steps: [
         {
           title: "Compare the two sides",
-          pre: "Behind each list adds a list's vendors together, so a brand with several bottlers reads as one.",
+          pre: "Behind each list adds a list's vendors together, so a brand with several bottlers reads as one. A vendor that supplied the list in either period counts, so one that stopped is compared too. The change on the prior 4 weeks is under each figure.",
           anchor: "behind-lists",
         },
         {
           title: "Look through the vendors",
-          pre: "Every vendor by sales, then each list's own. The lists' vendors have a navy or blue bar.",
+          pre: "Every vendor by sales, then each list's own. The lists' vendors have a navy or blue bar. Under Stopped are the vendors that sold in the prior 4 weeks and not the last 4.",
           anchor: "vendor-slides",
         },
         {
@@ -213,10 +252,6 @@ export const ITEM_COMPS_HELP: HelpContent = {
           anchor: "vendor-slides",
         },
       ],
-      note: {
-        title: "Weeks used",
-        text: "Sales, share, margin and Week by week are the last 4. The 4 before are used only for Change and Vs prior, to show if a vendor is growing.",
-      },
     },
     {
       id: "change",
@@ -227,15 +262,15 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "Change the store, group or date",
           pre: "Click",
           chip: "Back",
-          post: ", pick again and press Update. Your lists stay as they are.",
+          post: ". The search opens as you filled it in. Change the store, group, date or what each list finds, and press Find the items: lists A and B are found again in place of what they held, and the lists open so you can set them. Close it to change nothing. Your other lists search again at the new store or date by themselves.",
           anchor: "search",
         },
         {
           title: "Change the lists",
           pre: "Click",
           chip: "Edit lists",
-          post: "at the top right of the report.",
-          anchor: "export",
+          post: "next to Back, above the store list.",
+          anchor: "edit-lists",
         },
       ],
     },
@@ -259,7 +294,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
       ],
       note: {
-        title: "Weeks used",
+        title: "Weeks in the files",
         text: "Both lists with figures and By store have the last 4, with the 4 before in their own columns. Custom has all 8: keep Period or Week ending ticked, or the two are added together.",
       },
       issues: [
@@ -281,7 +316,9 @@ export const ITEM_COMPS_HELP: HelpContent = {
           title: "What do you see?",
           options: [
             { label: "The name found nothing, or too little", result: "name" },
+            { label: "The search card won't take my CSV", result: "file" },
             { label: "A UPC reads No sales", result: "no-sales" },
+            { label: "An item is in a sub department I didn't expect", result: "sub" },
             { label: "Units and baskets are from somewhere else", result: "elsewhere" },
             { label: "Compare can't be clicked", result: "compare" },
           ],
@@ -297,6 +334,17 @@ export const ITEM_COMPS_HELP: HelpContent = {
           todo: ["Try one of the shorter forms it offers, or type one of your own.", "Or add the UPCs instead."],
         },
         {
+          id: "file",
+          tone: "warn",
+          badge: "Check the file",
+          title: "It has to be a CSV with whole UPCs",
+          why: "An Excel file can't be read. Excel also shortens long UPCs to something like 4.9E+10, and the rest of the number is lost when it saves a CSV.",
+          todo: [
+            "In Excel, format the UPC column as a number with no decimals.",
+            "Use Save As, choose CSV, then pick that file.",
+          ],
+        },
+        {
           id: "no-sales",
           tone: "ok",
           badge: "Didn't sell",
@@ -305,19 +353,27 @@ export const ITEM_COMPS_HELP: HelpContent = {
           todo: ["Check the number. If it is right, there is nothing to fix."],
         },
         {
+          id: "sub",
+          tone: "ok",
+          badge: "As the store files it",
+          title: "Sub departments come from the stores' own sales",
+          why: "Where stores in a group file an item differently, it goes where it sold the most. An item with no sales has none.",
+          todo: ["Tick or untick the item itself."],
+        },
+        {
           id: "elsewhere",
           tone: "warn",
           badge: "Old search",
           title: "The store, group or date changed after this search",
-          why: "The report uses the new one, but the list only has the items the old search found.",
-          todo: ["Click Search again to find the items there. Pasted UPCs have to be added again."],
+          why: "The list searches again there by itself. The note stays only until that is done, or if it didn't work.",
+          todo: ["Wait a moment for the new search.", "If the note stays, click Search again. Pasted UPCs have to be added again."],
         },
         {
           id: "compare",
           tone: "warn",
           badge: "Nothing to compare",
           title: "One of the lists is empty",
-          why: "An item in both lists counts for List A only, so List B is also empty when everything in it is in List A.",
+          why: "An item in both lists counts for the smaller one, so a list is also empty when both have the same items.",
           todo: ["Read the note over the button: it says which list.", "Tick or add items, or choose another list with the A and B buttons."],
         },
       ],
@@ -339,7 +395,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         {
           id: "funding",
           tone: "ok",
-          badge: "Before vendor funding",
+          badge: "No vendor funding on record",
           title: "The deal price is under the recorded cost",
           why: "What a vendor pays toward a deal isn't on record, so a deal it helps pay for reads lower here than it really was.",
           todo: ["Open the item in Deals, then By price: the recorded cost is under the prices."],
@@ -362,7 +418,8 @@ export const ITEM_COMPS_HELP: HelpContent = {
           id: "where",
           title: "What do you see?",
           options: [
-            { label: "A message that weeks or receipts didn't load", result: "retry" },
+            { label: "A message that weeks didn't load", result: "retry" },
+            { label: "Baskets says there are too many items", result: "too-many" },
             { label: "A dash in Baskets", result: "dash" },
             { label: "A dash for a vendor's margin", result: "vendor" },
           ],
@@ -374,15 +431,23 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "warn",
           badge: "Didn't load",
           title: "Part of it didn't load",
-          why: "Part of the 4 weeks is never shown as all of it, so those totals wait. Missing receipts are left out of Baskets and Bought with, and the page says so.",
+          why: "Part of the 4 weeks is never shown as all of it, so those totals wait.",
           todo: ["Click Retry. Only what is missing is read again."],
+        },
+        {
+          id: "too-many",
+          tone: "warn",
+          badge: "Over 2,000 items",
+          title: "The two lists are too long for Baskets",
+          why: "Baskets and Bought with take up to 2,000 items in the two lists together. The other tabs still work.",
+          todo: ["Click Edit lists and untick items, or leave out a sub department."],
         },
         {
           id: "dash",
           tone: "ok",
           badge: "Nothing to work it out from",
           title: "There were no deal baskets, or no regular ones",
-          why: "In Week by week, a dash means that week's receipts aren't all in yet.",
+          why: "In Week by week, a gap in a line means that week didn't load.",
           todo: [],
         },
         {
@@ -441,7 +506,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
   terms: [
     {
       term: "Last 4 weeks, prior",
-      def: "The 28 days ending on the date you picked, and the 4 weeks before them. Every search covers both, and each tab's guide says which it uses. Week labels are each week's first day.",
+      def: "The 28 days ending on the date you picked, and the 4 weeks before them. Figures are the last 4, and a change is against the prior 4. The report's header shows both, last 4 vs prior 4. Week labels are each week's first day.",
       anchor: "figures",
     },
     {
@@ -451,7 +516,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
     },
     {
       term: "Margin",
-      def: "On the cost recorded with each sale, before vendor funding. Sales with no usable cost are left out of it.",
+      def: "On the cost recorded with each sale, with no vendor funding on record. Sales with no usable cost are left out of it.",
       anchor: "figures",
     },
     {
@@ -477,12 +542,12 @@ export const ITEM_COMPS_HELP: HelpContent = {
     {
       term: "Deal basket, regular basket",
       def: "A basket is one receipt. It is a deal basket when any of the list's items in it was on deal, even if others were at the regular price. Spend is the whole basket, before tax.",
-      anchor: "deal-carts",
+      anchor: "cart-slides",
     },
     {
       term: "Small basket",
       def: "A basket of 1 to 3 items.",
-      anchor: "deal-carts",
+      anchor: "each-cart",
     },
     {
       term: "Leans",

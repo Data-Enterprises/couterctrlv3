@@ -13,4 +13,6 @@ export interface AlongCarts {
 /** The open item at one store. */
 export interface AlongStore extends AlongCarts {
   key: string;
+  /** Its share in the weeks before. Null for a store with no carts then. */
+  prior: AlongCarts["share"] | null;
 }

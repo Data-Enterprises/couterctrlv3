@@ -50,6 +50,11 @@ const lessDiscounts = (day: CompRow[]): CompRow[] => {
     });
 };
 
+/** A row's sub department, by name: a number can mean something else at the next store. */
+const subOf = (r: SubDeptMargin) =>
+  String(r.sub_department_description ?? "").trim() ||
+  (r.sub_department ? `Sub dept ${r.sub_department}` : "No sub department");
+
 /**
  * A week of item sales, with its days added together: the answer has a row a day,
  * about 6 MB a week for 50 stores, and nothing here reads a single day.
@@ -62,6 +67,7 @@ export const compactRows = (raw: SubDeptMargin[]) => {
   const rows = new Map<string, CompRow>();
   const stores: Record<string, CompStore> = {};
   const names: Record<string, string> = {};
+  const subs: Record<string, Record<string, number>> = {};
 
   for (const r of raw) {
     const code = normalizeProductCode(r.product_code);
@@ -78,6 +84,11 @@ export const compactRows = (raw: SubDeptMargin[]) => {
       names[code] = r.product_description;
 
     const sales = r.net_sales ?? 0;
+    if (units) {
+      const sold = (subs[code] ??= {});
+      const sub = subOf(r);
+      sold[sub] = (sold[sub] ?? 0) + sales;
+    }
     const posted = cents(r.price ?? 0);
     const each = units ? sales / units : 0;
     const paid = cents((r.weight ?? 0) < 0 ? each : (r.avg_unit_price ?? each));
@@ -124,5 +135,5 @@ export const compactRows = (raw: SubDeptMargin[]) => {
       held.cogs += r.cogs;
     }
   }
-  return { rows: [...rows.values()], stores, names };
+  return { rows: [...rows.values()], stores, names, subs };
 };

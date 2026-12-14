@@ -1,15 +1,44 @@
 // Hooks
-import { useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { useToast } from "../../../../../components/toasts/hooks/useToast";
 import { useItemCompsCtx } from "../../hooks";
 import { useLookup, useUpcLookup } from "../../hooks/lookup";
+import { usePeriods } from "../../hooks/report";
 
 // Redux
 import { addListSearch } from "../../../../../features/dev/devItemCompsSlice";
 
 // Utils
 import { reasonOf } from "../../../../../utils/serverError";
-import { addedNote } from "../../utils/lists";
+import { addedNote, foundCodes } from "../../utils/lists";
+import { weekLoad } from "../../utils/report";
+import { subTags } from "../utils";
+
+// Interfaces
+import type { CompList } from "../../../../../interfaces/itemComps";
+
+/** Closes a pop-up on a click outside `ref`, or on Escape. */
+export const useDismiss = (
+  ref: RefObject<HTMLElement | null>,
+  open: boolean,
+  onClose: () => void,
+) => {
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) onClose();
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+};
 
 /** The editor's name search. `busy` is the text being searched, `nothing` the last text that found no items. */
 export const useNameSearch = (listId: string) => {
@@ -42,6 +71,25 @@ export const useNameSearch = (listId: string) => {
   };
 
   return { busy, nothing, search, clearNothing: () => setNothing(null) };
+};
+
+/** The open list's sub departments, which come with its items' sales, and whether any are still to come. */
+export const useListSubs = (list: CompList) => {
+  const { subs, weekRows, failedWeeks } = useItemCompsCtx();
+  const periods = usePeriods();
+  const { searches } = list;
+
+  const tags = useMemo(() => subTags(list, subs), [list, subs]);
+  const { now, prior } = useMemo(
+    () =>
+      weekLoad(weekRows, failedWeeks, periods, foundCodes({ searches })).state,
+    [weekRows, failedWeeks, periods, searches],
+  );
+  return {
+    tags,
+    loading: now === "loading" || prior === "loading",
+    failed: now === "failed" || prior === "failed",
+  };
 };
 
 /** Adds pasted or uploaded UPCs to a list, checking which of them sold. True once they are in. */

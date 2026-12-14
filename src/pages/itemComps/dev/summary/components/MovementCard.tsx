@@ -9,20 +9,27 @@ import { tallest } from "../utils";
 
 // Components
 import CardHead from "./CardHead";
+import HalfSkeleton from "./HalfSkeleton";
 import MoveFacts from "./MoveFacts";
 import WeekHalf from "./WeekHalf";
-import WeeksSkeleton from "./WeeksSkeleton";
 
 /**
  * Movement's answer, across the second row: what moved most on the left, behind a
- * navy divider as in Sales, and both periods week by week on one scale.
+ * navy divider as in Sales, and both periods week by week on one scale. The last weeks
+ * are drawn as soon as they are in, beside grey columns for the ones before.
  */
 const MovementCard = () => {
   const { metric } = useItemCompsCtx();
-  const report = useReport();
+  const { weeks } = useReport();
   const { state, held, total } = useWeekLoad();
-  const waiting = state.now === "loading" || state.prior === "loading";
-  const most = tallest(report, metric);
+  const most = tallest(
+    [...weeks.now, ...(state.prior === "in" ? weeks.prior : [])],
+    metric,
+  );
+  const halves = [
+    { key: "prior" as const, label: `Prior ${WEEKS} weeks` },
+    { key: "now" as const, label: `Last ${WEEKS} weeks` },
+  ];
 
   return (
     <section
@@ -33,7 +40,7 @@ const MovementCard = () => {
         <CardHead
           title="Movement"
           note={
-            waiting
+            state.now === "loading"
               ? `${held} of ${total} weeks in`
               : metric === "qty"
                 ? "units"
@@ -44,23 +51,19 @@ const MovementCard = () => {
         <MoveFacts />
       </aside>
       <div className="flex-1 min-w-0 min-h-[140px] flex gap-5 px-3.5 pt-2.5 pb-2 text-[11px]">
-        {waiting ? (
-          <WeeksSkeleton />
-        ) : (
-          <>
-            {state.prior === "in" && (
+        {halves.map(({ key, label }) =>
+          state.now === "loading" || state[key] === "loading" ? (
+            <HalfSkeleton key={key} label={label} weeks={weeks[key]} />
+          ) : (
+            state[key] === "in" && (
               <WeekHalf
-                label={`Prior ${WEEKS} weeks`}
-                weeks={report.weeks.prior}
+                key={key}
+                label={label}
+                weeks={weeks[key]}
                 most={most}
               />
-            )}
-            <WeekHalf
-              label={`Last ${WEEKS} weeks`}
-              weeks={report.weeks.now}
-              most={most}
-            />
-          </>
+            )
+          ),
         )}
       </div>
     </section>

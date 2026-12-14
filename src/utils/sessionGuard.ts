@@ -1,5 +1,8 @@
 import axios, { type AxiosError } from "axios";
-import { resetAppSlice } from "../features/appSlice";
+import { resetAppSlice, setSessionNotice } from "../features/appSlice";
+import { restoreOwnSession } from "./session";
+import type { AppDispatch } from "../store";
+import type { OwnSession } from "../interfaces/session";
 
 /**
  * Signs somebody out when the API says their session is over.
@@ -68,21 +71,40 @@ export const shouldSignOut = (
 };
 
 type GuardStore = {
-  getState: () => { app: { loggedIn: boolean; apiEnv: "dev" | "prod" } };
-  dispatch: (action: ReturnType<typeof resetAppSlice>) => unknown;
+  getState: () => {
+    app: {
+      loggedIn: boolean;
+      apiEnv: "dev" | "prod";
+      ownSession: OwnSession | null;
+    };
+    user: { username: string };
+  };
+  dispatch: AppDispatch;
 };
 
-/** Install once, before the first render — beside `armPageCalls`. */
-export const armSessionGuard = (store: GuardStore) => {
+/** Install once, before the first render — beside `armPageCalls`. Returns the
+ *  interceptor's id. */
+export const armSessionGuard = (store: GuardStore) =>
   axios.interceptors.response.use(
     (resp) => resp,
     (error: AxiosError) => {
       if (!shouldSignOut(error, store.getState().app)) {
         return Promise.reject(error);
       }
-      const data = error.response?.data as { detail?: unknown } | undefined;
-      pendingReason = signOutReasonFor(data?.detail);
-      store.dispatch(resetAppSlice());
+      // Signed in as someone, their hour running out takes you back to yours.
+      const own = store.getState().app.ownSession;
+      if (own) {
+        // The username Sign in as was given; a dev token's `sub` is an id.
+        const them = store.getState().user.username || "them";
+        restoreOwnSession(store.dispatch, own);
+        store.dispatch(
+          setSessionNotice(`Your session as ${them} ended. You're back on your own account.`),
+        );
+      } else {
+        const data = error.response?.data as { detail?: unknown } | undefined;
+        pendingReason = signOutReasonFor(data?.detail);
+        store.dispatch(resetAppSlice());
+      }
       // Back to the root, as Sign out does. BrowserRouter only hears about a
       // history change made outside it through popstate.
       window.history.replaceState(null, "", "/");
@@ -90,4 +112,3 @@ export const armSessionGuard = (store: GuardStore) => {
       return new Promise(() => undefined);
     },
   );
-};

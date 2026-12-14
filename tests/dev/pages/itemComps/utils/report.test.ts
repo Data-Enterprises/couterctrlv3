@@ -17,7 +17,7 @@ import type { CompRow, CompWeek } from "@/interfaces/itemComps";
 import type { CompItem } from "@/pages/itemComps/dev/interfaces";
 
 const periods = compPeriods("2026-12-05");
-const codes = { A: new Set(["a1", "a2", "a3", "a4", "a5"]), B: new Set(["b1"]), shared: 0 };
+const codes = { A: new Set(["a1", "a2", "a3", "a4", "a5"]), B: new Set(["b1"]), shared: 0, keeper: "A" as const };
 const all = [...codes.A, ...codes.B];
 
 const row = (code: string, sales: number, over: Partial<CompRow> = {}): CompRow => ({
@@ -95,8 +95,8 @@ describe("the report", () => {
   });
 
   it("works margin out on the sales that have a cost", () => {
-    expect(marginOf({ sales: 100, units: 1, costed: 60, cogs: 45 })).toBe(25);
-    expect(marginOf({ sales: 100, units: 1, costed: 0, cogs: 0 })).toBeNull();
+    expect(marginOf({ costed: 60, cogs: 45 })).toBe(25);
+    expect(marginOf({ costed: 0, cogs: 0 })).toBeNull();
   });
 });
 

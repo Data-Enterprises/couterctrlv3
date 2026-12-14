@@ -1,108 +1,86 @@
 // Hooks
-import { useId, useRef, useState } from "react";
-
-// Utils
-import { plural, upcsFromCsv } from "../utils/lists";
+import { useId } from "react";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
-import type { BoxText } from "../interfaces";
+import type { BoxProblem } from "../interfaces";
 
 // Components
 import ListBadge from "../../../../components-dev/compare/ListBadge";
 
 interface ListBoxProps {
   side: Side;
-  value: BoxText;
-  /** How many UPCs the box holds; 0 when it holds a name. */
-  upcs: number;
-  onChange: (value: BoxText) => void;
+  value: string;
+  /** How the box was read, when it holds more than one name. */
+  note: string;
+  placeholder: string;
+  /** What was wrong with its last search. */
+  problem: BoxProblem | null;
+  onChange: (value: string) => void;
   onEnter: () => void;
+  /** Puts a shorter form in place of the name that found nothing. */
+  onTry: (form: string) => void;
 }
 
-/** One list's box on the search card: an item name, pasted UPCs, or a CSV picked or dropped on it. */
-const ListBox = ({ side, value, upcs, onChange, onEnter }: ListBoxProps) => {
+/** One list's box on the search card: item names or pasted UPCs, with what went wrong under it. */
+const ListBox = ({
+  side,
+  value,
+  note,
+  placeholder,
+  problem,
+  onChange,
+  onEnter,
+  onTry,
+}: ListBoxProps) => {
   const id = useId();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [noUpcs, setNoUpcs] = useState<string | null>(null);
-
-  const readFile = async (picked: File | undefined) => {
-    if (!picked) return;
-    const codes = upcsFromCsv(await picked.text());
-    setNoUpcs(codes.length ? null : picked.name);
-    if (codes.length) onChange({ text: codes.join("\n"), file: picked.name });
-  };
-
   return (
-    <div
-      className="flex flex-col gap-1"
-      data-help={`list-${side.toLowerCase()}`}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        if (!e.dataTransfer.files.length) return;
-        e.preventDefault();
-        void readFile(e.dataTransfer.files[0]);
-      }}
-    >
+    <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5 text-[13px] font-medium text-content">
         <ListBadge side={side} />
         <label htmlFor={id}>List {side}</label>
-        <div className="flex-1" />
-        {noUpcs ? (
-          <span className="truncate text-[12px] text-severity_critical_text">
-            No UPCs in {noUpcs}
-          </span>
-        ) : (
-          upcs > 0 && (
-            <span className="truncate text-[12px]">
-              {plural(upcs, "UPC")}
-              {value.file && ` from ${value.file}`}
-            </span>
-          )
-        )}
+        <span className="flex-1 truncate text-right text-[12px]">{note}</span>
       </div>
-      <div className="flex items-stretch gap-1.5">
-        {/* A textarea, because an input drops line breaks and would run pasted UPCs together. */}
-        <textarea
-          id={id}
-          rows={1}
-          value={value.text}
-          onChange={(e) => {
-            setNoUpcs(null);
-            onChange({ text: e.target.value, file: null });
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
-            e.preventDefault();
-            onEnter();
-          }}
-          placeholder={
-            side === "A"
-              ? "Item name (coke) or UPCs"
-              : "Item name (pepsi) or UPCs"
-          }
-          className="flex-1 min-w-0 h-[38px] resize-none overflow-hidden px-3 py-0 leading-9 rounded-md border border-line_strong bg-custom-white text-sm text-content placeholder:text-brand_placeholder"
-        />
-        <button
-          type="button"
-          aria-label={`Choose a CSV for List ${side}`}
-          onClick={() => fileRef.current?.click()}
-          className="cc-btn-outline px-3 py-0 rounded-md text-[12px] text-content bg-custom-white"
+      {/* A textarea, because an input drops line breaks and would run pasted UPCs together. */}
+      <textarea
+        id={id}
+        rows={1}
+        value={value}
+        aria-invalid={problem !== null}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          onEnter();
+        }}
+        placeholder={placeholder}
+        className={`h-[38px] resize-none overflow-hidden px-3 py-0 leading-9 rounded-md border bg-custom-white text-sm text-content placeholder:text-brand_placeholder ${
+          problem ? "border-brand_danger" : "border-line_strong"
+        }`}
+      />
+      {problem && (
+        <div
+          role="alert"
+          className="px-2.5 py-1.5 rounded-md border border-brand_danger_line bg-brand_danger_bg text-[12px] leading-snug text-content"
         >
-          CSV
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".csv,.txt"
-          className="hidden"
-          aria-label={`CSV file for List ${side}`}
-          onChange={(e) => {
-            void readFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </div>
+          {problem.text}
+          {problem.forms && problem.forms.length > 0 && (
+            <span className="flex flex-wrap items-center gap-1.5 pt-1 text-content">
+              Try
+              {problem.forms.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => onTry(f)}
+                  className="h-6 px-2.5 rounded-full border border-brand_line_2 hover:border-brand_slate bg-custom-white text-[11.5px] font-semibold"
+                >
+                  "{f}"
+                </button>
+              ))}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 // Utils
-import { normalizeProductCode, parseUpcs } from "../../../../utils/productCode";
+import { normalizeProductCode } from "../../../../utils/productCode";
+import { NO_SALES } from "./upcs";
 
 // Interfaces
 import type { Side } from "../../../../components-dev/compare/interfaces";
@@ -9,26 +10,44 @@ import type {
   CompPair,
   FoundItem,
 } from "../../../../interfaces/itemComps";
-import type { BoxSearch, BoxText, PairCodes } from "../interfaces";
+import type { PairCodes } from "../interfaces";
 
 /** The shortest name worth searching every store for. */
 export const MIN_SEARCH = 3;
 
-/** Stands in for the name of a pasted UPC that never sold here. */
-export const NO_SALES = "No sales";
+/** Shorter forms of a name to try when it finds nothing: its first word as receipts print it, with no punctuation, then its first letters, with and without vowels. */
+export const shorterForms = (text: string): string[] => {
+  const whole = text.trim().toLowerCase();
+  const word =
+    whole
+      .replace(/['\u2019]/g, "")
+      .split(/[^a-z0-9]+/)
+      .find((w) => w.length >= MIN_SEARCH) ?? "";
+  const bare = word.charAt(0) + word.slice(1).replace(/[aeiou]/g, "");
+  const first = word === whole ? [] : [word];
+  return [...new Set([...first, word.slice(0, 4), bare.slice(0, 4)])].filter(
+    (f) => f.length >= MIN_SEARCH && f !== whole,
+  );
+};
 
 /**
  * Found products as list items, one per code, best sellers first.
  *
- * `now` gives the units and carts. `before` (the weeks before) only
- * adds items that have since stopped selling. A product in no carts is a coupon's
- * code, not an item.
+ * `now` gives the units and carts, its weeks added together. `before` (the weeks
+ * before) only adds items that have since stopped selling. A product in no carts is a
+ * coupon's code, not an item.
+ *
+ * The server also finds an item by the discounts it rang with: "pepsi" reaches Mountain
+ * Dew through "DC PEPSI-COLA". `text`, the name searched, tells those apart.
  */
 export const foundItems = (
   now: ProductLookupProduct[],
   before: ProductLookupProduct[],
+  text?: string,
 ): FoundItem[] => {
   const items = new Map<string, FoundItem>();
+  const named = (names: (string | null)[] | null) =>
+    names?.find((n) => n?.toLowerCase().includes(text?.toLowerCase() ?? ""));
   const add = (p: ProductLookupProduct, current: boolean) => {
     const code = normalizeProductCode(p.product_code);
     if (!code || !p.baskets) return;
@@ -36,6 +55,10 @@ export const foundItems = (
       (p.item_descriptions ?? []).find((d) => d?.trim())?.trim() ?? "";
     const item = items.get(code) ?? { code, name: "", units: 0, carts: 0 };
     if (!item.name) item.name = name;
+    if (text && item.discount !== null)
+      item.discount = named(p.item_descriptions)
+        ? null
+        : (item.discount ?? named(p.discount_descriptions)?.trim());
     if (current) {
       item.units += p.units ?? 0;
       item.carts += p.baskets;
@@ -45,87 +68,12 @@ export const foundItems = (
   now.forEach((p) => add(p, true));
   before.forEach((p) => add(p, false));
   return [...items.values()]
-    .map((i) => ({ ...i, name: i.name || i.code }))
+    .map((i) => ({
+      ...i,
+      name: i.name || i.code,
+      ...(text ? { discount: i.discount ?? null } : {}),
+    }))
     .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name));
-};
-
-/** Whether 11 digits are a printed UPC that lost its leading zero, as Excel does: the last one checks the rest. */
-const lostItsZero = (upc: string) =>
-  upc.length === 11 &&
-  [...upc].reduce((t, d, i) => t + Number(d) * (i % 2 ? 3 : 1), 0) % 10 === 0;
-
-/**
- * How a printed UPC may be stored, likeliest first: as given, without its leading
- * zeros, and without its check digit. The sales say which one is real.
- */
-export const codeSpellings = (upc: string): string[] => {
-  const bare = upc.replace(/^0+/, "") || upc;
-  const spellings = [upc, bare];
-  if (upc.length >= 12 || lostItsZero(upc)) spellings.push(bare.slice(0, -1));
-  return [...new Set(spellings)];
-};
-
-/** Each pasted UPC as the spelling that sold, or with no sales when none did. */
-export const matchUpcs = (upcs: string[], sold: FoundItem[]): FoundItem[] => {
-  const byCode = new Map(sold.map((i) => [i.code, i]));
-  const matched = new Map<string, FoundItem>();
-  for (const upc of upcs) {
-    const spellings = codeSpellings(upc);
-    const code =
-      spellings.find((s) => byCode.has(s)) ?? spellings[spellings.length - 1];
-    matched.set(
-      code,
-      byCode.get(code) ?? { code, name: NO_SALES, units: 0, carts: 0 },
-    );
-  }
-  return [...matched.values()];
-};
-
-/** A CSV line's cells. A comma inside quotes is part of its cell ("COKE, 12PK"); a lone quote is an inch mark. */
-const csvCells = (line: string): string[] => {
-  const paired = (line.match(/"/g) ?? []).length % 2 === 0;
-  return line
-    .split(paired ? /[,;\t](?=(?:[^"]*"[^"]*")*[^"]*$)/ : /[,;\t]/)
-    .map((cell) => cell.trim().replace(/^["'=]+|["']+$/g, ""));
-};
-
-/** The UPCs in a CSV: the column headed UPC when there is one, else the first. */
-export const upcsFromCsv = (text: string): string[] => {
-  const rows = text.split(/\r?\n/).map(csvCells);
-  const at = (rows[0] ?? []).findIndex((h) => /upc|product.?code/i.test(h));
-  return [
-    ...new Set(parseUpcs(rows.map((r) => r[Math.max(at, 0)] ?? "").join("\n"))),
-  ];
-};
-
-/**
- * The UPCs typed or pasted into a box, which also takes names: nothing but numbers of
- * 4 digits or more, or a copied column with a heading. Empty when it reads as a name.
- */
-const boxUpcs = (text: string): string[] => {
-  const parts = text.split(/[\s,;]+/).filter(Boolean);
-  if (parts.every((p) => /^\d{4,}$/.test(p))) return [...new Set(parts)];
-  return /\n/.test(text.trim()) ? upcsFromCsv(text) : [];
-};
-
-/** What a box on the search card asks for, or null when it is empty. `n` tells two pasted lists apart. */
-export const boxSearch = (
-  { text, file }: BoxText,
-  n: number,
-): BoxSearch | null => {
-  if (!text.trim()) return null;
-  const upcs = file ? parseUpcs(text) : boxUpcs(text);
-  if (!upcs.length)
-    return {
-      kind: "name",
-      label: text.trim().replace(/\s+/g, " ").toLowerCase(),
-    };
-  return {
-    kind: "upcs",
-    label: file ?? "Pasted UPCs",
-    name: file ? file.replace(/\.\w+$/, "").slice(0, 40) : `UPC list ${n}`,
-    upcs,
-  };
 };
 
 /** "12 UPCs added", and how many of them never sold. */
@@ -135,14 +83,17 @@ export const addedNote = (items: FoundItem[]) => {
   return unsold ? `${added} | ${unsold} didn't sell: kept as No sales` : added;
 };
 
+/** Every code a list's searches found, ticked or not. */
+export const foundCodes = ({
+  searches,
+}: Pick<CompList, "searches">): string[] => [
+  ...new Set(searches.flatMap((s) => s.items.map((i) => i.code))),
+];
+
 /** The codes ticked in a list, each once however many searches found it. */
 export const chosenCodes = (list: CompList | undefined): Set<string> => {
   const off = new Set(list?.off);
-  return new Set(
-    list?.searches
-      .flatMap((s) => s.items.map((i) => i.code))
-      .filter((c) => !off.has(c)),
-  );
+  return new Set(list ? foundCodes(list).filter((c) => !off.has(c)) : []);
 };
 
 export const listName = (list: CompList | undefined) =>
@@ -162,12 +113,32 @@ export const pairNames = (
     : { A, B };
 };
 
-/** The two lists' codes, with an item in both counted for A only. */
+/**
+ * The two lists' codes. An item in both counts for the smaller list, so "coke zero"
+ * against "coke" is Zero against the rest. Items that never sold don't make a list
+ * bigger, and A keeps them when the two are the same size.
+ */
 export const pairCodes = (lists: CompList[], pair: CompPair): PairCodes => {
+  const unsold = new Set(
+    lists.flatMap((l) =>
+      l.searches.flatMap((s) =>
+        s.items.filter((i) => i.name === NO_SALES).map((i) => i.code),
+      ),
+    ),
+  );
+  const size = (codes: Set<string>) =>
+    [...codes].filter((c) => !unsold.has(c)).length;
   const A = chosenCodes(lists.find((l) => l.id === pair.A));
-  const all = chosenCodes(lists.find((l) => l.id === pair.B));
-  const B = new Set([...all].filter((c) => !A.has(c)));
-  return { A, B, shared: all.size - B.size };
+  const B = chosenCodes(lists.find((l) => l.id === pair.B));
+  const without = (codes: Set<string>, others: Set<string>) =>
+    new Set([...codes].filter((c) => !others.has(c)));
+  const keeper: Side = size(B) < size(A) ? "B" : "A";
+  return {
+    A: keeper === "A" ? A : without(A, B),
+    B: keeper === "B" ? B : without(B, A),
+    shared: A.size - without(A, B).size,
+    keeper,
+  };
 };
 
 /** "1 item", "38 items". */

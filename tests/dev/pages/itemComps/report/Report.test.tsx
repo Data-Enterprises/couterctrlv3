@@ -3,13 +3,13 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { setupStore } from "@/store";
-import { addListSearch, setCompStore, setCompTab, startComps, tickListItems } from "@/features/dev/devItemCompsSlice";
-import Report from "@/pages/itemComps/dev/report/Report";
+import { addListSearch, setCompStore, setCompTab, setCompView, startComps, tickListItems } from "@/features/dev/devItemCompsSlice";
+import ItemComps from "@/pages/itemComps/dev/ItemComps";
 
 const actions = vi.hoisted(() => vi.fn());
 const rollup = vi.hoisted(() => vi.fn());
 vi.mock("@/api/rollup", () => ({ getRollup: rollup }));
-vi.mock("@/api/lossPrevention", () => ({ getProductLookup: () => new Promise(() => {}), getTransactionList: vi.fn() }));
+vi.mock("@/api/baskets", async (real) => ({ ...(await real<object>()), getBasketComparison: () => new Promise(() => {}) }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: actions }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn() }),
@@ -41,6 +41,7 @@ const answer = (start: string) => {
 const draw = () => {
   const store = setupStore();
   store.dispatch(startComps({ group: true, id: 886, name: "Marketing", weekEnding: "2026-12-05" }));
+  store.dispatch(setCompView("report"));
   ["1", "2"].forEach((code, i) =>
     store.dispatch(
       addListSearch({
@@ -52,16 +53,19 @@ const draw = () => {
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/item-comps"]}>
-        <Report onOpenSearch={() => {}} />
+        <ItemComps />
       </MemoryRouter>
     </Provider>,
   );
   return store;
 };
 
-/** Everything but the receipts, which never answer here. */
+/** Everything but the baskets, which never answer here. */
 const loaded = () =>
-  waitFor(() => expect(screen.queryAllByRole("status").filter((s) => s.textContent !== "Loading Baskets")).toEqual([]));
+  waitFor(() => {
+    expect(screen.queryAllByRole("status").filter((s) => s.textContent !== "Loading Baskets")).toEqual([]);
+    expect(screen.queryByText("Prior loading")).not.toBeInTheDocument();
+  });
 
 describe("the report", () => {
   beforeEach(() => {
@@ -77,6 +81,10 @@ describe("the report", () => {
     await loaded();
     expect(actions).toHaveBeenCalledTimes(8);
     expect(screen.getByText("Coke's share").parentElement?.parentElement).toHaveTextContent("68.8%");
+    expect(screen.getByText("11/08 - 12/05 vs 10/11 - 11/07")).toBeInTheDocument();
+    // 100 | 50 a week against 50 | 50: A's share is up from 50.0% to 66.7%, and both together from 100 to 150.
+    expect(screen.getByRole("button", { name: /STORE 101/ })).toHaveTextContent("66.7%+16.7 pts$600+50.0%");
+    expect(screen.getByRole("button", { name: /STORE 102/ })).toHaveTextContent("Only A$400.0%");
 
     fireEvent.click(screen.getByRole("button", { name: /STORE 102/ }));
     expect(screen.getByText("Only Coke")).toBeInTheDocument();
@@ -98,6 +106,31 @@ describe("the report", () => {
     expect(steps.getByRole("button", { name: /^New/ })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("draws a line for each list, the last 4 weeks first and then all 8, and reads a week out under the mouse", async () => {
+    let finish = () => {};
+    const held = new Promise<void>((r) => (finish = r));
+    actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? held : Promise.resolve()).then(() => answer(start)));
+    const store = draw();
+    act(() => void store.dispatch(setCompTab("movement")));
+    const chart = await screen.findByRole("img", { name: /^Coke by week: —, —, —, —, \$110, \$110, \$110, \$110\. Pepsi/ });
+    finish();
+    await waitFor(() => expect(chart).toHaveAccessibleName("Coke by week: $60, $60, $60, $60, $110, $110, $110, $110. Pepsi by week: $50, $50, $50, $50, $50, $50, $50, $50"));
+    const weeks = chart.querySelector(".grid-cols-8")!.children;
+    expect(weeks).toHaveLength(8);
+    fireEvent.mouseMove(weeks[0]);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("10/11 - 10/17");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Net sales$60$50");
+  });
+
+  it("goes back to the list builder from Edit lists, next to Back", async () => {
+    rollup.mockImplementation((_u, _t, _s, start) => Promise.resolve(answer(start)));
+    const store = draw();
+    const row = screen.getByRole("button", { name: "Edit lists" }).parentElement!;
+    expect(within(row).getByRole("button", { name: "Back to the search" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit lists" }));
+    expect(store.getState().dev.itemComps.view).toBe("lists");
+  });
+
   it("opens its own help panel, which can point at the page's figures", async () => {
     actions.mockImplementation((_u, _t, start: string) => Promise.resolve(answer(start)));
     draw();
@@ -106,7 +139,7 @@ describe("the report", () => {
     const panel = within(screen.getByRole("complementary", { name: "Help" }));
     fireEvent.click(panel.getByText("See which list is ahead"));
     expect(panel.getByText("Read the figures on top")).toBeInTheDocument();
-    expect(panel.getByText("Weeks used").parentElement).toHaveTextContent("Margin and the store list are the last 4 only");
+    expect(panel.getByText("Weeks used").parentElement).toHaveTextContent("every change is against the prior 4");
     expect(document.querySelector("iframe")).toBeNull();
   });
 
@@ -124,7 +157,7 @@ describe("the report", () => {
     const store = draw();
     act(() => void store.dispatch(setCompTab("movement")));
     expect(await screen.findByText(/^The prior 4 weeks didn't load. Those figures/)).toBeInTheDocument();
-    expect(screen.getAllByText("Prior didn't load")).toHaveLength(4);
+    expect(screen.getAllByText("Prior didn't load")).toHaveLength(5);
     expect(screen.queryByText(/vs prior (?!4 weeks)/)).not.toBeInTheDocument();
     expect(screen.getByText("The prior 4 weeks didn't load")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Selling more/ })).toBeDisabled();
@@ -136,10 +169,11 @@ describe("the report", () => {
     expect(actions).toHaveBeenCalledTimes(4);
   });
 
-  it("reads the vendors once the item sales are in, whichever tab is open", async () => {
+  it("reads the vendors once the last 4 weeks of item sales are in, whichever tab is open", async () => {
     let finish = () => {};
     const held = new Promise<void>((r) => (finish = r));
-    actions.mockImplementation((_u, _t, start: string) => held.then(() => answer(start)));
+    // The weeks before never answer, and don't hold the vendors up.
+    actions.mockImplementation((_u, _t, start: string) => (start < "2026-11-08" ? new Promise(() => {}) : held.then(() => answer(start))));
     const store = draw();
     await waitFor(() => expect(actions).toHaveBeenCalled());
     expect(rollup).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 // Utils
-import { CARD } from "../../utils";
+import { CARD, SIDES } from "../../utils";
 
 // Interfaces
 import type { ReactNode } from "react";
@@ -8,8 +8,8 @@ import type { CardFigures } from "../interfaces";
 
 // Components
 import CardHead from "./CardHead";
-import CardLines from "./CardLines";
 import CardSkeleton from "./CardSkeleton";
+import ListBlock from "./ListBlock";
 
 interface StatCardProps {
   title: string;
@@ -17,24 +17,15 @@ interface StatCardProps {
   tab: CompTab;
   /** Null while they load, which draws bars in their place. */
   figures: CardFigures | null;
-  /** How far a long load is, shown under those bars. */
-  progress?: ReactNode;
   /** Drawn in place of the figures: a question, or why there are none. */
   children?: ReactNode;
 }
 
 /** One of the three cards. Deals, Baskets and Vendors are all this shape, so they read alike. */
-const StatCard = ({
-  title,
-  note,
-  tab,
-  figures,
-  progress,
-  children,
-}: StatCardProps) => (
+const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
   <section
     aria-label={title}
-    className={`min-w-0 flex flex-col px-3.5 py-2.5 text-content ${CARD}`}
+    className={`min-w-0 flex flex-col px-3.5 pt-2.5 pb-1 text-content ${CARD}`}
   >
     <CardHead title={title} note={note} tab={tab} />
     {children ? (
@@ -42,9 +33,13 @@ const StatCard = ({
         {children}
       </div>
     ) : figures ? (
-      <CardLines figures={figures} />
+      <div>
+        {SIDES.map((s) => (
+          <ListBlock key={s} side={s} block={figures[s]} />
+        ))}
+      </div>
     ) : (
-      <CardSkeleton label={`Loading ${title}`} progress={progress} />
+      <CardSkeleton label={`Loading ${title}`} />
     )}
   </section>
 );

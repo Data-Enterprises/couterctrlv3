@@ -20,6 +20,8 @@ const ALLOWED: Record<string, string> = {
     "the device's model name, not anybody's data",
   "pages/inventory/dev/utils/index.ts:NO_ROWS":
     "a shared empty array, never written to",
+  "pages/itemComps/dev/hooks/lookup.ts:asked":
+    "a counter that keeps two searches' requests apart; it holds no data",
   "pages/itemComps/dev/hooks/lookup.ts:latest":
     "a counter that drops a replaced search's late answers; it holds no data",
   "pages/lossPrevention/dev/hooks/lines.ts:NONE":

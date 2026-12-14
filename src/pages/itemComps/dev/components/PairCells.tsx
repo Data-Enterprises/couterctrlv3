@@ -4,11 +4,14 @@ import { changeText, SIDES } from "../utils";
 // Interfaces
 import type { PairRow } from "../interfaces";
 
+// Components
+import ValueOver from "./ValueOver";
+
 interface PairCellsProps {
   row: PairRow<string>;
 }
 
-/** What a pair row says: its label over a line, then a value for each list. */
+/** What a pair row says: its label over a line, then a value for each list, over its change where it has one. */
 const PairCells = ({ row }: PairCellsProps) => (
   <>
     <span className="min-w-0 leading-tight">
@@ -20,9 +23,11 @@ const PairCells = ({ row }: PairCellsProps) => (
       return (
         <span
           key={side}
-          className={`text-right text-[14px] font-semibold tabular-nums ${value ? changeText(value.up) : ""}`}
+          className={`text-[14px] ${value ? changeText(value.up) : ""}`}
         >
-          {value?.text ?? "—"}
+          <ValueOver change={value ? row.changes?.[side] : undefined}>
+            {value?.text ?? "—"}
+          </ValueOver>
         </span>
       );
     })}
