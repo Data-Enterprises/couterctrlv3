@@ -21,12 +21,6 @@ export const TABLE_HEAD = "rounded-md bg-fill_muted cc-caps text-[11px]";
 export const PAIR_COLS =
   "grid grid-cols-[minmax(0,1fr)_78px_78px] gap-2 items-center px-3.5";
 
-/** A list's colour on a line, as `SIDE_FILL` is on a bar. */
-export const SIDE_STROKE: Record<Side, string> = {
-  A: "stroke-brand_navy",
-  B: "stroke-compare_b",
-};
-
 /** A bar that belongs to neither list. */
 export const NEUTRAL_BAR = "bg-brand_slate/50";
 
