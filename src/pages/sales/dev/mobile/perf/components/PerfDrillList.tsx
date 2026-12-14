@@ -5,7 +5,8 @@ import {
   type PerfPair,
   type PairSort,
 } from "../utils/perfData";
-import { DRILL_SKELETON, hourSorts, itemSorts, scaleOf, subSorts } from "../utils";
+import { hourSorts, itemSorts, scaleOf, subSorts } from "../utils";
+import { PHONE_ROW_SKELETON } from "../../../../../../components-dev/skeleton/utils";
 import { DEPT_RING_KEY } from "../../../utils/ledgerUtils";
 import { subDeptNumber } from "../../../../../../utils/subDeptKey";
 
@@ -87,7 +88,7 @@ const PerfDrillList = ({
 
   if (loading) {
     return (
-      <SkeletonRows label={`Loading ${storeName}`} rows={8} {...DRILL_SKELETON} />
+      <SkeletonRows label={`Loading ${storeName}`} rows={8} {...PHONE_ROW_SKELETON} />
     );
   }
 
@@ -169,7 +170,7 @@ const PerfDrillList = ({
         )}
 
         {items.loading ? (
-          <SkeletonRows label="Loading items" rows={8} {...DRILL_SKELETON} />
+          <SkeletonRows label="Loading items" rows={8} {...PHONE_ROW_SKELETON} />
         ) : items.pairs.length === 0 ? (
           <div className="px-4 py-8 text-center text-[12.5px] text-content/95">
             {items.query.trim()
