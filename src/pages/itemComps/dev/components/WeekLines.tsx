@@ -2,7 +2,7 @@
 import { useCursorTip } from "../../../../components-dev/tooltip/useCursorTip";
 
 // Utils
-import { chartWeeks, downOf, endsOf, scaleOf } from "../utils/lines";
+import { chartWeeks, downOf, scaleOf } from "../utils/lines";
 import { rangeLabel, WEEKS } from "../utils/weeks";
 
 // Interfaces
@@ -26,10 +26,9 @@ interface WeekLinesProps {
   prior: LoadState;
   /** What each week's tooltip reads, by the day the week ends. */
   readouts: Record<string, Readout>;
-  /** A value in full, then on the scale, then beside the end of its line. */
+  /** A value in full, then on the scale. */
   show: (v: number) => string;
   tick: (v: number) => string;
-  end: (v: number) => string;
   /** A few words across from the key. */
   note?: string;
   /** In a side card, where every other date is left out to fit. */
@@ -37,8 +36,9 @@ interface WeekLinesProps {
 }
 
 /**
- * A line for each thing compared, across both periods on one scale, filling the height
- * given. The last weeks draw first; the prior ones follow when they are in.
+ * A bar for each thing compared, week by week across both periods on one scale from
+ * zero, filling the height given. The last weeks draw first; the prior ones follow when
+ * they are in.
  */
 const WeekLines = ({
   lines,
@@ -47,7 +47,6 @@ const WeekLines = ({
   readouts,
   show,
   tick,
-  end,
   note,
   narrow = false,
 }: WeekLinesProps) => {
@@ -55,9 +54,7 @@ const WeekLines = ({
   const shown = chartWeeks(weeks, prior);
   const split = shown.length > weeks.now.length;
   const cols = split ? "grid-cols-8" : "grid-cols-4";
-  const scale = scaleOf(shown.flatMap((w) => w.values));
-  const last = shown[shown.length - 1].values;
-  const ends = endsOf(last, scale, narrow ? 12 : 7);
+  const scale = scaleOf([0, ...shown.flatMap((w) => w.values)]);
   const text = (v: number | null) => (v === null ? "—" : show(v));
   const waiting = split && prior === "loading";
   // A week still loading has nothing to read out.
@@ -72,7 +69,7 @@ const WeekLines = ({
       <div className="flex items-center gap-3.5 pb-3.5 text-[12px]">
         {lines.map(({ name, fill }) => (
           <span key={name} className="flex items-center gap-1.5 min-w-0">
-            <span className={`w-3 h-[3px] flex-shrink-0 rounded-sm ${fill}`} />
+            <span className={`w-2.5 h-2.5 flex-shrink-0 rounded-sm ${fill}`} />
             <span className="truncate">{name}</span>
           </span>
         ))}
@@ -110,25 +107,8 @@ const WeekLines = ({
           over={over?.key}
           track={track}
         />
-        <div className="relative w-10 flex-shrink-0 text-[11px] font-semibold">
-          {ends.map((at, i) => {
-            const value = last[i];
-            return (
-              at !== null &&
-              value !== null && (
-                <span
-                  key={lines[i].name}
-                  className="absolute left-0 -translate-y-1/2 whitespace-nowrap"
-                  style={{ top: `${at}%` }}
-                >
-                  {end(value)}
-                </span>
-              )
-            );
-          })}
-        </div>
       </div>
-      <div className={`grid ${cols} ml-9 mr-10 pt-2 text-center text-[10px]`}>
+      <div className={`grid ${cols} ml-9 pt-2 text-center text-[10px]`}>
         {shown.map(({ days, under }, i) => (
           <span
             key={days.end}

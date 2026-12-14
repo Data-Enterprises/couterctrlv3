@@ -39,7 +39,16 @@ import type {
   VendorSums,
   WeekSums,
 } from "../../interfaces";
-import type { CardFigures, MoveFact } from "../interfaces";
+import type {
+  CardBlock,
+  CardFigures,
+  CardLine,
+  LineCell,
+  MoveFact,
+} from "../interfaces";
+
+/** A line of a card: what it is, then each list. */
+export const LINE_COLS = "grid grid-cols-[minmax(0,1fr)_68px_68px] gap-2";
 
 /** What Movement's facts are called, also shown while they load. */
 export const FACTS = ["Biggest gain", "Biggest drop", "New", "Stopped"];
@@ -55,7 +64,24 @@ const NAMED = 6;
 
 /** What the figure was in the weeks before, or that they didn't load. */
 const wasText = (prior: LoadState, was: string) =>
-  prior === "failed" ? "prior didn't load" : `was ${was}`;
+  prior === "failed" ? "didn't load" : was;
+
+/** A figure as a card's line shows it, in plain text. */
+const plainCell = (text?: string): LineCell =>
+  text === undefined ? null : { text, up: null };
+
+/** A card's lines: the change and what it was, then the second figure and its change. What it was waits with the change. */
+export const cardLines = ({ labels, sides }: CardFigures): CardLine[] => [
+  { label: "Vs prior", cells: both((s) => sides[s].change ?? null) },
+  {
+    label: `Prior ${WEEKS} weeks`,
+    cells: both((s) =>
+      sides[s].change === "loading" ? "loading" : plainCell(sides[s].was),
+    ),
+  },
+  { label: labels.second, cells: both((s) => plainCell(sides[s].second?.value)) },
+  { label: labels.moved, cells: both((s) => sides[s].second?.change ?? null) },
+];
 
 /** What each list sold on deal across the 4 weeks, how much of its sales that was, and its biggest deal. `items` are the ones that had a deal, and `before` is every item in the weeks before. */
 export const dealsCard = (
@@ -87,7 +113,7 @@ export const dealsCard = (
     );
     return { deal, all };
   };
-  return both((side) => {
+  const sides = both<CardBlock>((side) => {
     const [now, then] = [sumsOf(side, "now"), sumsOf(side, "prior")];
     const [top] = items
       .filter((i) => i.side === side)
@@ -98,7 +124,6 @@ export const dealsCard = (
       was: wasText(prior, fitAmount(then.deal, metric)),
       second: {
         value: shareOf(now.deal, now.all),
-        words: `of ${metric === "qty" ? "units" : "sales"} on deal`,
         change: changeOf(
           { prior },
           changePts(sharePct(now.deal, now.all), sharePct(then.deal, then.all)),
@@ -107,7 +132,6 @@ export const dealsCard = (
       },
       top: top
         ? {
-            word: "Top deal",
             name: top.name,
             value: fitAmount(valueOf(top.deal, metric), metric),
           }
@@ -115,6 +139,14 @@ export const dealsCard = (
       none: "No deals",
     };
   });
+  return {
+    labels: {
+      second: metric === "qty" ? "Unit share on deal" : "Share on deal",
+      moved: "Share vs prior",
+      top: "Biggest deal",
+    },
+    sides,
+  };
 };
 
 /** Each list's average basket, how many there were, and what else leans to them, once `along` says that is in. */
@@ -125,12 +157,12 @@ export const basketsCard = (
   along: LoadState,
 ): CardFigures => {
   const [spend] = MEASURES;
-  return both((side) => {
+  const sides = both<CardBlock>((side) => {
     const [all, then] = [now[side].all, prior[side].all];
     const [top] = sortedAlong(items, side);
     const lean = top && leanOf(top.share);
     const named = lean
-      ? { word: "With", name: top.name, value: `${lean.by.toFixed(1)} pts` }
+      ? { name: top.name, value: `${lean.by.toFixed(1)} pts` }
       : null;
     return {
       value: measured(spend, all),
@@ -138,7 +170,6 @@ export const basketsCard = (
       was: wasText(state, measured(spend, then)),
       second: {
         value: amount(all.carts, "qty"),
-        words: all.carts === 1 ? "basket" : "baskets",
         change: changeOf({ prior: state }, changePct(all.carts, then.carts), "%"),
       },
       top: along === "loading" ? "loading" : along === "in" ? named : null,
@@ -148,6 +179,14 @@ export const basketsCard = (
           : "Nothing leans to it by a point",
     };
   });
+  return {
+    labels: {
+      second: "Baskets",
+      moved: "Baskets vs prior",
+      top: "Bought with, leans most",
+    },
+    sides,
+  };
 };
 
 /** Everything each list's vendors sold across the 4 weeks, their share of all vendor sales, and the biggest of them. */
@@ -156,7 +195,7 @@ export const vendorsCard = (
   prior: LoadState,
 ): CardFigures => {
   const all = combined(vendors);
-  return both((side) => {
+  const sides = both<CardBlock>((side) => {
     const own = suppliersOf(vendors, side);
     const none = "None deliver it direct";
     if (!own.length) return { value: "—", top: null, none };
@@ -168,17 +207,23 @@ export const vendorsCard = (
       was: wasText(prior, fitAmount(sums.prior.sales, "sales")),
       second: {
         value: shareOf(sums.sales, all.sales),
-        words: "of all vendor sales",
         change: moves.share,
       },
       top: {
-        word: "Top",
         name: own[0].name,
         value: fitAmount(own[0].sales, "sales"),
       },
       none,
     };
   });
+  return {
+    labels: {
+      second: "Vendor share",
+      moved: "Share vs prior",
+      top: "Largest",
+    },
+    sides,
+  };
 };
 
 /** One item in both periods. */

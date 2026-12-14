@@ -1,5 +1,4 @@
 // Utils
-import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { SIDES } from "../../utils";
 import {
   basketSums,
@@ -32,19 +31,21 @@ import type { CartGroup } from "../interfaces";
 export const STORE_COLS =
   "grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
 
-/** A list's deal carts over its regular ones, which take a paler shade of its colour. */
-export const DEAL_ROWS: {
-  kind: "deal" | "regular";
-  label: string;
-  fill: Record<Side, string>;
-}[] = [
-  { kind: "deal", label: "Deal", fill: SIDE_FILL },
-  {
-    kind: "regular",
-    label: "Regular",
-    fill: { A: "bg-brand_navy/50", B: "bg-compare_b/50" },
-  },
+/** A list's deal carts, then its regular ones. */
+export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
+  { kind: "deal", label: "Deal" },
+  { kind: "regular", label: "Regular" },
 ];
+
+/** The deal box's columns: what the line is, then deal, then regular. */
+export const DEAL_BOX_COLS =
+  "grid grid-cols-[minmax(0,1fr)_64px_64px] gap-x-3 items-center";
+
+/** A list's colour under its name, at the head of its deal block. */
+export const SIDE_RULE: Record<Side, string> = {
+  A: "border-brand_navy",
+  B: "border-compare_b",
+};
 
 /** The four sets of carts, in the order a store row has them. */
 export const cartGroups = (sums: BasketSums): CartGroup[] =>

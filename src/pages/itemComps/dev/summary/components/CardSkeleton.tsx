@@ -1,5 +1,6 @@
 // Utils
 import { SIDES } from "../../utils";
+import { LINE_COLS } from "../utils";
 
 // Components
 import Bar from "../../../../../components-dev/skeleton/Bar";
@@ -10,21 +11,33 @@ interface CardSkeletonProps {
   label: string;
 }
 
-/** A card's two blocks on their way, a bar where each figure will be. */
+/** A card's figures on their way, a bar where each will be. */
 const CardSkeleton = ({ label }: CardSkeletonProps) => (
   <div aria-busy="true">
     <SkeletonStatus label={label} />
-    {SIDES.map((s) => (
+    <div className="grid grid-cols-2 gap-2 mt-2 pb-2 border-b border-brand_line">
+      {SIDES.map((s) => (
+        <div key={s} className="flex flex-col gap-2">
+          <Bar w="50%" h={10} />
+          <Bar w="76%" h={20} />
+        </div>
+      ))}
+    </div>
+    {["44%", "58%", "52%", "66%"].map((w) => (
       <div
-        key={s}
-        className="h-[101px] pt-[7px] pb-2 border-t border-brand_line first-of-type:border-t-0 flex flex-col justify-around"
+        key={w}
+        className={`${LINE_COLS} py-[8px] border-b border-line_hair`}
       >
-        <Bar w="24%" h={10} />
-        <Bar w="46%" h={22} />
-        <Bar w="72%" h={10} />
-        <Bar w="84%" h={10} />
+        <Bar w={w} h={10} />
+        <Bar h={10} />
+        <Bar h={10} />
       </div>
     ))}
+    <div className="flex flex-col gap-3 pt-2.5 pb-1.5">
+      <Bar w="34%" h={10} />
+      <Bar w="88%" h={10} />
+      <Bar w="80%" h={10} />
+    </div>
   </div>
 );
 

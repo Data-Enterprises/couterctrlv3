@@ -1,6 +1,6 @@
 // Utils
 import { CARD } from "../utils";
-import { amount, endAmount, tickAmount } from "../utils/format";
+import { amount, tickAmount } from "../utils/format";
 
 // Interfaces
 import type { CompMetric } from "../../../../interfaces/itemComps";
@@ -10,7 +10,7 @@ import type { ByPeriod, LoadState, Readout, WeekPair } from "../interfaces";
 import ListLines from "./ListLines";
 
 interface WeekChartProps {
-  /** What the lines count. */
+  /** What the bars count. */
   sub: string;
   weeks: ByPeriod<WeekPair[]>;
   /** Whether the prior weeks are in. */
@@ -37,7 +37,6 @@ const WeekChart = ({ sub, weeks, prior, metric, readouts }: WeekChartProps) => (
         readouts={readouts}
         show={(v) => amount(v, metric)}
         tick={(v) => tickAmount(v, metric)}
-        end={(v) => endAmount(v, metric)}
         narrow
       />
     </div>
