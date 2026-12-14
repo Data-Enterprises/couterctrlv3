@@ -718,7 +718,8 @@
   },
   "src/pages/quicksight/dev/Dashboard.tsx": {
     "doc-comment": 1,
-    "labels": 1
+    "labels": 1,
+    "loading-spinner": 1
   },
   "src/pages/receivers/Receivers.tsx": {
     "labels": 1
