@@ -24,6 +24,7 @@ import type {
 } from "../../../../../interfaces";
 
 // Components
+import AssignSkeleton from "./AssignSkeleton";
 import ConfirmModal from "../../../../../components-dev/ConfirmModal";
 import GroupNameRow from "./GroupNameRow";
 import StoresTab from "./StoresTab";
@@ -143,7 +144,7 @@ const SharedGroupDetail = ({
 
       {subTab === "stores" &&
         (stores === null ? (
-          <div className="text-[11.5px] text-content/95">Loading stores…</div>
+          <AssignSkeleton label="Loading stores" />
         ) : (
           <StoresTab
             available={stores
@@ -171,7 +172,7 @@ const SharedGroupDetail = ({
 
       {subTab === "users" &&
         (users === null ? (
-          <div className="text-[11.5px] text-content/95">Loading users…</div>
+          <AssignSkeleton label="Loading users" />
         ) : (
           <UsersTab
             shareable={shareable.map(userItem)}
