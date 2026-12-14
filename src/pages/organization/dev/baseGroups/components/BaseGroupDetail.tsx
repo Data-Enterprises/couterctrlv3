@@ -32,6 +32,7 @@ import {
   TrashIcon,
 } from "@heroicons/react/20/solid";
 import AssignPanel from "../../../../../components-dev/AssignPanel";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import IconButton from "../../../../../components-dev/IconButton";
 import ConfirmModal from "../../../../../components-dev/ConfirmModal";
 import BaseGroupUsersTab from "./BaseGroupUsersTab";
@@ -270,7 +271,10 @@ const BaseGroupDetail = ({
 
       {subTab === "stores" &&
         (!stores ? (
-          <div className="text-[11.5px] text-content/95">Loading…</div>
+          <div className="w-full flex-1 min-h-0 flex gap-4">
+            <SkeletonRows label="Loading the group's stores" rows={8} figures={0} />
+            <SkeletonRows rows={8} figures={0} />
+          </div>
         ) : (
           <div data-help="assign" className="w-full flex-1 min-h-0 flex flex-col">
             {/* One call per store, and each reaches every user holding this

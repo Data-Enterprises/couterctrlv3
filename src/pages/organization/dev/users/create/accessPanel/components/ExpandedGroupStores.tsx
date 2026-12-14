@@ -1,3 +1,6 @@
+// Utils
+import { SKETCH_NAME_W } from "../../../../../../../components-dev/skeleton/utils";
+
 // Interfaces
 import type { AccessPicks, SelectableStore } from "../../../interfaces";
 import type { CompanyBaseGroup, Store } from "../../../../../../../interfaces";
@@ -5,6 +8,8 @@ import type { CompanyBaseGroup, Store } from "../../../../../../../interfaces";
 // Components
 import Checkbox from "../../../../../../../components-dev/Checkbox";
 import GrantModeChip from "../../components/GrantModeChip";
+import Bar from "../../../../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../../../../components-dev/skeleton/SkeletonStatus";
 
 interface ExpandedGroupStoresProps {
   group: CompanyBaseGroup;
@@ -143,8 +148,15 @@ const ExpandedGroupStores = ({
             );
           })}
           {roster === undefined && (
-            <div className="py-3 text-[11px] text-content/95 text-center">
-              Loading…
+            <div aria-busy="true" className="flex flex-col gap-2 py-2">
+              <SkeletonStatus label="Loading the group's stores" />
+              {SKETCH_NAME_W.slice(0, 3).map((w, i) => (
+                <span key={i} className="flex items-center gap-2">
+                  <Bar w="14px" h={14} />
+                  <Bar w="42px" />
+                  <Bar w={w} />
+                </span>
+              ))}
             </div>
           )}
         </div>
