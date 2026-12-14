@@ -18,8 +18,8 @@ interface SplitSkeletonProps {
 }
 
 /**
- * A store panel tab on its way: its list beside its detail, as bars in the
- * places the real ones take.
+ * A list beside its detail on its way, as a store panel tab or a two-store
+ * view lays them out: bars in the places the real ones take.
  */
 const SplitSkeleton = ({
   label,

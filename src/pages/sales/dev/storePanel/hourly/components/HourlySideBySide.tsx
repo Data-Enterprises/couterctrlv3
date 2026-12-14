@@ -5,7 +5,7 @@ import { useCounterpartHours } from "../hooks";
 
 // Utils
 import { sideBySideRows } from "../utils";
-import { LIST_SKELETONS } from "../../utils";
+import { HOURS_SKELETON } from "../../../../../../components-dev/compare/hours/utils";
 
 // Interfaces
 import type { HourWords } from "../../../../../../components-dev/compare/hours/interfaces";
@@ -105,7 +105,7 @@ const HourlySideBySide = ({
           That store&rsquo;s hours could not be loaded.
         </div>
       ) : !theirs ? (
-        <SplitSkeleton label="Loading hours" headline {...LIST_SKELETONS.hours} />
+        <SplitSkeleton label="Loading hours" headline {...HOURS_SKELETON} />
       ) : (
         <HoursCompareView
           rows={rows}
