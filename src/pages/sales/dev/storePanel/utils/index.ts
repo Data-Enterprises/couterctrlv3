@@ -298,3 +298,16 @@ export const readOf = (
   if (st.includes("loading")) return "loading";
   return st.includes("error") ? "error" : "ready";
 };
+
+/**
+ * Each store panel list's skeleton: the list's width, its figure columns left
+ * to right, and its rows' shape, copied from the real list so nothing moves
+ * when it lands.
+ */
+export const LIST_SKELETONS = {
+  top200: { listWidth: "471px", cols: ["68px", "56px", "56px"], subline: true, dot: true, height: 50 },
+  top200Compare: { listWidth: "471px", cols: ["40px"], subline: true, height: 56 },
+  depts: { listWidth: "39.5%", cols: ["88px", "76px"], dot: true },
+  hours: { listWidth: "39.5%", cols: ["92px", "64px"], dot: true },
+  items: { cols: ["64px", "64px", "64px"], subline: true },
+};

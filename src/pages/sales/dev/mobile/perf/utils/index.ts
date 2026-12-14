@@ -119,3 +119,6 @@ export const perfWeekOf = (singleDate: string) => {
   const lwEnd = shiftIso(twEnd, -7);
   return { twStart, twEnd, lyDates, lwStart, lwEnd };
 };
+
+/** A drill list row on its way: a name over its detail line, and its figure. */
+export const DRILL_SKELETON = { cols: ["56px"], subline: true };

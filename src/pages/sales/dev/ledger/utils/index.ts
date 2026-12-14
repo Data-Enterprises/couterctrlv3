@@ -1,6 +1,7 @@
 // Utils
 import { shiftIso } from "../../../../../utils/grading";
 import { formatGoliathDate, sameWeekDayLastYear } from "../../../../../utils";
+import { PCT_COL_W } from "../../../../../utils/severity";
 
 // Interfaces
 import type { GradingMetric } from "../../../../../features/dev/devSalesLedgerSlice";
@@ -118,3 +119,6 @@ export const ledgerHeadline = (
     lwDayCount: sum((r) => r.lwDayCount),
   };
 };
+
+/** The ledger's figure columns for its skeleton: TY, then vs LW and vs LY. */
+export const LEDGER_SKELETON_COLS = ["64px", `${PCT_COL_W}px`, `${PCT_COL_W}px`];

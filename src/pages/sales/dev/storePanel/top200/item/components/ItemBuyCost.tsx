@@ -8,7 +8,8 @@ import {
 import { dayText, moneyText } from "../../utils";
 
 // Components
-import LoadingIndicator from "../../../../../../../components-dev/loading/LoadingIndicator";
+import Bar from "../../../../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../../../../components-dev/skeleton/SkeletonStatus";
 
 interface ItemBuyCostProps {
   detail: ItemDetailResponse | null;
@@ -32,8 +33,14 @@ const ItemBuyCost = ({ detail, detailLoading }: ItemBuyCostProps) => (
     </div>
 
     {detailLoading && (
-      <div className="relative h-20">
-        <LoadingIndicator message="Loading cost history" />
+      <div aria-busy="true" className="grid grid-cols-3 gap-2 mt-2">
+        <SkeletonStatus label="Loading cost history" />
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="flex flex-col gap-1.5 rounded-md bg-bkg px-2.5 py-2">
+            <Bar w="70%" h={10} />
+            <Bar w="50%" h={16} />
+          </div>
+        ))}
       </div>
     )}
 

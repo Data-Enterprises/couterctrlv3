@@ -15,9 +15,10 @@ import {
   type ReportRow,
 } from "../../../utils/deptReport";
 import { LIST_COLS } from "../utils";
+import { LIST_SKELETONS } from "../../utils";
 
 // Components
-import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
+import SplitSkeleton from "../../components/SplitSkeleton";
 import DeptCompareHeader from "./DeptCompareHeader";
 import ListRow from "./ListRow";
 import Detail from "./Detail";
@@ -168,9 +169,11 @@ const DeptReport = ({
   }
   if (!report) {
     return (
-      <div className="relative h-full">
-        <LoadingIndicator message="Loading departments" />
-      </div>
+      <SplitSkeleton
+        label="Loading departments"
+        headline
+        {...LIST_SKELETONS.depts}
+      />
     );
   }
 

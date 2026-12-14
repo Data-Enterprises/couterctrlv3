@@ -5,13 +5,14 @@ import { useCounterpartHours } from "../hooks";
 
 // Utils
 import { sideBySideRows } from "../utils";
+import { LIST_SKELETONS } from "../../utils";
 
 // Interfaces
 import type { HourWords } from "../../../../../../components-dev/compare/hours/interfaces";
 
 // Components
 import HoursCompareView from "../../../../../../components-dev/compare/hours/HoursCompareView";
-import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
+import SplitSkeleton from "../../components/SplitSkeleton";
 import PageInfoButton from "../../../../../../components-dev/PageInfoButton";
 
 interface HourlySideBySideProps {
@@ -104,9 +105,7 @@ const HourlySideBySide = ({
           That store&rsquo;s hours could not be loaded.
         </div>
       ) : !theirs ? (
-        <div className="relative flex-1">
-          <LoadingIndicator message="Loading hours" />
-        </div>
+        <SplitSkeleton label="Loading hours" headline {...LIST_SKELETONS.hours} />
       ) : (
         <HoursCompareView
           rows={rows}

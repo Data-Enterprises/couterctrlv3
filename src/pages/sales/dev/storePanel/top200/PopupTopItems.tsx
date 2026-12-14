@@ -12,9 +12,10 @@ import {
   rankBySales,
   type TopItemCompared,
 } from "./utils/topItems";
+import { LIST_SKELETONS } from "../utils";
 
 // Components
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SplitSkeleton from "../components/SplitSkeleton";
 import ItemCta from "./components/ItemCta";
 import InvoicesRail from "./components/InvoicesRail";
 import ItemList from "./list/ItemList";
@@ -111,11 +112,7 @@ const PopupTopItems = ({
   const { selected, insight } = useSelectedItem(ranked);
 
   if (topItemsLoading && !haveRows) {
-    return (
-      <div className="relative h-full">
-        <LoadingIndicator message="Loading top items" />
-      </div>
-    );
+    return <SplitSkeleton label="Loading top items" {...LIST_SKELETONS.top200} />;
   }
 
   if (haveRows && ranked.length === 0) {
