@@ -27,7 +27,7 @@ const DealBox = ({ now, prior, measure }: DealBoxProps) => {
   const was = (text: string) =>
     state === "loading" ? <Bar h={10} /> : state === "in" ? text : "—";
   return (
-    <div className="mt-2 px-3 pt-1.5 pb-1 rounded-lg border border-brand_line bg-fill_soft shadow-card-sm text-[12.5px] tabular-nums">
+    <div className="mt-2 px-3 pt-1.5 pb-1 rounded-lg border border-brand_line bg-fill_muted shadow-card-sm text-[12.5px] tabular-nums">
       <div className={`${DEAL_BOX_COLS} h-5 cc-caps text-[10.5px]`}>
         <span />
         <span className="text-right">Deal</span>
