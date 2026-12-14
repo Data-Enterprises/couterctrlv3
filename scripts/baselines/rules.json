@@ -296,8 +296,7 @@
     "labels": 1
   },
   "src/main.tsx": {
-    "commented-code": 2,
-    "labels": 2
+    "commented-code": 2
   },
   "src/pages/exportBuilder/dev/preview/components/CsvTable.tsx": {
     "commented-code": 2
