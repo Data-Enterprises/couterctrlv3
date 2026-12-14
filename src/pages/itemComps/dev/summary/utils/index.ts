@@ -39,17 +39,16 @@ import type {
   VendorSums,
   WeekSums,
 } from "../../interfaces";
-import type { CardBlock, CardFigures, MoveFact } from "../interfaces";
+import type {
+  CardBlock,
+  CardFigures,
+  CardLine,
+  LineCell,
+  MoveFact,
+} from "../interfaces";
 
-/** A list's column on a card: A on the left, B across a rule from it. */
-export const SIDE_CELL: Record<Side, string> = {
-  A: "min-w-0 pr-3",
-  B: "min-w-0 pl-3 border-l border-brand_line",
-};
-
-/** A caption across both columns, starting a card's next figure. */
-export const CARD_CAPTION =
-  "col-span-2 mt-1.5 pt-1.5 border-t border-brand_line cc-caps text-[11px] leading-4";
+/** A line of a card: what it is, then each list. */
+export const LINE_COLS = "grid grid-cols-[minmax(0,1fr)_68px_68px] gap-2";
 
 /** What Movement's facts are called, also shown while they load. */
 export const FACTS = ["Biggest gain", "Biggest drop", "New", "Stopped"];
@@ -65,7 +64,24 @@ const NAMED = 6;
 
 /** What the figure was in the weeks before, or that they didn't load. */
 const wasText = (prior: LoadState, was: string) =>
-  prior === "failed" ? "prior didn't load" : `was ${was}`;
+  prior === "failed" ? "didn't load" : was;
+
+/** A figure as a card's line shows it, in plain text. */
+const plainCell = (text?: string): LineCell =>
+  text === undefined ? null : { text, up: null };
+
+/** A card's lines: the change and what it was, then the second figure and its change. What it was waits with the change. */
+export const cardLines = ({ labels, sides }: CardFigures): CardLine[] => [
+  { label: "Vs prior", cells: both((s) => sides[s].change ?? null) },
+  {
+    label: `Prior ${WEEKS} weeks`,
+    cells: both((s) =>
+      sides[s].change === "loading" ? "loading" : plainCell(sides[s].was),
+    ),
+  },
+  { label: labels.second, cells: both((s) => plainCell(sides[s].second?.value)) },
+  { label: labels.moved, cells: both((s) => sides[s].second?.change ?? null) },
+];
 
 /** What each list sold on deal across the 4 weeks, how much of its sales that was, and its biggest deal. `items` are the ones that had a deal, and `before` is every item in the weeks before. */
 export const dealsCard = (
@@ -124,9 +140,10 @@ export const dealsCard = (
     };
   });
   return {
-    captions: {
-      second: `Share of ${metric === "qty" ? "units" : "sales"} on deal`,
-      top: "Top deal",
+    labels: {
+      second: metric === "qty" ? "Unit share on deal" : "Share on deal",
+      moved: "Share vs prior",
+      top: "Biggest deal",
     },
     sides,
   };
@@ -163,7 +180,11 @@ export const basketsCard = (
     };
   });
   return {
-    captions: { second: "Baskets", top: "Bought with, leans most" },
+    labels: {
+      second: "Baskets",
+      moved: "Baskets vs prior",
+      top: "Bought with, leans most",
+    },
     sides,
   };
 };
@@ -196,7 +217,11 @@ export const vendorsCard = (
     };
   });
   return {
-    captions: { second: "Share of all vendor sales", top: "Top vendor" },
+    labels: {
+      second: "Vendor share",
+      moved: "Share vs prior",
+      top: "Largest",
+    },
     sides,
   };
 };

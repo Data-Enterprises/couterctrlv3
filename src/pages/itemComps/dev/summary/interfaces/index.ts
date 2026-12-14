@@ -6,7 +6,7 @@ import type { Change, Moved, Readout } from "../../interfaces";
 export interface CardBlock {
   value: string;
   change?: Moved;
-  /** "was $4,369". Left out where there is nothing to compare with. */
+  /** What it was in the weeks before. Left out where there is nothing to compare with. */
   was?: string;
   /** Left out when the list has none. */
   second?: { value: string; change?: Moved };
@@ -16,11 +16,19 @@ export interface CardBlock {
   none: string;
 }
 
-/** One of the three cards: the lists side by side, under captions both share. */
+/** One of the three cards: each list's figures, and what its lines and the thing named are called. */
 export interface CardFigures {
-  /** What the second figure is, and what the thing named is. */
-  captions: { second: string; top: string };
+  labels: { second: string; moved: string; top: string };
   sides: Record<Side, CardBlock>;
+}
+
+/** A figure on a card's line: a bar while it loads, a dash where there is none. */
+export type LineCell = Change | "loading" | null;
+
+/** A line of a card: what it is, then each list's figure. */
+export interface CardLine {
+  label: string;
+  cells: Record<Side, LineCell>;
 }
 
 /** A line beside Movement's weeks: the item that moved most, or how many came or went. */

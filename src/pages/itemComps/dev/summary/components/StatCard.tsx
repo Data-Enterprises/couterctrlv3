@@ -8,8 +8,8 @@ import type { CardFigures } from "../interfaces";
 
 // Components
 import CardHead from "./CardHead";
+import CardLines from "./CardLines";
 import CardSkeleton from "./CardSkeleton";
-import SideBySide from "./SideBySide";
 
 interface StatCardProps {
   title: string;
@@ -25,7 +25,7 @@ interface StatCardProps {
 const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
   <section
     aria-label={title}
-    className={`min-w-0 flex flex-col px-3.5 pt-2.5 pb-1 text-content ${CARD}`}
+    className={`min-w-0 flex flex-col px-3.5 py-2.5 text-content ${CARD}`}
   >
     <CardHead title={title} note={note} tab={tab} />
     {children ? (
@@ -33,7 +33,7 @@ const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
         {children}
       </div>
     ) : figures ? (
-      <SideBySide figures={figures} />
+      <CardLines figures={figures} />
     ) : (
       <CardSkeleton label={`Loading ${title}`} />
     )}

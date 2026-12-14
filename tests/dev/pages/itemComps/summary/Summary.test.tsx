@@ -80,7 +80,7 @@ describe("the Summary tab", () => {
     expect(await card("Deals").findByText("40.0%")).toBeInTheDocument();
     expect(await card("Baskets").findByText("ITEM 3")).toBeInTheDocument();
     expect(card("Baskets").getAllByText("$40.00")).toHaveLength(2);
-    expect(card("Baskets").getAllByText("was $32.00")).toHaveLength(2);
+    expect(card("Baskets").getAllByText("$32.00")).toHaveLength(2);
     expect(await card("Vendors").findByText("Vendor 1")).toBeInTheDocument();
     expect(card("Movement").getByText("Prior 4 weeks")).toBeInTheDocument();
     await waitFor(() => expect(reads()).toEqual([8, 8, 8, 8]));
@@ -120,7 +120,7 @@ describe("the Summary tab", () => {
     const held = new Promise<void>((r) => (finish = r));
     api.along.mockImplementation(() => held.then(others));
     draw(true, 64);
-    expect(await card("Baskets").findAllByText("was $32.00")).toHaveLength(2);
+    expect(await card("Baskets").findAllByText("$32.00")).toHaveLength(2);
     expect(card("Baskets").queryByText("ITEM 3")).not.toBeInTheDocument();
     finish();
     expect(await card("Baskets").findByText("ITEM 3")).toBeInTheDocument();
