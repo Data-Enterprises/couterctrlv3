@@ -167,7 +167,6 @@ describe("loading baskets", () => {
     await allIn();
     const slides = part("cart-slides");
     expect(slides.getAllByText("Store")).toHaveLength(3);
-    expect(slides.getAllByText("Coke deal over regular")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: /^Small baskets\s*1 to 3 items/ }));
     expect(slides.getByRole("button", { name: "Small baskets" })).toHaveAttribute("aria-current", "true");
     fireEvent.click(slides.getByRole("button", { name: "Average items" }));

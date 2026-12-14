@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basketFigures, basketRows, cartGroups, storeCells, storeSides } from "@/pages/itemComps/dev/baskets/utils";
+import { basketFigures, basketRows, cartGroups, storeCells } from "@/pages/itemComps/dev/baskets/utils";
 import { measured, MEASURES } from "@/pages/itemComps/dev/utils/carts";
 import type { BasketSums } from "@/pages/itemComps/dev/interfaces";
 
@@ -46,13 +46,6 @@ describe("baskets", () => {
     expect(storeCells(spend, now, before, "in").map((c) => c.change)).toEqual([{ text: "+10.0%", up: true }, { text: "0.0%", up: null }, undefined, undefined]);
     expect(storeCells(spend, now, undefined, "in").map((c) => c.change)).toEqual([undefined, undefined, undefined, undefined]);
     expect(storeCells(spend, now, undefined, "loading")[0].change).toBe("loading");
-  });
-
-  it("leads each list at a store with its deal over regular gap, then its deal and regular carts", () => {
-    const [spend] = MEASURES;
-    const [coke, pepsi] = storeSides(spend, now, prior, "in");
-    expect(coke).toMatchObject({ side: "A", gap: { text: "+$16.00", up: true }, deal: { value: "$66.00" }, regular: { value: "$50.00" } });
-    expect(pepsi).toMatchObject({ side: "B", gap: null, deal: { value: "—" }, regular: { value: "$30.00" } });
   });
 
   it("averages over the carts, with a dash where there are none", () => {
