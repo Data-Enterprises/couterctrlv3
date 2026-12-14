@@ -25,15 +25,15 @@ const TicketGroup = ({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className="sticky top-0 z-[1] flex h-9 w-full items-center gap-2 border-b border-brand_line bg-fill_soft px-4 text-content"
+      className="sticky top-0 z-[1] flex h-8 w-full items-center gap-1.5 border-b border-line_hair bg-fill_soft px-3 text-content"
     >
       <ChevronDownIcon
-        className={`h-4 w-4 flex-none transition-transform motion-reduce:transition-none ${
+        className={`h-3.5 w-3.5 flex-none transition-transform motion-reduce:transition-none ${
           open ? "" : "-rotate-90"
         }`}
       />
-      <span className="flex-1 text-left text-[13px] font-semibold">{name}</span>
-      <span className="text-[12px] font-semibold tabular-nums">{count}</span>
+      <span className="flex-1 text-left text-[12px] font-semibold">{name}</span>
+      <span className="text-[11px] font-semibold tabular-nums">{count}</span>
     </button>
     {open && children}
   </div>

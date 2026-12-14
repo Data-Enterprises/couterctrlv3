@@ -2,15 +2,13 @@
 import { useMemo, useRef, useState } from "react";
 import { useFollowThread, usePolling, useTicketsCtx } from "../../hooks";
 
-// Redux
-import { openNew } from "../../../../../features/dev/devTicketsSlice";
-
 // Utils
 import { attachmentProblem } from "../../utils/ticketsUtils";
 import { clientThread, sentFrom } from "../utils";
 
 // Components
 import Bar from "../../../../../components-dev/skeleton/Bar";
+import EmptyPrompt from "../../../../../components-dev/EmptyPrompt";
 import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
 import TicketHeader from "../../components/TicketHeader";
 import Thread from "../../components/conversation/Thread";
@@ -19,7 +17,7 @@ import ClientFacts from "./ClientFacts";
 import SentFrom from "./SentFrom";
 import ClosedBar from "./ClosedBar";
 
-/** The middle panel for a client: the open ticket (header, facts, Sent from, thread, reply box or closed bar), or a prompt to pick one. It checks the open ticket every five seconds. */
+/** The middle panel for a client: the open ticket (header, facts, Sent from, thread, reply box or closed bar), or an empty prompt. It checks the open ticket every five seconds. */
 const ClientTicket = () => {
   const ctx = useTicketsCtx();
   const [draft, setDraft] = useState<string>("");
@@ -57,15 +55,8 @@ const ClientTicket = () => {
 
   if (!ticket) {
     return (
-      <div className="cc-panel h-full w-[520px] flex-none items-center justify-center gap-3 p-8 text-center shadow-lg">
-        <span className="text-[16px] font-semibold">Pick a ticket</span>
-        <button
-          type="button"
-          onClick={() => ctx.dispatch(openNew(true))}
-          className="cc-btn-primary h-[38px] px-4 text-[13px]"
-        >
-          + New ticket
-        </button>
+      <div className="min-h-0 min-w-0 max-w-[880px] flex-1">
+        <EmptyPrompt title="Pick a ticket" />
       </div>
     );
   }

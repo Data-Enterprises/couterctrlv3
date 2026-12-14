@@ -128,8 +128,7 @@ describe("Tickets for a client", () => {
 
   it("asks for a New ticket from the list", async () => {
     draw();
-    const buttons = screen.getAllByRole("button", { name: "+ New ticket" });
-    await userEvent.click(buttons[0]);
+    await userEvent.click(screen.getByRole("button", { name: "New ticket" }));
     expect(ctx.dispatch).toHaveBeenCalledWith({ type: "devTickets/openNew", payload: true });
   });
 

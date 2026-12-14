@@ -16,9 +16,9 @@ interface ClosedBarProps {
 const ClosedBar = ({ ticket }: ClosedBarProps) => {
   const outcome = clientOutcome(ticket);
   return (
-    <div className="flex flex-none items-center gap-2.5 border-t border-brand_line bg-brand_green_tint px-5 py-3.5 text-brand_green_darker">
+    <div className="flex flex-none items-center gap-2.5 border-t border-line_hair bg-brand_green_tint px-4 py-3 text-brand_green_darker">
       <CheckCircleIcon className="h-4 w-4 flex-none" />
-      <span className="text-[13px] font-semibold">
+      <span className="text-[12.5px] font-semibold">
         Closed{ticket.closed_at ? ` ${stampText(ticket.closed_at)}` : ""}
         {outcome ? ` | ${outcome}` : ""}
       </span>

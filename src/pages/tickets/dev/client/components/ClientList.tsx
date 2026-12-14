@@ -48,25 +48,24 @@ const ClientList = () => {
   );
 
   return (
-    <section className="cc-panel h-full w-[400px] flex-none shadow-lg xl:w-[460px] 2xl:w-[560px]">
+    <section className="cc-panel h-full w-[380px] flex-none shadow-lg xl:w-[420px] 2xl:w-[480px]">
       <ClientHeader
         heading={ctx.scope ? SCOPE_HEADING[ctx.scope] : "Your tickets"}
         scopeText={ctx.scope ? SCOPE_TEXT[ctx.scope] : SCOPE_TEXT.own}
         view={view}
         counts={counts}
         onView={(next) => ctx.dispatch(setTab(next === "closed" ? "closed" : "all"))}
+        pending={Boolean(ctx.pending)}
+        onRefresh={ctx.refresh}
       />
       <ClientSearch
         search={ctx.search}
         onSearch={(value) => ctx.dispatch(setSearch(value))}
-        pending={Boolean(ctx.pending)}
-        loading={ctx.loading}
-        onRefresh={ctx.refresh}
         onNew={() => ctx.dispatch(openNew(true))}
       />
 
       {ctx.error && (
-        <div className="cc-notice mx-4 mt-3 flex-none text-[12px]">{ctx.error}</div>
+        <div className="cc-notice mx-2.5 mt-2.5 flex-none text-[12px]">{ctx.error}</div>
       )}
 
       <div className="cc-scroll">
@@ -74,7 +73,7 @@ const ClientList = () => {
           <SkeletonRows label="Reading your tickets" rows={8} cols={["60px"]} subline />
         )}
         {groups.length === 0 && !ctx.loading && (
-          <p className="px-4 py-8 text-center text-[13px]">
+          <p className="p-4 text-center text-[12px]">
             {searching
               ? "No ticket matches that search."
               : view === "open"

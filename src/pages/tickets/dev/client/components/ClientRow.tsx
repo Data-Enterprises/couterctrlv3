@@ -21,23 +21,23 @@ const ClientRow = ({ ticket, line, selected, onSelect }: ClientRowProps) => (
     type="button"
     onClick={() => onSelect(ticket.id)}
     aria-current={selected}
-    className={`flex w-full flex-col gap-1 border-b border-brand_line px-4 py-3 text-left transition-colors ${
-      selected ? "bg-row_selected" : "hover:bg-fill_soft"
+    className={`flex w-full flex-col gap-1 border-b border-line_hair px-3 py-2.5 text-left transition-colors ${
+      selected ? "cc-row-selected" : "hover:bg-fill_soft"
     }`}
   >
-    <span className="flex w-full items-center gap-2.5">
-      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+    <span className="flex w-full items-center gap-2">
+      <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold">
         {ticket.title}
       </span>
       {(ticket.priority === "high" || ticket.priority === "urgent") && (
         <PriorityTag priority={ticket.priority} size="row" />
       )}
-      <span className="flex-none font-mono text-[12px] text-content/95">
+      <span className="flex-none text-[11px] tabular-nums">
         {whenText(ticket.closed_at ?? ticket.updated_at)}
       </span>
     </span>
-    <span className="flex w-full items-center gap-2 text-[12.5px]">
-      <span className="flex-none font-mono text-[12px] text-content/95">
+    <span className="flex w-full items-center gap-2 text-[11.5px]">
+      <span className="flex-none font-mono text-[11px]">
         {ticket.ticket_number}
       </span>
       <span className="min-w-0 flex-1 truncate">{line}</span>

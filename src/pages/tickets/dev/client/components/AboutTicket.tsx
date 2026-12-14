@@ -13,13 +13,13 @@ interface AboutTicketProps {
 const AboutTicket = ({ ticket }: AboutTicketProps) => {
   const steps = stepsOf(ticket);
   return (
-    <aside className="cc-panel hidden h-full w-[340px] flex-none shadow-lg xl:flex">
-      <div className="cc-navy-panel-header flex-none py-3 text-[14px] cc-navy-title">
-        About this ticket
+    <aside className="cc-panel hidden h-full w-[300px] flex-none shadow-lg xl:flex">
+      <div className="cc-navy-panel-header flex min-h-[26px] flex-none items-center pt-2">
+        <span className="text-[13px] cc-navy-title">About this ticket</span>
       </div>
       <div className="cc-scroll">
         <div className="flex flex-col px-4 pb-2 pt-4">
-          <span className="cc-caps pb-2.5 text-[10.5px]">Where it stands</span>
+          <span className="cc-caps pb-2.5 text-[10px]">Where it stands</span>
           {steps.map((s, i) => (
             <div key={s.key} className="flex gap-3">
               <span className="flex w-[18px] flex-col items-center">
@@ -40,18 +40,18 @@ const AboutTicket = ({ ticket }: AboutTicketProps) => {
               </span>
               <span className="flex flex-1 flex-col gap-0.5 pb-3.5">
                 <span
-                  className={`text-[13px] ${s.done ? "font-semibold" : "font-medium"}`}
+                  className={`text-[12.5px] ${s.done ? "font-semibold" : "font-medium"}`}
                 >
                   {s.name}
                 </span>
-                {s.sub && <span className="text-[12px]">{s.sub}</span>}
+                {s.sub && <span className="text-[11.5px]">{s.sub}</span>}
               </span>
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-1 border-t border-brand_line px-4 py-3">
-          <span className="cc-caps text-[10.5px]">Stores</span>
-          <span className="text-[13px] font-semibold">
+        <div className="flex flex-col gap-1 border-t border-line_hair px-4 py-3">
+          <span className="cc-caps text-[10px]">Stores</span>
+          <span className="text-[12.5px] font-semibold">
             {storeFullText(storesOf(ticket))}
           </span>
         </div>
