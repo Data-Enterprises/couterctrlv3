@@ -37,6 +37,12 @@ export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
   { kind: "regular", label: "Regular" },
 ];
 
+/** A list's colour under its name, at the head of its deal block. */
+export const SIDE_RULE: Record<Side, string> = {
+  A: "border-brand_navy",
+  B: "border-compare_b",
+};
+
 /** The four sets of carts, in the order a store row has them. */
 export const cartGroups = (sums: BasketSums): CartGroup[] =>
   SIDES.flatMap((side) =>

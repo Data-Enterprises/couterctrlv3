@@ -99,8 +99,10 @@ describe("loading baskets", () => {
     const each = part("each-cart");
     await waitFor(() => expect(each.getByRole("button", { name: /^Average spend/ })).toHaveTextContent("$40.00+25.0%$20.000.0%"));
     expect(screen.getByText("Coke baskets").parentElement?.parentElement).toHaveTextContent("40+25.0% vs prior 32");
-    const block = part("cart-slides").getAllByText("Coke deal vs regular")[0].parentElement!.parentElement!;
-    expect(block).toHaveTextContent("+$10.00was +$10.00Deal$45.00+21.6%vs priorRegular$35.00+29.6%vs prior");
+    const block = part("cart-slides").getAllByText("Deal over regular")[0].parentElement!.parentElement!;
+    expect(block).toHaveTextContent(
+      "CokeDeal over regular+$10.00Prior 4 weeks+$10.00DealLast 4 weeks$45.00Vs prior+21.6%RegularLast 4 weeks$35.00Vs prior+29.6%",
+    );
   });
 
   it("shows the last 4 weeks while the prior 4 weeks of sales load", async () => {
