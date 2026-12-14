@@ -2,6 +2,7 @@ import { formatCurrency2 } from "../../../../utils";
 import { buildBranches, FACETS } from "./facetModel";
 import type { FacetBranch, FacetKey } from "./facetModel";
 import type { WeekWindow } from "../lpActionsMetrics";
+import Bar from "../../../../components-dev/skeleton/Bar";
 import type {
   CashierTransaction,
   TransactionListItem,
@@ -92,12 +93,12 @@ const FacetDetail = ({
                   {f.label}
                 </span>
                 <span className="text-[12px] text-content min-w-0 flex-1">
-                  {top.length === 0 ? (
-                    <span className="text-content/95">
-                      {f.needsLines && linesLoading
-                        ? "reading the receipts…"
-                        : `no ${f.noun} data`}
+                  {top.length === 0 && f.needsLines && linesLoading ? (
+                    <span className="inline-block w-[60%] align-middle">
+                      <Bar h={10} />
                     </span>
+                  ) : top.length === 0 ? (
+                    <span className="text-content/95">{`no ${f.noun} data`}</span>
                   ) : (
                     top
                       .map(
