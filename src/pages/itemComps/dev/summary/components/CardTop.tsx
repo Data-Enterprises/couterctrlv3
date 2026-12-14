@@ -14,7 +14,7 @@ interface CardTopProps {
 
 /** The one thing a card names for a list, with its figure, or why there is none. */
 const CardTop = ({ side, top, none }: CardTopProps) => (
-  <p className="flex items-center gap-2 pt-0.5 text-[13px]">
+  <p className="flex items-center gap-2 pt-0.5 text-[13.5px]">
     <SideDot side={side} small />
     {top === "loading" ? (
       <span className="flex-1">

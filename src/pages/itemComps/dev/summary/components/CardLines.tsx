@@ -30,7 +30,7 @@ const CardLines = ({ figures }: CardLinesProps) => {
               <SideDot side={s} small />
               <span className="truncate">{names[s]}</span>
             </span>
-            <span className="block truncate text-[24px] font-bold leading-tight">
+            <span className="block truncate text-[21px] font-bold leading-tight">
               {sides[s].value}
             </span>
           </div>

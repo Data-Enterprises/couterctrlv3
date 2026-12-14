@@ -19,7 +19,7 @@ const CardSkeleton = ({ label }: CardSkeletonProps) => (
       {SIDES.map((s) => (
         <div key={s} className="flex flex-col gap-2">
           <Bar w="50%" h={10} />
-          <Bar w="76%" h={22} />
+          <Bar w="76%" h={20} />
         </div>
       ))}
     </div>
