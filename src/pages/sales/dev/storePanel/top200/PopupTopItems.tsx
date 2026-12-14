@@ -15,7 +15,7 @@ import {
 import { LIST_SKELETONS } from "../utils";
 
 // Components
-import SplitSkeleton from "../components/SplitSkeleton";
+import SplitSkeleton from "../../../../../components-dev/skeleton/SplitSkeleton";
 import ItemCta from "./components/ItemCta";
 import InvoicesRail from "./components/InvoicesRail";
 import ItemList from "./list/ItemList";

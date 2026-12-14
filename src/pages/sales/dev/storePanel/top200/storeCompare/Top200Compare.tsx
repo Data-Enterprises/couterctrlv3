@@ -19,7 +19,7 @@ import {
 import { LIST_SKELETONS } from "../../utils";
 
 // Components
-import SplitSkeleton from "../../components/SplitSkeleton";
+import SplitSkeleton from "../../../../../../components-dev/skeleton/SplitSkeleton";
 import UpcContextMenu from "../../../../../../components-dev/UpcContextMenu";
 import CompareFilters from "./components/CompareFilters";
 import CompareHeadline from "./components/CompareHeadline";

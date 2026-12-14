@@ -1,7 +1,7 @@
 // Components
-import Bar from "../../../../../components-dev/skeleton/Bar";
-import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
-import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
+import Bar from "./Bar";
+import SkeletonRows from "./SkeletonRows";
+import SkeletonStatus from "./SkeletonStatus";
 
 interface SplitSkeletonProps {
   /** What is loading, read out by screen readers. */

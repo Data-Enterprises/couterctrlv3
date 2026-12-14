@@ -18,7 +18,7 @@ import { LIST_COLS } from "../utils";
 import { LIST_SKELETONS } from "../../utils";
 
 // Components
-import SplitSkeleton from "../../components/SplitSkeleton";
+import SplitSkeleton from "../../../../../../components-dev/skeleton/SplitSkeleton";
 import DeptCompareHeader from "./DeptCompareHeader";
 import ListRow from "./ListRow";
 import Detail from "./Detail";

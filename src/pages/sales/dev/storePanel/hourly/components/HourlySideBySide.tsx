@@ -12,7 +12,7 @@ import type { HourWords } from "../../../../../../components-dev/compare/hours/i
 
 // Components
 import HoursCompareView from "../../../../../../components-dev/compare/hours/HoursCompareView";
-import SplitSkeleton from "../../components/SplitSkeleton";
+import SplitSkeleton from "../../../../../../components-dev/skeleton/SplitSkeleton";
 import PageInfoButton from "../../../../../../components-dev/PageInfoButton";
 
 interface HourlySideBySideProps {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import SplitSkeleton from "@/pages/sales/dev/storePanel/components/SplitSkeleton";
+import SplitSkeleton from "@/components-dev/skeleton/SplitSkeleton";
 
 describe("Store panel split skeleton", () => {
   it("says what is coming and draws the list at its own width", () => {
