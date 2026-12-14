@@ -7,6 +7,8 @@ import { STATUS_LABEL, attachmentProblem } from "../../utils/ticketsUtils";
 
 // Components
 import EditStoresModal from "../modals/EditStoresModal";
+import Bar from "../../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
 import DetailHeader from "./components/DetailHeader";
 import TicketFacts from "./components/TicketFacts";
 import ManageBar from "./components/ManageBar";
@@ -58,12 +60,32 @@ const TicketDetail = () => {
     if (box && wasAtBottom.current) box.scrollTop = box.scrollHeight;
   }, [commentCount]);
 
+  // Opening a ticket: its header and thread as bars, where they will land.
+  if (!ticket && ctx.detailLoading) {
+    return (
+      <div
+        aria-busy="true"
+        className="cc-panel flex-1 min-h-0 shadow-lg gap-3 p-5"
+      >
+        <SkeletonStatus label="Opening the ticket" />
+        <Bar w="55%" h={18} />
+        <Bar w="35%" h={10} />
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="flex flex-col gap-1.5 pt-3">
+            <Bar w="30%" h={10} />
+            <Bar h={48} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   if (!ticket) {
     return (
       <div className="flex-1 min-h-0 overflow-hidden rounded-xl bg-custom-white shadow-lg flex items-center justify-center text-center px-6">
         <div className="max-w-[40ch]">
           <div className="text-[13px] font-semibold">
-            {ctx.detailLoading ? "Opening..." : "Pick a ticket"}
+            Pick a ticket
           </div>
           <div className="text-[12.5px] text-content/95 mt-1.5">
             The thread, the files and what you can do to it all arrive in one

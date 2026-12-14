@@ -19,6 +19,7 @@ import QueueTabs from "./components/QueueTabs";
 import InboxFilters from "./components/InboxFilters";
 import SearchBar from "./components/SearchBar";
 import TicketRow from "./components/TicketRow";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface TicketInboxProps {
   rows: Ticket[];
@@ -146,10 +147,11 @@ const TicketInbox = ({
       </div>
 
       <div className="cc-scroll">
-        {rows.length === 0 && (
-          <p className="px-3 py-6 text-center text-[12.5px] text-content/95">
-            {loading ? "Reading the queue…" : "Nothing here."}
-          </p>
+        {rows.length === 0 && loading && (
+          <SkeletonRows label="Reading the queue" rows={8} cols={["40px"]} subline />
+        )}
+        {rows.length === 0 && !loading && (
+          <p className="px-3 py-6 text-center text-[12.5px] text-content/95">Nothing here.</p>
         )}
 
         {rows.map((t) => {

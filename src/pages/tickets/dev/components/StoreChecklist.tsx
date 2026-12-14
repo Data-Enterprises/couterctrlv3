@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 // Utils
 import { groupByCompany, matchesStoreQuery } from "../utils";
+import { SKETCH_NAME_W } from "../../../../components-dev/skeleton/utils";
 
 // Interfaces
 import type { TicketStoreOption } from "../../../../api/tickets";
@@ -10,6 +11,8 @@ import type { TicketStoreOption } from "../../../../api/tickets";
 // Components
 import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import Checkbox from "../../../../components-dev/Checkbox";
+import Bar from "../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 
 interface StoreChecklistProps {
   options: TicketStoreOption[] | null;
@@ -103,9 +106,15 @@ const StoreChecklist = ({
             }`}
           >
             {options === null && (
-              <p className="m-0 text-[12px] text-content/95">
-                Reading your stores...
-              </p>
+              <div aria-busy="true" className="flex flex-col gap-2 py-0.5">
+                <SkeletonStatus label="Reading your stores" />
+                {SKETCH_NAME_W.slice(0, 5).map((w, i) => (
+                  <span key={i} className="flex items-center gap-2">
+                    <Bar w="14px" h={14} />
+                    <Bar w={w} />
+                  </span>
+                ))}
+              </div>
             )}
             {options !== null && groups.length === 0 && (
               <p className="m-0 text-[12px] text-content/95">

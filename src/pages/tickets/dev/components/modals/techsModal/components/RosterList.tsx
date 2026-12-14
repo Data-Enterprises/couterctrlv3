@@ -12,6 +12,7 @@ import type {
 // Components
 import TextFilter from "../../../../../../../components-dev/filters/TextFilter";
 import TechRow from "./TechRow";
+import SkeletonRows from "../../../../../../../components-dev/skeleton/SkeletonRows";
 
 interface RosterListProps {
   techs: TicketTech[] | null;
@@ -76,9 +77,7 @@ const RosterList = ({
         )}
 
         {techs === null && !problem && (
-          <p className="py-6 text-center text-[12.5px] text-content/95">
-            Reading the roster…
-          </p>
+          <SkeletonRows label="Reading the roster" rows={5} cols={["64px"]} subline />
         )}
 
         {techs !== null && shown.length === 0 && (
