@@ -25,6 +25,7 @@ import {
 import { type RollupRow } from "../../../api/rollup";
 
 // Utils
+import { PERF_LIST_COLS } from "../../../components-dev/skeleton/utils";
 import { setDates, getLYDate } from "../../../utils/dates";
 import { onlyStoreNumber, storeNumbersIn } from "../../../utils/storeIdentity";
 import {
@@ -50,7 +51,7 @@ import type { RawSearch, SubDeptEntry } from "./interfaces";
 
 // Components
 import ExportModal from "../../../components-dev/modals/ExportModal";
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import ItemPerfMobile from "../../../components-dev/itemPerf/ItemPerfMobile";
 import MarginPerfLeftPanel from "./components/MarginPerfLeftPanel";
 import MarginPerfRightPanel from "./components/MarginPerfRightPanel";
@@ -458,9 +459,13 @@ const SubDeptMargins = () => {
 
   if (ctx.loadingSubDepts) {
     return (
-      <div className="w-full select-none min-h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading sub departments..." />
-      </div>
+      <PageSkeleton
+        label="Loading sub departments"
+        listWidth="35%"
+        listCols={PERF_LIST_COLS}
+        dot
+        detailFigures={4}
+      />
     );
   }
 
