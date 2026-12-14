@@ -6,15 +6,15 @@ import { useTicketsCtx } from "../../hooks";
 import { STATUS_LABEL, attachmentProblem } from "../../utils/ticketsUtils";
 
 // Components
-import EditStoresModal from "../../desk/scope/EditStoresModal";
+import EditStoresModal from "../scope/EditStoresModal";
 import Bar from "../../../../../components-dev/skeleton/Bar";
 import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
-import TicketHeader from "../TicketHeader";
+import TicketHeader from "../../components/TicketHeader";
 import TicketFacts from "./components/TicketFacts";
 import ManageBar from "./components/ManageBar";
 import ClosedStrip from "./components/ClosedStrip";
-import Thread from "../conversation/Thread";
-import Composer from "../conversation/Composer";
+import Thread from "../../components/conversation/Thread";
+import Composer from "../../components/conversation/Composer";
 
 /** The open ticket's pane: header, facts, manage bar, closed strip, thread and reply box. It polls for new comments every five seconds and keeps the thread scrolled to the newest one. */
 const TicketDetail = () => {

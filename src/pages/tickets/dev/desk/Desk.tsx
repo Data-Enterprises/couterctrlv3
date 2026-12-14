@@ -15,10 +15,10 @@ import { priorityCounts, statusCounts } from "../utils/ticketsUtils";
 import { storesOnTickets } from "../utils";
 
 // Components
-import TicketInbox from "../components/ticketInbox/TicketInbox";
-import TicketDetail from "../components/ticketDetail/TicketDetail";
-import TicketSidebar from "../components/TicketSidebar";
-import CloseTicketModal from "../components/modals/CloseTicketModal";
+import TicketInbox from "./ticketInbox/TicketInbox";
+import TicketDetail from "./ticketDetail/TicketDetail";
+import TicketSidebar from "./components/TicketSidebar";
+import CloseTicketModal from "./closeTicket/CloseTicketModal";
 import TechsModal from "./techs/TechsModal";
 
 /** Tickets for the desk (ticket techs and programmers): the queue, the open ticket and who sent it. */

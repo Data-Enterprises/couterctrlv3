@@ -10,8 +10,8 @@ import {
 import type { Ticket } from "../../../../../../api/tickets";
 
 // Components
-import PriorityTag from "../../PriorityTag";
-import StatusTag from "../../StatusTag";
+import PriorityTag from "../../../components/PriorityTag";
+import StatusTag from "../../../components/StatusTag";
 
 interface TicketRowProps {
   ticket: Ticket;

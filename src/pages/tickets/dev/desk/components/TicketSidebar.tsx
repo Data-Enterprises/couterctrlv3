@@ -4,16 +4,16 @@ import {
   initialsOf,
   openerStats,
   whenText,
-} from "../utils/ticketsUtils";
-import { companyText } from "../utils";
+} from "../../utils/ticketsUtils";
+import { companyText } from "../../utils";
 
 // Interfaces
-import type { Ticket } from "../../../../api/tickets";
+import type { Ticket } from "../../../../../api/tickets";
 
 // Components
 import Caption from "./Caption";
 import Fact from "./Fact";
-import StatusTag from "./StatusTag";
+import StatusTag from "../../components/StatusTag";
 
 interface TicketSidebarProps {
   ticket: Ticket;
