@@ -35,7 +35,7 @@ const Baskets = () => {
       <Figures figures={basketFigures(sums, names, state)} />
       <div className="flex-1 min-h-0 flex gap-4 p-4">
         {/* Scrolls on a short window; the padding leaves room for the cards' shadows. */}
-        <div className="w-[320px] -m-2 p-2 flex-shrink-0 flex flex-col gap-4 overflow-y-auto thin-scrollbar">
+        <div className="w-[360px] -m-2 p-2 flex-shrink-0 flex flex-col gap-4 overflow-y-auto thin-scrollbar">
           <PairCard
             title="Each basket"
             sub={`vs prior ${WEEKS} weeks`}

@@ -85,7 +85,12 @@ const STYLE_REFERENCE = {
   // Item Comps is Sales' List A against List B as a page of its own, on Sales' layout.
   itemComps: {
     page: "sales",
-    also: {},
+    also: {
+      "text-[21px]":
+        "Summary cards' figures, two lists side by side in a third of the width (Steve, 14 Dec 2026)",
+      "text-[20px]":
+        "Baskets' deal over regular headline, one line in half the carousel (Steve, 14 Dec 2026)",
+    },
   },
   // LP Actions' case file copies Sales Investigate's finding cards and
   // carousels (25 Nov 2026), so it follows Investigate's look, not Item Actions'.

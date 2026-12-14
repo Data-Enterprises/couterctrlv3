@@ -1,5 +1,5 @@
 // Utils
-import { downOf, linePieces } from "../utils/lines";
+import { downOf } from "../utils/lines";
 
 // Interfaces
 import type { MouseEvent } from "react";
@@ -13,6 +13,7 @@ interface WeekPlotProps {
   weeks: ChartWeek[];
   /** The columns the weeks sit in, as their dates do. */
   cols: string;
+  /** From zero up, so a bar's height is its value. */
   scale: number[];
   /** Both periods are drawn, with a line between them. */
   split: boolean;
@@ -23,7 +24,7 @@ interface WeekPlotProps {
   track: (end: string) => (e: MouseEvent) => void;
 }
 
-/** The lines themselves over the scale's rules, a dot a week. The drawing stretches to fit, so the dots are laid over it to stay round. */
+/** The bars themselves over the scale's rules, one for each thing compared, side by side in each week. */
 const WeekPlot = ({
   lines,
   weeks,
@@ -34,7 +35,7 @@ const WeekPlot = ({
   over,
   track,
 }: WeekPlotProps) => (
-  <div className="relative flex-1 min-w-0">
+  <div className="relative flex-1 min-w-0 border-b border-line_strong">
     {scale.map((v) => (
       <span
         key={v}
@@ -50,59 +51,26 @@ const WeekPlot = ({
         <Bar h="100%" />
       </span>
     )}
-    {/* Keyed on the columns, so the lines draw again when the prior weeks join them. The two keys differ, or React leaves an old drawing behind. */}
-    <svg
-      key={`lines ${cols}`}
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      aria-hidden
-      className="absolute inset-0 w-full h-full overflow-visible cc-line-draw"
-    >
-      {/* The first line is drawn last, so it is on top where they cross. */}
-      {lines
-        .map(({ name, stroke }, i) => (
-          <g key={name} className={`fill-none ${stroke}`}>
-            {linePieces(
-              weeks.map((w) => w.values[i]),
-              scale,
-            ).map((points) => (
-              <polyline
-                key={points}
-                points={points}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </g>
-        ))
-        .reverse()}
-    </svg>
-    <div key={`dots ${cols}`} className={`absolute inset-0 grid cc-line-draw ${cols}`}>
+    {/* Keyed on the columns, so the bars grow again when the prior weeks join them. */}
+    <div key={`bars ${cols}`} className={`absolute inset-0 grid ${cols}`}>
       {weeks.map(({ days, values }) => (
         <div
           key={days.end}
           onMouseMove={track(days.end)}
-          className="relative h-full"
+          className={`h-full flex items-end justify-center gap-[3px] px-[8%] rounded-t ${over === days.end ? "bg-fill_soft" : ""}`}
         >
-          {over === days.end && (
-            <span className="absolute inset-y-0 left-1/2 border-l border-brand_navy/45" />
-          )}
-          {lines
-            .map(({ name, fill }, i) => {
-              const value = values[i];
-              return (
-                value !== null && (
-                  <span
-                    key={name}
-                    className={`absolute left-1/2 w-2 h-2 -m-1 rounded-full ring-2 ring-brand_paper ${fill}`}
-                    style={{ top: `${downOf(value, scale)}%` }}
-                  />
-                )
-              );
-            })
-            .reverse()}
+          {lines.map(({ name, fill }, i) => {
+            const value = values[i];
+            return (
+              <span
+                key={name}
+                className={`flex-1 max-w-[22px] rounded-t-[3px] origin-bottom motion-safe:animate-grow-y motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-out ${value ? "min-h-[2px]" : ""} ${fill}`}
+                style={{
+                  height: `${value && value > 0 ? 100 - downOf(value, scale) : 0}%`,
+                }}
+              />
+            );
+          })}
         </div>
       ))}
     </div>

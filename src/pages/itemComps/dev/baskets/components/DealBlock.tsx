@@ -1,91 +1,48 @@
 // Hooks
-import { useCartLoad, useCartSums } from "../../hooks/carts";
+import { useCartSums } from "../../hooks/carts";
 import { useSideNames } from "../../hooks/report";
 
 // Utils
-import { changeText, columnShare, SIDES } from "../../utils";
-import { dealGap, measured, measureMoved } from "../../utils/carts";
-import { DEAL_ROWS } from "../utils";
+import { changeText } from "../../utils";
+import { dealGap } from "../../utils/carts";
+import { SIDE_RULE } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
 import type { CartMeasure } from "../../interfaces";
 
 // Components
-import Bar from "../../../../../components-dev/skeleton/Bar";
-import MovedText from "../../components/MovedText";
 import SideDot from "../../components/SideDot";
+import DealBox from "./DealBox";
 
 interface DealBlockProps {
   side: Side;
   measure: CartMeasure;
 }
 
-/** One list's deal carts against its regular ones: the gap and what it was, then each as a bar with its change. Both lists' bars are on one scale. */
+/** One list's deal baskets against its regular ones: the gap as a headline, then the two side by side. */
 const DealBlock = ({ side, measure }: DealBlockProps) => {
   const names = useSideNames();
   const { now, prior } = useCartSums();
-  const state = useCartLoad().state.prior;
   const gap = dealGap(measure, now[side]);
-  const most = Math.max(
-    ...SIDES.flatMap((s) =>
-      DEAL_ROWS.map(({ kind }) => measure.of(now[s][kind]) ?? 0),
-    ),
-  );
 
   return (
-    <div className="min-w-0 text-[13px] tabular-nums">
-      <span className="flex items-center gap-1.5 cc-caps text-[11px] leading-4">
+    <div className="min-w-0">
+      <span
+        className={`flex items-center gap-1.5 pb-[5px] border-b-2 cc-caps text-[11px] leading-4 ${SIDE_RULE[side]}`}
+      >
         <SideDot side={side} small />
-        <span className="truncate">{names[side]} deal vs regular</span>
+        <span className="truncate">{names[side]}</span>
       </span>
-      <p className="flex items-center gap-2 pb-1 whitespace-nowrap">
+      <p className="flex items-baseline gap-1.5 pt-2 text-[13.5px] whitespace-nowrap tabular-nums">
         <span
-          className={`text-[24px] font-bold leading-[30px] ${changeText(gap?.up ?? null)}`}
+          className={`text-[20px] font-bold leading-7 ${changeText(gap?.up ?? null)}`}
         >
           {gap?.text ?? "—"}
         </span>
-        {state === "loading" ? (
-          <span className="ml-auto flex items-center gap-1">
-            was
-            <span className="w-11">
-              <Bar />
-            </span>
-          </span>
-        ) : (
-          state === "in" && (
-            <span className="ml-auto">
-              was {dealGap(measure, prior[side])?.text ?? "—"}
-            </span>
-          )
-        )}
+        on deal vs regular
       </p>
-      {DEAL_ROWS.map(({ kind, label, fill }) => (
-        <div
-          key={kind}
-          className="grid grid-cols-[52px_minmax(0,1fr)_56px_60px] gap-2 items-center h-[26px]"
-        >
-          <span>{label}</span>
-          <span
-            className={`h-3 rounded-r-[3px] cc-bar-x ${fill[side]}`}
-            style={{
-              width: `${columnShare(measure.of(now[side][kind]) ?? 0, most) * 100}%`,
-            }}
-          />
-          <span className="text-right font-semibold">
-            {measured(measure, now[side][kind])}
-          </span>
-          <span className="text-right text-[12px]">
-            <MovedText
-              change={measureMoved(
-                measure,
-                { now: now[side][kind], prior: prior[side][kind] },
-                state,
-              )}
-            />
-          </span>
-        </div>
-      ))}
+      <DealBox now={now[side]} prior={prior[side]} measure={measure} />
     </div>
   );
 };
