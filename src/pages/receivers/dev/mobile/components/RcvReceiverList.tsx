@@ -29,6 +29,7 @@ import ReceiverDateGroup from "./components/ReceiverDateGroup";
 import SheetKpiStrip from "./components/SheetKpiStrip";
 import LineItemsHeader from "./components/LineItemsHeader";
 import LineItemRows from "./components/LineItemRows";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface RcvReceiverListProps {
   receivers: ReceiverListItem[];
@@ -177,9 +178,11 @@ const RcvReceiverList = ({
             )}
           </div>
 
-          {loadingDetails || details.length === 0 ? (
+          {loadingDetails ? (
+            <SkeletonRows label="Loading line items" rows={6} figures={2} />
+          ) : details.length === 0 ? (
             <div className="py-8 text-center text-[11px] text-content/95">
-              {loadingDetails ? "Loading line items…" : "No line items"}
+              No line items
             </div>
           ) : (
             <>
