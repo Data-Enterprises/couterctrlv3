@@ -2,21 +2,20 @@
 import { useEventPerfCtx } from "../hooks";
 
 // Components
-import { TY_COLOR } from "../../mobile/perf/perfColors";
+import PhoneCardSkeleton from "../../skeleton/PhoneCardSkeleton";
+import SkeletonStatus from "../../skeleton/SkeletonStatus";
 
-/** The load in progress, with the step it is on. */
+/** The load in progress: the scope card and store cards as bars, with the step it is on. */
 const EventLoading = () => {
   const { perf } = useEventPerfCtx();
   return (
-    <div className="flex h-[calc(100dvh-3rem)] items-center justify-center bg-bkg px-8 text-center">
-      <div>
-        <div
-          className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-line_field"
-          style={{ borderTopColor: TY_COLOR }}
-        />
-        <div className="text-[12.5px] text-content/95">
-          {perf.loadingMessage || "Loading..."}
-        </div>
+    <div className="flex h-[calc(100dvh-3rem)] flex-col overflow-hidden bg-bkg">
+      <div className="flex flex-col gap-3 p-3">
+        <SkeletonStatus label="Loading" progress={perf.loadingMessage || undefined} />
+        <PhoneCardSkeleton hero />
+        {Array.from({ length: 4 }, (_, i) => (
+          <PhoneCardSkeleton key={i} />
+        ))}
       </div>
     </div>
   );
