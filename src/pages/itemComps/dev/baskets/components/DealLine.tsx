@@ -6,12 +6,12 @@ import type { ReactNode } from "react";
 
 interface DealLineProps {
   label: string;
-  /** Deal, regular and the gap, in that order. */
+  /** Deal, then regular. */
   cells: ReactNode[];
   last?: boolean;
 }
 
-/** One line of the deal box: what it is, then deal, regular and the gap. */
+/** One line of the deal box: what it is, then deal and regular. */
 const DealLine = ({ label, cells, last = false }: DealLineProps) => (
   <div
     className={`${DEAL_BOX_COLS} min-h-6 ${last ? "" : "border-b border-line_hair"}`}

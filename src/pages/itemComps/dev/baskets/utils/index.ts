@@ -37,9 +37,9 @@ export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
   { kind: "regular", label: "Regular" },
 ];
 
-/** The deal box's columns: what the line is, then deal, regular and the gap between them. */
+/** The deal box's columns: what the line is, then deal, then regular. */
 export const DEAL_BOX_COLS =
-  "grid grid-cols-[minmax(0,1fr)_60px_60px_72px] gap-x-2.5 items-center";
+  "grid grid-cols-[minmax(0,1fr)_64px_64px] gap-x-3 items-center";
 
 /** A list's colour under its name, at the head of its deal block. */
 export const SIDE_RULE: Record<Side, string> = {

@@ -88,6 +88,8 @@ const STYLE_REFERENCE = {
     also: {
       "text-[21px]":
         "Summary cards' figures, two lists side by side in a third of the width (Steve, 14 Dec 2026)",
+      "text-[20px]":
+        "Baskets' deal over regular headline, one line in half the carousel (Steve, 14 Dec 2026)",
     },
   },
   // LP Actions' case file copies Sales Investigate's finding cards and
