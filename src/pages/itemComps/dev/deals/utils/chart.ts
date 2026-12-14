@@ -1,7 +1,6 @@
 // Utils
 import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { formatCurrency2 } from "../../../../../utils";
-import { SIDE_STROKE } from "../../utils";
 import { amount } from "../../utils/format";
 import { plain } from "../../utils/readouts";
 import { rangeLabel } from "../../utils/weeks";
@@ -13,12 +12,8 @@ import type { DealWeek } from "../interfaces";
 
 /** Units on deal in the list's colour, and the rest in grey. */
 export const dealLines = (side: Side): ChartLine[] => [
-  { name: "On deal", fill: SIDE_FILL[side], stroke: SIDE_STROKE[side] },
-  {
-    name: "Not on deal",
-    fill: "bg-brand_slate_2",
-    stroke: "stroke-brand_slate_2",
-  },
+  { name: "On deal", fill: SIDE_FILL[side] },
+  { name: "Not on deal", fill: "bg-brand_slate_2" },
 ];
 
 const priceOf = ({ price }: DealWeek) =>

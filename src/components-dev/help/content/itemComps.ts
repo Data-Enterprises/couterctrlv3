@@ -447,7 +447,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "ok",
           badge: "Nothing to work it out from",
           title: "There were no deal baskets, or no regular ones",
-          why: "In Week by week, a gap in a line means that week didn't load.",
+          why: "In Week by week, a week with no bars and a dash in its tooltip didn't load.",
           todo: [],
         },
         {
