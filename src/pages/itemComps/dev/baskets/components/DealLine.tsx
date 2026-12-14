@@ -1,0 +1,28 @@
+// Utils
+import { DEAL_BOX_COLS } from "../utils";
+
+// Interfaces
+import type { ReactNode } from "react";
+
+interface DealLineProps {
+  label: string;
+  /** Deal, regular and the gap, in that order. */
+  cells: ReactNode[];
+  last?: boolean;
+}
+
+/** One line of the deal box: what it is, then deal, regular and the gap. */
+const DealLine = ({ label, cells, last = false }: DealLineProps) => (
+  <div
+    className={`${DEAL_BOX_COLS} min-h-6 ${last ? "" : "border-b border-line_hair"}`}
+  >
+    <span className="truncate">{label}</span>
+    {cells.map((c, i) => (
+      <span key={i} className="text-right whitespace-nowrap">
+        {c}
+      </span>
+    ))}
+  </div>
+);
+
+export default DealLine;

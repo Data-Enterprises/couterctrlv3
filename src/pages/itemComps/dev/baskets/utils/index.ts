@@ -37,9 +37,9 @@ export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
   { kind: "regular", label: "Regular" },
 ];
 
-/** The deal box's columns: what the line is, then deal, then regular. */
+/** The deal box's columns: what the line is, then deal, regular and the gap between them. */
 export const DEAL_BOX_COLS =
-  "grid grid-cols-[minmax(0,1fr)_64px_64px] gap-x-3 items-center";
+  "grid grid-cols-[minmax(0,1fr)_60px_60px_72px] gap-x-2.5 items-center";
 
 /** A list's colour under its name, at the head of its deal block. */
 export const SIDE_RULE: Record<Side, string> = {
@@ -152,3 +152,18 @@ export const cartWeeks = (weeks: WeekParts[]): WeekPair[] =>
       values: { A: sums && sums.A.all.carts, B: sums && sums.B.all.carts },
     };
   });
+
+/** How far a list's deal carts moved from its regular ones over the weeks before: the gap now less the gap then. */
+export const gapMoved = (
+  m: CartMeasure,
+  sums: ByPeriod<BasketSums[Side]>,
+  prior: LoadState,
+): Moved => {
+  if (prior !== "in") return prior === "loading" ? "loading" : undefined;
+  const gap = ({ deal, regular }: BasketSums[Side]) => {
+    const [on, off] = [m.of(deal), m.of(regular)];
+    return on === null || off === null ? null : on - off;
+  };
+  const [now, then] = [gap(sums.now), gap(sums.prior)];
+  return now === null || then === null ? undefined : m.gap(now - then);
+};

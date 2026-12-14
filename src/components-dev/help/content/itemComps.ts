@@ -201,7 +201,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Compare deal baskets with regular ones",
-          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones, with what it was in the prior 4 weeks. Under it the deal and regular baskets sit side by side, each with its last 4 weeks and its change on the prior 4. On a whole group every store is under those.",
+          pre: "Each list has its deal baskets, its regular ones and the gap between them, for the last 4 weeks, the prior 4 and the change. The large figure is the gap in the last 4 weeks. On a whole group every store is under those.",
           anchor: "cart-slides",
         },
       ],

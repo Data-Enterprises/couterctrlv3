@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basketFigures, basketRows, cartGroups, storeCells } from "@/pages/itemComps/dev/baskets/utils";
+import { basketFigures, basketRows, cartGroups, gapMoved, storeCells } from "@/pages/itemComps/dev/baskets/utils";
 import { measured, MEASURES } from "@/pages/itemComps/dev/utils/carts";
 import type { BasketSums } from "@/pages/itemComps/dev/interfaces";
 
@@ -46,6 +46,15 @@ describe("baskets", () => {
     expect(storeCells(spend, now, before, "in").map((c) => c.change)).toEqual([{ text: "+10.0%", up: true }, { text: "0.0%", up: null }, undefined, undefined]);
     expect(storeCells(spend, now, undefined, "in").map((c) => c.change)).toEqual([undefined, undefined, undefined, undefined]);
     expect(storeCells(spend, now, undefined, "loading")[0].change).toBe("loading");
+  });
+
+  it("moves the deal gap by how much it changed on the weeks before", () => {
+    const [spend] = MEASURES;
+    const before = { ...prior.A, deal: { ...none, carts: 40, spend: 2400 }, regular: { ...none, carts: 40, spend: 2000 } };
+    // $16.00 now against $10.00 then.
+    expect(gapMoved(spend, { now: now.A, prior: before }, "in")).toEqual({ text: "+$6.00", up: true });
+    expect(gapMoved(spend, { now: now.B, prior: prior.B }, "in")).toBeUndefined();
+    expect(gapMoved(spend, { now: now.A, prior: before }, "loading")).toBe("loading");
   });
 
   it("averages over the carts, with a dash where there are none", () => {
