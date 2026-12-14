@@ -201,7 +201,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Compare deal baskets with regular ones",
-          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones, with what it was in the prior 4 weeks. The two are under it as bars, and on a whole group every store is under those, each figure with its change on the prior 4.",
+          pre: "Deal over regular is how much more or less a list's deal baskets had than its regular ones, with what it was in the prior 4 weeks. The two lists sit side by side, and under them each list's deal and regular baskets with their change on the prior 4. On a whole group every store is under those.",
           anchor: "cart-slides",
         },
       ],
