@@ -44,6 +44,7 @@ import {
 } from "@heroicons/react/24/outline";
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
 import ItemMarginsTable from "../../../../components-dev/ItemMarginsTable";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import VendorExportModal from "../export/VendorExportModal";
 import Kpi from "./Kpi";
 
@@ -396,12 +397,14 @@ const VendorDetailPanel = () => {
       {/* The list came from the vendor totals; the item rows follow them. Said
           in place of the table, so an empty table never reads as a vendor
           with no items. */}
-      {vend.itemsLoading || vend.itemsError ? (
+      {vend.itemsError ? (
         <div className="flex-1 flex items-center justify-center p-6">
           <span className="text-[11.5px] text-content/95">
-            {vend.itemsError ?? "Loading this week's items…"}
+            {vend.itemsError}
           </span>
         </div>
+      ) : vend.itemsLoading ? (
+        <SkeletonRows label="Loading this week's items" rows={10} figures={5} />
       ) : (
         <ItemMarginsTable
           coverage={row.coverage}
