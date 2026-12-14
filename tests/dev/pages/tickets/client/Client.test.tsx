@@ -62,7 +62,7 @@ const ctxWith = (over: Partial<TicketsCtx> = {}) =>
     tickets,
     tab: "all",
     search: "",
-    folded: [],
+    openGroups: null,
     scope: "stores",
     pending: null,
     loading: false,
@@ -164,18 +164,53 @@ describe("Tickets for a client", () => {
     expect(screen.getAllByText(/Closed .* \| Fixed/).length).toBeGreaterThan(0);
   });
 
-  it("opens every group while searching, even a folded one", () => {
-    ctx = ctxWith({ folded: ["reply"], search: "register" });
+  const expanded = (name: RegExp) =>
+    screen.getByRole("button", { name }).getAttribute("aria-expanded");
+
+  it("loads with Needs your reply open and every other group folded", () => {
+    draw();
+    expect(expanded(/Needs your reply/)).toBe("true");
+    expect(expanded(/In progress/)).toBe("false");
+    expect(expanded(/Waiting for a tech/)).toBe("false");
+    expect(screen.queryByText("Ticket 31")).not.toBeInTheDocument();
+  });
+
+  it("loads with the first group open when Needs your reply is empty", () => {
+    ctx = ctxWith({ tickets: tickets.filter((t) => t.status !== "waiting") });
+    draw();
+    expect(expanded(/In progress/)).toBe("true");
+    expect(expanded(/Waiting for a tech/)).toBe("false");
+  });
+
+  it("opening a group keeps the open one open", async () => {
+    draw();
+    await userEvent.click(screen.getByRole("button", { name: /In progress/ }));
+    expect(ctx.dispatch).toHaveBeenCalledWith({
+      type: "devTickets/setOpenGroups",
+      payload: ["reply", "progress"],
+    });
+  });
+
+  it("clicking an open group folds it", async () => {
+    draw();
+    await userEvent.click(screen.getByRole("button", { name: /Needs your reply/ }));
+    expect(ctx.dispatch).toHaveBeenCalledWith({ type: "devTickets/setOpenGroups", payload: [] });
+  });
+
+  it("shows every group the reader opened", () => {
+    ctx = ctxWith({ openGroups: ["wait", "progress"] });
+    draw();
+    expect(expanded(/Waiting for a tech/)).toBe("true");
+    expect(expanded(/In progress/)).toBe("true");
+    expect(expanded(/Needs your reply/)).toBe("false");
+    expect(screen.getByText("Ticket 31")).toBeInTheDocument();
+  });
+
+  it("opens every group with a match while searching", () => {
+    ctx = ctxWith({ openGroups: ["wait"], search: "register" });
     draw();
     const group = screen.getByRole("button", { name: /Needs your reply/ });
     expect(group).toHaveAttribute("aria-expanded", "true");
     expect(within(group.parentElement as HTMLElement).getByText("Register 3 totals missing")).toBeInTheDocument();
-  });
-
-  it("folds a group the client folded", () => {
-    ctx = ctxWith({ folded: ["reply"] });
-    draw();
-    expect(screen.getByRole("button", { name: /Needs your reply/ })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("Register 3 totals missing")).not.toBeInTheDocument();
   });
 });

@@ -59,6 +59,20 @@ export const clientGroups = (tickets: Ticket[], view: ClientView): ClientGroup[]
   }));
 };
 
+/**
+ * Which groups are open: the reader's own picks once they have made any;
+ * until then only the first group with tickets (Needs your reply, when it has
+ * some), the rest folded.
+ */
+export const openGroupKeys = (
+  groups: ClientGroup[],
+  picked: string[] | null,
+): string[] => picked ?? (groups[0] ? [groups[0].key] : []);
+
+/** The open keys after one group is opened or folded. */
+export const toggleGroup = (open: string[], key: string): string[] =>
+  open.includes(key) ? open.filter((k) => k !== key) : [...open, key];
+
 /** A row's second line: who opened it (when not you), its store or stores,
  *  and its category. */
 export const rowLine = (ticket: Ticket, userid: number) => {

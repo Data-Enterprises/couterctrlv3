@@ -10,7 +10,7 @@ import {
   setThreshold as devSetLedgerThreshold,
   setTop200View,
 } from "../features/dev/devSalesLedgerSlice";
-import { toggleFolded } from "../features/dev/devTicketsSlice";
+import { setOpenGroups } from "../features/dev/devTicketsSlice";
 
 /**
  * Sign-out empties the store and keeps the username.
@@ -31,7 +31,7 @@ describe("sign-out", () => {
     store.dispatch(setInvestigationGrid({ page: 4, vendorQ: "Acme" }));
     store.dispatch(setTop200View({ search: "rc", selectedCode: "A" }));
     store.dispatch(openStoreRead("18__018__2026-11-02"));
-    store.dispatch(toggleFolded("reply"));
+    store.dispatch(setOpenGroups(["reply", "wait"]));
 
     store.dispatch(resetAppSlice());
 
@@ -57,7 +57,7 @@ describe("sign-out", () => {
     expect(s.dev.salesLedger.storeRead).toEqual(
       pristine.dev.salesLedger.storeRead,
     );
-    expect(s.dev.tickets.folded).toEqual(pristine.dev.tickets.folded);
+    expect(s.dev.tickets.openGroups).toBe(pristine.dev.tickets.openGroups);
   });
 
   it("keeps the username, and only the username", () => {

@@ -82,8 +82,11 @@ export interface TicketsState {
 
   /** The server has answered once, so the page knows which view to draw. */
   answered: boolean;
-  /** The client list's folded groups, by key ("reply", "2026-10"). */
-  folded: string[];
+  /**
+   * The list groups the reader has open, by key ("reply", "2026-10"). Null
+   * until they fold or open one: the list then opens its first group only.
+   */
+  openGroups: string[] | null;
 }
 
 export interface TicketFilters {
@@ -131,7 +134,7 @@ export const initialState: TicketsState = {
   newOpen: false,
   closingOpen: false,
   answered: false,
-  folded: [],
+  openGroups: null,
 };
 
 const devTicketsSlice = createSlice({
@@ -339,11 +342,8 @@ const devTicketsSlice = createSlice({
     openClosing: (state, action: PayloadAction<boolean>) => {
       state.closingOpen = action.payload;
     },
-    toggleFolded: (state, action: PayloadAction<string>) => {
-      const key = action.payload;
-      state.folded = state.folded.includes(key)
-        ? state.folded.filter((k) => k !== key)
-        : [...state.folded, key];
+    setOpenGroups: (state, action: PayloadAction<string[] | null>) => {
+      state.openGroups = action.payload;
     },
     resetTickets: () => initialState,
   },
@@ -375,7 +375,7 @@ export const {
   clearFilters,
   openNew,
   openClosing,
-  toggleFolded,
+  setOpenGroups,
   resetTickets,
 } = devTicketsSlice.actions;
 

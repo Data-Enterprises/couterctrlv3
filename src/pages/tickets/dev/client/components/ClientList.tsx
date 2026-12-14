@@ -6,14 +6,14 @@ import { useTicketsCtx } from "../../hooks";
 import {
   openNew,
   setSearch,
+  setOpenGroups,
   setTab,
-  toggleFolded,
 } from "../../../../../features/dev/devTicketsSlice";
 
 // Utils
 import { matchesSearch } from "../../utils/ticketsUtils";
 import { SCOPE_HEADING, SCOPE_TEXT } from "../../utils";
-import { clientGroups, rowLine } from "../utils";
+import { clientGroups, openGroupKeys, rowLine, toggleGroup } from "../utils";
 
 // Interfaces
 import type { ClientView } from "../interfaces";
@@ -25,7 +25,7 @@ import ClientRow from "./ClientRow";
 import TicketGroup from "../../components/TicketGroup";
 import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
-/** A client's tickets: Open | Closed, a search, and the tickets in folding groups. A search opens every group. */
+/** A client's tickets: Open | Closed, a search, and the tickets in folding groups. It opens on the first group only; a search opens every group with a match. */
 const ClientList = () => {
   const ctx = useTicketsCtx();
   const view: ClientView = ctx.tab === "closed" ? "closed" : "open";
@@ -46,6 +46,7 @@ const ClientList = () => {
       ),
     [ctx.tickets, ctx.search, view],
   );
+  const openKeys = openGroupKeys(groups, ctx.openGroups);
 
   return (
     <section className="cc-panel h-full w-[380px] flex-none shadow-lg xl:w-[420px] 2xl:w-[480px]">
@@ -54,7 +55,10 @@ const ClientList = () => {
         scopeText={ctx.scope ? SCOPE_TEXT[ctx.scope] : SCOPE_TEXT.own}
         view={view}
         counts={counts}
-        onView={(next) => ctx.dispatch(setTab(next === "closed" ? "closed" : "all"))}
+        onView={(next) => {
+          ctx.dispatch(setTab(next === "closed" ? "closed" : "all"));
+          ctx.dispatch(setOpenGroups(null));
+        }}
         pending={Boolean(ctx.pending)}
         onRefresh={ctx.refresh}
       />
@@ -86,8 +90,10 @@ const ClientList = () => {
             key={g.key}
             name={g.name}
             count={g.rows.length}
-            open={searching || !ctx.folded.includes(g.key)}
-            onToggle={() => ctx.dispatch(toggleFolded(g.key))}
+            open={searching || openKeys.includes(g.key)}
+            onToggle={() =>
+              ctx.dispatch(setOpenGroups(toggleGroup(openKeys, g.key)))
+            }
           >
             {g.rows.map((t) => (
               <ClientRow
