@@ -1,5 +1,6 @@
 // Utils
 import { SIDES } from "../../utils";
+import { CARD_CAPTION, SIDE_CELL } from "../utils";
 
 // Components
 import Bar from "../../../../../components-dev/skeleton/Bar";
@@ -10,19 +11,32 @@ interface CardSkeletonProps {
   label: string;
 }
 
-/** A card's two blocks on their way, a bar where each figure will be. */
+/** A card's two columns on their way, a bar where each figure will be. */
 const CardSkeleton = ({ label }: CardSkeletonProps) => (
-  <div aria-busy="true">
+  <div aria-busy="true" className="grid grid-cols-2 pt-1 pb-2">
     <SkeletonStatus label={label} />
     {SIDES.map((s) => (
-      <div
-        key={s}
-        className="h-[101px] pt-[7px] pb-2 border-t border-brand_line first-of-type:border-t-0 flex flex-col justify-around"
-      >
-        <Bar w="24%" h={10} />
-        <Bar w="46%" h={22} />
-        <Bar w="72%" h={10} />
-        <Bar w="84%" h={10} />
+      <div key={s} className={`flex flex-col gap-2 ${SIDE_CELL[s]}`}>
+        <Bar w="45%" h={10} />
+        <Bar w="75%" h={24} />
+        <Bar w="85%" h={14} />
+      </div>
+    ))}
+    <p className={CARD_CAPTION}>
+      <Bar w="35%" h={10} />
+    </p>
+    {SIDES.map((s) => (
+      <div key={s} className={`py-1 ${SIDE_CELL[s]}`}>
+        <Bar w="55%" h={12} />
+      </div>
+    ))}
+    <p className={CARD_CAPTION}>
+      <Bar w="30%" h={10} />
+    </p>
+    {SIDES.map((s) => (
+      <div key={s} className={`flex flex-col gap-2 py-1 ${SIDE_CELL[s]}`}>
+        <Bar w="85%" h={10} />
+        <Bar w="40%" h={10} />
       </div>
     ))}
   </div>

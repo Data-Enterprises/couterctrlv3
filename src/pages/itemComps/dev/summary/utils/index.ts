@@ -39,7 +39,17 @@ import type {
   VendorSums,
   WeekSums,
 } from "../../interfaces";
-import type { CardFigures, MoveFact } from "../interfaces";
+import type { CardBlock, CardFigures, MoveFact } from "../interfaces";
+
+/** A list's column on a card: A on the left, B across a rule from it. */
+export const SIDE_CELL: Record<Side, string> = {
+  A: "min-w-0 pr-3",
+  B: "min-w-0 pl-3 border-l border-brand_line",
+};
+
+/** A caption across both columns, starting a card's next figure. */
+export const CARD_CAPTION =
+  "col-span-2 mt-1.5 pt-1.5 border-t border-brand_line cc-caps text-[11px] leading-4";
 
 /** What Movement's facts are called, also shown while they load. */
 export const FACTS = ["Biggest gain", "Biggest drop", "New", "Stopped"];
@@ -87,7 +97,7 @@ export const dealsCard = (
     );
     return { deal, all };
   };
-  return both((side) => {
+  const sides = both<CardBlock>((side) => {
     const [now, then] = [sumsOf(side, "now"), sumsOf(side, "prior")];
     const [top] = items
       .filter((i) => i.side === side)
@@ -98,7 +108,6 @@ export const dealsCard = (
       was: wasText(prior, fitAmount(then.deal, metric)),
       second: {
         value: shareOf(now.deal, now.all),
-        words: `of ${metric === "qty" ? "units" : "sales"} on deal`,
         change: changeOf(
           { prior },
           changePts(sharePct(now.deal, now.all), sharePct(then.deal, then.all)),
@@ -107,7 +116,6 @@ export const dealsCard = (
       },
       top: top
         ? {
-            word: "Top deal",
             name: top.name,
             value: fitAmount(valueOf(top.deal, metric), metric),
           }
@@ -115,6 +123,13 @@ export const dealsCard = (
       none: "No deals",
     };
   });
+  return {
+    captions: {
+      second: `Share of ${metric === "qty" ? "units" : "sales"} on deal`,
+      top: "Top deal",
+    },
+    sides,
+  };
 };
 
 /** Each list's average basket, how many there were, and what else leans to them, once `along` says that is in. */
@@ -125,12 +140,12 @@ export const basketsCard = (
   along: LoadState,
 ): CardFigures => {
   const [spend] = MEASURES;
-  return both((side) => {
+  const sides = both<CardBlock>((side) => {
     const [all, then] = [now[side].all, prior[side].all];
     const [top] = sortedAlong(items, side);
     const lean = top && leanOf(top.share);
     const named = lean
-      ? { word: "With", name: top.name, value: `${lean.by.toFixed(1)} pts` }
+      ? { name: top.name, value: `${lean.by.toFixed(1)} pts` }
       : null;
     return {
       value: measured(spend, all),
@@ -138,7 +153,6 @@ export const basketsCard = (
       was: wasText(state, measured(spend, then)),
       second: {
         value: amount(all.carts, "qty"),
-        words: all.carts === 1 ? "basket" : "baskets",
         change: changeOf({ prior: state }, changePct(all.carts, then.carts), "%"),
       },
       top: along === "loading" ? "loading" : along === "in" ? named : null,
@@ -148,6 +162,10 @@ export const basketsCard = (
           : "Nothing leans to it by a point",
     };
   });
+  return {
+    captions: { second: "Baskets", top: "Bought with, leans most" },
+    sides,
+  };
 };
 
 /** Everything each list's vendors sold across the 4 weeks, their share of all vendor sales, and the biggest of them. */
@@ -156,7 +174,7 @@ export const vendorsCard = (
   prior: LoadState,
 ): CardFigures => {
   const all = combined(vendors);
-  return both((side) => {
+  const sides = both<CardBlock>((side) => {
     const own = suppliersOf(vendors, side);
     const none = "None deliver it direct";
     if (!own.length) return { value: "—", top: null, none };
@@ -168,17 +186,19 @@ export const vendorsCard = (
       was: wasText(prior, fitAmount(sums.prior.sales, "sales")),
       second: {
         value: shareOf(sums.sales, all.sales),
-        words: "of all vendor sales",
         change: moves.share,
       },
       top: {
-        word: "Top",
         name: own[0].name,
         value: fitAmount(own[0].sales, "sales"),
       },
       none,
     };
   });
+  return {
+    captions: { second: "Share of all vendor sales", top: "Top vendor" },
+    sides,
+  };
 };
 
 /** One item in both periods. */

@@ -21,26 +21,28 @@ describe("Summary's cards", () => {
     const deals = [deal("up", "A", 80, 10, sum(150, 30)), deal("new", "A", 28, 20, sum(30, 30))];
     const before = { up: deal("up", "A", 40, 8, sum(100, 100)), down: deal("down", "B", 0, 0, sum(100)) };
     const card = dealsCard(deals, before, report, "sales", "in");
-    expect(card.A).toEqual({
+    expect(card.captions).toEqual({ second: "Share of sales on deal", top: "Top deal" });
+    expect(card.sides.A).toEqual({
       value: "$108",
       change: { text: "+170.0%", up: true },
       was: "was $40",
-      second: { value: "60.0%", words: "of sales on deal", change: { text: "+21.9 pts", up: true } },
-      top: { word: "Top deal", name: "up", value: "$80" },
+      second: { value: "60.0%", change: { text: "+21.9 pts", up: true } },
+      top: { name: "up", value: "$80" },
       none: "No deals",
     });
     // Nothing on deal then or now is no change, and there is no percent on nothing.
-    expect(card.B).toMatchObject({ value: "$0", change: undefined, was: "was $0", second: { value: "0.0%", change: { text: "0.0 pts", up: null } }, top: null });
+    expect(card.sides.B).toMatchObject({ value: "$0", change: undefined, was: "was $0", second: { value: "0.0%", change: { text: "0.0 pts", up: null } }, top: null });
 
     const units = dealsCard(deals, before, report, "qty", "in");
-    expect(units.A).toMatchObject({ value: "30", second: { words: "of units on deal" }, top: { name: "new", value: "20" } });
+    expect(units.captions.second).toBe("Share of units on deal");
+    expect(units.sides.A).toMatchObject({ value: "30", top: { name: "new", value: "20" } });
     // An item whose sales were mostly returned counts as it does on Deals.
     const returned = { ...report, items: [item("back", "A", 5, 0)] };
-    expect(dealsCard([deal("back", "A", 30, 30, sum(30))], {}, returned, "sales", "in").A.second?.value).toBe("100.0%");
+    expect(dealsCard([deal("back", "A", 30, 30, sum(30))], {}, returned, "sales", "in").sides.A.second?.value).toBe("100.0%");
   });
 
   it("waits for the prior weeks, and says when they didn't load", () => {
-    const at = (prior: "loading" | "failed") => dealsCard([], {}, report, "sales", prior).A;
+    const at = (prior: "loading" | "failed") => dealsCard([], {}, report, "sales", prior).sides.A;
     expect([at("loading").change, at("loading").second?.change]).toEqual(["loading", "loading"]);
     expect([at("failed").change, at("failed").was]).toEqual([undefined, "prior didn't load"]);
   });
@@ -52,31 +54,33 @@ describe("Summary's cards", () => {
     const sums = { now: basketSums([part(10, 400)]), prior: basketSums([part(8, 256)]) };
     const items = alongItems({ now: [{ store: "1", codes: ["x"], A: [5], B: [0] }], prior: [] }, sums, { x: "BREAD" });
     const card = basketsCard(sums, items, "in", "in");
-    expect(card.A).toMatchObject({
+    expect(card.captions).toEqual({ second: "Baskets", top: "Bought with, leans most" });
+    expect(card.sides.A).toMatchObject({
       value: "$40.00",
       change: { text: "+25.0%", up: true },
       was: "was $32.00",
-      second: { value: "10", words: "baskets", change: { text: "+25.0%", up: true } },
-      top: { word: "With", name: "BREAD", value: "50.0 pts" },
+      second: { value: "10", change: { text: "+25.0%", up: true } },
+      top: { name: "BREAD", value: "50.0 pts" },
     });
-    expect(card.B).toMatchObject({ value: "$25.00", second: { value: "1", words: "basket" }, top: null, none: "Nothing leans to it by a point" });
+    expect(card.sides.B).toMatchObject({ value: "$25.00", second: { value: "1" }, top: null, none: "Nothing leans to it by a point" });
     // The figures don't wait for the weeks before or for Bought with.
-    expect(basketsCard(sums, [], "loading", "loading").A).toMatchObject({ value: "$40.00", change: "loading", top: "loading" });
-    expect(basketsCard(sums, [], "failed", "failed").A).toMatchObject({ was: "prior didn't load", top: null, none: "Bought with didn't load" });
+    expect(basketsCard(sums, [], "loading", "loading").sides.A).toMatchObject({ value: "$40.00", change: "loading", top: "loading" });
+    expect(basketsCard(sums, [], "failed", "failed").sides.A).toMatchObject({ was: "prior didn't load", top: null, none: "Bought with didn't load" });
   });
 
   it("adds each list's vendors up across the 4 weeks, against the weeks before", () => {
     const vendor = (name: string, sales: number, prior: number, lists: VendorSums["lists"]): VendorSums => ({ key: name, name, kind: "direct", sales, costed: 0, cogs: 0, prior: { sales: prior, costed: 0, cogs: 0 }, lists });
     const vendors = [vendor("North", 1500, 800, ["A"]), vendor("Other", 1000, 1000, []), vendor("South", 500, 200, ["A"])];
-    expect(vendorsCard(vendors, "in").A).toMatchObject({
+    expect(vendorsCard(vendors, "in").captions).toEqual({ second: "Share of all vendor sales", top: "Top vendor" });
+    expect(vendorsCard(vendors, "in").sides.A).toMatchObject({
       value: "$2,000",
       change: { text: "+100.0%", up: true },
       was: "was $1,000",
-      second: { value: "66.7%", words: "of all vendor sales", change: { text: "+16.7 pts", up: true } },
-      top: { word: "Top", name: "North", value: "$1,500" },
+      second: { value: "66.7%", change: { text: "+16.7 pts", up: true } },
+      top: { name: "North", value: "$1,500" },
     });
-    expect(vendorsCard(vendors, "in").B).toEqual({ value: "—", top: null, none: "None deliver it direct" });
-    expect(vendorsCard(vendors, "loading").A.change).toBe("loading");
+    expect(vendorsCard(vendors, "in").sides.B).toEqual({ value: "—", top: null, none: "None deliver it direct" });
+    expect(vendorsCard(vendors, "loading").sides.A.change).toBe("loading");
   });
 
   it("names the biggest gain and drop, and counts what came and went", () => {

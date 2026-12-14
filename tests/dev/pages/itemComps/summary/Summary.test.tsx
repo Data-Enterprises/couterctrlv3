@@ -121,7 +121,7 @@ describe("the Summary tab", () => {
     api.along.mockImplementation(() => held.then(others));
     draw(true, 64);
     expect(await card("Baskets").findAllByText("was $32.00")).toHaveLength(2);
-    expect(card("Baskets").queryByText("With")).not.toBeInTheDocument();
+    expect(card("Baskets").queryByText("ITEM 3")).not.toBeInTheDocument();
     finish();
     expect(await card("Baskets").findByText("ITEM 3")).toBeInTheDocument();
   });

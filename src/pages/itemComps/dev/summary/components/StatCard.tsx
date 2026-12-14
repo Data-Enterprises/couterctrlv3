@@ -1,5 +1,5 @@
 // Utils
-import { CARD, SIDES } from "../../utils";
+import { CARD } from "../../utils";
 
 // Interfaces
 import type { ReactNode } from "react";
@@ -9,7 +9,7 @@ import type { CardFigures } from "../interfaces";
 // Components
 import CardHead from "./CardHead";
 import CardSkeleton from "./CardSkeleton";
-import ListBlock from "./ListBlock";
+import SideBySide from "./SideBySide";
 
 interface StatCardProps {
   title: string;
@@ -33,11 +33,7 @@ const StatCard = ({ title, note, tab, figures, children }: StatCardProps) => (
         {children}
       </div>
     ) : figures ? (
-      <div>
-        {SIDES.map((s) => (
-          <ListBlock key={s} side={s} block={figures[s]} />
-        ))}
-      </div>
+      <SideBySide figures={figures} />
     ) : (
       <CardSkeleton label={`Loading ${title}`} />
     )}
