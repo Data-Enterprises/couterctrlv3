@@ -8,7 +8,7 @@ import {
   scopeLine,
   scopeOf,
   searchSummary,
-} from "@/pages/tickets/dev/components/modals/utils/ticketOrigin";
+} from "@/pages/tickets/dev/components/newTicket/utils/ticketOrigin";
 
 const store = {
   storeid: 369,

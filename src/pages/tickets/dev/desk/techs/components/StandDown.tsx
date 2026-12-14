@@ -2,10 +2,10 @@
 import { useState } from "react";
 
 // Interfaces
-import type { TicketTech } from "../../../../../../../api/tickets";
+import type { TicketTech } from "../../../../../../api/tickets";
 
 // Components
-import SelectFilter from "../../../../../../../components-dev/filters/SelectFilter";
+import SelectFilter from "../../../../../../components-dev/filters/SelectFilter";
 
 interface StandDownProps {
   tech: TicketTech;

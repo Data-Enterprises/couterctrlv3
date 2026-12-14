@@ -1,18 +1,18 @@
 // Utils
-import { SEARCHABLE_FROM } from "../../../modals/utils";
+import { SEARCHABLE_FROM } from "../utils";
 
 // Interfaces
-import type { Mode } from "../../interfaces";
+import type { Mode } from "../interfaces";
 import type { SetStateAction } from "react";
 import type {
   TechWriteResp,
   TicketTech,
-} from "../../../../../../../api/tickets";
+} from "../../../../../../api/tickets";
 
 // Components
-import TextFilter from "../../../../../../../components-dev/filters/TextFilter";
+import TextFilter from "../../../../../../components-dev/filters/TextFilter";
 import TechRow from "./TechRow";
-import SkeletonRows from "../../../../../../../components-dev/skeleton/SkeletonRows";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 
 interface RosterListProps {
   techs: TicketTech[] | null;

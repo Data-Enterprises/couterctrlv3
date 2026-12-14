@@ -5,11 +5,11 @@ import type { RootState } from "@/store";
 import {
   pageStoreOf,
   searchForPage,
-} from "@/pages/tickets/dev/components/modals/utils";
+} from "@/pages/tickets/dev/components/newTicket/utils";
 import {
   originOf,
   searchSummary,
-} from "@/pages/tickets/dev/components/modals/utils/ticketOrigin";
+} from "@/pages/tickets/dev/components/newTicket/utils/ticketOrigin";
 
 const irvington = {
   storeid: 369,

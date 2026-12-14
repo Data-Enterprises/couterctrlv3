@@ -1,7 +1,7 @@
 // Hooks
 import { useEffect, useState } from "react";
-import { useToast } from "../../../../../../components/toasts/hooks/useToast";
-import { useDevApi } from "../../../../../../hooks/useDevApi";
+import { useToast } from "../../../../../components/toasts/hooks/useToast";
+import { useDevApi } from "../../../../../hooks/useDevApi";
 
 // API
 import {
@@ -15,13 +15,13 @@ import {
   type TechWriteResp,
   type TicketTech,
   type TicketTechsResp,
-} from "../../../../../../api/tickets";
+} from "../../../../../api/tickets";
 
 // Interfaces
-import type { Mode } from "../interfaces";
+import type { Mode } from "./interfaces";
 
 // Components
-import Modal from "../../../../../../components-dev/Modal";
+import Modal from "../../../../../components-dev/Modal";
 import StandDown from "./components/StandDown";
 import AddTech from "./components/AddTech";
 import RosterList from "./components/RosterList";

@@ -2,17 +2,17 @@
 import { useMemo, useState } from "react";
 
 // Utils
-import { nextTechCode } from "../../utils/techCodes";
+import { nextTechCode } from "../utils/techCodes";
 
 // Interfaces
 import type {
   TechCandidate,
   TicketTech,
-} from "../../../../../../../api/tickets";
+} from "../../../../../../api/tickets";
 
 // Components
-import SelectFilter from "../../../../../../../components-dev/filters/SelectFilter";
-import TextField from "../../../../../../../components-dev/inputs/TextField";
+import SelectFilter from "../../../../../../components-dev/filters/SelectFilter";
+import TextField from "../../../../../../components-dev/inputs/TextField";
 
 interface AddTechProps {
   candidates: TechCandidate[];

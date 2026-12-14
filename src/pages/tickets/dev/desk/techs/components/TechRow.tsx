@@ -1,6 +1,6 @@
 // Hooks
-import { useDevApi } from "../../../../../../../hooks/useDevApi";
-import { useToast } from "../../../../../../../components/toasts/hooks/useToast";
+import { useDevApi } from "../../../../../../hooks/useDevApi";
+import { useToast } from "../../../../../../components/toasts/hooks/useToast";
 
 // API
 import {
@@ -8,14 +8,14 @@ import {
   ticketFailed,
   type TechWriteResp,
   type TicketTech,
-} from "../../../../../../../api/tickets";
+} from "../../../../../../api/tickets";
 
 // Interfaces
-import type { Mode } from "../../interfaces";
+import type { Mode } from "../interfaces";
 import type { SetStateAction } from "react";
 
 // Components
-import Checkbox from "../../../../../../../components-dev/Checkbox";
+import Checkbox from "../../../../../../components-dev/Checkbox";
 
 interface TechRowProps {
   tech: TicketTech;

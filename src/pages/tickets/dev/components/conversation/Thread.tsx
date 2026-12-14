@@ -1,11 +1,11 @@
 // Utils
-import { fileSize } from "../../../utils/ticketsUtils";
+import { fileSize } from "../../utils/ticketsUtils";
 
 // Interfaces
 import type {
   TicketAttachment,
   TicketComment,
-} from "../../../../../../api/tickets";
+} from "../../../../../api/tickets";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 
 // Components

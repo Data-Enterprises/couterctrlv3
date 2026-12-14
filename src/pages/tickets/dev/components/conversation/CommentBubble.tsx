@@ -1,8 +1,8 @@
 // Utils
-import { stampText } from "../../../utils/ticketsUtils";
+import { stampText } from "../../utils/ticketsUtils";
 
 // Interfaces
-import type { TicketComment } from "../../../../../../api/tickets";
+import type { TicketComment } from "../../../../../api/tickets";
 
 interface CommentBubbleProps {
   comment: TicketComment;

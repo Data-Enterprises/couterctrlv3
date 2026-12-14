@@ -15,7 +15,7 @@ import { cleanStoreOptions, storesOf } from "../../utils";
 
 // Components
 import Modal from "../../../../../components-dev/Modal";
-import StoreChecklist from "../StoreChecklist";
+import StoreChecklist from "../../components/StoreChecklist";
 
 interface EditStoresModalProps {
   ticket: Ticket;

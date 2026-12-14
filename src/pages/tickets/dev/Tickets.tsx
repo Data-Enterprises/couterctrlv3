@@ -19,9 +19,9 @@ import { storesOnTickets } from "./utils";
 import TicketInbox from "./components/ticketInbox/TicketInbox";
 import TicketDetail from "./components/ticketDetail/TicketDetail";
 import TicketSidebar from "./components/TicketSidebar";
-import NewTicketModal from "./components/modals/NewTicketModal";
+import NewTicketModal from "./components/newTicket/NewTicketModal";
 import CloseTicketModal from "./components/modals/CloseTicketModal";
-import TechsModal from "./components/modals/techsModal/TechsModal";
+import TechsModal from "./desk/techs/TechsModal";
 
 /**
  * The Client Help Desk: one page, two views, and the server picks which

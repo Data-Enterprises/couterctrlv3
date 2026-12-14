@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import type { TicketsCtx } from "@/pages/tickets/dev/hooks";
-import NewTicketModal from "@/pages/tickets/dev/components/modals/NewTicketModal";
+import NewTicketModal from "@/pages/tickets/dev/components/newTicket/NewTicketModal";
 
 const storeOptions = vi.fn();
 vi.mock("@/api/tickets", async (importOriginal) => ({
