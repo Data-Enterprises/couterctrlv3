@@ -25,6 +25,23 @@ import type {
  *  one of them is a filter over rows already in hand. */
 export type QueueTab = "all" | "unassigned" | "mine" | "urgent" | "closed";
 
+/** The desk's three parts: the open queue, the closed tickets and the roster. */
+export type DeskSection = "queue" | "closed" | "techs";
+
+/** Who wrote a ticket's last public message, read from its thread. */
+export interface LastWord {
+  /** The ticket's updated_at when it was read: a newer one means read again. */
+  updated: string;
+  /** When that message was written. */
+  at: string;
+  /** Somebody off the desk wrote it, so the desk owes an answer. */
+  client: boolean;
+}
+
+/** The tab a saved view reads; the company views narrow All open themselves. */
+const tabOfView = (view: string): QueueTab =>
+  view === "mine" || view === "unassigned" || view === "urgent" ? view : "all";
+
 export interface TicketsState {
   loading: boolean;
   error: string | null;
@@ -78,8 +95,23 @@ export interface TicketsState {
   filters: TicketFilters;
 
   newOpen: boolean;
+  /** The closed ticket a new one follows up on, while the form is open for it. */
+  newAbout: number | null;
   closingOpen: boolean;
 
+  /** The server has answered once, so the page knows which view to draw. */
+  answered: boolean;
+  /**
+   * The list groups the reader has open, by key ("reply", "2026-10"). Null
+   * until they fold or open one: the list then opens its first group only.
+   */
+  openGroups: string[] | null;
+
+  deskSection: DeskSection;
+  /** The desk's saved view: all, mine, unassigned, urgent, or co:<company id>. */
+  deskView: string;
+  /** Who wrote last on each assigned open ticket, by ticket id. */
+  lastWord: Record<number, LastWord>;
 }
 
 export interface TicketFilters {
@@ -125,7 +157,13 @@ export const initialState: TicketsState = {
   company: null,
   filters: noFilters,
   newOpen: false,
+  newAbout: null,
   closingOpen: false,
+  answered: false,
+  openGroups: null,
+  deskSection: "queue",
+  deskView: "all",
+  lastWord: {},
 };
 
 const devTicketsSlice = createSlice({
@@ -148,6 +186,7 @@ const devTicketsSlice = createSlice({
       state.tickets = action.payload.tickets;
       state.caps = action.payload.caps;
       state.scope = action.payload.scope ?? null;
+      state.answered = true;
       // This IS the up-to-date list, so there is nothing left to offer.
       state.pending = null;
     },
@@ -165,6 +204,11 @@ const devTicketsSlice = createSlice({
     selectTicket: (state, action: PayloadAction<number | null>) => {
       state.selectedId = action.payload;
       state.detailLoading = action.payload !== null;
+      // Opening a ticket puts away a new one being written.
+      if (action.payload !== null) {
+        state.newOpen = false;
+        state.newAbout = null;
+      }
       // A different ticket's ids mean nothing here.
       state.lastCommentId = 0;
       if (action.payload === null) {
@@ -328,9 +372,36 @@ const devTicketsSlice = createSlice({
     },
     openNew: (state, action: PayloadAction<boolean>) => {
       state.newOpen = action.payload;
+      state.newAbout = null;
+    },
+    openFollowUp: (state, action: PayloadAction<number>) => {
+      state.newOpen = true;
+      state.newAbout = action.payload;
     },
     openClosing: (state, action: PayloadAction<boolean>) => {
       state.closingOpen = action.payload;
+    },
+    setOpenGroups: (state, action: PayloadAction<string[] | null>) => {
+      state.openGroups = action.payload;
+    },
+    setDeskSection: (state, action: PayloadAction<DeskSection>) => {
+      state.deskSection = action.payload;
+      if (action.payload !== "techs") {
+        state.tab =
+          action.payload === "closed" ? "closed" : tabOfView(state.deskView);
+      }
+      state.openGroups = null;
+    },
+    setDeskView: (state, action: PayloadAction<string>) => {
+      state.deskView = action.payload;
+      state.tab = tabOfView(action.payload);
+      state.openGroups = null;
+    },
+    setLastWord: (
+      state,
+      action: PayloadAction<{ id: number; word: LastWord }>,
+    ) => {
+      state.lastWord[action.payload.id] = action.payload.word;
     },
     resetTickets: () => initialState,
   },
@@ -361,7 +432,12 @@ export const {
   setFilters,
   clearFilters,
   openNew,
+  openFollowUp,
   openClosing,
+  setOpenGroups,
+  setDeskSection,
+  setDeskView,
+  setLastWord,
   resetTickets,
 } = devTicketsSlice.actions;
 

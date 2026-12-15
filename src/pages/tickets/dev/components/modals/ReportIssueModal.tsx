@@ -7,7 +7,7 @@ import { useTicketsCtx } from "../../hooks";
 import { closeReportIssue } from "../../../../../features/appSlice";
 
 // Components
-import NewTicketModal from "./NewTicketModal";
+import NewTicketModal from "../newTicket/NewTicketModal";
 
 /**
  * Filing a ticket without leaving the page. Mounted once in `App`, because
