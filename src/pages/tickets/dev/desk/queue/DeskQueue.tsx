@@ -30,7 +30,7 @@ import {
 import SelectFilter from "../../../../../components-dev/filters/SelectFilter";
 import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import TicketGroup from "../../components/TicketGroup";
-import InboxFilters from "../ticketInbox/components/InboxFilters";
+import InboxFilters from "./components/InboxFilters";
 import DeskHeader from "./components/DeskHeader";
 import SavedViews from "./components/SavedViews";
 import QueueSearch from "./components/QueueSearch";

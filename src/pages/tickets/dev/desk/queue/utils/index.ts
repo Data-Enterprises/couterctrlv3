@@ -3,9 +3,20 @@ import { parseServerTime, isMine, isUnassigned } from "../../../utils/ticketsUti
 import { companyText, storeChipText, storesOf } from "../../../utils";
 
 // Interfaces
-import type { Ticket, TicketComment } from "../../../../../../api/tickets";
+import type { Ticket, TicketComment, TicketStatus } from "../../../../../../api/tickets";
 import type { DeskSection, LastWord } from "../../../../../../features/dev/devTicketsSlice";
 import type { AgeTone, DeskGroup, SavedView } from "../interfaces";
+
+/** Closed has its own folder in the rail, so it is not one of the statuses
+ *  you narrow an open pile by. */
+export const STATUSES: TicketStatus[] = ["open", "in_progress", "waiting"];
+
+export const PRIORITIES = [
+  { value: "urgent", label: "Urgent" },
+  { value: "high", label: "High" },
+  { value: "normal", label: "Normal" },
+  { value: "low", label: "Low" },
+];
 
 /** The desk's parts, as the header's switch shows them. */
 export const DESK_SECTIONS: { key: DeskSection; label: string }[] = [
