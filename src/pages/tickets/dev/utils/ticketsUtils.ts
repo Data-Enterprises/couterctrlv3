@@ -148,6 +148,12 @@ export const parseServerTime = (iso: string): number => {
   return Date.parse(zoned ? iso : `${iso}Z`);
 };
 
+/** Newest opened first, the left panels' order; the ticket number breaks a tie. */
+export const newestFirst = (rows: Ticket[]): Ticket[] =>
+  [...rows].sort(
+    (a, b) => parseServerTime(b.created_at) - parseServerTime(a.created_at) || b.id - a.id,
+  );
+
 /**
  * Why a new ticket did not send, in words the sender can act on. The server's
  * "no company" 400 is shown as written; anything else reads as our fault.

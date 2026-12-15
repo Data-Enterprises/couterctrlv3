@@ -108,6 +108,14 @@ describe("the open queue's groups", () => {
     expect(groups.flatMap((g) => g.rows).length).toBe(rows.length);
   });
 
+  it("lists each group newest opened first, the ticket number breaking a tie", () => {
+    const older = ticket(30, { assignee_id: null, assigned_tech: null, created_at: "2026-12-01T10:00:00" });
+    const newer = ticket(31, { assignee_id: null, assigned_tech: null, created_at: "2026-12-14T10:00:00" });
+    const twin = ticket(32, { assignee_id: null, assigned_tech: null, created_at: "2026-12-14T10:00:00" });
+    const [group] = deskGroups([older, newer, twin], {}, "queue");
+    expect(group.rows.map((t) => t.id)).toEqual([32, 31, 30]);
+  });
+
   it("drops a group with nothing in it", () => {
     expect(deskGroups([answered], lastWord, "queue").map((g) => g.key)).toEqual(["progress"]);
   });

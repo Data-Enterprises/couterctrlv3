@@ -1,5 +1,5 @@
 // Utils
-import { isUnassigned, parseServerTime, stampText } from "../../utils/ticketsUtils";
+import { isUnassigned, newestFirst, parseServerTime, stampText } from "../../utils/ticketsUtils";
 import { storesOf } from "../../utils";
 
 // Interfaces
@@ -39,7 +39,8 @@ const monthName = (key: string) =>
 
 /**
  * The list's groups, empty ones left out: by where each ticket stands when
- * open, by the month it closed (newest first) when closed.
+ * open (newest opened first), by the month it closed when closed (latest
+ * closing first).
  */
 export const clientGroups = (tickets: Ticket[], view: ClientView): ClientGroup[] => {
   if (view === "open") {
@@ -47,7 +48,7 @@ export const clientGroups = (tickets: Ticket[], view: ClientView): ClientGroup[]
     return OPEN_GROUPS.map((g) => ({
       key: g.key,
       name: g.name,
-      rows: open.filter(g.holds),
+      rows: newestFirst(open.filter(g.holds)),
     })).filter((g) => g.rows.length > 0);
   }
   const closed = tickets.filter((t) => t.status === "closed");
@@ -55,7 +56,9 @@ export const clientGroups = (tickets: Ticket[], view: ClientView): ClientGroup[]
   return months.map((m) => ({
     key: m,
     name: monthName(m),
-    rows: closed.filter((t) => closedMonth(t) === m),
+    rows: closed
+      .filter((t) => closedMonth(t) === m)
+      .sort((a, b) => parseServerTime(b.closed_at ?? b.updated_at) - parseServerTime(a.closed_at ?? a.updated_at)),
   }));
 };
 

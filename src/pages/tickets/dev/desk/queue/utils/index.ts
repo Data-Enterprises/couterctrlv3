@@ -1,5 +1,5 @@
 // Utils
-import { parseServerTime, isMine, isUnassigned } from "../../../utils/ticketsUtils";
+import { parseServerTime, isMine, isUnassigned, newestFirst } from "../../../utils/ticketsUtils";
 import { companyText, storeChipText, storesOf } from "../../../utils";
 
 // Interfaces
@@ -101,7 +101,7 @@ export const sinceOf = (
       ? ticket.created_at
       : ticket.updated_at;
 
-/** The queue in its groups, oldest first in each; empty groups left out. Closed is one list, newest first. */
+/** The queue in its groups, newest opened first in each; empty groups left out. Closed groups by when each closed. */
 export const deskGroups = (
   rows: Ticket[],
   lastWord: Record<number, LastWord>,
@@ -110,13 +110,7 @@ export const deskGroups = (
   if (section === "closed") return closedGroups(rows);
   return QUEUE_GROUPS.map((g) => ({
     ...g,
-    rows: rows
-      .filter((t) => queueGroupOf(t, lastWord) === g.key)
-      .sort(
-        (a, b) =>
-          parseServerTime(sinceOf(a, g.key, lastWord)) -
-          parseServerTime(sinceOf(b, g.key, lastWord)),
-      ),
+    rows: newestFirst(rows.filter((t) => queueGroupOf(t, lastWord) === g.key)),
   })).filter((g) => g.rows.length > 0);
 };
 

@@ -70,6 +70,31 @@ describe("the client list's open groups", () => {
   });
 });
 
+describe("the client list's order", () => {
+  it("lists an open group newest opened first", () => {
+    const [group] = clientGroups(
+      [
+        ticket(40, { created_at: "2026-10-26T10:00:00" }),
+        ticket(103, { created_at: "2026-12-15T15:38:00" }),
+        ticket(34, { created_at: "2026-10-21T10:00:00" }),
+      ],
+      "open",
+    );
+    expect(group.rows.map((t) => t.id)).toEqual([103, 40, 34]);
+  });
+
+  it("lists a closed month latest closing first", () => {
+    const [group] = clientGroups(
+      [
+        ticket(1, { status: "closed", closed_at: "2026-10-02T09:00:00" }),
+        ticket(2, { status: "closed", closed_at: "2026-10-20T09:00:00" }),
+      ],
+      "closed",
+    );
+    expect(group.rows.map((t) => t.id)).toEqual([2, 1]);
+  });
+});
+
 describe("the client list's closed groups", () => {
   it("groups by the month each closed, newest month first", () => {
     const groups = clientGroups(

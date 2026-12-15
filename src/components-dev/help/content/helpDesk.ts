@@ -118,7 +118,7 @@ export const HELP_DESK_HELP: HelpContent = {
         },
         {
           title: "Read the groups",
-          pre: "Needs response is where the client wrote last on a ticket somebody has. Then Unassigned, In progress and Waiting on the customer, oldest first. An age in Needs response turns amber at a day and red at three.",
+          pre: "Needs response is where the client wrote last on a ticket somebody has. Then Unassigned, In progress and Waiting on the customer, newest first. An age in Needs response turns amber at a day and red at three.",
           anchor: "queue-groups",
         },
         {
@@ -302,7 +302,7 @@ export const HELP_DESK_HELP: HelpContent = {
           badge: "In the queue",
           tone: "ok",
           title: "It is waiting its turn",
-          why: "The desk works its queue oldest first, urgent tickets ahead.",
+          why: "The desk works through the open tickets, urgent ones first.",
           todo: ["If it has become more urgent, say so in the thread."],
         },
       ],
