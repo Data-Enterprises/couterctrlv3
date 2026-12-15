@@ -36,6 +36,7 @@ import devUpcScannerReducer from "../features/dev/devUpcScannerSlice";
 import devPriceOptReducer from "../features/dev/devPriceOptSlice";
 import devMarkdownsReducer from "../features/dev/devMarkdownsSlice";
 import devItemCompsReducer from "../features/dev/devItemCompsSlice";
+import devNotificationsReducer from "../features/dev/devNotificationsSlice";
 
 
 /**
@@ -92,6 +93,7 @@ export const devReducers = {
   priceOpt: devPriceOptReducer,
   markdowns: devMarkdownsReducer,
   itemComps: devItemCompsReducer,
+  notifications: devNotificationsReducer,
 } satisfies Record<string, Reducer>;
 
 type DevState = { [K in keyof typeof devReducers]: ReturnType<(typeof devReducers)[K]> };

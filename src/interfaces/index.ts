@@ -2797,6 +2797,12 @@ export interface InvoiceLineRow {
   /** Null when the line carries no retail, so the panel can show a dash rather
    *  than a misleading 0.0%. */
   marginPct: string | null;
+  /** The extended retail before the suggested corrections changed it; null
+   *  when they did not. */
+  retailBefore: string | null;
+  /** What the invoice totals count this line's cost as, to four places, when
+   *  the suggested corrections count it differently from `extCost`; else null. */
+  costCounted: string | null;
 }
 
 //////////////////////////////////////////////////////////////

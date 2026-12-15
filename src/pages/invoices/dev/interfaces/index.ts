@@ -1,5 +1,5 @@
 /** What can be taken from a read invoice file. */
-export type InvoiceChoice = "raw" | "orders" | "send";
+export type InvoiceChoice = "raw" | "lines" | "send";
 
 /** One of them, with what it carries. */
 export interface InvoiceOption {
@@ -7,6 +7,6 @@ export interface InvoiceOption {
   title: string;
   caption: string;
   points: string[];
-  /** Only the send is per store: the endpoint takes one. */
+  /** The lines go out under the file's store, downloaded or sent. */
   needsStore?: boolean;
 }

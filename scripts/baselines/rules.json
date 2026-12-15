@@ -428,9 +428,6 @@
     "labels": 1,
     "shape-props-name": 1
   },
-  "src/pages/invoices/dev/core/encodeField.ts": {
-    "labels": 1
-  },
   "src/pages/invoices/dev/core/fixedWidth.ts": {
     "labels": 1
   },
@@ -466,16 +463,10 @@
   "src/pages/invoices/dev/vendors/awg/exportLines.ts": {
     "labels": 1
   },
-  "src/pages/invoices/dev/vendors/awg/exportOrders.ts": {
-    "labels": 1
-  },
   "src/pages/invoices/dev/vendors/awg/group.ts": {
     "labels": 1
   },
   "src/pages/invoices/dev/vendors/awg/index.ts": {
-    "labels": 1
-  },
-  "src/pages/invoices/dev/vendors/awg/rebuildFile.ts": {
     "labels": 1
   },
   "src/pages/invoices/dev/vendors/awg/reconcile.ts": {

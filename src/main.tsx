@@ -50,6 +50,7 @@ import Dashboard from "./pages/quicksight/Dashboard.tsx";
 import Tickets from "./pages/tickets/Tickets.tsx";
 import Markdowns from "./pages/markdowns/Markdowns.tsx";
 import ItemComps from "./pages/itemComps/ItemComps.tsx";
+import Notifications from "./pages/notifications/Notifications.tsx";
 
 // Before the first render, so nothing is missed — a ticket filed about the
 // screen somebody is looking at wants every call that drew it.
@@ -116,6 +117,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="tickets" element={<Tickets />} />
                 <Route path="markdowns" element={<Markdowns />} />
                 <Route path="item-comps" element={<ItemComps />} />
+                <Route path="notifications" element={<Notifications />} />
                 {/* A last_route saved in user prefs can name a page that no
                     longer exists; land on Sales rather than a blank outlet. */}
                 <Route path="*" element={<Navigate to="/sales" replace />} />
