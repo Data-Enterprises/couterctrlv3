@@ -78,6 +78,8 @@ export interface TicketsState {
   filters: TicketFilters;
 
   newOpen: boolean;
+  /** The closed ticket a new one follows up on, while the form is open for it. */
+  newAbout: number | null;
   closingOpen: boolean;
 
   /** The server has answered once, so the page knows which view to draw. */
@@ -132,6 +134,7 @@ export const initialState: TicketsState = {
   company: null,
   filters: noFilters,
   newOpen: false,
+  newAbout: null,
   closingOpen: false,
   answered: false,
   openGroups: null,
@@ -175,6 +178,11 @@ const devTicketsSlice = createSlice({
     selectTicket: (state, action: PayloadAction<number | null>) => {
       state.selectedId = action.payload;
       state.detailLoading = action.payload !== null;
+      // Opening a ticket puts away a new one being written.
+      if (action.payload !== null) {
+        state.newOpen = false;
+        state.newAbout = null;
+      }
       // A different ticket's ids mean nothing here.
       state.lastCommentId = 0;
       if (action.payload === null) {
@@ -338,6 +346,11 @@ const devTicketsSlice = createSlice({
     },
     openNew: (state, action: PayloadAction<boolean>) => {
       state.newOpen = action.payload;
+      state.newAbout = null;
+    },
+    openFollowUp: (state, action: PayloadAction<number>) => {
+      state.newOpen = true;
+      state.newAbout = action.payload;
     },
     openClosing: (state, action: PayloadAction<boolean>) => {
       state.closingOpen = action.payload;
@@ -374,6 +387,7 @@ export const {
   setFilters,
   clearFilters,
   openNew,
+  openFollowUp,
   openClosing,
   setOpenGroups,
   resetTickets,

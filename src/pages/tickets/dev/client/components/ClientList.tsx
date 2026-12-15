@@ -100,7 +100,7 @@ const ClientList = () => {
                 key={t.id}
                 ticket={t}
                 line={rowLine(t, ctx.userid)}
-                selected={t.id === ctx.selectedId}
+                selected={t.id === ctx.selectedId && !ctx.newOpen}
                 onSelect={ctx.open}
               />
             ))}

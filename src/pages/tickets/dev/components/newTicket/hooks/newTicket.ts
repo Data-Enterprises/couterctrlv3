@@ -12,6 +12,7 @@ import { getStoresAssignedToUserGroup } from "../../../../../../api/groups";
 import {
   getTicketStoreOptions,
   ticketFailed,
+  type Ticket,
   type TicketPriority,
   type TicketStoreOption,
 } from "../../../../../../api/tickets";
@@ -20,6 +21,7 @@ import {
 import {
   consolidate,
   getPageCalls,
+  groupAsFile,
   withinBudget,
   type CallGroup,
 } from "../../../../../../utils/pageCalls";
@@ -29,10 +31,13 @@ import {
   cleanStoreOptions,
   initialStorePicks,
   optionsForGroup,
+  storesOf,
 } from "../../../utils";
 import {
   originOf,
   pageUsesSearch,
+  scopeLine,
+  scopeOf,
   searchSummary,
   suggestedTitle,
 } from "../utils/ticketOrigin";
@@ -45,6 +50,8 @@ interface NewTicketFormInput {
   /** Filing from another page closes back to that page rather than to the
    *  queue, so the caller says what closing means. */
   onClose?: () => void;
+  /** The closed ticket this one follows up on: it starts from its title, category and stores. */
+  about?: Ticket | null;
 }
 
 /**
@@ -52,7 +59,11 @@ interface NewTicketFormInput {
  * to attach), the stores it is about, the title, description, priority,
  * category and files, and the send.
  */
-export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
+export const useNewTicketForm = ({
+  from,
+  onClose,
+  about = null,
+}: NewTicketFormInput) => {
   const ctx = useTicketsCtx();
   const { url, token } = useDevApi();
 
@@ -94,18 +105,29 @@ export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
   const [options, setOptions] = useState<TicketStoreOption[] | null>(() =>
     ctx.isTech ? null : assignedAsOptions(assignedStores),
   );
-  const [start] = useState(() =>
-    ctx.isTech
-      ? { picked: [] as number[], ask: true }
-      : initialStorePicks({
-          options: assignedAsOptions(assignedStores),
-          isTech: false,
-          searchedStoreId,
-        }),
-  );
+  const [start] = useState(() => {
+    if (ctx.isTech) return { picked: [] as number[], ask: true };
+    const mine = assignedAsOptions(assignedStores);
+    const first = initialStorePicks({
+      options: mine,
+      isTech: false,
+      searchedStoreId,
+    });
+    if (!about || !first.ask) return first;
+    // A follow-up starts on the stores the closed ticket was about, those still theirs.
+    const have = new Set(mine.map((o) => o.storeid));
+    return {
+      picked: storesOf(about)
+        .map((s) => s.storeid)
+        .filter((id) => have.has(id)),
+      ask: true,
+    };
+  });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [picked, setPicked] = useState<number[]>(start.picked);
-  const [notAbout, setNotAbout] = useState(false);
+  const [notAbout, setNotAbout] = useState<boolean>(
+    () => about !== null && start.ask && storesOf(about).length === 0,
+  );
   const askStores = start.ask;
   const list = options ?? [];
   const optionsError =
@@ -207,10 +229,17 @@ export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
   const [evidenceOpen, setEvidenceOpen] = useState(kept.length <= 3);
   const chosen = kept.filter((g) => !skip.has(g.key));
 
-  const [title, setTitle] = useState(origin ? suggestedTitle(origin) : "");
+  const [title, setTitle] = useState<string>(
+    about
+      ? `Follow-up: ${about.title}`
+      : origin
+        ? suggestedTitle(origin)
+        : "",
+  );
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TicketPriority>("normal");
   const [category, setCategory] = useState(() => {
+    if (about) return about.category_id ? String(about.category_id) : "";
     if (!origin?.category) return "";
     const match = ctx.lookups?.categories?.find(
       (c) => c.name === origin.category,
@@ -248,6 +277,48 @@ export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
   const [sendError, setSendError] = useState<string | null>(null);
   const ready =
     title.trim() !== "" && description.trim() !== "" && storesAnswered;
+
+  const send = async () => {
+    setSendError(null);
+    // A follow-up names the ticket it follows, under what they wrote.
+    const body = about
+      ? `${description}\n\nFollows up on ${about.ticket_number}.`
+      : description;
+    const why = await ctx.file(
+      {
+        title,
+        /** The scope goes under what they wrote, not over it. It is the first message in the thread, so a tech reads. */
+        description: origin
+          ? `${body}
+
+—
+${scopeLine(search, origin, narrowedTo)}`
+          : body,
+        priority,
+        category_id: category ? Number(category) : null,
+        // The stores are on the ticket as data now
+        storeids: notAbout ? [] : picked,
+        ...(ctx.canFileInternal && internal ? { is_internal: true } : {}),
+      },
+      origin
+        ? [
+            ...files,
+            ...chosen.map(groupAsFile),
+            // The page, the search and the dates as a record. The
+            // stores ride on the ticket; this says what was on screen.
+            new File(
+              [JSON.stringify(scopeOf(search, origin, narrowedTo), null, 2)],
+              "scope.json",
+              { type: "application/json" },
+            ),
+          ]
+        : files,
+      // Filed from another page: there is no pane here to open it into, so the form closes and the toast is the receipt.
+      onClose,
+    );
+    // A user with no company is told why, and that a manager can fix it (the server's own words).
+    if (why) setSendError(why);
+  };
 
   const priorities = (
     ctx.lookups?.priorities ?? ["low", "normal", "high", "urgent"]
@@ -301,7 +372,7 @@ export const useNewTicketForm = ({ from, onClose }: NewTicketFormInput) => {
     setInternal,
     fileError,
     sendError,
-    setSendError,
+    send,
     kept,
     dropped,
   };

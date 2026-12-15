@@ -2,6 +2,9 @@
 import { useMemo, useRef, useState } from "react";
 import { useFollowThread, usePolling, useTicketsCtx } from "../../hooks";
 
+// Redux
+import { openFollowUp } from "../../../../../features/dev/devTicketsSlice";
+
 // Utils
 import { attachmentProblem } from "../../utils/ticketsUtils";
 import { clientThread, sentFrom } from "../utils";
@@ -91,7 +94,10 @@ const ClientTicket = () => {
       />
       {/* Clients never reopen: a closed ticket has no reply box. */}
       {ticket.status === "closed" ? (
-        <ClosedBar ticket={ticket} />
+        <ClosedBar
+          ticket={ticket}
+          onFollowUp={() => ctx.dispatch(openFollowUp(ticket.id))}
+        />
       ) : (
         <Composer
           draft={draft}

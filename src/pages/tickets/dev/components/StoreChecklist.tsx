@@ -11,6 +11,7 @@ import type { TicketStoreOption } from "../../../../api/tickets";
 // Components
 import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import Checkbox from "../../../../components-dev/Checkbox";
+import TextFilter from "../../../../components-dev/filters/TextFilter";
 import Bar from "../../../../components-dev/skeleton/Bar";
 import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 
@@ -85,19 +86,11 @@ const StoreChecklist = ({
       ) : (
         <>
           {searchable && (
-            <>
-              <label htmlFor="ticket-store-search" className="sr-only">
-                Find a store
-              </label>
-              <input
-                id="ticket-store-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Find a store by number, name or company"
-                className="w-full rounded-lg border border-brand_line bg-custom-white px-3 py-1.5 text-[12.5px]"
-              />
-            </>
+            <TextFilter
+              value={query}
+              onChange={setQuery}
+              placeholder="Find a store by number, name or company"
+            />
           )}
 
           <div

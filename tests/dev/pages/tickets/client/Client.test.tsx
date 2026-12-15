@@ -7,8 +7,10 @@ import type { Ticket, TicketComment } from "@/api/tickets";
 import type { TicketsCtx } from "@/pages/tickets/dev/hooks";
 import Client from "@/pages/tickets/dev/client/Client";
 
-vi.mock("@/pages/tickets/dev/components/newTicket/NewTicketModal", () => ({
-  default: () => <div>the form</div>,
+vi.mock("@/pages/tickets/dev/client/components/ClientNewTicket", () => ({
+  default: ({ about }: { about: { ticket_number: string } | null }) => (
+    <div>the form{about ? ` about ${about.ticket_number}` : ""}</div>
+  ),
 }));
 
 let ctx: TicketsCtx;
@@ -76,6 +78,7 @@ const ctxWith = (over: Partial<TicketsCtx> = {}) =>
     lookups: null,
     working: false,
     newOpen: false,
+    newAbout: null,
     isTech: false,
     canManage: false,
     canFileInternal: false,
@@ -162,6 +165,26 @@ describe("Tickets for a client", () => {
     draw();
     expect(screen.queryByRole("textbox", { name: "Write a reply" })).not.toBeInTheDocument();
     expect(screen.getAllByText(/Closed .* \| Fixed/).length).toBeGreaterThan(0);
+  });
+
+  it("writes a new ticket in the middle panel, in place of the open one", () => {
+    ctx = ctxWith({ newOpen: true, selectedId: 20, detail: closed });
+    draw();
+    expect(screen.getByText("the form")).toBeInTheDocument();
+    expect(screen.queryByText("About this ticket")).not.toBeInTheDocument();
+  });
+
+  it("offers New ticket about this on a closed ticket", async () => {
+    ctx = ctxWith({ tab: "closed", selectedId: 20, detail: closed });
+    draw();
+    await userEvent.click(screen.getByRole("button", { name: "New ticket about this" }));
+    expect(ctx.dispatch).toHaveBeenCalledWith({ type: "devTickets/openFollowUp", payload: 20 });
+  });
+
+  it("hands the form the ticket it follows up on", () => {
+    ctx = ctxWith({ newOpen: true, newAbout: 20 });
+    draw();
+    expect(screen.getByText("the form about TCK-20")).toBeInTheDocument();
   });
 
   const expanded = (name: RegExp) =>

@@ -1,14 +1,8 @@
 // Hooks
 import { useNewTicketForm } from "./hooks/newTicket";
 
-// Redux
-
 // API
 import { type TicketPriority } from "../../../../../api/tickets";
-
-// Utils
-import { groupAsFile } from "../../../../../utils/pageCalls";
-import { scopeLine, scopeOf } from "./utils/ticketOrigin";
 
 // Components
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
@@ -16,8 +10,9 @@ import Modal from "../../../../../components-dev/Modal";
 import Checkbox from "../../../../../components-dev/Checkbox";
 import TextField from "../../../../../components-dev/inputs/TextField";
 import SelectFilter from "../../../../../components-dev/filters/SelectFilter";
-import StoreChecklist from "../StoreChecklist";
 import NewTicketAttachments from "./components/NewTicketAttachments";
+import NewTicketStores from "./components/NewTicketStores";
+import DescriptionField from "./components/DescriptionField";
 
 interface NewTicketModalProps {
   /** Where the reporter was when they raised it. Absent when the form is
@@ -36,12 +31,10 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
   const {
     ctx,
     origin,
-    search,
     summary,
     list,
     optionsError,
     listed,
-    narrowedTo,
     onlyStore,
     accessPage,
     chosen,
@@ -75,7 +68,7 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
     setInternal,
     fileError,
     sendError,
-    setSendError,
+    send,
     kept,
     dropped,
   } = useNewTicketForm({ from, onClose });
@@ -213,60 +206,26 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
           </label>
         </div>
 
-        {onlyStore ? (
-          <p className="m-0 text-[12.5px] text-content/95">
-            About{" "}
-            <span className="font-medium text-content">
-              {onlyStore.store_name}
-            </span>
-            , your store.
-          </p>
-        ) : (
-          <StoreChecklist
-            options={listed}
-            picked={picked}
-            onPicked={setPicked}
-            notAbout={notAbout}
-            onNotAbout={setNotAbout}
-            searchable={list.length > 12}
-            loadError={optionsError}
-            extra={
-              <>
-                {listed && listed.length < list.length && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAllStores(true)}
-                    className="self-start text-[11.5px] font-medium text-brand_navy_hover underline underline-offset-2"
-                  >
-                    Showing the stores in this group. Show all {list.length} of
-                    yours
-                  </button>
-                )}
-                {accessPage && (
-                  <span className="text-[11.5px] text-content/95">
-                    About someone&apos;s access? Tick the store they work at, so
-                    its manager sees this too.
-                  </span>
-                )}
-              </>
-            }
-          />
-        )}
+        <NewTicketStores
+          onlyStore={onlyStore}
+          listed={listed}
+          total={list.length}
+          picked={picked}
+          setPicked={setPicked}
+          notAbout={notAbout}
+          setNotAbout={setNotAbout}
+          loadError={optionsError}
+          onShowAll={() => setShowAllStores(true)}
+          accessPage={accessPage}
+        />
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[12.5px] font-medium">What is happening</span>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={5}
-            placeholder="Receipt printer stops after about ten receipts..."
-            className="w-full border border-brand_line rounded-lg px-3 py-2 text-[13.5px] resize-none bg-custom-white"
-          />
-          <span className="text-[11px] text-content/95">
-            This becomes the first message in the thread, so the tech reads it
-            where the conversation is.
-          </span>
-        </label>
+        <DescriptionField
+          label="What is happening"
+          value={description}
+          onChange={setDescription}
+          placeholder="Receipt printer stops after about ten receipts..."
+          hint="This becomes the first message in the thread, so the tech reads it where the conversation is."
+        />
 
         <NewTicketAttachments
           picker={picker}
@@ -303,49 +262,7 @@ const NewTicketModal = ({ from, onClose }: NewTicketModalProps) => {
         )}
         <button
           type="button"
-          onClick={async () => {
-            setSendError(null);
-            const why = await ctx.file(
-              {
-                title,
-                /** The scope goes under what they wrote, not over it. It is the first message in the thread, so a tech reads. */
-                description: origin
-                  ? `${description}
-
-—
-${scopeLine(search, origin, narrowedTo)}`
-                  : description,
-                priority,
-                category_id: category ? Number(category) : null,
-                // The stores are on the ticket as data now
-                storeids: notAbout ? [] : picked,
-                ...(ctx.canFileInternal && internal ? { is_internal: true } : {}),
-              },
-              origin
-                ? [
-                    ...files,
-                    ...chosen.map(groupAsFile),
-                    // The page, the search and the dates as a record. The
-                    // stores ride on the ticket; this says what was on screen.
-                    new File(
-                      [
-                        JSON.stringify(
-                          scopeOf(search, origin, narrowedTo),
-                          null,
-                          2,
-                        ),
-                      ],
-                      "scope.json",
-                      { type: "application/json" },
-                    ),
-                  ]
-                : files,
-              // Filed from another page: there is no pane here to open it into, so the form closes and the toast is the receipt.
-              onClose,
-            );
-            // A user with no company is told why, and that a manager can fix it (the server's own words).
-            if (why) setSendError(why);
-          }}
+          onClick={send}
           disabled={!ready || ctx.working}
           className="text-[12.5px] font-semibold px-5 py-1.5 rounded-lg bg-brand_navy text-custom-white hover:bg-brand_navy_hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
