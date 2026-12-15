@@ -5,7 +5,7 @@ import { DEAL_BOX_COLS } from "../utils";
 import type { ReactNode } from "react";
 
 interface DealLineProps {
-  label: ReactNode;
+  label: string;
   /** Deal, then regular. */
   cells: ReactNode[];
   last?: boolean;
@@ -16,7 +16,7 @@ const DealLine = ({ label, cells, last = false }: DealLineProps) => (
   <div
     className={`${DEAL_BOX_COLS} min-h-6 ${last ? "" : "border-b border-line_hair"}`}
   >
-    <span className="flex items-center gap-1.5 min-w-0 truncate">{label}</span>
+    <span className="truncate">{label}</span>
     {cells.map((c, i) => (
       <span key={i} className="text-right whitespace-nowrap">
         {c}

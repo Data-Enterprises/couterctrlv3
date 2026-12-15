@@ -5,7 +5,7 @@ import { useCartLoad } from "../../hooks/carts";
 import { measured, measureMoved } from "../../utils/carts";
 import { amount } from "../../utils/format";
 import { WEEKS } from "../../utils/weeks";
-import { DEAL_BOX_COLS, PRIOR_BAR } from "../utils";
+import { DEAL_BOX_COLS } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -38,15 +38,7 @@ const DealBox = ({ side, now, prior, measure }: DealBoxProps) => {
         <span className="text-right">Regular</span>
       </div>
       <DealLine
-        label={
-          <>
-            <span
-              aria-hidden
-              className={`flex-none w-[9px] h-[9px] rounded-sm border ${PRIOR_BAR[side]}`}
-            />
-            Prior {WEEKS} weeks
-          </>
-        }
+        label={`Prior ${WEEKS} weeks`}
         cells={[
           was(measured(measure, prior.deal)),
           was(measured(measure, prior.regular)),

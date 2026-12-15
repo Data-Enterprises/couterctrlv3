@@ -1,6 +1,7 @@
 // Utils
 import { amount } from "../../utils/format";
-import { DEAL_BAR, dealShare } from "../utils";
+import { WEEKS } from "../../utils/weeks";
+import { DEAL_BAR, dealShare, PRIOR_BAR } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -11,7 +12,7 @@ interface DealCornerProps {
   sums: BasketSums[Side];
 }
 
-/** The deal box's top left: how many of the list's baskets were on deal, as a figure and a split bar. */
+/** The deal box's top left: how many of the list's baskets were on deal, as a figure and a split bar, over the bars' key. Each key entry keeps to one line, so a box too narrow for both stacks them. */
 const DealCorner = ({ side, sums }: DealCornerProps) => {
   const share = dealShare(sums);
   return (
@@ -36,6 +37,20 @@ const DealCorner = ({ side, sums }: DealCornerProps) => {
             <span className={`flex-1 ${DEAL_BAR[side].regular}`} />
           </>
         )}
+      </span>
+      <span className="flex flex-wrap gap-x-2.5 gap-y-0.5 pt-1 text-[11px]">
+        <span className="flex items-center gap-1 whitespace-nowrap">
+          <span
+            className={`w-2 h-2 rounded-sm ${DEAL_BAR[side].deal}`}
+          />
+          Last {WEEKS} wks
+        </span>
+        <span className="flex items-center gap-1 whitespace-nowrap">
+          <span
+            className={`w-2 h-2 rounded-sm border ${PRIOR_BAR[side]}`}
+          />
+          Prior {WEEKS} wks
+        </span>
       </span>
     </div>
   );
