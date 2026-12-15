@@ -11,6 +11,9 @@ describe("emailOk", () => {
     "jo@acme.c",
     "jo@acme.internal",
     "jo@acme.example",
+    // Test users: only an ending of .test is reserved, not a test.com domain.
+    "steve.test1@test.com",
+    "steve.test2@example.com",
     "josé@acme.com",
     " jo@acme.com ",
     `${"a".repeat(65)}@acme.com`,
