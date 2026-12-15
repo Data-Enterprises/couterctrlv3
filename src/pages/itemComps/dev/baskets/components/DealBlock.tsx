@@ -56,7 +56,12 @@ const DealBlock = ({ side, measure }: DealBlockProps) => {
         </span>
         on deal vs regular
       </p>
-      <DealBox now={now[side]} prior={prior[side]} measure={measure} />
+      <DealBox
+        side={side}
+        now={now[side]}
+        prior={prior[side]}
+        measure={measure}
+      />
       {seeing && <SeeBaskets side={side} onClose={() => setSeeing(false)} />}
     </div>
   );

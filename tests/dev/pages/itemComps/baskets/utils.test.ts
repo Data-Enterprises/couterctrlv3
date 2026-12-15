@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basketFigures, basketRows, cartGroups, storeCells } from "@/pages/itemComps/dev/baskets/utils";
+import { barHeight, basketFigures, basketRows, cartGroups, dealTop, storeCells } from "@/pages/itemComps/dev/baskets/utils";
 import { measured, MEASURES } from "@/pages/itemComps/dev/utils/carts";
 import type { BasketSums } from "@/pages/itemComps/dev/interfaces";
 
@@ -46,6 +46,14 @@ describe("baskets", () => {
     expect(storeCells(spend, now, before, "in").map((c) => c.change)).toEqual([{ text: "+10.0%", up: true }, { text: "0.0%", up: null }, undefined, undefined]);
     expect(storeCells(spend, now, undefined, "in").map((c) => c.change)).toEqual([undefined, undefined, undefined, undefined]);
     expect(storeCells(spend, now, undefined, "loading")[0].change).toBe("loading");
+  });
+
+  it("scales the deal bars to the largest figure of either list, with no bar for no figure", () => {
+    const sums = (deal: number, regular: number) => ({ all: { carts: 4, items: 0, spend: 0, small: 0 }, deal: { carts: 2, items: 0, spend: deal * 2, small: 0 }, regular: { carts: 2, items: 0, spend: regular * 2, small: 0 } });
+    expect(dealTop(MEASURES[0], { A: sums(50, 40), B: sums(60, 10) } as BasketSums)).toBe(60);
+    expect(barHeight(30, 60)).toBe("20px");
+    expect(barHeight(null, 60)).toBe("0px");
+    expect(barHeight(30, 0)).toBe("0px");
   });
 
   it("averages over the carts, with a dash where there are none", () => {

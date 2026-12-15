@@ -47,6 +47,28 @@ export const SIDE_RULE: Record<Side, string> = {
   B: "border-compare_b",
 };
 
+/** Each list's deal bar, then its regular one, lighter. */
+export const DEAL_BAR: Record<Side, Record<"deal" | "regular", string>> = {
+  A: { deal: "bg-brand_navy", regular: "bg-brand_navy/40" },
+  B: { deal: "bg-compare_b", regular: "bg-compare_b/40" },
+};
+
+/** The top of the deal bars' scale: the largest figure of either list, so the two blocks compare. */
+export const dealTop = (measure: CartMeasure, sums: BasketSums) =>
+  Math.max(
+    0,
+    ...SIDES.flatMap((s) =>
+      DEAL_ROWS.map(({ kind }) => measure.of(sums[s][kind]) ?? 0),
+    ),
+  );
+
+/** The tallest deal bar, in pixels, under its figure. */
+export const BAR_MAX = 40;
+
+/** A bar's height, as its share of the scale's top. */
+export const barHeight = (value: number | null, top: number) =>
+  value && value > 0 && top > 0 ? `${(value / top) * BAR_MAX}px` : "0px";
+
 /** The four sets of carts, in the order a store row has them. */
 export const cartGroups = (sums: BasketSums): CartGroup[] =>
   SIDES.flatMap((side) =>

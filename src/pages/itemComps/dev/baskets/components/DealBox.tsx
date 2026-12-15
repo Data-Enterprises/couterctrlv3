@@ -13,22 +13,25 @@ import type { BasketSums, CartMeasure } from "../../interfaces";
 
 // Components
 import Bar from "../../../../../components-dev/skeleton/Bar";
+import DealBars from "./DealBars";
 import MovedText from "../../components/MovedText";
 import DealLine from "./DealLine";
 
 interface DealBoxProps {
+  side: Side;
   now: BasketSums[Side];
   prior: BasketSums[Side];
   measure: CartMeasure;
 }
 
-/** A list's deal and regular baskets as two columns: the last weeks, the weeks before, the change, and how many baskets each is from. */
-const DealBox = ({ now, prior, measure }: DealBoxProps) => {
+/** A list's deal and regular baskets as two columns under a bar each: the last weeks, the weeks before, the change, and how many baskets each is from. */
+const DealBox = ({ side, now, prior, measure }: DealBoxProps) => {
   const state = useCartLoad().state.prior;
   const was = (text: string) =>
     state === "loading" ? <Bar h={10} /> : state === "in" ? text : "—";
   return (
     <div className="mt-2 px-3 pt-1.5 pb-1 rounded-lg border border-brand_line bg-fill_muted shadow-card-sm text-[12.5px] tabular-nums">
+      <DealBars side={side} measure={measure} />
       <div className={`${DEAL_BOX_COLS} h-5 cc-caps text-[10.5px]`}>
         <span />
         <span className="text-right">Deal</span>
