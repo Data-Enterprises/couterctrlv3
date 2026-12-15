@@ -3,6 +3,7 @@ import { useCartLoad } from "../../hooks/carts";
 
 // Utils
 import { measured, measureMoved } from "../../utils/carts";
+import { amount } from "../../utils/format";
 import { WEEKS } from "../../utils/weeks";
 import { DEAL_BOX_COLS } from "../utils";
 
@@ -21,7 +22,7 @@ interface DealBoxProps {
   measure: CartMeasure;
 }
 
-/** A list's deal and regular baskets as two columns: the last weeks, the weeks before, and the change, a line each. */
+/** A list's deal and regular baskets as two columns: the last weeks, the weeks before, the change, and how many baskets each is from. */
 const DealBox = ({ now, prior, measure }: DealBoxProps) => {
   const state = useCartLoad().state.prior;
   const was = (text: string) =>
@@ -51,7 +52,6 @@ const DealBox = ({ now, prior, measure }: DealBoxProps) => {
       />
       <DealLine
         label="Change"
-        last
         cells={[
           <MovedText
             change={measureMoved(
@@ -67,6 +67,14 @@ const DealBox = ({ now, prior, measure }: DealBoxProps) => {
               state,
             )}
           />,
+        ]}
+      />
+      <DealLine
+        label="Baskets"
+        last
+        cells={[
+          amount(now.deal.carts, "qty"),
+          amount(now.regular.carts, "qty"),
         ]}
       />
     </div>

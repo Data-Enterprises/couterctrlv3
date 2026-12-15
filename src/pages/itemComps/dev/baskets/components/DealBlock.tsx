@@ -1,6 +1,8 @@
 // Hooks
+import { useState } from "react";
 import { useCartSums } from "../../hooks/carts";
 import { useSideNames } from "../../hooks/report";
+import { useBasketScope } from "../seeBaskets/hooks";
 
 // Utils
 import { changeText } from "../../utils";
@@ -13,6 +15,7 @@ import type { CartMeasure } from "../../interfaces";
 
 // Components
 import SideDot from "../../components/SideDot";
+import SeeBaskets from "../seeBaskets/SeeBaskets";
 import DealBox from "./DealBox";
 
 interface DealBlockProps {
@@ -24,6 +27,8 @@ interface DealBlockProps {
 const DealBlock = ({ side, measure }: DealBlockProps) => {
   const names = useSideNames();
   const { now, prior } = useCartSums();
+  const scope = useBasketScope();
+  const [seeing, setSeeing] = useState<boolean>(false);
   const gap = dealGap(measure, now[side]);
 
   return (
@@ -33,6 +38,15 @@ const DealBlock = ({ side, measure }: DealBlockProps) => {
       >
         <SideDot side={side} small />
         <span className="truncate">{names[side]}</span>
+        <button
+          type="button"
+          disabled={!scope}
+          title={scope ? undefined : "Pick a store to see its baskets"}
+          onClick={() => setSeeing(true)}
+          className="ml-auto cc-btn-outline px-2 py-0.5 rounded-md bg-custom-white normal-case tracking-normal text-[11px] text-brand_navy disabled:opacity-50"
+        >
+          See baskets ›
+        </button>
       </span>
       <p className="flex items-baseline gap-1.5 pt-2 text-[13.5px] whitespace-nowrap tabular-nums">
         <span
@@ -43,6 +57,7 @@ const DealBlock = ({ side, measure }: DealBlockProps) => {
         on deal vs regular
       </p>
       <DealBox now={now[side]} prior={prior[side]} measure={measure} />
+      {seeing && <SeeBaskets side={side} onClose={() => setSeeing(false)} />}
     </div>
   );
 };
