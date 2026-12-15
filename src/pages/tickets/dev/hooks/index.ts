@@ -54,7 +54,6 @@ import {
 import {
   sendFailureText,
   visibleTickets,
-  tabCounts,
 } from "../utils/ticketsUtils";
 import { canMarkInternal, canSeeTicket } from "../utils";
 
@@ -126,7 +125,6 @@ export const useTicketsCtx = () => {
       ),
     [scoped, tickets.tab, tickets.search, userid, tickets.filters],
   );
-  const counts = useMemo(() => tabCounts(scoped, userid), [scoped, userid]);
 
   const failed = (what: string) => (err: JsonError) => {
     const status = (err as { status?: number }).status;
@@ -540,7 +538,6 @@ export const useTicketsCtx = () => {
     canManageTechs,
     canFileInternal,
     rows,
-    counts,
     load,
     loadLookups,
     loadAssignees,

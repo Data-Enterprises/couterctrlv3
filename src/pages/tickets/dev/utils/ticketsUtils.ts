@@ -139,19 +139,6 @@ export const visibleTickets = (
       (!filters || matchesFilters(ticket, filters)),
   );
 
-/** What each tab would show, for the counts on the tabs themselves. */
-export const tabCounts = (tickets: Ticket[], userid: number) => ({
-  all: tickets.filter((t) => t.status !== "closed").length,
-  unassigned: tickets.filter((t) => t.status !== "closed" && isUnassigned(t))
-    .length,
-  mine: tickets.filter((t) => t.status !== "closed" && isMine(t, userid))
-    .length,
-  urgent: tickets.filter(
-    (t) => t.status !== "closed" && t.priority === "urgent",
-  ).length,
-  closed: tickets.filter((t) => t.status === "closed").length,
-});
-
 /**
  * A server timestamp, as a moment. The API sends UTC with no zone, which
  * JavaScript reads as local time, so a stamp without one is read as UTC.
@@ -258,18 +245,8 @@ export const initialsOf = (name: string | null) => {
   return (first + last).toUpperCase();
 };
 
-/**
- * The reply preview and unread flag, which the list endpoint does not send yet.
- * Read through here so there is one place to change when they arrive.
- */
-export const snippetOf = (ticket: Ticket): string | null =>
-  (ticket as Ticket & { last_comment?: string | null }).last_comment ?? null;
-
-export const isUnread = (ticket: Ticket): boolean =>
-  (ticket as Ticket & { unread?: boolean }).unread === true;
-
-/** What each status folder would show. Open work only, matching `tabCounts`
- *  — the Closed folder is the one place finished tickets live. */
+/** What each status filter would show. Open work only: closed tickets live
+ *  in Closed. */
 export const statusCounts = (tickets: Ticket[]) => {
   const out: Record<string, number> = {};
   for (const t of tickets) {
