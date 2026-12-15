@@ -1,14 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import {
   setDuplicateSource,
+  setUserInfo,
   type DuplicateSource,
 } from "@/features/dev/devUsersSlice";
+import * as teamApi from "@/api/team";
 import UserWizard from "@/pages/organization/dev/users/create/UserWizard";
 import Stepper from "@/pages/organization/dev/users/create/components/Stepper";
+
+vi.mock("@/api/team", async (orig) => ({
+  ...(await orig<typeof teamApi>()),
+  checkEmail: vi.fn(),
+}));
 
 vi.mock("@/components/toasts/hooks/useToast", () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn() }),
@@ -73,6 +80,56 @@ describe("Create user", () => {
     openAdd();
     const review = screen.getByRole("button", { name: /Review$/ }) as HTMLButtonElement;
     expect(review.disabled).toBe(true);
+  });
+});
+
+describe("the Email field", () => {
+  /** The Email input, found through its label (the Input's label isn't tied to it). */
+  const emailBox = () =>
+    screen
+      .getByText("Email", { selector: "label" })
+      .closest("div")!
+      .parentElement!.parentElement!.querySelector("input")!;
+
+  /** Everything on User info filled in except the email. */
+  const fillAllButEmail = (store: ReturnType<typeof setupStore>) => {
+    const fields: [string, string | number][] = [
+      ["username", "jlane"],
+      ["first_name", "Jo"],
+      ["last_name", "Lane"],
+      ["password", "Str0ng!Passw0rd"],
+      ["confirm_password", "Str0ng!Passw0rd"],
+      ["role", 2],
+      ["user_level", 5],
+    ];
+    fields.forEach(([key, value]) => store.dispatch(setUserInfo({ key, value } as never)));
+  };
+
+  it("trims what is typed or pasted", async () => {
+    const store = openAdd();
+    await userEvent.type(emailBox(), "  jo@acme.com ");
+    expect(store.getState().dev.users.userInfo.email).toBe("jo@acme.com");
+  });
+
+  it("says a malformed email isn't valid, without checking whether it is taken", async () => {
+    openAdd();
+    await userEvent.type(emailBox(), "jo@acme{Enter}");
+    expect(screen.getByText("- Not a valid email")).toBeTruthy();
+    expect(teamApi.checkEmail).not.toHaveBeenCalled();
+  });
+
+  it("holds Continue until the email passes", () => {
+    const store = openAdd();
+    fillAllButEmail(store);
+    const next = () => screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement;
+    act(() => {
+      store.dispatch(setUserInfo({ key: "email", value: "jo@acme" }));
+    });
+    expect(next().disabled).toBe(true);
+    act(() => {
+      store.dispatch(setUserInfo({ key: "email", value: "jo@acme.com" }));
+    });
+    expect(next().disabled).toBe(false);
   });
 });
 
