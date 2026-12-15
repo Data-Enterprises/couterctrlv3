@@ -156,6 +156,24 @@ describe("the desk's open ticket", () => {
     expect(screen.getByLabelText("Write a reply")).toHaveValue("Back on it");
   });
 
+  it("shows an internal note only to whoever wrote it", () => {
+    const note = (id: number, userid: number, comment: string) => ({
+      id,
+      ticket_id: 99,
+      userid,
+      comment,
+      is_internal: true,
+      created_at: "2026-12-15T09:49:00",
+      author_username: `u${userid}`,
+      author_name: `User ${userid}`,
+    });
+    ctx = ctxWith({ comments: [note(1, 7, "my own note"), note(2, 8, "someone else's note")] });
+    draw();
+    expect(screen.getByText("my own note")).toBeInTheDocument();
+    expect(screen.queryByText("someone else's note")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Conversation/ })).toHaveTextContent("1");
+  });
+
   it("names the tech where there is no assign control", () => {
     ctx = ctxWith({ canManage: false });
     draw();

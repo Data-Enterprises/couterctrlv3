@@ -150,9 +150,9 @@ export const HELP_DESK_HELP: HelpContent = {
           title: "Reply or leave a note",
           pre: "Tick",
           chip: "Internal note",
-          post: "before posting and the client never sees it.",
+          post: "before posting. Only you see the note; no client and no other tech.",
           anchor: "reply",
-          see: "The note sits in the thread marked as internal.",
+          see: "The note sits in your thread marked as internal.",
         },
         {
           title: "Check the scope",
@@ -348,7 +348,7 @@ export const HELP_DESK_HELP: HelpContent = {
     },
     {
       term: "Internal note",
-      def: "A message on the ticket that only the desk can read. The tick has to be set before posting; it is not retroactive.",
+      def: "A note on the ticket that only its writer sees. The tick has to be set before posting; it is not retroactive.",
       anchor: "reply",
     },
     {

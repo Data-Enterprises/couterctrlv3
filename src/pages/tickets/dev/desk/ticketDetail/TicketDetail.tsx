@@ -7,7 +7,7 @@ import { openClosing } from "../../../../../features/dev/devTicketsSlice";
 
 // Utils
 import { STATUS_LABEL, attachmentProblem } from "../../utils/ticketsUtils";
-import { storesOf } from "../../utils";
+import { storesOf, visibleComments } from "../../utils";
 import { sameStores, scopeByCompany, scopeCount } from "../scope/utils";
 
 // Interfaces
@@ -38,7 +38,9 @@ const TicketDetail = () => {
   const [scopeDraft, setScopeDraft] = useState<number[] | null>(null);
   const [leaving, setLeaving] = useState<boolean>(false);
   const picker = useRef<HTMLInputElement>(null);
-  const { thread, wasAtBottom } = useFollowThread(ctx.comments.length);
+  // Until the server stops sending them, other people's internal notes are dropped here.
+  const comments = useMemo(() => visibleComments(ctx.comments, ctx.userid), [ctx.comments, ctx.userid]);
+  const { thread, wasAtBottom } = useFollowThread(comments.length);
   usePolling(ctx.poll, 5000, ctx.selectedId !== null);
 
   const ticket = ctx.detail;
@@ -143,7 +145,7 @@ const TicketDetail = () => {
       <TicketTabs
         tab={tab}
         onTab={pickTab}
-        messages={ctx.comments.length}
+        messages={comments.length}
         scope={scopeCount(scopeByCompany(stores).length, stores.length)}
         editing={scopeDraft !== null}
       />
@@ -167,7 +169,7 @@ const TicketDetail = () => {
             thread={thread}
             wasAtBottom={wasAtBottom}
             attachments={ctx.attachments}
-            comments={ctx.comments}
+            comments={comments}
             userid={ctx.userid}
             detailLoading={ctx.detailLoading}
             openAttachment={ctx.openAttachment}

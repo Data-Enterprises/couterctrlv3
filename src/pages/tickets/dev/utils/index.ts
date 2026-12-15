@@ -4,6 +4,7 @@ import { PROGRAMMER_LEVEL } from "../../../../utils/userLevels";
 // Interfaces
 import type {
   Ticket,
+  TicketComment,
   TicketScope,
   TicketStore,
   TicketStoreOption,
@@ -11,6 +12,10 @@ import type {
 } from "../../../../api/tickets";
 import type { Store } from "../../../../interfaces";
 import type { StoreCompanyGroup, TicketReader } from "../interfaces";
+
+/** The thread as one reader sees it: an internal note shows only to whoever wrote it. */
+export const visibleComments = (comments: TicketComment[], userid: number): TicketComment[] =>
+  comments.filter((c) => !c.is_internal || c.userid === userid);
 
 /**
  * Who may mark a ticket internal: an active ticket tech, or a programmer. The
