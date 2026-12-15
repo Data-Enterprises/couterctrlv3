@@ -23,7 +23,8 @@ const Desk = () => {
       <DeskQueue onTechs={() => setTechsOpen(true)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TicketDetail />
+        {/* A fresh panel per ticket: its tab, scope edit and reply draft start over. */}
+        <TicketDetail key={ctx.selectedId ?? 0} />
       </div>
 
       {ctx.detail && (

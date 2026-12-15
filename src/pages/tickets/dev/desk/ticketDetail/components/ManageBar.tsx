@@ -1,9 +1,5 @@
-// Redux
-import { openClosing } from "../../../../../../features/dev/devTicketsSlice";
-
 // Interfaces
 import type { Ticket, TicketStatus } from "../../../../../../api/tickets";
-import type { AppDispatch } from "../../../../../../store";
 
 // Components
 import SelectFilter from "../../../../../../components-dev/filters/SelectFilter";
@@ -13,48 +9,40 @@ interface ManageBarProps {
   ticket: Ticket;
   userid: number;
   working: boolean;
-  closed: boolean;
-  dispatch: AppDispatch;
   assigneeOptions: { value: string; label: string }[];
   statusOptions: { value: string; label: string }[];
-  setStoresOpen: (open: boolean) => void;
   assign: (assigneeId: number | null) => void;
   markInternal: (value: boolean) => void;
   /** A ticket tech or a programmer: the Internal box shows. */
   canFileInternal: boolean;
-  move: (
-    status: TicketStatus,
-    resolution?: string,
-    resolutionType?: string,
-  ) => void;
+  move: (status: TicketStatus, resolution?: string, resolutionType?: string) => void;
+  /** Closing asks how it ended first. */
+  onClosing: () => void;
 }
 
-/** The tech's controls on a ticket: Take it, assignee and status pickers (Closed opens the closing sheet), Edit stores and Internal. */
+/** The tech's controls on a ticket: Internal, the assignee and status pickers, and Take it, or Reopen on a closed one. */
 const ManageBar = ({
   ticket,
-  closed,
+  userid,
+  working,
   assigneeOptions,
   statusOptions,
-  setStoresOpen,
-  userid,
   assign,
   markInternal,
   canFileInternal,
-  working,
   move,
-  dispatch,
+  onClosing,
 }: ManageBarProps) => {
+  const closed = ticket.status === "closed";
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {ticket.assignee_id !== userid && !closed && (
-        <button
-          type="button"
-          onClick={() => assign(userid)}
+    <div className="flex flex-wrap items-center gap-2">
+      {canFileInternal && (
+        <Checkbox
+          checked={Boolean(ticket.is_internal)}
+          onChange={markInternal}
           disabled={working}
-          className="text-[12.5px] font-semibold px-3 py-1.5 rounded-lg bg-brand_navy text-custom-white hover:bg-brand_navy_hover transition-colors disabled:opacity-40"
-        >
-          Take it
-        </button>
+          label={<span className="text-[12px] font-medium text-content">Internal</span>}
+        />
       )}
       <SelectFilter
         plain
@@ -64,7 +52,7 @@ const ManageBar = ({
         options={assigneeOptions}
         value={ticket.assignee_id ? String(ticket.assignee_id) : ""}
         onChange={(value) => assign(value ? Number(value) : null)}
-        className="w-[190px]"
+        className="w-[170px]"
       />
       <SelectFilter
         plain
@@ -72,34 +60,31 @@ const ManageBar = ({
         options={statusOptions}
         value={ticket.status}
         onChange={(value) => {
-          // Closing is the one move that needs something first.
-          if (value === "closed") dispatch(openClosing(true));
+          if (value === "closed") onClosing();
           else if (value) move(value as TicketStatus);
         }}
-        className="w-[160px]"
+        className="w-[140px]"
       />
-      {ticket.stores && (
+      {closed ? (
         <button
           type="button"
-          onClick={() => setStoresOpen(true)}
+          onClick={() => move("open")}
           disabled={working}
-          title="Change which stores this ticket is about"
-          className="text-[12.5px] font-medium px-3 py-1.5 rounded-lg border border-brand_line_2 hover:border-brand_slate transition-colors disabled:opacity-40"
+          className="cc-btn-primary text-[12px]"
         >
-          Edit stores
+          Reopen
         </button>
-      )}
-      {canFileInternal && (
-        <Checkbox
-          checked={Boolean(ticket.is_internal)}
-          onChange={markInternal}
-          disabled={working}
-          label={
-            <span className="text-[12.5px] font-medium text-content">
-              Internal
-            </span>
-          }
-        />
+      ) : (
+        ticket.assignee_id !== userid && (
+          <button
+            type="button"
+            onClick={() => assign(userid)}
+            disabled={working}
+            className="cc-btn-primary text-[12px]"
+          >
+            Take it
+          </button>
+        )
       )}
     </div>
   );

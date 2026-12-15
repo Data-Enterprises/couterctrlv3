@@ -1,72 +1,53 @@
 // Hooks
-import { useEffect, useRef, useState } from "react";
-import { useTicketsCtx } from "../../hooks";
+import { useMemo, useRef, useState } from "react";
+import { useFollowThread, usePolling, useTicketsCtx } from "../../hooks";
+
+// Redux
+import { openClosing } from "../../../../../features/dev/devTicketsSlice";
 
 // Utils
 import { STATUS_LABEL, attachmentProblem } from "../../utils/ticketsUtils";
+import { storesOf } from "../../utils";
+import { sameStores, scopeByCompany, scopeCount } from "../scope/utils";
+
+// Interfaces
+import type { DeskTab } from "./interfaces";
 
 // Components
-import EditStoresModal from "../scope/EditStoresModal";
 import Bar from "../../../../../components-dev/skeleton/Bar";
+import EmptyPrompt from "../../../../../components-dev/EmptyPrompt";
 import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
 import TicketHeader from "../../components/TicketHeader";
-import TicketFacts from "./components/TicketFacts";
-import ManageBar from "./components/ManageBar";
-import ClosedStrip from "./components/ClosedStrip";
 import Thread from "../../components/conversation/Thread";
 import Composer from "../../components/conversation/Composer";
+import ScopeTab from "../scope/ScopeTab";
+import DeskFacts from "./components/DeskFacts";
+import ManageBar from "./components/ManageBar";
+import ClosedStrip from "./components/ClosedStrip";
+import TicketTabs from "./components/TicketTabs";
 
-/** The open ticket's pane: header, facts, manage bar, closed strip, thread and reply box. It polls for new comments every five seconds and keeps the thread scrolled to the newest one. */
+/** The desk's open ticket: header, facts and controls, then Conversation (thread and reply box) or Scope. It checks the ticket every five seconds. */
 const TicketDetail = () => {
   const ctx = useTicketsCtx();
-  const [draft, setDraft] = useState("");
-  const [internal, setInternal] = useState(false);
+  const [draft, setDraft] = useState<string>("");
+  const [internal, setInternal] = useState<boolean>(false);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [filesOpen, setFilesOpen] = useState(false);
-  const [storesOpen, setStoresOpen] = useState(false);
+  const [filesOpen, setFilesOpen] = useState<boolean>(false);
+  const [tab, setTab] = useState<DeskTab>("conversation");
+  /** The scope being edited; null while it is only read. */
+  const [scopeDraft, setScopeDraft] = useState<number[] | null>(null);
+  const [leaving, setLeaving] = useState<boolean>(false);
   const picker = useRef<HTMLInputElement>(null);
-  const thread = useRef<HTMLDivElement>(null);
-  /** Was the reader at the bottom before this batch arrived? */
-  const wasAtBottom = useRef(true);
+  const { thread, wasAtBottom } = useFollowThread(ctx.comments.length);
+  usePolling(ctx.poll, 5000, ctx.selectedId !== null);
 
   const ticket = ctx.detail;
-  const ticketId = ctx.selectedId;
-  const commentCount = ctx.comments.length;
-
-  /**
-   * Polls every five seconds while the pane is open and the tab is visible.
-   * There is no push (prod runs two tasks); `inFlight` stops overlapping calls.
-   */
-  useEffect(() => {
-    if (!ticketId) return;
-    let inFlight = false;
-    const tick = () => {
-      if (inFlight || document.visibilityState !== "visible") return;
-      inFlight = true;
-      void ctx.poll().finally(() => {
-        inFlight = false;
-      });
-    };
-    const handle = window.setInterval(tick, 5000);
-    return () => window.clearInterval(handle);
-  }, [ticketId]);
-
-  /**
-   * Follow the conversation, unless the reader has gone looking for
-   * something. New messages scroll to the bottom
-   */
-  useEffect(() => {
-    const box = thread.current;
-    if (box && wasAtBottom.current) box.scrollTop = box.scrollHeight;
-  }, [commentCount]);
+  const stores = useMemo(() => (ticket ? storesOf(ticket) : []), [ticket]);
 
   // Opening a ticket: its header and thread as bars, where they will land.
   if (!ticket && ctx.detailLoading) {
     return (
-      <div
-        aria-busy="true"
-        className="cc-panel flex-1 min-h-0 shadow-lg gap-3 p-5"
-      >
+      <div aria-busy="true" className="cc-panel flex-1 min-h-0 shadow-lg gap-3 p-5">
         <SkeletonStatus label="Opening the ticket" />
         <Bar w="55%" h={18} />
         <Bar w="35%" h={10} />
@@ -82,21 +63,26 @@ const TicketDetail = () => {
 
   if (!ticket) {
     return (
-      <div className="flex-1 min-h-0 overflow-hidden rounded-xl bg-custom-white shadow-lg flex items-center justify-center text-center px-6">
-        <div className="max-w-[40ch]">
-          <div className="text-[13px] font-semibold">
-            Pick a ticket
-          </div>
-          <div className="text-[12.5px] text-content/95 mt-1.5">
-            The thread, the files and what you can do to it all arrive in one
-            call.
-          </div>
-        </div>
+      <div className="min-h-0 flex-1">
+        <EmptyPrompt title="Pick a ticket" />
       </div>
     );
   }
 
   const closed = ticket.status === "closed";
+
+  // Leaving Scope with unsaved changes asks first.
+  const pickTab = (next: DeskTab) => {
+    if (next === tab) return;
+    const ids = stores.map((s) => s.storeid);
+    if (scopeDraft !== null && !sameStores(scopeDraft, ids)) {
+      setLeaving(true);
+      return;
+    }
+    setScopeDraft(null);
+    setLeaving(false);
+    setTab(next);
+  };
 
   const send = () => {
     ctx.reply(draft, internal);
@@ -116,94 +102,92 @@ const TicketDetail = () => {
   ).map((s) => ({ value: s, label: STATUS_LABEL[s] }));
 
   // No empty row here: SelectFilter draws one from `placeholder` already.
-  const assigneeOptions = [
-    ...ctx.assignees
-      .filter((a) => a.is_active || a.userid === ticket.assignee_id)
-      .map((a) => ({
-        value: String(a.userid),
-        // An inactive tech still renders, so a ticket assigned to someone
-        // since deactivated shows a name rather than a gap.
-        label: a.is_active ? a.name : `${a.name} (inactive)`,
-      })),
-  ];
+  const assigneeOptions = ctx.assignees
+    .filter((a) => a.is_active || a.userid === ticket.assignee_id)
+    .map((a) => ({
+      value: String(a.userid),
+      // An inactive tech still renders, so a ticket assigned to someone
+      // since deactivated shows a name rather than a gap.
+      label: a.is_active ? a.name : `${a.name} (inactive)`,
+    }));
 
   return (
-    <div className="flex-1 min-h-0 cc-panel shadow-lg">
+    <section className="cc-panel min-h-0 flex-1 shadow-lg">
       <TicketHeader ticket={ticket} />
 
-      <div className="flex-shrink-0 px-4 py-2.5 bg-custom-white border-b border-brand_line flex flex-col gap-2">
-        <TicketFacts
-          ticket={ticket}
-          isTech={ctx.isTech}
-          canManage={ctx.canManage}
-        />
-
+      <div className="flex flex-none flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-line_hair bg-brand_paper px-4 py-2.5">
+        <DeskFacts ticket={ticket} showTech={!ctx.canManage} />
         {ctx.canManage && (
           <ManageBar
             ticket={ticket}
             userid={ctx.userid}
             working={ctx.working}
-            closed={closed}
-            dispatch={ctx.dispatch}
             assigneeOptions={assigneeOptions}
             statusOptions={statusOptions}
-            setStoresOpen={setStoresOpen}
             assign={ctx.assign}
             markInternal={ctx.markInternal}
             canFileInternal={ctx.canFileInternal}
             move={ctx.move}
+            onClosing={() => ctx.dispatch(openClosing(true))}
           />
         )}
       </div>
 
-      {closed && (
-        <ClosedStrip
-          ticket={ticket}
-          canManage={ctx.canManage}
-          working={ctx.working}
-          move={ctx.move}
-        />
-      )}
+      {closed && <ClosedStrip ticket={ticket} />}
 
-      <Thread
-        thread={thread}
-        wasAtBottom={wasAtBottom}
-        attachments={ctx.attachments}
-        comments={ctx.comments}
-        userid={ctx.userid}
-        detailLoading={ctx.detailLoading}
-        openAttachment={ctx.openAttachment}
-        filesOpen={filesOpen}
-        setFilesOpen={setFilesOpen}
+      <TicketTabs
+        tab={tab}
+        onTab={pickTab}
+        messages={ctx.comments.length}
+        scope={scopeCount(scopeByCompany(stores).length, stores.length)}
+        editing={scopeDraft !== null}
       />
-      {/*
-       * A closed ticket has no composer, for anybody. A tech reopens it from
-       * the strip above; a client files a new ticket.
-       */}
-      {!closed && (
-        <Composer
-          draft={draft}
-          setDraft={setDraft}
-          isTech={ctx.isTech}
-          canManage={ctx.canManage}
-          internal={internal}
-          setInternal={setInternal}
-          fileError={fileError}
-          picker={picker}
-          chooseFile={chooseFile}
-          working={ctx.working}
-          send={send}
-        />
-      )}
-      {storesOpen && ctx.canManage && (
-        <EditStoresModal
+
+      {tab === "scope" ? (
+        <ScopeTab
           ticket={ticket}
-          onSave={ctx.setStores}
-          onClose={() => setStoresOpen(false)}
-          working={ctx.working}
+          draft={scopeDraft}
+          setDraft={setScopeDraft}
+          leaving={leaving}
+          onDiscard={() => {
+            setScopeDraft(null);
+            setLeaving(false);
+            setTab("conversation");
+          }}
+          onKeep={() => setLeaving(false)}
         />
+      ) : (
+        <>
+          <Thread
+            thread={thread}
+            wasAtBottom={wasAtBottom}
+            attachments={ctx.attachments}
+            comments={ctx.comments}
+            userid={ctx.userid}
+            detailLoading={ctx.detailLoading}
+            openAttachment={ctx.openAttachment}
+            filesOpen={filesOpen}
+            setFilesOpen={setFilesOpen}
+          />
+          {/* A closed ticket has no reply box: a tech reopens it first. */}
+          {!closed && (
+            <Composer
+              draft={draft}
+              setDraft={setDraft}
+              isTech={ctx.isTech}
+              canManage={ctx.canManage}
+              internal={internal}
+              setInternal={setInternal}
+              fileError={fileError}
+              picker={picker}
+              chooseFile={chooseFile}
+              working={ctx.working}
+              send={send}
+            />
+          )}
+        </>
       )}
-    </div>
+    </section>
   );
 };
 
