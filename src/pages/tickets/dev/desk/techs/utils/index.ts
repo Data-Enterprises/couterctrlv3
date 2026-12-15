@@ -6,10 +6,6 @@ import { nextTechCode } from "./techCodes";
 import type { TicketTech } from "../../../../../../api/tickets";
 import type { CodeProblem, TechChanges, TechGroup } from "../interfaces";
 
-/** The roster gets a search box past this many. A desk of three is a list
- *  somebody can read; a box above it is one more thing to look at. */
-export const SEARCHABLE_FROM = 5;
-
 /** How the desk writes a code. */
 export const TECH_CODE_PATTERN = /^TECH-\d{3}$/;
 
