@@ -58,10 +58,10 @@ describe("baskets", () => {
     expect(barHeight(30, 0)).toBe("0px");
   });
 
-  it("says how many of a list's baskets were on deal, of its deal and regular ones", () => {
+  it("says how many of a list's baskets were on deal, of all of them, to a tenth as the figure strip does", () => {
     const carts = (n: number) => ({ carts: n, items: 0, spend: 0, small: 0 });
-    expect(dealShare({ all: carts(0), deal: carts(561), regular: carts(849) })).toEqual({ pct: 40, deal: 561, total: 1410 });
-    expect(dealShare({ all: carts(0), deal: carts(0), regular: carts(0) })).toEqual({ pct: null, deal: 0, total: 0 });
+    expect(dealShare({ all: carts(220), deal: carts(219), regular: carts(1) })).toMatchObject({ text: "99.5%", deal: 219, total: 220 });
+    expect(dealShare({ all: carts(0), deal: carts(0), regular: carts(0) })).toEqual({ share: null, text: "—", deal: 0, total: 0 });
   });
 
   it("averages over the carts, with a dash where there are none", () => {

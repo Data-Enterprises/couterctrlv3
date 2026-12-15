@@ -102,7 +102,7 @@ describe("loading baskets", () => {
     expect(screen.getByText("Coke baskets").parentElement?.parentElement).toHaveTextContent("40+25.0% vs prior 32");
     const block = part("cart-slides").getAllByText("vs regular", { exact: false })[0].parentElement!;
     expect(block).toHaveTextContent(
-      "CokeSee baskets ›+$10.00on deal vs regularBaskets on deal50%20 of 40Last 4 wksPrior 4 wks$45.00$35.00DealRegularPrior 4 weeks$37.00$27.00Change+21.6%+29.6%Baskets2020",
+      "CokeSee baskets ›+$10.00on deal vs regularBaskets on deal50.0%20 of 40Last 4 wksPrior 4 wks$45.00$35.00DealRegularPrior 4 weeks$37.00$27.00Change+21.6%+29.6%Baskets2020",
     );
     // Upright bars over the columns, each under its figure, beside a pale one for the weeks before, on one scale for both lists: Coke's $45 deal is the top.
     const heights = (attr: string, kind: string) => [...document.querySelectorAll<HTMLElement>(`[data-${attr}=${kind}]`)].map((b) => b.style.height);

@@ -70,16 +70,6 @@ export const dealTop = (measure: CartMeasure, ...periods: BasketSums[]) =>
     ),
   );
 
-/** How many of a list's baskets were on deal, of its deal and regular ones together. */
-export const dealShare = ({ deal, regular }: BasketSums[Side]) => {
-  const total = deal.carts + regular.carts;
-  return {
-    pct: total ? Math.round((deal.carts / total) * 100) : null,
-    deal: deal.carts,
-    total,
-  };
-};
-
 /** The tallest deal bar, in pixels, under its figure. */
 export const BAR_MAX = 44;
 
@@ -120,6 +110,12 @@ export const storeCells = (
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 
 const partOf = (part: number, all: number) => (all ? (part / all) * 100 : null);
+
+/** How many of a list's baskets were on deal, of all of them, as the figure strip has it. */
+export const dealShare = ({ all, deal }: BasketSums[Side]) => {
+  const share = partOf(deal.carts, all.carts);
+  return { share, text: pct(share), deal: deal.carts, total: all.carts };
+};
 
 /** Each list's carts and the share that had it on deal, then the carts that had both. */
 export const basketFigures = (
