@@ -38,8 +38,11 @@ import type {
   WeekParts,
 } from "../interfaces";
 
+/** The fewest baskets an average is taken over: one basket is a figure, not an average. */
+export const MIN_BASKETS = 2;
+
 const each = (total: (c: CartSums) => number) => (c: CartSums) =>
-  c.carts ? total(c) / c.carts : null;
+  c.carts >= MIN_BASKETS ? total(c) / c.carts : null;
 
 /** A gap in dollars, with no direction when it rounds to nothing. */
 const moneyGap = (v: number): Change => {

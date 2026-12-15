@@ -22,10 +22,16 @@ describe("deal carts against regular ones", () => {
       { text: "-25.0 pts", up: null },
     ]);
     expect(MEASURES.map((m) => dealGap(m, sums.B))).toEqual([null, null, null]);
-    expect(dealGap(MEASURES[0], { all: none, deal: { ...none, carts: 1, spend: 5 }, regular: { ...none, carts: 1, spend: 5.001 } })).toEqual({
+    expect(dealGap(MEASURES[0], { all: none, deal: { ...none, carts: 2, spend: 10 }, regular: { ...none, carts: 2, spend: 10.002 } })).toEqual({
       text: "$0.00",
       up: null,
     });
+  });
+
+  it("takes no average from one basket, so a side with one has no gap", () => {
+    const one = { all: none, deal: { ...none, carts: 219, spend: 15800 }, regular: { ...none, carts: 1, spend: 620.76 } };
+    expect(MEASURES[0].of(one.regular)).toBeNull();
+    expect(dealGap(MEASURES[0], one)).toBeNull();
   });
 });
 

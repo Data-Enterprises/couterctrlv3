@@ -62,7 +62,8 @@ describe("Summary's cards", () => {
       second: { value: "10", change: { text: "+25.0%", up: true } },
       top: { name: "BREAD", value: "50.0 pts" },
     });
-    expect(card.sides.B).toMatchObject({ value: "$25.00", second: { value: "1" }, top: null, none: "Nothing leans to it by a point" });
+    // One basket is a figure, not an average.
+    expect(card.sides.B).toMatchObject({ value: "—", second: { value: "1" }, top: null, none: "Nothing leans to it by a point" });
     // The figures don't wait for the weeks before or for Bought with.
     expect(basketsCard(sums, [], "loading", "loading").sides.A).toMatchObject({ value: "$40.00", change: "loading", top: "loading" });
     expect(basketsCard(sums, [], "failed", "failed").sides.A).toMatchObject({ was: "didn't load", top: null, none: "Bought with didn't load" });
