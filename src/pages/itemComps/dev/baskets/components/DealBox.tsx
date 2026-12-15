@@ -5,7 +5,7 @@ import { useCartLoad } from "../../hooks/carts";
 import { measured, measureMoved } from "../../utils/carts";
 import { amount } from "../../utils/format";
 import { WEEKS } from "../../utils/weeks";
-import { DEAL_BOX_COLS } from "../utils";
+import { DEAL_BOX_COLS, PRIOR_BAR } from "../utils";
 
 // Interfaces
 import type { Side } from "../../../../../components-dev/compare/interfaces";
@@ -24,13 +24,13 @@ interface DealBoxProps {
   measure: CartMeasure;
 }
 
-/** A list's deal and regular baskets as two columns under a bar each: the last weeks, the weeks before, the change, and how many baskets each is from. */
+/** A list's deal and regular baskets as two columns: the share on deal and a bar each at the head, then the weeks before, the change, and how many baskets each is from. */
 const DealBox = ({ side, now, prior, measure }: DealBoxProps) => {
   const state = useCartLoad().state.prior;
   const was = (text: string) =>
     state === "loading" ? <Bar h={10} /> : state === "in" ? text : "—";
   return (
-    <div className="mt-2 px-3 pt-1.5 pb-1 rounded-lg border border-brand_line bg-fill_muted shadow-card-sm text-[12.5px] tabular-nums">
+    <div className="mt-2 px-3 pt-2 pb-1 rounded-lg border border-brand_line bg-fill_muted shadow-card-sm text-[12.5px] tabular-nums">
       <DealBars side={side} measure={measure} />
       <div className={`${DEAL_BOX_COLS} h-5 cc-caps text-[10.5px]`}>
         <span />
@@ -38,16 +38,15 @@ const DealBox = ({ side, now, prior, measure }: DealBoxProps) => {
         <span className="text-right">Regular</span>
       </div>
       <DealLine
-        label={`Last ${WEEKS} weeks`}
-        cells={[
-          <span className="font-semibold">{measured(measure, now.deal)}</span>,
-          <span className="font-semibold">
-            {measured(measure, now.regular)}
-          </span>,
-        ]}
-      />
-      <DealLine
-        label={`Prior ${WEEKS} weeks`}
+        label={
+          <>
+            <span
+              aria-hidden
+              className={`flex-none w-[9px] h-[9px] rounded-sm border ${PRIOR_BAR[side]}`}
+            />
+            Prior {WEEKS} weeks
+          </>
+        }
         cells={[
           was(measured(measure, prior.deal)),
           was(measured(measure, prior.regular)),

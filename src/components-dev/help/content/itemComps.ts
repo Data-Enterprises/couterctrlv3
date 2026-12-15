@@ -201,7 +201,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Compare deal baskets with regular ones",
-          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones in the last 4 weeks. Under it the deal and regular baskets sit side by side, for the last 4 weeks, the prior 4 and the change, with how many baskets each is from; an average needs at least 2 baskets, so one basket shows —. On a whole group every store is under those. See baskets lists every basket that held the list in the last 4 weeks, biggest first, with its receipt, the list's items marked. Search the receipt, or show only the list's items. On a whole group, pick a store first.",
+          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones in the last 4 weeks. Under it, how many of the list's baskets were on deal, then the deal and regular baskets side by side: a bar each for the last 4 weeks beside a pale one for the prior 4, then the prior 4, the change and how many baskets each is from; an average needs at least 2 baskets, so one basket shows —. On a whole group every store is under those. See baskets lists every basket that held the list in the last 4 weeks, biggest first, with its receipt, the list's items marked. Search the receipt, or show only the list's items. On a whole group, pick a store first.",
           anchor: "cart-slides",
         },
       ],

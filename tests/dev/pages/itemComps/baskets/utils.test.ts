@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barHeight, basketFigures, basketRows, cartGroups, dealTop, storeCells } from "@/pages/itemComps/dev/baskets/utils";
+import { barHeight, basketFigures, basketRows, cartGroups, dealShare, dealTop, storeCells } from "@/pages/itemComps/dev/baskets/utils";
 import { measured, MEASURES } from "@/pages/itemComps/dev/utils/carts";
 import type { BasketSums } from "@/pages/itemComps/dev/interfaces";
 
@@ -51,9 +51,17 @@ describe("baskets", () => {
   it("scales the deal bars to the largest figure of either list, with no bar for no figure", () => {
     const sums = (deal: number, regular: number) => ({ all: { carts: 4, items: 0, spend: 0, small: 0 }, deal: { carts: 2, items: 0, spend: deal * 2, small: 0 }, regular: { carts: 2, items: 0, spend: regular * 2, small: 0 } });
     expect(dealTop(MEASURES[0], { A: sums(50, 40), B: sums(60, 10) } as BasketSums)).toBe(60);
-    expect(barHeight(30, 60)).toBe("20px");
+    // The weeks before count too, when they are in.
+    expect(dealTop(MEASURES[0], { A: sums(50, 40), B: sums(60, 10) } as BasketSums, { A: sums(70, 40), B: sums(60, 10) } as BasketSums)).toBe(70);
+    expect(barHeight(30, 60)).toBe("22px");
     expect(barHeight(null, 60)).toBe("0px");
     expect(barHeight(30, 0)).toBe("0px");
+  });
+
+  it("says how many of a list's baskets were on deal, of its deal and regular ones", () => {
+    const carts = (n: number) => ({ carts: n, items: 0, spend: 0, small: 0 });
+    expect(dealShare({ all: carts(0), deal: carts(561), regular: carts(849) })).toEqual({ pct: 40, deal: 561, total: 1410 });
+    expect(dealShare({ all: carts(0), deal: carts(0), regular: carts(0) })).toEqual({ pct: null, deal: 0, total: 0 });
   });
 
   it("averages over the carts, with a dash where there are none", () => {

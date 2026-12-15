@@ -53,17 +53,35 @@ export const DEAL_BAR: Record<Side, Record<"deal" | "regular", string>> = {
   B: { deal: "bg-compare_b", regular: "bg-compare_b/40" },
 };
 
-/** The top of the deal bars' scale: the largest figure of either list, so the two blocks compare. */
-export const dealTop = (measure: CartMeasure, sums: BasketSums) =>
+/** Each list's prior bar: a pale outline beside the last weeks'. */
+export const PRIOR_BAR: Record<Side, string> = {
+  A: "bg-brand_navy/15 border-brand_navy/35",
+  B: "bg-compare_b/15 border-compare_b/35",
+};
+
+/** The top of the deal bars' scale: the largest figure of either list, then or before, so the two blocks compare. */
+export const dealTop = (measure: CartMeasure, ...periods: BasketSums[]) =>
   Math.max(
     0,
-    ...SIDES.flatMap((s) =>
-      DEAL_ROWS.map(({ kind }) => measure.of(sums[s][kind]) ?? 0),
+    ...periods.flatMap((sums) =>
+      SIDES.flatMap((s) =>
+        DEAL_ROWS.map(({ kind }) => measure.of(sums[s][kind]) ?? 0),
+      ),
     ),
   );
 
+/** How many of a list's baskets were on deal, of its deal and regular ones together. */
+export const dealShare = ({ deal, regular }: BasketSums[Side]) => {
+  const total = deal.carts + regular.carts;
+  return {
+    pct: total ? Math.round((deal.carts / total) * 100) : null,
+    deal: deal.carts,
+    total,
+  };
+};
+
 /** The tallest deal bar, in pixels, under its figure. */
-export const BAR_MAX = 40;
+export const BAR_MAX = 44;
 
 /** A bar's height, as its share of the scale's top. */
 export const barHeight = (value: number | null, top: number) =>
