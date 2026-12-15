@@ -1,10 +1,9 @@
 // Interfaces
 import type { HelpContent } from "../helpTypes";
 
-/** Help for the Client Help Desk — raising a ticket, following it, and (for
- *  support staff) working the queue. */
+/** Help for the Help Desk: raising a ticket and following it, and for the desk, the queue, a ticket, Closed and Techs. */
 export const HELP_DESK_HELP: HelpContent = {
-  screen: "Client Help Desk",
+  screen: "Help Desk",
   purpose:
     "Raise a support ticket and follow the conversation on it without leaving CounterCtrl.",
 
@@ -18,31 +17,32 @@ export const HELP_DESK_HELP: HelpContent = {
           title: "Start one",
           pre: "Press",
           chip: "New ticket",
-          post: "under the list.",
+          post: "beside the search. The form opens in the middle of the page.",
           anchor: "new-ticket",
         },
         {
           title: "Say what is happening",
-          pre: "Give it a short title — something like “Printer jam at lane 3” — and describe what you were doing when it went wrong.",
-          see: "The more specific the title, the faster it reaches the right person.",
+          pre: "Give it a short title, something like “Saturday sales missing for one store”, and under What happened? describe what you were doing when it went wrong. A category is optional.",
         },
         {
           title: "Say which stores",
           pre: "Tick the stores it is about, as many as it affects, or tick",
           chip: "Not about a store",
           post: "if it is about something else, like signing in. One or the other is needed to send it.",
-          see: "If you have only one store, it is filled in for you.",
+          see: "If you have only one store, it is named for you.",
         },
         {
-          title: "Set how urgent it is",
-          pre: "Normal unless it is stopping work. Urgent is for things that cannot wait, and it is a jump to the top of the queue rather than a tone of voice.",
+          title: "Say if it is stopping a store",
+          pre: "Tick",
+          chip: "This is stopping a store from working",
+          post: "only when it is. That marks it urgent, and the desk keeps a view of urgent tickets.",
         },
         {
           title: "Send it",
           pre: "Press",
-          chip: "Send it",
+          chip: "Send ticket",
           post: ". You can attach screenshots on the way.",
-          see: "The ticket appears in your list as Open.",
+          see: "The ticket opens, and it is in your list under Open.",
         },
       ],
       issues: [
@@ -52,7 +52,7 @@ export const HELP_DESK_HELP: HelpContent = {
         },
         {
           q: "I cannot find the store in the list",
-          a: "The picker offers the stores you have access to (support is offered every store, to file for a client who phoned in). If one is missing, that is an access question rather than a ticket one — raise a ticket about it and say which store.",
+          a: "The list offers the stores you have access to. If one is missing, that is an access question: raise a ticket about it and say which store.",
         },
         {
           q: "Who will see my ticket?",
@@ -63,16 +63,17 @@ export const HELP_DESK_HELP: HelpContent = {
     {
       id: "follow",
       title: "Follow a ticket",
-      desc: "Read the thread and reply",
+      desc: "Your list, the thread and replying",
       steps: [
         {
-          title: "Open it",
-          pre: "Pick it from the list on the left. The thread fills the middle and who raised it sits on the right.",
-          anchor: "queue-tabs",
+          title: "Find it in your list",
+          pre: "Open tickets are grouped: Needs your reply, In progress, With a tech and Waiting for a tech. The list opens on the first group with tickets in it; open the others as you need them.",
+          anchor: "client-views",
         },
         {
-          title: "Read the status",
-          pre: "Open, In progress, Waiting and Closed. Waiting means it is back with you — somebody has asked a question and the answer has not come yet.",
+          title: "Search",
+          pre: "The box above the list finds a ticket by its number or words in it, and opens every group with a match.",
+          anchor: "client-search",
         },
         {
           title: "Reply",
@@ -80,78 +81,146 @@ export const HELP_DESK_HELP: HelpContent = {
           chip: "Reply",
           post: ".",
           anchor: "reply",
-          see: "Your reply joins the thread and the ticket moves back to Open.",
+          see: "Your reply joins the thread and the desk is told.",
+        },
+        {
+          title: "Follow up on a closed one",
+          pre: "A closed ticket has no reply box. Press",
+          chip: "New ticket about this",
+          post: "to raise a new one that names it.",
         },
       ],
       issues: [
         {
-          q: "My ticket says Waiting and I do not know why",
-          a: "Somebody has asked you something. Read the last message in the thread — Waiting always follows a question.",
+          q: "A ticket is under Needs your reply",
+          a: "Somebody on the desk has asked you something. Read the last message in the thread and reply.",
         },
         {
           q: "A ticket disappeared from my list",
-          a: "Usually it was closed: switch to the Closed tab to read it, since closing deletes nothing. If it is not there either, its stores changed, or yours did, and it is no longer one of the tickets you can see.",
-        },
-      ],
-    },
-    {
-      id: "find",
-      title: "Find a ticket again",
-      desc: "Search and the tabs",
-      steps: [
-        {
-          title: "Search",
-          pre: "The box above the list searches titles and descriptions.",
-          anchor: "search",
-        },
-        {
-          title: "Or use the tabs",
-          pre: "Open and Closed, so a finished ticket is still readable without cluttering the list you work from.",
-          anchor: "queue-tabs",
+          a: "Usually it was closed: switch to Closed to read it, since closing deletes nothing. If it is not there either, its stores changed, or yours did, and it is no longer one of the tickets you can see.",
         },
       ],
     },
     {
       id: "queue",
       title: "Work the queue",
-      desc: "For support staff — the tabs, urgent, and assigning",
+      desc: "For the desk: views, groups and ages",
       steps: [
         {
-          title: "Pick a pile",
-          pre: "All, Unassigned, Mine and Closed. Unassigned is the one that needs somebody to take it.",
-          anchor: "queue-tabs",
+          title: "Pick Queue, Closed or Techs",
+          pre: "The switch in the header. Queue is the open work, Closed the finished tickets, Techs the roster.",
+          anchor: "desk-sections",
         },
         {
-          title: "Jump to what cannot wait",
-          pre: "The Urgent button beside the search box says how many and takes you to them. It only tints when there is something to see.",
-          anchor: "search",
+          title: "Pick a view",
+          pre: "All open, Mine, Unassigned, Urgent, or one company. On a narrower screen the views are a list above the tickets.",
+          anchor: "saved-views",
         },
         {
-          title: "Narrow it",
-          pre: "The status and priority pickers narrow the pile you are on, and",
-          chip: "Clear narrowing",
-          post: "puts it back.",
+          title: "Read the groups",
+          pre: "Needs response is where the client wrote last on a ticket somebody has. Then Unassigned, In progress and Waiting on the customer, oldest first. An age in Needs response turns amber at a day and red at three.",
+          anchor: "queue-groups",
         },
         {
-          title: "Correct the stores",
-          pre: "If a ticket names the wrong stores, press",
-          chip: "Edit stores",
-          post: "under its title. The stores decide which managers see it.",
-          see: "An internal note records the change in the thread.",
+          title: "Search and narrow",
+          pre: "Search by ticket number, title, company or store. The filter button beside it narrows by status, priority and store.",
+          anchor: "queue-search",
+        },
+      ],
+      issues: [
+        {
+          q: "A ticket is in Needs response but I answered it",
+          a: "Needs response follows the last public message. An internal note does not count as an answer to the client.",
+        },
+      ],
+    },
+    {
+      id: "ticket",
+      title: "Work a ticket",
+      desc: "For the desk: take it, reply, scope and close",
+      steps: [
+        {
+          title: "Take it",
+          pre: "Press",
+          chip: "Take it",
+          post: "or pick a tech. The status picker beside it moves it along.",
+          anchor: "ticket-manage",
         },
         {
-          title: "Leave an internal note",
+          title: "Reply or leave a note",
           pre: "Tick",
           chip: "Internal note",
           post: "before posting and the client never sees it.",
           anchor: "reply",
           see: "The note sits in the thread marked as internal.",
         },
+        {
+          title: "Check the scope",
+          pre: "The Scope tab lists the ticket's stores by company. The stores decide which managers see it.",
+          anchor: "ticket-tabs",
+        },
+        {
+          title: "Change the scope",
+          pre: "Remove a store with its X, and Undo puts it back. Or press",
+          chip: "Edit scope",
+          post: ", tick stores company by company and press Save scope. Leaving with unsaved changes asks first.",
+          anchor: "scope",
+        },
+        {
+          title: "Close it",
+          pre: "Pick Closed in the status picker and say what was done and what kind of fix it was.",
+          anchor: "ticket-manage",
+          see: "What was done posts to the thread, so the client reads it.",
+        },
+        {
+          title: "Reopen it",
+          pre: "On a closed ticket press",
+          chip: "Reopen",
+          post: ", or write a reply and press Reopen and send. An internal note leaves it closed.",
+          anchor: "ticket-manage",
+        },
       ],
       issues: [
         {
           q: "I posted a note and the client can see it",
-          a: "The tick has to be set before sending — it is not retroactive. Raise it with whoever runs the desk if something sensitive went out.",
+          a: "The tick has to be set before sending; it is not retroactive. Raise it with whoever runs the desk if something sensitive went out.",
+        },
+        {
+          q: "Reopen and send reopened the ticket but my reply is still in the box",
+          a: "The reply did not post. The ticket stays open; press Reply to send it again.",
+        },
+      ],
+    },
+    {
+      id: "techs",
+      title: "Look after the techs",
+      desc: "The roster, a tech's tickets, adding one",
+      steps: [
+        {
+          title: "Find a tech",
+          pre: "Techs lists everyone on the desk and how many tickets each holds. Search by name, username or code.",
+          anchor: "techs-list",
+        },
+        {
+          title: "Hand their tickets on",
+          pre: "Pick a tech to see what they hold. Reassign moves one ticket; Reassign all moves the lot.",
+          see: "Any ticket that did not move is named above the list.",
+        },
+        {
+          title: "Take one off the desk",
+          pre: "Untick",
+          chip: "Can take tickets",
+          post: "and press Save. Reassign what they hold first, or it stays with them.",
+        },
+        {
+          title: "Add one",
+          pre: "The + in the header opens Add a tech.",
+        },
+      ],
+      issues: [
+        {
+          q: "I cannot change a tech",
+          a: "Changing the roster is a programmer's job. Everyone else on the desk can read it.",
         },
       ],
     },
@@ -163,21 +232,22 @@ export const HELP_DESK_HELP: HelpContent = {
       title: "Nothing is happening on my ticket",
       questions: [
         {
-          id: "q-status",
-          title: "What does the status say?",
+          id: "q-group",
+          title: "Which group is it in?",
           options: [
-            { label: "Waiting", result: "r-waiting" },
-            { label: "Open", next: "q-age" },
+            { label: "Needs your reply", result: "r-waiting" },
             { label: "In progress", result: "r-in-progress" },
+            { label: "With a tech", result: "r-with-tech" },
+            { label: "Waiting for a tech", next: "q-urgent" },
             { label: "Closed", result: "r-closed" },
           ],
         },
         {
-          id: "q-age",
-          title: "How urgent did you mark it?",
+          id: "q-urgent",
+          title: "Did you say it is stopping a store?",
           options: [
-            { label: "Urgent", result: "r-urgent" },
-            { label: "Normal or lower", result: "r-normal" },
+            { label: "Yes", result: "r-urgent" },
+            { label: "No", result: "r-normal" },
           ],
         },
       ],
@@ -187,40 +257,43 @@ export const HELP_DESK_HELP: HelpContent = {
           badge: "With you",
           tone: "warn",
           title: "It is waiting on your answer",
-          why: "Waiting always follows a question. Until it is answered the ticket sits still, because nobody can act on it.",
-          todo: [
-            "Read the last message in the thread.",
-            "Reply, and the ticket moves back to Open on its own.",
-          ],
+          why: "Somebody on the desk has asked you something. Until it is answered nobody can act on it.",
+          todo: ["Read the last message in the thread.", "Reply at the foot of the thread."],
         },
         {
           id: "r-in-progress",
           badge: "Being worked",
           tone: "ok",
-          title: "Somebody has it",
-          why: "In progress means a person has picked it up. The thread is where any update will appear.",
+          title: "Somebody is working on it",
+          why: "In progress means a tech has it in hand. The thread is where any update will appear.",
           todo: [
-            "Add anything new to the thread rather than raising a second ticket — two tickets about one problem slow it down.",
+            "Add anything new to the thread rather than raising a second ticket; two tickets about one problem slow it down.",
           ],
+        },
+        {
+          id: "r-with-tech",
+          badge: "Taken",
+          tone: "ok",
+          title: "A tech has it",
+          why: "It has somebody's name on it and is in their queue.",
+          todo: ["If something has changed, say so in the thread."],
         },
         {
           id: "r-closed",
           badge: "Finished",
           tone: "ok",
           title: "It was closed",
-          why: "Closed tickets stay readable on the Closed tab. Nothing is deleted.",
-          todo: [
-            "If the problem came back, raise a new ticket and say it is a repeat — that is more useful than reopening a thread with an old answer in it.",
-          ],
+          why: "Closed tickets stay readable under Closed. Nothing is deleted.",
+          todo: ["If the problem came back, press New ticket about this on it."],
         },
         {
           id: "r-urgent",
           badge: "Chase it",
           tone: "bad",
           title: "Urgent should not sit",
-          why: "Urgent jumps the queue, so an urgent ticket that has not moved is worth raising directly rather than waiting.",
+          why: "The desk keeps a view of urgent tickets, so one that has not moved is worth raising directly.",
           todo: [
-            "Add a reply saying it is still stopping work — that puts it back at the top.",
+            "Add a reply saying it is still stopping work.",
             "If it is stopping trade, call it in rather than waiting on the thread.",
           ],
         },
@@ -229,10 +302,8 @@ export const HELP_DESK_HELP: HelpContent = {
           badge: "In the queue",
           tone: "ok",
           title: "It is waiting its turn",
-          why: "Normal tickets are worked in order behind anything urgent.",
-          todo: [
-            "If it has become more urgent, say so in the thread and the priority can be raised.",
-          ],
+          why: "The desk works its queue oldest first, urgent tickets ahead.",
+          todo: ["If it has become more urgent, say so in the thread."],
         },
       ],
     },
@@ -241,41 +312,48 @@ export const HELP_DESK_HELP: HelpContent = {
   terms: [
     {
       term: "Open",
-      def: "Raised and not yet picked up, or replied to and waiting to be looked at again.",
-      anchor: "queue-tabs",
+      def: "Raised and not finished. A client sees it under Open; the desk under Queue.",
+      anchor: "client-views",
     },
     {
       term: "In progress",
-      def: "Somebody has it and is working on it.",
-      anchor: "queue-tabs",
+      def: "A tech has it and is working on it.",
     },
     {
       term: "Waiting",
-      def: "Back with you. A question has been asked and the answer has not come yet — the ticket does not move until it does.",
-      anchor: "queue-tabs",
+      def: "Back with the client. A question has been asked and the answer has not come yet.",
     },
     {
       term: "Closed",
-      def: "Finished. Still readable on the Closed tab; closing deletes nothing.",
-      anchor: "queue-tabs",
+      def: "Finished. Still readable under Closed; closing deletes nothing.",
+    },
+    {
+      term: "Needs response",
+      def: "On the desk: the client wrote last on a ticket somebody has.",
+      anchor: "queue-groups",
+    },
+    {
+      term: "Unassigned",
+      def: "In the queue with nobody's name on it. The group that needs somebody to take it.",
+      anchor: "queue-groups",
     },
     {
       term: "Urgent",
-      def: "It cannot wait. A jump to the front rather than a tone of voice — using it for everything is how it stops working.",
+      def: "Stopping a store from working. The desk keeps a view of these.",
+    },
+    {
+      term: "Scope",
+      def: "The stores a ticket is about. They decide which managers see it.",
+      anchor: "ticket-tabs",
     },
     {
       term: "Internal note",
-      def: "A message on the ticket that only support staff can read. The tick has to be set before posting; it is not retroactive.",
+      def: "A message on the ticket that only the desk can read. The tick has to be set before posting; it is not retroactive.",
       anchor: "reply",
     },
     {
       term: "Internal ticket",
-      def: "A whole ticket only DCR can see, such as a missing data report. A ticket tech or a programmer can tick Internal at the top of New ticket, and no client sees it, even one naming their store.",
-    },
-    {
-      term: "Unassigned",
-      def: "In the queue with nobody's name on it. The pile that needs somebody to take it.",
-      anchor: "queue-tabs",
+      def: "A whole ticket only DCR can see, such as a missing data report. The form starts with Internal ticked for a ticket tech or a programmer; untick it for a ticket the client should see.",
     },
     {
       term: "Not about a store",

@@ -36,7 +36,7 @@ const ClientHeader = ({
       <span className="flex-shrink-0 text-[13px] cc-navy-title">{heading}</span>
     </div>
     <div className="flex items-center gap-2 cc-navy-header-row">
-      <div className="cc-segment-navy">
+      <div data-help="client-views" className="cc-segment-navy">
         {CLIENT_VIEWS.map((v) => (
           <button
             key={v.key}

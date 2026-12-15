@@ -24,7 +24,7 @@ interface TechListProps {
 /** The roster under the desk header: a search, the summary, and the techs in Active and Inactive. */
 const TechList = ({ roster, shown, query, setQuery, pick, onPick, problem }: TechListProps) => (
   <>
-    <div className="flex flex-none flex-col gap-1.5 border-b border-line_hair px-3 py-2">
+    <div data-help="techs-list" className="flex flex-none flex-col gap-1.5 border-b border-line_hair px-3 py-2">
       <TextFilter value={query} onChange={setQuery} placeholder="Find a tech by name, username or code" />
       {roster && <span className="text-[12px]">{rosterSummary(roster)}</span>}
     </div>

@@ -35,7 +35,7 @@ const ManageBar = ({
 }: ManageBarProps) => {
   const closed = ticket.status === "closed";
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-help="ticket-manage" className="flex flex-wrap items-center gap-2">
       {canFileInternal && (
         <Checkbox
           checked={Boolean(ticket.is_internal)}

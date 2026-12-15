@@ -131,7 +131,7 @@ const DeskQueue = () => {
             <div className="cc-notice mx-2.5 mt-2.5 flex-none text-[12px]">{ctx.error}</div>
           )}
 
-          <div className="cc-scroll">
+          <div data-help="queue-groups" className="cc-scroll">
             {groups.length === 0 && ctx.loading && (
               <SkeletonRows label="Reading the queue" rows={8} cols={["40px"]} subline />
             )}

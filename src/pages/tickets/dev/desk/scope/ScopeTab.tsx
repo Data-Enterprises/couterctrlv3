@@ -53,7 +53,7 @@ const ScopeTab = ({ ticket, draft, setDraft, leaving, onDiscard, onKeep }: Scope
 
   return (
     <div className="cc-scroll flex flex-col gap-3 px-4 py-3">
-      <div className="flex items-center gap-2.5">
+      <div data-help="scope" className="flex items-center gap-2.5">
         <span className="flex-1 text-[12px]">
           {closed ? "Reopen the ticket to change its scope." : ""}
         </span>

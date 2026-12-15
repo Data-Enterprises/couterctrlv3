@@ -26,7 +26,7 @@ const DeskHeader = ({ section, onSection, pending, onRefresh, onAdd }: DeskHeade
       <span className="flex-shrink-0 text-[13px] cc-navy-title">Help desk</span>
     </div>
     <div className="flex items-center gap-2 cc-navy-header-row">
-      <div className="cc-segment-navy">
+      <div data-help="desk-sections" className="cc-segment-navy">
         {DESK_SECTIONS.map((s) => (
           <button
             key={s.key}

@@ -21,7 +21,7 @@ const QueueSearch = ({
   onFilters,
   narrowed,
 }: QueueSearchProps) => (
-  <div className="flex flex-none items-center gap-1.5 border-b border-line_hair p-2.5">
+  <div data-help="queue-search" className="flex flex-none items-center gap-1.5 border-b border-line_hair p-2.5">
     <TextFilter
       value={search}
       onChange={onSearch}

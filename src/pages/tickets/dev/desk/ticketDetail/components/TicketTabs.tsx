@@ -18,7 +18,7 @@ const TicketTabs = ({ tab, onTab, messages, scope, editing }: TicketTabsProps) =
     { key: "scope", label: editing ? "Scope | editing" : "Scope", count: scope },
   ];
   return (
-    <nav aria-label="Ticket views" className="flex flex-none gap-1 border-b border-line_hair px-4">
+    <nav data-help="ticket-tabs" aria-label="Ticket views" className="flex flex-none gap-1 border-b border-line_hair px-4">
       {tabs.map((t) => (
         <button
           key={t.key}

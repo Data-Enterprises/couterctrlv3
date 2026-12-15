@@ -10,6 +10,7 @@ interface SavedViewsProps {
 /** The saved views down the left of the queue, each with its count; wide screens only. */
 const SavedViews = ({ views, view, onView }: SavedViewsProps) => (
   <nav
+    data-help="saved-views"
     aria-label="Saved views"
     className="hidden w-[180px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-line_hair bg-fill_soft p-2 thin-scrollbar 2xl:flex"
   >

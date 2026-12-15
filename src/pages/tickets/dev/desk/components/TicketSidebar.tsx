@@ -26,7 +26,7 @@ const TicketSidebar = ({ ticket, tickets, onSelect }: TicketSidebarProps) => {
   ];
 
   return (
-    <aside className="cc-panel h-full w-[260px] flex-none shadow-lg 2xl:w-[300px]">
+    <aside data-help="who-sent" className="cc-panel h-full w-[260px] flex-none shadow-lg 2xl:w-[300px]">
       <div className="flex-shrink-0 cc-navy-panel-header">
         <div className="flex min-h-[24px] items-end gap-3">
           <span className="flex-shrink-0 text-[13px] cc-navy-title">Who sent it</span>
