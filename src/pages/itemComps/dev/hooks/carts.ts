@@ -16,6 +16,7 @@ import type { StoreParts, WeekParts } from "../interfaces";
 
 const comps = (s: RootState) => s.dev.itemComps;
 const store = (s: RootState) => comps(s).store;
+const searched = (s: RootState) => comps(s).searched;
 
 /** Nothing held, for lists the carts weren't counted for. */
 const NONE = { carts: {}, along: {}, lostCarts: [], lostAlong: [] };
@@ -78,10 +79,17 @@ const selectWeeks = createSelector(
 const cartsOf = (weeks: WeekParts[]) => weeks.flatMap((w) => w.carts ?? []);
 const alongOf = (weeks: WeekParts[]) => weeks.flatMap((w) => w.along ?? []);
 
-const selectSums = createSelector([selectWeeks], ({ now, prior }) => ({
-  now: basketSums(cartsOf(now)),
-  prior: basketSums(cartsOf(prior)),
-}));
+/** A whole group's sums count their stores, so an average from one store's carts isn't given as the group's. */
+const selectSums = createSelector(
+  [selectWeeks, searched, store],
+  ({ now, prior }, at, picked) => {
+    const group = !!at?.group && !picked;
+    return {
+      now: basketSums(cartsOf(now), group),
+      prior: basketSums(cartsOf(prior), group),
+    };
+  },
+);
 
 const selectStores = createSelector([selectWeeks], ({ now }) =>
   storeParts(now),
