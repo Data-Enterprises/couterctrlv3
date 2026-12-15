@@ -247,7 +247,8 @@ export const useNewTicketForm = ({
     return match ? String(match.id) : "";
   });
   const [files, setFiles] = useState<File[]>([]);
-  const [internal, setInternal] = useState<boolean>(false);
+  // The desk files mostly its own issues, so Internal starts ticked for it; still switchable.
+  const [internal, setInternal] = useState<boolean>(ctx.canFileInternal);
   const [fileError, setFileError] = useState<string | null>(null);
   const picker = useRef<HTMLInputElement>(null);
 

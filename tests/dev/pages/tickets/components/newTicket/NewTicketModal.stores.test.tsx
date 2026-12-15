@@ -94,11 +94,11 @@ describe("marking a new ticket internal", () => {
     storeOptions.mockResolvedValue({ data: { error: 0, success: true, stores: [] } });
   });
 
-  it("is offered to the desk, and says who will see it", () => {
+  it("starts ticked for the desk, says who will see it, and can be unticked", () => {
     show(true);
-    expect(screen.getByText(/It files under its stores' company/)).toBeTruthy();
-    fireEvent.click(screen.getByText(/Internal: DCR only/));
     expect(screen.getByText(/Only DCR sees it/)).toBeTruthy();
+    fireEvent.click(screen.getByText(/Internal: DCR only/));
+    expect(screen.getByText(/It files under its stores' company/)).toBeTruthy();
   });
 
   it("is not offered to DCR staff who see the queue but are not on the desk", () => {
