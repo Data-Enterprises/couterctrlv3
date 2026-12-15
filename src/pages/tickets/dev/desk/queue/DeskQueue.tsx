@@ -36,13 +36,8 @@ import SavedViews from "./components/SavedViews";
 import QueueSearch from "./components/QueueSearch";
 import QueueRow from "./components/QueueRow";
 
-interface DeskQueueProps {
-  /** The roster, until it is a part of the page. */
-  onTechs: () => void;
-}
-
 /** The desk's list: Queue | Closed, saved views, a search with its filters, and the tickets in folding groups. It opens on the first group only; a search opens every group with a match. */
-const DeskQueue = ({ onTechs }: DeskQueueProps) => {
+const DeskQueue = () => {
   const ctx = useTicketsCtx();
   const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
   const closed = ctx.deskSection === "closed";
@@ -73,10 +68,7 @@ const DeskQueue = ({ onTechs }: DeskQueueProps) => {
   const current = views.find((v) => v.key === view) ?? views[0];
   const now = Date.now();
 
-  const onSection = (section: DeskSection) => {
-    if (section === "techs") onTechs();
-    else ctx.dispatch(setDeskSection(section));
-  };
+  const onSection = (section: DeskSection) => ctx.dispatch(setDeskSection(section));
 
   return (
     <section className="cc-panel h-full w-[400px] flex-none shadow-lg xl:w-[440px] 2xl:w-[640px]">

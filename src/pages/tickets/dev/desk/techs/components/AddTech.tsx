@@ -26,7 +26,7 @@ interface AddTechProps {
   }) => void;
 }
 
-/** The Techs sheet's "Add a tech" form: pick a person, an optional display name, and see the code they will get.
+/** Add a tech: pick a person, an optional display name, and see the code they will get.
  *  A returning tech shows a note that their old row comes back. */
 const AddTech = ({
   candidates,
@@ -50,9 +50,8 @@ const AddTech = ({
 
   return (
     <>
-      <div className="flex-shrink-0 px-4 pt-4 pb-2.5">
-        <h2 className="text-[15.5px] font-semibold">Add a tech</h2>
-        <p className="mt-1 text-[12px] text-content/95">
+      <div className="flex-shrink-0 px-4 pt-3 pb-2.5">
+        <p className="m-0 text-[12px] text-content/95">
           Support staff only — anyone on the company domain.
         </p>
       </div>
@@ -117,7 +116,7 @@ const AddTech = ({
         )}
       </div>
 
-      <div className="flex flex-shrink-0 items-center gap-2 border-t border-brand_line px-4 py-3">
+      <div className="flex flex-shrink-0 items-center gap-2 border-t border-line_hair px-4 py-3">
         <div className="flex-1" />
         <button
           type="button"

@@ -62,10 +62,10 @@ const ctxWith = (over: Partial<TicketsCtx> = {}) =>
     ...over,
   }) as unknown as TicketsCtx;
 
-const draw = (onTechs = vi.fn()) =>
+const draw = () =>
   render(
     <Provider store={setupStore()}>
-      <DeskQueue onTechs={onTechs} />
+      <DeskQueue />
     </Provider>,
   );
 
@@ -119,11 +119,10 @@ describe("the desk's queue", () => {
     expect(ctx.dispatch).toHaveBeenCalledWith({ type: "devTickets/setDeskSection", payload: "closed" });
   });
 
-  it("opens the roster from Techs", async () => {
-    const onTechs = vi.fn();
-    draw(onTechs);
+  it("switches to Techs in the page", async () => {
+    draw();
     await userEvent.click(screen.getByRole("button", { name: "Techs" }));
-    expect(onTechs).toHaveBeenCalled();
+    expect(ctx.dispatch).toHaveBeenCalledWith({ type: "devTickets/setDeskSection", payload: "techs" });
   });
 
   it("shows the status, priority and store filters behind the filter button", async () => {

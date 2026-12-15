@@ -7,7 +7,7 @@ import type { DeskSection } from "../../../../../features/dev/devTicketsSlice";
 // Components
 import HeaderIconButton from "../../../../../components-dev/HeaderIconButton";
 import PageInfoButton from "../../../../../components-dev/PageInfoButton";
-import { ArrowPathIcon } from "@heroicons/react/20/solid";
+import { ArrowPathIcon, PlusIcon } from "@heroicons/react/20/solid";
 
 interface DeskHeaderProps {
   section: DeskSection;
@@ -15,10 +15,12 @@ interface DeskHeaderProps {
   /** A newer list is held: Refresh shows it. */
   pending: boolean;
   onRefresh: () => void;
+  /** Techs, for someone who can add one. */
+  onAdd?: () => void;
 }
 
-/** The navy header over the desk's list: the heading, then Queue | Closed | Techs, Refresh and help. */
-const DeskHeader = ({ section, onSection, pending, onRefresh }: DeskHeaderProps) => (
+/** The navy header over the desk's list: the heading, then Queue | Closed | Techs, Add a tech (Techs), Refresh and help. */
+const DeskHeader = ({ section, onSection, pending, onRefresh, onAdd }: DeskHeaderProps) => (
   <div className="cc-navy-panel-header flex flex-none flex-col gap-0">
     <div className="flex min-h-[26px] items-center gap-2">
       <span className="flex-shrink-0 text-[13px] cc-navy-title">Help desk</span>
@@ -42,6 +44,11 @@ const DeskHeader = ({ section, onSection, pending, onRefresh }: DeskHeaderProps)
         ))}
       </div>
       <div className="flex-1" />
+      {onAdd && (
+        <HeaderIconButton onClick={onAdd} title="Add a tech">
+          <PlusIcon className="h-3.5 w-3.5" />
+        </HeaderIconButton>
+      )}
       <HeaderIconButton
         onClick={onRefresh}
         title={pending ? "The queue has moved: refresh to see it" : "Refresh"}
