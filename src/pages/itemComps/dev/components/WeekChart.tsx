@@ -29,7 +29,7 @@ const WeekChart = ({ sub, weeks, prior, metric, readouts }: WeekChartProps) => (
       <span className="text-[14px] font-bold">Week by week</span>
       <span className="text-[12px]">{sub}</span>
     </div>
-    <div className="flex-1 min-h-0 flex flex-col pl-3.5 pr-1.5 pt-2 pb-2.5">
+    <div className="flex-1 min-h-0 flex flex-col px-3.5 pt-2 pb-2.5">
       <ListLines
         weeks={weeks}
         prior={prior}
