@@ -84,7 +84,12 @@ const TicketDetail = () => {
     setTab(next);
   };
 
-  const send = () => {
+  // On a closed ticket a reply reopens it first; a note leaves it closed.
+  const send = async () => {
+    if (closed && !internal) {
+      if (await ctx.reopenAndSend(draft)) setDraft("");
+      return;
+    }
     ctx.reply(draft, internal);
     setDraft("");
     setInternal(false);
@@ -169,8 +174,8 @@ const TicketDetail = () => {
             filesOpen={filesOpen}
             setFilesOpen={setFilesOpen}
           />
-          {/* A closed ticket has no reply box: a tech reopens it first. */}
-          {!closed && (
+          {/* On a closed ticket only the desk's managers write: a reply reopens it. */}
+          {(!closed || ctx.canManage) && (
             <Composer
               draft={draft}
               setDraft={setDraft}
@@ -182,7 +187,8 @@ const TicketDetail = () => {
               picker={picker}
               chooseFile={chooseFile}
               working={ctx.working}
-              send={send}
+              send={() => void send()}
+              closed={closed}
             />
           )}
         </>

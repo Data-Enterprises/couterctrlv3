@@ -373,6 +373,47 @@ export const useTicketsCtx = () => {
       });
   };
 
+  /**
+   * Reopen a closed ticket, then post the reply. False when either fails, so
+   * the text stays in the box; a reopen that worked stays reopened.
+   */
+  const reopenAndSend = async (comment: string): Promise<boolean> => {
+    const id = tickets.selectedId;
+    if (!id || !comment.trim()) return false;
+    dispatch(startWork());
+    try {
+      const moved = await setTicketStatus(url, token, id, { status: "open" });
+      if (ticketFailed(moved.data) || !moved.data.ticket) {
+        dispatch(failLoad("That ticket did not reopen."));
+        dispatch(endWork());
+        return false;
+      }
+      dispatch(upsertTicket(moved.data.ticket));
+    } catch (err) {
+      dispatch(endWork());
+      failed("That ticket did not reopen")(err as JsonError);
+      return false;
+    }
+    dispatch(startWork());
+    try {
+      const posted = await addTicketComment(url, token, id, {
+        comment: comment.trim(),
+        is_internal: false,
+      });
+      if (ticketFailed(posted.data) || !posted.data.comment) {
+        dispatch(failLoad("The ticket reopened, but the reply did not post."));
+        dispatch(endWork());
+        return false;
+      }
+      dispatch(addComment(posted.data.comment));
+      return true;
+    } catch (err) {
+      dispatch(endWork());
+      failed("The ticket reopened, but the reply did not post")(err as JsonError);
+      return false;
+    }
+  };
+
   /** Taking a ticket is this with your own id; null hands it back. */
   const assign = (assigneeId: number | null) => {
     const id = tickets.selectedId;
@@ -550,6 +591,7 @@ export const useTicketsCtx = () => {
     reply,
     assign,
     move,
+    reopenAndSend,
     attach,
     openAttachment,
     setStores,

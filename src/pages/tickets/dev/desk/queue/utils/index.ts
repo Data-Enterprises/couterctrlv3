@@ -114,9 +114,7 @@ export const deskGroups = (
   lastWord: Record<number, LastWord>,
   section: DeskSection,
 ): DeskGroup[] => {
-  if (section === "closed") {
-    return rows.length ? [{ key: "closed", name: "Closed", rows }] : [];
-  }
+  if (section === "closed") return closedGroups(rows);
   return QUEUE_GROUPS.map((g) => ({
     ...g,
     rows: rows
@@ -126,6 +124,39 @@ export const deskGroups = (
           parseServerTime(sinceOf(a, g.key, lastWord)) -
           parseServerTime(sinceOf(b, g.key, lastWord)),
       ),
+  })).filter((g) => g.rows.length > 0);
+};
+
+/** The closed list's groups, by when each closed. */
+export const CLOSED_GROUPS = [
+  { key: "today", name: "Today" },
+  { key: "week", name: "This week" },
+  { key: "month", name: "This month" },
+  { key: "older", name: "Older" },
+];
+
+/** Which closed group a closing falls in: today, since Monday, since the 1st, or older. */
+export const closedGroupOf = (iso: string, now = new Date()): string => {
+  const at = parseServerTime(iso);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  if (at >= today.getTime()) return "today";
+  if (at >= monday.getTime()) return "week";
+  if (at >= first.getTime()) return "month";
+  return "older";
+};
+
+/** Closed tickets in Today, This week, This month and Older, newest first; empty groups dropped. */
+export const closedGroups = (rows: Ticket[], now = new Date()): DeskGroup[] => {
+  const closedAt = (t: Ticket) => t.closed_at ?? t.updated_at;
+  const sorted = [...rows].sort(
+    (a, b) => parseServerTime(closedAt(b)) - parseServerTime(closedAt(a)),
+  );
+  return CLOSED_GROUPS.map((g) => ({
+    ...g,
+    rows: sorted.filter((t) => closedGroupOf(closedAt(t), now) === g.key),
   })).filter((g) => g.rows.length > 0);
 };
 

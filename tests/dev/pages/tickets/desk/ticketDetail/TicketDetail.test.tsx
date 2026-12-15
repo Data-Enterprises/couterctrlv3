@@ -144,6 +144,18 @@ describe("the desk's open ticket", () => {
     expect(ctx.setStores).toHaveBeenCalledWith([36, 111, 485]);
   });
 
+  it("keeps the reply in the box when Reopen and send fails", async () => {
+    ctx = ctxWith({
+      detail: ticket({ status: "closed", closed_at: "2026-12-11T08:42:00" }),
+      reopenAndSend: vi.fn(() => Promise.resolve(false)),
+    });
+    draw();
+    await userEvent.type(screen.getByLabelText("Write a reply"), "Back on it");
+    await userEvent.click(screen.getByRole("button", { name: "Reopen and send" }));
+    expect(ctx.reopenAndSend).toHaveBeenCalledWith("Back on it");
+    expect(screen.getByLabelText("Write a reply")).toHaveValue("Back on it");
+  });
+
   it("names the tech where there is no assign control", () => {
     ctx = ctxWith({ canManage: false });
     draw();

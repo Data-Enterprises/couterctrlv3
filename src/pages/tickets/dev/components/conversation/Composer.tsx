@@ -16,6 +16,8 @@ interface ComposerProps {
   chooseFile: (file: File | undefined) => void;
   working: boolean;
   send: () => void;
+  /** A closed ticket: a reply reopens it, a note leaves it closed. */
+  closed?: boolean;
 }
 
 /** The reply box under a ticket thread: text area, Internal note checkbox (managers), Attach and Reply / Post note buttons. */
@@ -31,6 +33,7 @@ const Composer = ({
   chooseFile,
   working,
   send,
+  closed = false,
 }: ComposerProps) => {
   return (
     <div className="flex-shrink-0 border-t border-brand_line p-3 flex flex-col gap-2">
@@ -86,7 +89,7 @@ const Composer = ({
           disabled={working || draft.trim() === ""}
           className="text-[12.5px] font-semibold px-4 py-1.5 rounded-lg bg-brand_navy text-custom-white hover:bg-brand_navy_hover transition-colors disabled:opacity-40"
         >
-          {internal ? "Post note" : "Reply"}
+          {internal ? "Post note" : closed ? "Reopen and send" : "Reply"}
         </button>
       </div>
     </div>

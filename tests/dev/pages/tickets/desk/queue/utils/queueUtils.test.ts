@@ -4,6 +4,8 @@ import type { LastWord } from "@/features/dev/devTicketsSlice";
 import {
   ageText,
   ageTone,
+  closedGroupOf,
+  closedGroups,
   deskGroups,
   inView,
   lastWordOf,
@@ -108,6 +110,34 @@ describe("the open queue's groups", () => {
 
   it("drops a group with nothing in it", () => {
     expect(deskGroups([answered], lastWord, "queue").map((g) => g.key)).toEqual(["progress"]);
+  });
+});
+
+describe("the closed list's groups", () => {
+  // Wednesday 16 Dec 2026, mid-morning: the week began Monday the 14th.
+  const now = new Date(2026, 11, 16, 10, 0);
+  // The server sends UTC; these are local times, whatever the machine's zone.
+  const at = (day: number, hour: number, month = 11) =>
+    new Date(2026, month, day, hour, 30).toISOString();
+
+  it("puts a closing in Today, This week, This month or Older", () => {
+    expect(closedGroupOf(at(16, 8), now)).toBe("today");
+    expect(closedGroupOf(at(14, 0), now)).toBe("week");
+    expect(closedGroupOf(at(13, 23), now)).toBe("month");
+    expect(closedGroupOf(at(30, 9, 10), now)).toBe("older");
+  });
+
+  it("lists the newest closing first and drops empty groups", () => {
+    const groups = closedGroups(
+      [
+        ticket(1, { status: "closed", closed_at: at(16, 7) }),
+        ticket(2, { status: "closed", closed_at: at(16, 9) }),
+        ticket(3, { status: "closed", closed_at: at(2, 9, 9) }),
+      ],
+      now,
+    );
+    expect(groups.map((g) => g.name)).toEqual(["Today", "Older"]);
+    expect(groups[0].rows.map((t) => t.id)).toEqual([2, 1]);
   });
 });
 
