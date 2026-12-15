@@ -10,7 +10,7 @@ export const carriedText = (handEditCount: number, suggestedApplied: boolean): s
   return parts.length > 0 ? parts.join(" and ") : null;
 };
 
-/** The three things you can do with a read file, each with how it differs from the others. */
+/** The things you can do with a read file, each with how it differs from the others. */
 export const invoiceOptions = (carrying: string | null): InvoiceOption[] => [
   {
     id: "raw",
@@ -23,29 +23,30 @@ export const invoiceOptions = (carrying: string | null): InvoiceOption[] => [
     ],
   },
   {
-    id: "orders",
-    title: "Orders CSV",
-    caption: "The invoices in the POS order layout, ready to load",
+    id: "lines",
+    title: "Invoice lines CSV",
+    caption: "The billed lines as awg_invoice_lines rows, the same rows Send writes",
     points: [
-      "One row per billed line, one order per invoice",
-      "Costs worked out per case, money at four places",
-      "storeid and vendor_id are left for the pipeline — the file carries AWG's own store number per invoice, and a file can hold several stores",
+      "One row per billed line, keyed on invoice, delivery date and line number",
+      "Extended costs unrounded, so an invoice's lines add up to AWG's total",
+      "storeid is the store the file was read for, on every line",
       carrying
         ? `Corrections ARE applied — ${carrying}`
         : "Corrections are applied, when there are any",
-      "Named _orders_corrected.csv when the suggested set is on, so two downloads are never mistaken for each other",
     ],
+    needsStore: true,
   },
   {
     id: "send",
     title: "Send",
-    caption: "Upload the file for the server to decode and archive",
+    caption: "The billed lines to the pipeline, for the awg_invoice_lines table",
     points: [
-      "Goes to invoices/parse_edi against the chosen store",
+      "Goes to invoices/awg_lines as the store the file was read for, which writes the lines for the pipeline to load",
+      "The same rows as the Invoice lines CSV",
       carrying
-        ? `Corrections ARE applied — the file is rebuilt with ${carrying} written into it`
-        : "Corrections are written into the file when there are any",
-      "The server decodes what it receives, so what it archives is what you corrected",
+        ? `Corrections ARE applied — ${carrying}`
+        : "Corrections are applied, when there are any",
+      "Every send is a new file. A value the table cannot hold refuses the whole send, and nothing is written",
     ],
     needsStore: true,
   },

@@ -7,9 +7,8 @@ import type { AwgInvoice } from "./group";
 /**
  * Every billed line, with the figures an export needs, worked out once.
  *
- * The POS order layout wants costs per case and money at four places. This is
- * where AWG's figures are turned into those, so the export only chooses
- * columns.
+ * Costs per case and money at four places are worked out here, so an export
+ * only chooses columns.
  *
  * The figures follow the page: with suggested corrections applied they are
  * the corrected ones — per-pound deals at rate × weight, unrounded per-pound
@@ -49,27 +48,20 @@ const units = (value: unknown): bigint =>
 const money = (value: unknown): Decimal =>
   value instanceof Decimal ? value : Decimal.zero(2);
 
-export const ZERO = "0.0000";
-
-/** Four places, the layouts' money format. */
+/** Four places, as per-case cost is written. */
 export const four = (value: Decimal): string =>
   value.divideBy(1n, 4).toString();
 
 /**
- * A delivery date into `8/31/2020 12:00:00 AM`, the layouts' format.
+ * A delivery date at midnight UTC, or null when it is not a real day.
  *
- * The file writes `2020-08-31`, but this does not only see the file: the
- * delivery date is one of the two header fields a user can correct, and it is
- * stored as whatever they typed. Taking only the ISO form meant somebody
- * correcting a date to `08/31/2020` -- the very format this writes back out,
- * and the one anybody would type -- got an EMPTY `order_date` and no warning
- * anywhere.
- *
- * So the common forms are read, and anything else returns null. Null, not "":
- * the caller has to decide what to do about a date it cannot read, and
- * silently writing a blank is what this is fixing.
+ * The file writes `2020-08-31`, but the delivery date is one of the two header
+ * fields a user can correct, and it is stored as whatever they typed. So the
+ * common forms are read -- year first, or American month first as anybody
+ * types it -- and anything else is null, for the caller to say so rather than
+ * write a blank.
  */
-export const layoutDate = (value: unknown): string | null => {
+export const calendarDate = (value: unknown): Date | null => {
   if (typeof value !== "string") return null;
   const text = value.trim();
   if (text === "") return null;
@@ -80,8 +72,7 @@ export const layoutDate = (value: unknown): string | null => {
 
   // Year first: 2020-08-31, 2020/08/31.
   const ymd = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(text);
-  // Month first: 8/31/2020, 08-31-2020. American order, which is what the
-  // layout itself writes and therefore what gets typed back in.
+  // Month first: 8/31/2020, 08-31-2020. American order, as people type it.
   const mdy = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(text);
 
   if (ymd) {
@@ -104,11 +95,11 @@ export const layoutDate = (value: unknown): string | null => {
     return null;
   }
 
-  return `${month}/${day}/${year} 12:00:00 AM`;
+  return made;
 };
 
 /**
- * The 13-digit code the layouts use. AWG writes UPCs 15 wide with two
+ * The 13-digit product code. AWG writes UPCs 15 wide with two
  * leading zeros of padding; all zeros means the line has no UPC — random-
  * weight meat, mostly — and is left blank rather than written as a code.
  */
@@ -117,12 +108,6 @@ export const productCode = (upc: unknown): string => {
   if (/^0*$/.test(code)) return "";
   return code.length === 15 && code.startsWith("00") ? code.slice(2) : code;
 };
-
-/** Item description and size, the way the layouts' descriptions read. */
-export const description = (record: ParsedRecord): string =>
-  [text(record.fields.item_desc), text(record.fields.size)]
-    .filter(Boolean)
-    .join(" ");
 
 export const exportLines = (invoices: AwgInvoice[]): ExportLine[] => {
   const out: ExportLine[] = [];

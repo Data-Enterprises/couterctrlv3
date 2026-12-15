@@ -318,7 +318,9 @@ wins. Use the class rather than spelling it out: `check:rules`' `catalogued-look
 - surfaces: `cc-panel`, `cc-card-phone`, `cc-navy-panel-header`, `cc-navy-header-row`,
   `cc-phone-header`, `cc-bar-header`, `cc-bar-footer`, `cc-notice`, `cc-dropdown`,
   `cc-modal-backdrop`, `cc-scroll`;
-- tables and rows: `cc-thead`, `cc-th`, `cc-td`, `cc-num`, `cc-row-selected`.
+- tables and rows: `cc-thead`, `cc-th`, `cc-td`, `cc-num`, `cc-row-selected`;
+- marks: `cc-mark-hand` (a value corrected by hand), `cc-mark-suggested` (a value the app
+  changed for the user, such as AWG Invoices' suggested corrections).
 A new repeated look gets a class there (tokens only), not another hand-spelled copy. `audit:theme`
 checks the stylesheet with the other colour rules, and its `unknown-colour` rule fails a colour
 class that names no colour (Tailwind drops it and the element renders uncoloured). Plan and

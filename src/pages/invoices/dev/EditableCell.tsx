@@ -8,6 +8,9 @@ interface Props {
   field: string;
   /** True once this field has been corrected, so the cell can say so. */
   edited: boolean;
+  /** What the suggested corrections did to this value, for its hover text;
+   *  null when they did not touch it. A hand correction outranks it. */
+  suggested?: string | null;
   align?: "left" | "right";
   mono?: boolean;
   /** Commit. Not called when the value is unchanged or unreadable. */
@@ -33,12 +36,14 @@ interface Props {
  *
  * A corrected field keeps a marker afterwards. On a page whose whole job is
  * deciding whether to trust a file, "this number is not what the file said"
- * has to survive scrolling past it.
+ * has to survive scrolling past it. A value the suggested corrections changed
+ * is marked too, in its own colour, so the two kinds of change read apart.
  */
 const EditableCell = ({
   value,
   field,
   edited,
+  suggested = null,
   align = "left",
   mono = false,
   onCommit,
@@ -112,12 +117,22 @@ const EditableCell = ({
           onRevert();
         }
       }}
-      title={edited ? "Corrected — Backspace to put the file's value back" : "Click to edit"}
-      aria-label={`${label}${edited ? ", corrected" : ""}`}
+      title={
+        edited
+          ? "Corrected — Backspace to put the file's value back"
+          : suggested
+            ? `Suggested correction — ${suggested}`
+            : "Click to edit"
+      }
+      aria-label={`${label}${
+        edited ? ", corrected" : suggested ? ", suggested correction" : ""
+      }`}
       className={`w-full min-w-0 truncate rounded px-1 py-0.5 text-[12px] ${alignment} ${family} hover:bg-row_selected ${
         edited
-          ? "bg-filter_active font-semibold text-content"
-          : "text-content"
+          ? "cc-mark-hand"
+          : suggested
+            ? "cc-mark-suggested"
+            : "text-content"
       }`}
     >
       {value || "—"}
