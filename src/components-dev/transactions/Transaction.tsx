@@ -40,12 +40,22 @@ interface TransactionProps {
    * last had selected.
    */
   saleType?: string;
+  /** Product codes to mark on the receipt, such as the items a basket was found by. */
+  marked?: Set<string>;
+  /** Which lines to draw. The totals still count every line. */
+  shown?: (line: TransactionListItem) => boolean;
 }
 
 /** A receipt for one sale: header with email and CSV download buttons, the line
  *  items (code, description, qty, net, type) and a totals line for tax, voids,
  *  refunds and the total. */
-const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
+const Transaction = ({
+  trans,
+  compact,
+  saleType,
+  marked,
+  shown,
+}: TransactionProps) => {
   // Description is the one `1fr` track, so it only grows if the fixed columns
   // give something up — each is 95% of its desktop width here.
   const COLS = compact
@@ -239,6 +249,8 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
       {/* Line items */}
       <div className="cc-scroll px-4 pt-3">
         {trans.map((item, i) => {
+          if (shown && !shown(item)) return null;
+          const isMarked = marked?.has(item.product_code) ?? false;
           const isVoid = item.sale_type.toLowerCase().includes("void");
           const isCoupon = item.is_coupon === 1 || item.coupon_amount > 0;
           const displayNet = item.net_sales;
@@ -246,13 +258,16 @@ const Transaction = ({ trans, compact, saleType }: TransactionProps) => {
           return (
             <div
               key={i}
-              className="grid gap-2 py-1.5 border-b border-b-brand_navy/15 items-center even:bg-row_stripe"
+              data-marked={isMarked || undefined}
+              className={`grid gap-2 py-1.5 border-b border-b-brand_navy/15 items-center ${isMarked ? "bg-brand_navy/[0.08] shadow-[inset_3px_0_0_rgb(var(--color-brand-navy))]" : "even:bg-row_stripe"}`}
               style={{ gridTemplateColumns: COLS }}
             >
               <div className="text-[10px] text-content truncate">
                 {item.product_code || "—"}
               </div>
-              <div className="text-[10px] font-medium text-content truncate">
+              <div
+                className={`text-[10px] text-content truncate ${isMarked ? "font-bold" : "font-medium"}`}
+              >
                 {item.product_description}
                 {stamps && (
                   <span className="ml-1.5 text-[8px] font-semibold bg-bkg text-content px-1 py-px rounded">
