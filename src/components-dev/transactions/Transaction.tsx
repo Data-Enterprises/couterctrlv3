@@ -259,7 +259,7 @@ const Transaction = ({
             <div
               key={i}
               data-marked={isMarked || undefined}
-              className={`grid gap-2 py-1.5 border-b border-b-brand_navy/15 items-center ${isMarked ? "bg-brand_navy/[0.08] shadow-[inset_3px_0_0_rgb(var(--color-brand-navy))]" : "even:bg-row_stripe"}`}
+              className={`grid gap-2 py-1.5 border-b border-b-brand_navy/15 items-center ${isMarked ? "-mx-2 px-2 bg-brand_navy/[0.08] shadow-[inset_3px_0_0_rgb(var(--color-brand-navy))]" : "even:bg-row_stripe"}`}
               style={{ gridTemplateColumns: COLS }}
             >
               <div className="text-[10px] text-content truncate">
