@@ -37,6 +37,9 @@ export const AUDIENCE_TAG: Record<Audience, string> = {
   customer: "bg-fill_muted text-content",
 };
 
+/** A topic tile: Sales Summary's card, with the theme's navy shadow. */
+export const TILE_CARD = "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
+
 /** Each block's heading strip, tinted like its audience tag. */
 export const BLOCK_HEAD: Record<Audience, string> = {
   customer: "bg-fill_soft",

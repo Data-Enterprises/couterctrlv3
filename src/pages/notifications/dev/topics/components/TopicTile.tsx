@@ -6,7 +6,7 @@ import { useNotificationsCtx } from "../../hooks";
 import { openSubscribers } from "../../../../../features/dev/devNotificationsSlice";
 
 // Utils
-import { canAdd } from "../../utils";
+import { TILE_CARD, canAdd } from "../../utils";
 
 // Interfaces
 import type { Tile } from "../../interfaces";
@@ -33,7 +33,7 @@ const TopicTile = ({ tile }: TopicTileProps) => {
   return (
     <article
       aria-label={tile.title}
-      className="rounded-lg border border-line_field bg-custom-white flex flex-col min-w-0"
+      className={`${TILE_CARD} flex flex-col min-w-0`}
     >
       <div className="flex-1 px-3 pt-2.5 pb-2 flex items-start gap-2">
         <div className="flex-1 min-w-0">
@@ -42,7 +42,7 @@ const TopicTile = ({ tile }: TopicTileProps) => {
         {tile.mine.length ? <SubscribedMark mine={tile.mine} withLabel /> : null}
       </div>
 
-      <div className="px-3 py-2 border-t border-line_hair flex items-center gap-2 min-h-[38px]">
+      <div className="px-3 py-2 border-t border-brand_line flex items-center gap-2 min-h-[38px]">
         <div className="flex-1 min-w-0">
           <TileCounts tile={tile} />
         </div>
