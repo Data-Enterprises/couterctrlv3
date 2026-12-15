@@ -197,6 +197,12 @@ body {
        selection glow in the app already uses (rgba(37,99,235,...)). */
     --color-filter-active: 219 234 254;
     --color-filter-active-border: 37 99 235;
+    /* A value the app changed for the user, such as AWG Invoices' suggested
+       corrections. Violet, so it stays apart from filter-active, which marks
+       a value corrected by hand on the same rows. The text is violet-700,
+       readable on the fill and on white. */
+    --color-suggested-bg: 237 233 254;
+    --color-suggested-text: 109 40 217;
     /* Alternating-row (zebra-stripe) background for dense grids/tables app-
        wide — one place to retune every grid's stripe at once. */
     --color-row-stripe: 236 237 239;

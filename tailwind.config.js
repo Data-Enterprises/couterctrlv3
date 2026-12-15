@@ -66,6 +66,8 @@ export default {
         filter_active: "rgb(var(--color-filter-active) / <alpha-value>)",
         filter_active_border:
           "rgb(var(--color-filter-active-border) / <alpha-value>)",
+        suggested_bg: "rgb(var(--color-suggested-bg) / <alpha-value>)",
+        suggested_text: "rgb(var(--color-suggested-text) / <alpha-value>)",
         brand_green: "rgb(var(--color-brand-green) / <alpha-value>)",
         brand_green_dark:
           "rgb(var(--color-brand-green-dark) / <alpha-value>)",

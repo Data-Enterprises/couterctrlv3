@@ -8,13 +8,10 @@ import ResizableModalShell from "../../../components-dev/modals/ResizableModalSh
 import Checkbox from "../../../components-dev/Checkbox";
 
 /**
- * The three things you can do with a read file, side by side.
+ * The things you can do with a read file, side by side.
  *
- * They were three buttons on the toolbar — "Export CSV", "Export as orders",
- * "Send" — which said what each one *did* and nothing about how they differ.
- * They differ a lot: two ignore every correction on the page and one does
- * not, two produce a file and one talks to the server, and they carry
- * different rows about different things. None of that fits on a button.
+ * One ignores every correction and the others do not, and one talks to the
+ * server while the others make a file. None of that fits on a button.
  *
  * Built like every other export modal on the dev tree — the resizable shell,
  * the navy header bar, a list of choices, one action at the foot — because an
@@ -31,21 +28,19 @@ import Checkbox from "../../../components-dev/Checkbox";
  * handler instead: picking one is picking one.
  */
 
-type Choice = "raw" | "orders" | "send";
+type Choice = "raw" | "lines" | "send";
 
 interface Props {
   onClose: () => void;
   /** The file's own records, as decoded. */
   onRaw: () => void;
-  /** The POS order layout, corrections applied. */
-  onOrders: () => void;
-  /** Upload for decoding and archiving, corrections written in. */
+  /** The `awg_invoice_lines` rows, corrections applied. */
+  onLines: () => void;
+  /** The same rows to the server, for the pipeline. */
   onSend: () => void;
   sending: boolean;
   fileName: string;
-  /** Only the send is per store -- the endpoint takes one. The orders export
-   *  does not ask, because a file carries several AWG stores and the
-   *  pipeline maps them off `storenumber`. */
+  /** The file has a store: the lines go out under it, downloaded or sent. */
   storeChosen: boolean;
   handEditCount: number;
   suggestedApplied: boolean;
@@ -54,7 +49,7 @@ interface Props {
 const InvoiceExportModal = ({
   onClose,
   onRaw,
-  onOrders,
+  onLines,
   onSend,
   sending,
   fileName,
@@ -62,7 +57,7 @@ const InvoiceExportModal = ({
   handEditCount,
   suggestedApplied,
 }: Props) => {
-  const [choice, setChoice] = useState<Choice>("orders");
+  const [choice, setChoice] = useState<Choice>("lines");
 
   /** What the corrected choices are carrying, in words, or null when there is
    *  nothing to carry — in which case "corrections applied" would be
@@ -96,29 +91,30 @@ const InvoiceExportModal = ({
       ],
     },
     {
-      id: "orders",
-      title: "Orders CSV",
-      caption: "The invoices in the POS order layout, ready to load",
+      id: "lines",
+      title: "Invoice lines CSV",
+      caption: "The billed lines as awg_invoice_lines rows, the same rows Send writes",
       points: [
-        "One row per billed line, one order per invoice",
-        "Costs worked out per case, money at four places",
-        "storeid and vendor_id are left for the pipeline — the file carries AWG's own store number per invoice, and a file can hold several stores",
+        "One row per billed line, keyed on invoice, delivery date and line number",
+        "Extended costs unrounded, so an invoice's lines add up to AWG's total",
+        "storeid is the store the file was read for, on every line",
         carrying
           ? `Corrections ARE applied — ${carrying}`
           : "Corrections are applied, when there are any",
-        "Named _orders_corrected.csv when the suggested set is on, so two downloads are never mistaken for each other",
       ],
+      needsStore: true,
     },
     {
       id: "send",
       title: "Send",
-      caption: "Upload the file for the server to decode and archive",
+      caption: "The billed lines to the pipeline, for the awg_invoice_lines table",
       points: [
-        "Goes to invoices/parse_edi against the chosen store",
+        "Goes to invoices/awg_lines as the store the file was read for, which writes the lines for the pipeline to load",
+        "The same rows as the Invoice lines CSV",
         carrying
-          ? `Corrections ARE applied — the file is rebuilt with ${carrying} written into it`
-          : "Corrections are written into the file when there are any",
-        "The server decodes what it receives, so what it archives is what you corrected",
+          ? `Corrections ARE applied — ${carrying}`
+          : "Corrections are applied, when there are any",
+        "Every send is a new file. A value the table cannot hold refuses the whole send, and nothing is written",
       ],
       needsStore: true,
     },
@@ -130,7 +126,7 @@ const InvoiceExportModal = ({
 
   const run = () => {
     if (choice === "raw") onRaw();
-    else if (choice === "orders") onOrders();
+    else if (choice === "lines") onLines();
     else onSend();
   };
 

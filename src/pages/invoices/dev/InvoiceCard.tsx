@@ -101,6 +101,10 @@ const InvoiceCard = ({
   const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
   const checkFor = (id: Check["id"]) =>
     row.checks.find((check) => check.id === id);
+  // Which kinds of change the lines show, for the key above them.
+  const anySuggested = row.lines.some(
+    (line) => line.retailBefore !== null || line.costCounted !== null,
+  );
 
   const headerCell = (
     field: "delv_date" | "retail_dept",
@@ -337,8 +341,20 @@ const InvoiceCard = ({
                 <span className="font-mono text-[11px] uppercase tracking-wider text-content">
                   Lines
                 </span>
-                <span className="text-[11px] text-content/95">
-                  Click a value to correct it
+                <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[11px] text-content/95">
+                  {/* Each key is a sample of the mark itself, words and all,
+                      so it shows wherever the marked cells do. */}
+                  {editedKeys.size > 0 && (
+                    <span className="cc-mark-hand rounded px-1 py-0.5">
+                      Corrected by hand
+                    </span>
+                  )}
+                  {anySuggested && (
+                    <span className="cc-mark-suggested rounded px-1 py-0.5">
+                      Suggested correction
+                    </span>
+                  )}
+                  <span>Click a value to correct it</span>
                 </span>
               </div>
 
@@ -366,6 +382,7 @@ const InvoiceCard = ({
                       value: string,
                       align: "left" | "right" = "left",
                       mono = false,
+                      suggested: string | null = null,
                     ) => (
                       <EditableCell
                         label={`Line ${line.lineNumber} ${label}`}
@@ -374,6 +391,7 @@ const InvoiceCard = ({
                         align={align}
                         mono={mono}
                         edited={editedKeys.has(`${index}:${field}`)}
+                        suggested={suggested}
                         onCommit={(next) =>
                           onEdit({
                             kind: "line",
@@ -424,12 +442,20 @@ const InvoiceCard = ({
                           "extended cost",
                           line.extCost,
                           "right",
+                          false,
+                          line.costCounted
+                            ? `the totals count this line as $${line.costCounted}`
+                            : null,
                         )}
                         {cell(
                           "ba_retail_ext",
                           "extended retail",
                           line.extRetail,
                           "right",
+                          false,
+                          line.retailBefore
+                            ? `the file says $${line.retailBefore}`
+                            : null,
                         )}
                       </div>
                     );

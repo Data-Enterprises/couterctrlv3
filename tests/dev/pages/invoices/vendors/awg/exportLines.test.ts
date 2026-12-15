@@ -3,16 +3,17 @@ import { Decimal } from "@/pages/invoices/dev/core/Decimal";
 import type { ParsedRecord } from "@/pages/invoices/dev/core/types";
 import type { AwgInvoice } from "@/pages/invoices/dev/vendors/awg/group";
 import { dealAllowances, dealsByLine } from "@/pages/invoices/dev/vendors/awg/allowances";
-import { layoutDate, productCode } from "@/pages/invoices/dev/vendors/awg/exportLines";
-import { ORDER_COLUMNS, awgInvoicesToOrdersCsv } from "@/pages/invoices/dev/vendors/awg/exportOrders";
+import {
+  calendarDate,
+  exportLines,
+  four,
+  productCode,
+} from "@/pages/invoices/dev/vendors/awg/exportLines";
 
 /**
- * The orders export, and the arithmetic under it.
- *
- * The export writes a file that goes into the POS, so the figures in it are
- * worth holding to. These cover the three things most likely to drift: the
- * per-case division, the per-pound deal correction the invoice total depends
- * on, and the column mapping's own rules.
+ * The billed lines every export is built from, and the arithmetic under them:
+ * the per-case division, the per-pound deal correction the invoice total
+ * depends on, the UPC rule and the delivery date.
  */
 
 const record = (
@@ -57,65 +58,26 @@ const casedLine = () =>
     rwi: "N",
   });
 
-const cells = (csv: string, row: number): Record<string, string> => {
-  const lines = csv.split("\n");
-  const head = lines[0].split(",");
-  const values = lines[row].split(",");
-  return Object.fromEntries(head.map((name, i) => [name, values[i] ?? ""]));
-};
-
-describe("the orders export", () => {
-  it("writes the header, then one row per billed line", () => {
-    const { csv } = awgInvoicesToOrdersCsv(
-      [invoiceOf({ lineItems: [casedLine(), casedLine()] })],
-    );
-    const lines = csv.split("\n");
-    expect(lines[0]).toBe(ORDER_COLUMNS.join(","));
-    expect(lines).toHaveLength(3);
+describe("the billed lines", () => {
+  it("are one per billed line, numbered within the invoice", () => {
+    const lines = exportLines([invoiceOf({ lineItems: [casedLine(), casedLine()] })]);
+    expect(lines.map((l) => l.lineNumber)).toEqual([1, 2]);
   });
 
-  it("leaves storeid and vendor_id to the pipeline", () => {
-    // Neither is in the file and neither can be asked for honestly: a file
-    // carries several AWG stores, and there is no vendor in the line schema
-    // at all. `storenumber` and `vendor_name` are what the file does know.
-    const { csv } = awgInvoicesToOrdersCsv([
+  it("divide cost by the cases, at four places", () => {
+    const [l] = exportLines([invoiceOf({ lineItems: [casedLine()] })]);
+    expect(l.cases).toBe(10n);
+    expect(l.pack).toBe(12n);
+    expect(four(l.caseCost)).toBe("21.0000");
+    expect(four(l.netCaseCost)).toBe("21.0000");
+  });
+
+  it("skip an invoice that billed nothing", () => {
+    const lines = exportLines([
+      invoiceOf({ lineItems: [] }),
       invoiceOf({ lineItems: [casedLine()] }),
     ]);
-    const row = cells(csv, 1);
-    expect(row.storeid).toBe("");
-    expect(row.storename).toBe("");
-    expect(row.vendor_id).toBe("");
-    expect(row.storenumber).toBe("5401");
-    expect(row.vendor_name).toBe("AWG");
-  });
-
-  it("divides cost by the cases, at four places", () => {
-    const { csv } = awgInvoicesToOrdersCsv(
-      [invoiceOf({ lineItems: [casedLine()] })]);
-    const row = cells(csv, 1);
-    expect(row.qty).toBe("10");
-    expect(row.casesize).toBe("12");
-    expect(row.base_cost).toBe("21.0000");
-    expect(row.net_cost).toBe("21.0000");
-  });
-
-  it("marks an invoice's own line count and type", () => {
-    const { csv } = awgInvoicesToOrdersCsv(
-      [invoiceOf({ lineItems: [casedLine(), casedLine()] })],
-    );
-    const row = cells(csv, 1);
-    expect(row.record_count).toBe("2");
-    expect(row.order_type).toBe("INV");
-    expect(row.status).toBe("OPEN");
-    expect(row.line_number).toBe("1");
-    expect(cells(csv, 2).line_number).toBe("2");
-  });
-
-  it("skips an invoice that billed nothing", () => {
-    const { csv } = awgInvoicesToOrdersCsv(
-      [invoiceOf({ lineItems: [] }), invoiceOf({ lineItems: [casedLine()] })],
-    );
-    expect(csv.split("\n")).toHaveLength(2);
+    expect(lines).toHaveLength(1);
   });
 });
 
@@ -134,36 +96,27 @@ describe("the UPC rule", () => {
   });
 });
 
+/** A read date as ISO, or null. */
+const iso = (value: unknown) =>
+  calendarDate(value)?.toISOString().slice(0, 10) ?? null;
+
 describe("the delivery date", () => {
   it("reads the file's own form", () => {
-    expect(layoutDate("2020-08-31")).toBe("8/31/2020 12:00:00 AM");
+    expect(iso("2020-08-31")).toBe("2020-08-31");
   });
 
-  it("reads the form it writes back out", () => {
+  it("reads a date typed month first", () => {
     // The delivery date is hand-correctable, and this is what gets typed.
-    // Taking only the ISO form meant the row exported with no date at all.
-    expect(layoutDate("08/31/2020")).toBe("8/31/2020 12:00:00 AM");
-    expect(layoutDate("8/31/2020")).toBe("8/31/2020 12:00:00 AM");
+    expect(iso("08/31/2020")).toBe("2020-08-31");
+    expect(iso("8/31/2020")).toBe("2020-08-31");
   });
 
   it("refuses a date that is not one, rather than guessing", () => {
-    expect(layoutDate("31/04/2020")).toBeNull();
-    expect(layoutDate("2020-02-30")).toBeNull();
-    expect(layoutDate("last tuesday")).toBeNull();
-    expect(layoutDate("")).toBeNull();
-    expect(layoutDate(null)).toBeNull();
-  });
-
-  it("names the invoices whose date could not be read", () => {
-    const { csv, undatedInvoices } = awgInvoicesToOrdersCsv(
-      [
-        invoiceOf({ invoiceNbr: "111", deliveryDate: "nonsense", lineItems: [casedLine()] }),
-        invoiceOf({ invoiceNbr: "222", lineItems: [casedLine()] }),
-      ],
-    );
-    expect(undatedInvoices).toEqual(["111"]);
-    expect(cells(csv, 1).order_date).toBe("");
-    expect(cells(csv, 2).order_date).toBe("4/26/2026 12:00:00 AM");
+    expect(calendarDate("31/04/2020")).toBeNull();
+    expect(calendarDate("2020-02-30")).toBeNull();
+    expect(calendarDate("last tuesday")).toBeNull();
+    expect(calendarDate("")).toBeNull();
+    expect(calendarDate(null)).toBeNull();
   });
 });
 
