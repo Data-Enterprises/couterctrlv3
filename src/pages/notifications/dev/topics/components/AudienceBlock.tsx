@@ -1,6 +1,6 @@
 // Utils
-import { BLOCK_TITLE } from "../../utils";
-import { BLOCK_HEAD, blockSummary, emptyBlock } from "../utils";
+import { BLOCK_HEAD, BLOCK_TITLE } from "../../utils";
+import { blockSummary, emptyBlock } from "../utils";
 
 // Interfaces
 import type { Audience } from "../../../../../interfaces/notifications";
