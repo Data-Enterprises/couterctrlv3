@@ -10,7 +10,13 @@ import {
   setThreshold as devSetLedgerThreshold,
   setTop200View,
 } from "../features/dev/devSalesLedgerSlice";
-import { openFollowUp, setOpenGroups } from "../features/dev/devTicketsSlice";
+import {
+  openFollowUp,
+  setDeskSection,
+  setDeskView,
+  setLastWord,
+  setOpenGroups,
+} from "../features/dev/devTicketsSlice";
 
 /**
  * Sign-out empties the store and keeps the username.
@@ -33,6 +39,11 @@ describe("sign-out", () => {
     store.dispatch(openStoreRead("18__018__2026-11-02"));
     store.dispatch(setOpenGroups(["reply", "wait"]));
     store.dispatch(openFollowUp(20));
+    store.dispatch(setDeskSection("closed"));
+    store.dispatch(setDeskView("mine"));
+    store.dispatch(
+      setLastWord({ id: 2, word: { updated: "x", at: "x", client: true } }),
+    );
 
     store.dispatch(resetAppSlice());
 
@@ -60,6 +71,9 @@ describe("sign-out", () => {
     );
     expect(s.dev.tickets.openGroups).toBe(pristine.dev.tickets.openGroups);
     expect(s.dev.tickets.newAbout).toBe(pristine.dev.tickets.newAbout);
+    expect(s.dev.tickets.deskSection).toBe(pristine.dev.tickets.deskSection);
+    expect(s.dev.tickets.deskView).toBe(pristine.dev.tickets.deskView);
+    expect(s.dev.tickets.lastWord).toEqual(pristine.dev.tickets.lastWord);
   });
 
   it("keeps the username, and only the username", () => {

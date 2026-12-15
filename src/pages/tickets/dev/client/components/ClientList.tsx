@@ -12,8 +12,8 @@ import {
 
 // Utils
 import { matchesSearch } from "../../utils/ticketsUtils";
-import { SCOPE_HEADING, SCOPE_TEXT } from "../../utils";
-import { clientGroups, openGroupKeys, rowLine, toggleGroup } from "../utils";
+import { clientGroups, rowLine } from "../utils";
+import { SCOPE_HEADING, SCOPE_TEXT, openGroupKeys, toggleGroup } from "../../utils";
 
 // Interfaces
 import type { ClientView } from "../interfaces";

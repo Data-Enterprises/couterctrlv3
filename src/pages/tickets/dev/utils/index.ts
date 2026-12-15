@@ -23,6 +23,19 @@ export const canMarkInternal = (
 ): boolean => Boolean(ticketTech?.is_active) || userLevel >= PROGRAMMER_LEVEL;
 
 /**
+ * Which list groups are open: the reader's own picks once they have made any;
+ * until then only the first group with tickets, the rest folded.
+ */
+export const openGroupKeys = (
+  groups: { key: string }[],
+  picked: string[] | null,
+): string[] => picked ?? (groups[0] ? [groups[0].key] : []);
+
+/** The open keys after one group is opened or folded. */
+export const toggleGroup = (open: string[], key: string): string[] =>
+  open.includes(key) ? open.filter((k) => k !== key) : [...open, key];
+
+/**
  * The stores a ticket is about, and who that lets see it. The server scopes by
  * them; empty means "Not about a store". These helpers only draw and ask.
  */

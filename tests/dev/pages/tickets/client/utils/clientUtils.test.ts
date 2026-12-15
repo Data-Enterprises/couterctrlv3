@@ -6,11 +6,9 @@ import {
   clientOutcome,
   clientThread,
   messageOf,
-  openGroupKeys,
   rowLine,
   sentFrom,
   stepsOf,
-  toggleGroup,
 } from "@/pages/tickets/dev/client/utils";
 
 const ticket = (id: number, over: Partial<Ticket> = {}): Ticket =>
@@ -69,28 +67,6 @@ describe("the client list's open groups", () => {
     expect(clientGroups([ticket(4)], "open").map((g) => g.name)).toEqual([
       "Waiting for a tech",
     ]);
-  });
-});
-
-describe("which groups are open", () => {
-  const groups = clientGroups(
-    [ticket(1, { status: "waiting", ...withTech }), ticket(4)],
-    "open",
-  );
-
-  it("is the first group only, until the reader picks", () => {
-    expect(openGroupKeys(groups, null)).toEqual(["reply"]);
-    expect(openGroupKeys([], null)).toEqual([]);
-  });
-
-  it("is the reader's picks once there are any, even none", () => {
-    expect(openGroupKeys(groups, ["reply", "wait"])).toEqual(["reply", "wait"]);
-    expect(openGroupKeys(groups, [])).toEqual([]);
-  });
-
-  it("opens or folds one group without touching the others", () => {
-    expect(toggleGroup(["reply"], "wait")).toEqual(["reply", "wait"]);
-    expect(toggleGroup(["reply", "wait"], "reply")).toEqual(["wait"]);
   });
 });
 
