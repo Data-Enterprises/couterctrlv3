@@ -9,6 +9,7 @@ import type { PickItem } from "../interfaces";
 
 // Components
 import TextFilter from "../../../../../components-dev/filters/TextFilter";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import PickRow from "./PickRow";
 
 interface PickListProps {
@@ -19,6 +20,8 @@ interface PickListProps {
   placeholder: string;
   /** Said when nothing is on offer at all. */
   empty: string;
+  /** The items haven't been read yet: rows in bars in place of the list. */
+  loading?: boolean;
   disabled?: boolean;
   /** Beside the caption, e.g. the Every store box. */
   aside?: ReactNode;
@@ -32,6 +35,7 @@ const PickList = ({
   onPick,
   placeholder,
   empty,
+  loading = false,
   disabled = false,
   aside,
 }: PickListProps) => {
@@ -67,7 +71,10 @@ const PickList = ({
             onPick={() => onPick(item.id)}
           />
         ))}
-        {shown.length === 0 && (
+        {loading && items.length === 0 ? (
+          <SkeletonRows label={`Loading ${label.toLowerCase()} list`} rows={5} figures={0} subline />
+        ) : null}
+        {shown.length === 0 && !loading && (
           <div className="px-2.5 py-2 text-[11.5px] text-content/95">
             {items.length ? "No matches" : empty}
           </div>

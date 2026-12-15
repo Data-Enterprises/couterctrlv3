@@ -1,3 +1,6 @@
+// Utils
+import { TILE_GRID } from "../../utils";
+
 // Interfaces
 import type { Tile } from "../../interfaces";
 
@@ -13,7 +16,7 @@ interface TileGridProps {
 const TileGrid = ({ caption, tiles }: TileGridProps) => (
   <div>
     <div className="cc-caps text-[10.5px] mb-1.5">{caption}</div>
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+    <div className={TILE_GRID}>
       {tiles.map((tile) => (
         <TopicTile key={tile.key} tile={tile} />
       ))}

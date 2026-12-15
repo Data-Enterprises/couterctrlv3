@@ -29,7 +29,8 @@ const SubscriberSection = ({
       selected={selected}
       onPick={onPick}
       placeholder="Search name or email…"
-      empty={loading ? "Loading users…" : "Nobody can get this one."}
+      empty="Nobody can get this one."
+      loading={loading}
     />
     <div className="text-[11px] text-content/95 mt-1 min-h-[16px]">{note}</div>
   </div>

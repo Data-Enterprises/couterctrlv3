@@ -5,6 +5,7 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
 import { setupStore } from "@/store";
 import { setAssignedStores, setUserId, setUserLevel } from "@/features/userSlice";
+import { setTab } from "@/features/dev/devNotificationsSlice";
 import * as api from "@/api/notifications";
 import * as userApi from "@/api/user";
 import Notifications from "@/pages/notifications/dev/Notifications";
@@ -207,6 +208,31 @@ describe("the Topics tab", () => {
     expect(missing.queryByText("Per store")).toBeNull();
   });
 
+  it("draws the block headings and tiles in bars until the reads land", () => {
+    show(9, [person({})], [sub()], new Promise(() => {}) as never);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading notifications");
+    expect(screen.getByRole("heading", { name: "Customer emails" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Developer emails" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Customer emails" })).toBeNull();
+    expect(screen.queryByText("Loading notifications…")).toBeNull();
+  });
+
+  it("leaves the developer block's heading out of the bars below the developer level", () => {
+    show(7, [person({})], [sub()], new Promise(() => {}) as never);
+    expect(screen.getByRole("heading", { name: "Customer emails" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Developer emails" })).toBeNull();
+  });
+
+  it("draws the Subscribers tab in bars when it is the open tab", () => {
+    const store = show(9, [person({})], [sub()], new Promise(() => {}) as never);
+    store.dispatch(setTab("subscribers"));
+    return waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("Loading notifications");
+      expect(screen.queryByRole("heading", { name: "Customer emails" })).toBeNull();
+      expect(screen.queryByRole("navigation", { name: "Topics" })).toBeNull();
+    });
+  });
+
   it("says why it didn't load", async () => {
     show(7, [person({})], [sub()], Promise.resolve({ data: { error: 1, success: false, msg: "No such route" } }) as never);
     expect(await screen.findByText("Notifications could not be read: Topics: No such route")).toBeTruthy();
@@ -323,6 +349,20 @@ describe("Add", () => {
     await waitFor(() => expect(screen.queryByTestId("modal")).toBeNull());
     expect(api.getSubscriptions).toHaveBeenCalledTimes(2);
     expect(toast.success).toHaveBeenCalledWith("Subscription added");
+  });
+
+  it("draws the people in bars until the users are read", async () => {
+    // Once-values win over show()'s answer, so the users never arrive.
+    vi.mocked(userApi.getAllUsers).mockReturnValueOnce(new Promise(() => {}) as never);
+    show(7, [person({})], []);
+    await screen.findByRole("region", { name: "Customer emails" });
+    await userEvent.click(
+      tile("Customer emails", "Missing sales").getByRole("button", { name: "Add to Missing sales" }),
+    );
+    const modal = within(screen.getByTestId("modal"));
+    const people = within(modal.getByRole("listbox", { name: "Subscriber" }));
+    expect(people.getByRole("status")).toHaveTextContent("Loading subscriber list");
+    expect(modal.queryByText("Nobody can get this one.")).toBeNull();
   });
 
   it("adds from the Subscribers tab too", async () => {

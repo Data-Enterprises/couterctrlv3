@@ -3,12 +3,14 @@ import { useState } from "react";
 import { useNotificationsCtx, useNotificationsData, useTiles } from "./hooks";
 
 // Utils
-import { bodyMessage } from "./utils";
+import { bodyMessage, stillReading } from "./utils";
 
 // Components
 import TextFilter from "../../../components-dev/filters/TextFilter";
 import ComingSoonHelp from "../../../components-dev/ComingSoonHelp";
 import NotificationTabs from "./components/NotificationTabs";
+import TopicsSkeleton from "./components/TopicsSkeleton";
+import SubscribersSkeleton from "./components/SubscribersSkeleton";
 import TopicsTab from "./topics/TopicsTab";
 import SubscribersTab from "./subscribers/SubscribersTab";
 
@@ -24,12 +26,8 @@ const Notifications = () => {
   useNotificationsData();
   const [search, setSearch] = useState("");
   const tiles = useTiles(search);
-  const message = bodyMessage(
-    ctx.loadError,
-    ctx.subscriptions,
-    ctx.topics,
-    ctx.topicGroups,
-  );
+  const message = bodyMessage(ctx.loadError);
+  const reading = stillReading(ctx.subscriptions, ctx.topics, ctx.topicGroups);
   const searching = search.trim() !== "";
 
   return (
@@ -53,6 +51,8 @@ const Notifications = () => {
           <div className="px-4 py-10 text-center text-[12px] text-content/95">
             {message}
           </div>
+        ) : reading ? (
+          ctx.tab === "subscribers" ? <SubscribersSkeleton /> : <TopicsSkeleton />
         ) : ctx.tab === "subscribers" ? (
           <SubscribersTab tiles={tiles} searching={searching} />
         ) : (

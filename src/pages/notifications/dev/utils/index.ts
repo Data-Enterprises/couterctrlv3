@@ -40,6 +40,15 @@ export const AUDIENCE_TAG: Record<Audience, string> = {
 /** A topic tile: Sales Summary's card, with the theme's navy shadow. */
 export const TILE_CARD = "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
 
+/** The tiles' grid: as many 280px columns as fit. */
+export const TILE_GRID = "grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3";
+
+/** The loading skeleton's tiles: how many, and the widths of their counts line and two buttons. */
+export const TILE_SKETCH = { tiles: 6, summary: "120px", counts: "40%", buttons: ["84px", "52px"] };
+
+/** The loading skeleton's subscriber table: Store, Since, On and Remove, after the name. */
+export const SUBSCRIBER_SKETCH_COLS = ["120px", "72px", "40px", "24px"];
+
 /** Each block's heading strip, tinted like its audience tag. */
 export const BLOCK_HEAD: Record<Audience, string> = {
   customer: "bg-fill_soft",
@@ -278,12 +287,9 @@ export const mineTitle = (mine: string[]) => `You get this for ${mine.join(" | "
 export const canAdd = (tile: Tile, developer: boolean) =>
   developer || (tile.audience === "customer" && tile.scope === "store");
 
-/** What the page says in place of its tabs: a failed read, or loading. Null once there are tiles. */
-export const bodyMessage = (
-  loadError: string | null,
-  ...reads: (unknown[] | null)[]
-) => {
-  if (loadError) return `Notifications could not be read: ${loadError}`;
-  if (reads.some((r) => r === null)) return "Loading notifications…";
-  return null;
-};
+/** What the page says in place of its tabs when a read failed; null otherwise. */
+export const bodyMessage = (loadError: string | null) =>
+  loadError ? `Notifications could not be read: ${loadError}` : null;
+
+/** A read the tiles need has not landed yet, so the page draws its skeleton. */
+export const stillReading = (...reads: (unknown[] | null)[]) => reads.some((r) => r === null);
