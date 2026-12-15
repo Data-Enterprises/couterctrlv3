@@ -69,7 +69,7 @@ const StoreList = ({ onOpenSearch }: StoreListProps) => {
   const sort = { col: storeSort, dir: "desc" as const };
 
   return (
-    <div className="cc-panel shadow-lg flex-shrink-0 basis-[33%] min-w-0">
+    <div className="cc-panel shadow-lg flex-shrink-0 basis-[31%] min-w-0">
       <StoreListHeader lists={group} onOpenSearch={onOpenSearch} />
       <div className="flex items-center gap-3.5 px-4 py-2 text-[12px] font-semibold text-content">
         {SIDES.map((side) => (

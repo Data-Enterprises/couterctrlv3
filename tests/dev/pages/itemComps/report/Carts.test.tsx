@@ -7,8 +7,9 @@ import { addCompWeek, addListSearch, failCompWeek, setCompStore, setCompTab, set
 import ItemComps from "@/pages/itemComps/dev/ItemComps";
 import type { BasketSearch } from "@/api/baskets";
 
-const api = vi.hoisted(() => ({ carts: vi.fn(), along: vi.fn() }));
+const api = vi.hoisted(() => ({ carts: vi.fn(), along: vi.fn(), lookup: vi.fn(), lines: vi.fn() }));
 vi.mock("@/api/baskets", async (real) => ({ ...(await real<object>()), getBasketComparison: api.carts, getBoughtWith: api.along }));
+vi.mock("@/api/lossPrevention", async (real) => ({ ...(await real<object>()), getProductLookup: api.lookup, getAllTransactionList: api.lines }));
 vi.mock("@/api/rollup", () => ({ getRollup: () => new Promise(() => {}) }));
 vi.mock("@/api/subMargins", async (real) => ({ ...(await real<object>()), getItemActions: () => new Promise(() => {}) }));
 vi.mock("@/components/toasts/hooks/useToast", () => ({
@@ -19,12 +20,17 @@ const NOW = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"];
 const PRIOR = ["2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07"];
 const at = { storeid: 10, store_number: "010" };
 
-/** Coke is in 10 baskets a week at $40, and in 8 at $32 in the weeks before. Pepsi is in 5 at $20 throughout. */
-const answer = ({ endDate }: BasketSearch) => {
+/**
+ * Coke is in 10 baskets a week at $40, and in 8 at $32 in the weeks before. Pepsi is in 5 at $20 throughout.
+ * A group's are split between two stores, the same each way: a group's average needs more than one.
+ */
+const answer = ({ endDate, useGroups }: BasketSearch) => {
   const now = endDate > "2026-11-07";
-  const sums = (baskets: number, each: number) => ({ baskets, items: baskets * 5, spend: baskets * each, small: 1 });
+  const share = useGroups ? 2 : 1;
+  const sums = (baskets: number, each: number) => ({ baskets: baskets / share, items: (baskets * 5) / share, spend: (baskets * each) / share, small: 1 / share });
   const list = (baskets: number, each: number) => ({ all: sums(baskets, each), deal: sums(baskets / 2, each + 5), regular: sums(baskets / 2, each - 5) });
-  return Promise.resolve({ data: { error: 0, stores: [{ ...at, both: 1, list_a: now ? list(10, 40) : list(8, 32), list_b: list(5, 20) }] } });
+  const store = (s: object) => ({ ...s, both: 1 / share, list_a: now ? list(10, 40) : list(8, 32), list_b: list(5, 20) });
+  return Promise.resolve({ data: { error: 0, stores: useGroups ? [store(at), store({ storeid: 11, store_number: "011" })] : [store(at)] } });
 };
 const others = () => Promise.resolve({ data: { error: 0, stores: [{ ...at, codes: ["3", "4"], in_a: [6, 4], in_b: [3, 2] }], names: { "3": "ITEM 3", "4": "ITEM 4" } } });
 
@@ -101,8 +107,15 @@ describe("loading baskets", () => {
     expect(screen.getByText("Coke baskets").parentElement?.parentElement).toHaveTextContent("40+25.0% vs prior 32");
     const block = part("cart-slides").getAllByText("vs regular", { exact: false })[0].parentElement!;
     expect(block).toHaveTextContent(
-      "Coke+$10.00on deal vs regularDealRegularLast 4 weeks$45.00$35.00Prior 4 weeks$37.00$27.00Change+21.6%+29.6%",
+      "CokeSee baskets ›+$10.00on deal vs regularBaskets on deal50.0%20 of 40Last 4 wksPrior 4 wks$45.00$35.00DealRegularPrior 4 weeks$37.00$27.00Change+21.6%+29.6%Baskets2020",
     );
+    // Upright bars over the columns, each under its figure, beside a pale one for the weeks before, on one scale for both lists: Coke's $45 deal is the top.
+    const heights = (attr: string, kind: string) => [...document.querySelectorAll<HTMLElement>(`[data-${attr}=${kind}]`)].map((b) => b.style.height);
+    expect(heights("bar", "deal").slice(0, 2)).toEqual(["44px", `${(25 / 45) * 44}px`]);
+    expect(heights("bar", "regular").slice(0, 2)).toEqual([`${(35 / 45) * 44}px`, `${(15 / 45) * 44}px`]);
+    expect(heights("prior", "deal")[0]).toBe(`${(37 / 45) * 44}px`);
+    expect(heights("prior", "regular")[0]).toBe(`${(27 / 45) * 44}px`);
+    expect(block.querySelector<HTMLElement>("[data-share=deal]")?.style.width).toBe("50%");
   });
 
   it("shows the last 4 weeks while the prior 4 weeks of sales load", async () => {
@@ -188,5 +201,49 @@ describe("loading baskets", () => {
     expect(open().getByText("ITEM 4")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Leans Pepsi" }));
     expect(screen.getByText("Nothing leans to Pepsi by a point or more")).toBeInTheDocument();
+  });
+
+  it("lists a list's baskets at the store, biggest first, beside the receipt of the one picked", async () => {
+    const line = (sale: string, n: number, code: string, price_type: string, qty: number, total_sales: number) => ({
+      sale_id: sale, transaction_id: sale, line_number: n, product_code: code, product_description: `ITEM ${code}`, price_type, qty, weight: 0, total_sales,
+      total_rounded_tax: 0, net_sales: total_sales, coupon_amount: 0, sale_type: "Sale", sale_date: "2026-12-01", terminal: "3", storeid: 10, store_number: "010",
+      store_name: "MAPLE", store_city: "", store_state: "", store_phone: "", store_zipcode: null, store_address: null, cashier_number: 1, cashier_name: "A",
+      sale_start_time: "101500", sale_end_time: "101900", is_discounted: 0, is_coupon: 0, fs: 0, fsa: 0, wic: 0, scalable: 0, brand: null, size: "",
+    });
+    draw(false);
+    await allIn();
+    // Set after the load: the lists' own searches use the same lookup.
+    api.lookup.mockReset().mockResolvedValue({ data: { error: 0, transaction_ids: ["10-100-3-12-1-2026", "10-101-3-12-1-2026"] } });
+    api.lines.mockReset().mockResolvedValue({
+      data: { error: 0, transactions: [line("10-100-3-12-1-2026", 1, "1", "Sale", 1, 4), line("10-101-3-12-1-2026", 1, "1", "REG", 1, 5), line("10-101-3-12-1-2026", 2, "8", "REG", 136, 615.76)] },
+    });
+    fireEvent.click(part("cart-slides").getAllByRole("button", { name: "See baskets ›" })[0]);
+    const window = within(await screen.findByRole("dialog", { name: "Coke baskets" }));
+    expect(api.lookup.mock.calls[0].slice(2, 8)).toEqual(["2026-11-08", "2026-12-05", 0, 10, 1, { productCodes: ["1"] }]);
+    await waitFor(() => expect(window.getByRole("button", { name: "All 2" })).toBeInTheDocument());
+    expect(window.getByRole("button", { name: /Register 3 \| Sale 101/ })).toHaveTextContent("12/01RegRegister 3 | Sale 101137$620.76");
+    // The list's own line is marked; the search and the list toggle narrow the lines, not the total.
+    expect(window.getByText("ITEM 1").closest("[data-marked]")).not.toBeNull();
+    expect(window.getByText("ITEM 8").closest("[data-marked]")).toBeNull();
+    fireEvent.change(window.getByPlaceholderText("Search the receipt"), { target: { value: "item 8" } });
+    expect(window.queryByText("ITEM 1")).not.toBeInTheDocument();
+    expect(window.getByText("ITEM 8")).toBeInTheDocument();
+    fireEvent.change(window.getByPlaceholderText("Search the receipt"), { target: { value: "" } });
+    fireEvent.click(window.getByRole("button", { name: "Coke items 1" }));
+    expect(window.queryByText("ITEM 8")).not.toBeInTheDocument();
+    expect(window.getByText("ITEM 1")).toBeInTheDocument();
+    expect(window.getByText(/Total/)).toHaveTextContent("Total $620.76");
+    fireEvent.click(window.getByRole("button", { name: "Coke items 1" }));
+    fireEvent.click(window.getByRole("button", { name: "Deal 1" }));
+    expect(window.queryByRole("button", { name: /Sale 101/ })).not.toBeInTheDocument();
+    expect(window.getByRole("button", { name: /Sale 100/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("asks for a store before it lists baskets on a whole group", async () => {
+    draw(true);
+    await allIn();
+    const see = part("cart-slides").getAllByRole("button", { name: "See baskets ›" })[0];
+    expect(see).toBeDisabled();
+    expect(see).toHaveAttribute("title", "Pick a store to see its baskets");
   });
 });

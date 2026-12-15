@@ -20,7 +20,7 @@ const CartSlide = ({ measure }: CartSlideProps) => {
   const stores = useCartStores();
   return (
     <>
-      <div className="flex-none grid grid-cols-2 gap-7">
+      <div className="flex-none grid grid-cols-2 gap-3">
         {SIDES.map((side) => (
           <DealBlock key={side} side={side} measure={measure} />
         ))}

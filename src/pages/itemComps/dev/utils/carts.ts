@@ -38,8 +38,16 @@ import type {
   WeekParts,
 } from "../interfaces";
 
+/** The fewest baskets an average is taken over: one basket is a figure, not an average. */
+export const MIN_BASKETS = 2;
+
+/** The fewest stores a whole group's average is taken over: one store's baskets are that store's, not the group's. */
+export const MIN_STORES = 2;
+
 const each = (total: (c: CartSums) => number) => (c: CartSums) =>
-  c.carts ? total(c) / c.carts : null;
+  c.carts >= MIN_BASKETS && (c.stores ?? MIN_STORES) >= MIN_STORES
+    ? total(c) / c.carts
+    : null;
 
 /** A gap in dollars, with no direction when it rounds to nothing. */
 const moneyGap = (v: number): Change => {
@@ -165,8 +173,8 @@ export const alongParts = (shops: ShopBoughtWith[]): AlongPart[] =>
 
 const noCarts = (): CartSums => ({ carts: 0, items: 0, spend: 0, small: 0 });
 
-/** Every part together. */
-export const basketSums = (parts: CartPart[]): BasketSums => {
+/** Every part together. For a whole group, each set of carts also says how many stores had any. */
+export const basketSums = (parts: CartPart[], group = false): BasketSums => {
   const total: BasketSums = {
     A: { all: noCarts(), deal: noCarts(), regular: noCarts() },
     B: { all: noCarts(), deal: noCarts(), regular: noCarts() },
@@ -184,6 +192,12 @@ export const basketSums = (parts: CartPart[]): BasketSums => {
         to.small += from.small;
       }
   }
+  if (group)
+    for (const side of SIDES)
+      for (const kind of ["all", "deal", "regular"] as const)
+        total[side][kind].stores = new Set(
+          parts.filter((p) => p[side][kind].carts > 0).map((p) => p.store),
+        ).size;
   return total;
 };
 

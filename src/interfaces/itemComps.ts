@@ -112,6 +112,8 @@ export interface CartSums {
   spend: number;
   /** Carts of 1 to 3 items. */
   small: number;
+  /** Added on the page for a whole group: how many stores had any of these carts. */
+  stores?: number;
 }
 
 /** The carts that held a list, and those holding it at a deal price or only at the regular one. */
