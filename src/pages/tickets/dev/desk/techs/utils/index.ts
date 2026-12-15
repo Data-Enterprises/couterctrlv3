@@ -6,6 +6,9 @@ import { nextTechCode } from "./techCodes";
 import type { TicketTech } from "../../../../../../api/tickets";
 import type { CodeProblem, TechChanges, TechGroup } from "../interfaces";
 
+/** Record and Holding sit as cards on the panel: Sales Summary's card, with the navy shadow. */
+export const TECH_CARD = "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
+
 /** How the desk writes a code. */
 export const TECH_CODE_PATTERN = /^TECH-\d{3}$/;
 

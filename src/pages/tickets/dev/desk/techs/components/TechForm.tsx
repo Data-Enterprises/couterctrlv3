@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 // Utils
-import { codeProblem, techChanges } from "../utils";
+import { TECH_CARD, codeProblem, techChanges } from "../utils";
 
 // Interfaces
 import type { TicketTech } from "../../../../../../api/tickets";
@@ -35,7 +35,7 @@ const TechForm = ({ tech, techs, others, canManageTechs, working, onSave, onCanc
 
   if (!canManageTechs) {
     return (
-      <div className="flex flex-col gap-3 border-b border-line_hair px-4 py-3 xl:border-b-0 xl:border-r">
+      <div className={`${TECH_CARD} flex flex-col gap-3 self-start px-4 py-3`}>
         <span className="cc-caps text-[10px]">Record</span>
         {[
           { label: "Display name", value: tech.name },
@@ -53,7 +53,7 @@ const TechForm = ({ tech, techs, others, canManageTechs, working, onSave, onCanc
   }
 
   return (
-    <div className="flex flex-col gap-3 border-b border-line_hair px-4 py-3 xl:border-b-0 xl:border-r">
+    <div className={`${TECH_CARD} flex flex-col gap-3 self-start px-4 py-3`}>
       <span className="cc-caps text-[10px]">Record</span>
       <TextField label="Display name" value={name} onChange={setName} placeholder={tech.name} />
       <TextField

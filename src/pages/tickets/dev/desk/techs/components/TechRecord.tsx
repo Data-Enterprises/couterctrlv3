@@ -80,7 +80,7 @@ const TechRecord = ({ tech, techs, held, canManageTechs, working, moveError, onC
       )}
 
       {/* Record beside Holding on a wide screen, above it otherwise. */}
-      <div className="cc-scroll grid grid-cols-1 content-start xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+      <div className="cc-scroll grid grid-cols-1 content-start gap-4 p-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <TechForm
           key={tech.tech_id}
           tech={tech}
