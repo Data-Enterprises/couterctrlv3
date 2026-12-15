@@ -2,11 +2,11 @@
 import { DESK_SECTIONS } from "../utils";
 
 // Interfaces
-import type { DeskSection } from "../../../../../../features/dev/devTicketsSlice";
+import type { DeskSection } from "../../../../../features/dev/devTicketsSlice";
 
 // Components
-import HeaderIconButton from "../../../../../../components-dev/HeaderIconButton";
-import PageInfoButton from "../../../../../../components-dev/PageInfoButton";
+import HeaderIconButton from "../../../../../components-dev/HeaderIconButton";
+import PageInfoButton from "../../../../../components-dev/PageInfoButton";
 import { ArrowPathIcon } from "@heroicons/react/20/solid";
 
 interface DeskHeaderProps {

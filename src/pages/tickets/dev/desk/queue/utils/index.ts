@@ -18,13 +18,6 @@ export const PRIORITIES = [
   { value: "low", label: "Low" },
 ];
 
-/** The desk's parts, as the header's switch shows them. */
-export const DESK_SECTIONS: { key: DeskSection; label: string }[] = [
-  { key: "queue", label: "Queue" },
-  { key: "closed", label: "Closed" },
-  { key: "techs", label: "Techs" },
-];
-
 /** The open queue's groups, in the order they are worked. */
 export const QUEUE_GROUPS: { key: string; name: string }[] = [
   { key: "needs", name: "Needs response" },
