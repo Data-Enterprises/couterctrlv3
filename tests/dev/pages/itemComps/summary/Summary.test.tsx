@@ -32,11 +32,12 @@ const sale = (product_code: string, net_sales: number, price_type: string, price
   vendor_name: `Vendor ${product_code}`,
 });
 const ok = (data: object) => Promise.resolve({ data: { error: 0, ...data } });
-/** Each list is in 10 baskets a week, at $40 now and $32 before. */
+/** Each list is in 10 baskets a week, at $40 now and $32 before, split between two stores: a group's average needs more than one. */
 const baskets = ({ endDate }: { endDate: string }) => {
-  const sums = { baskets: 10, items: 50, spend: endDate > "2026-11-07" ? 400 : 320, small: 1 };
+  const sums = { baskets: 5, items: 25, spend: endDate > "2026-11-07" ? 200 : 160, small: 0.5 };
   const list = { all: sums, deal: sums, regular: sums };
-  return ok({ stores: [{ ...at, both: 1, list_a: list, list_b: list }] });
+  const store = (s: object) => ({ ...s, both: 0.5, list_a: list, list_b: list });
+  return ok({ stores: [store(at), store({ storeid: 11, store_number: "011", store_name: "OAK" })] });
 };
 const others = () => ok({ stores: [{ ...at, codes: ["3"], in_a: [5], in_b: [1] }], names: { "3": "ITEM 3" } });
 

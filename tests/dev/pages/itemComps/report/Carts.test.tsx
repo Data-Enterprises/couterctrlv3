@@ -20,12 +20,17 @@ const NOW = ["2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05"];
 const PRIOR = ["2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07"];
 const at = { storeid: 10, store_number: "010" };
 
-/** Coke is in 10 baskets a week at $40, and in 8 at $32 in the weeks before. Pepsi is in 5 at $20 throughout. */
-const answer = ({ endDate }: BasketSearch) => {
+/**
+ * Coke is in 10 baskets a week at $40, and in 8 at $32 in the weeks before. Pepsi is in 5 at $20 throughout.
+ * A group's are split between two stores, the same each way: a group's average needs more than one.
+ */
+const answer = ({ endDate, useGroups }: BasketSearch) => {
   const now = endDate > "2026-11-07";
-  const sums = (baskets: number, each: number) => ({ baskets, items: baskets * 5, spend: baskets * each, small: 1 });
+  const share = useGroups ? 2 : 1;
+  const sums = (baskets: number, each: number) => ({ baskets: baskets / share, items: (baskets * 5) / share, spend: (baskets * each) / share, small: 1 / share });
   const list = (baskets: number, each: number) => ({ all: sums(baskets, each), deal: sums(baskets / 2, each + 5), regular: sums(baskets / 2, each - 5) });
-  return Promise.resolve({ data: { error: 0, stores: [{ ...at, both: 1, list_a: now ? list(10, 40) : list(8, 32), list_b: list(5, 20) }] } });
+  const store = (s: object) => ({ ...s, both: 1 / share, list_a: now ? list(10, 40) : list(8, 32), list_b: list(5, 20) });
+  return Promise.resolve({ data: { error: 0, stores: useGroups ? [store(at), store({ storeid: 11, store_number: "011" })] : [store(at)] } });
 };
 const others = () => Promise.resolve({ data: { error: 0, stores: [{ ...at, codes: ["3", "4"], in_a: [6, 4], in_b: [3, 2] }], names: { "3": "ITEM 3", "4": "ITEM 4" } } });
 

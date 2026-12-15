@@ -33,6 +33,19 @@ describe("deal carts against regular ones", () => {
     expect(MEASURES[0].of(one.regular)).toBeNull();
     expect(dealGap(MEASURES[0], one)).toBeNull();
   });
+
+  it("takes no average for a whole group from one store's baskets, though a store's own sums still have one", () => {
+    const carts = (n: number) => ({ carts: n, items: n, spend: n * 50, small: 0 });
+    const part = (store: string, deal: number): CartPart => ({ store, A: { all: carts(10), deal: carts(deal), regular: carts(10 - deal) }, B: { all: carts(0), deal: carts(0), regular: carts(0) }, both: 0 });
+    const parts = [part("1", 7), part("2", 0)];
+    const group = basketSums(parts, true);
+    expect(group.A.deal.stores).toBe(1);
+    expect(group.A.regular.stores).toBe(2);
+    expect(MEASURES[0].of(group.A.deal)).toBeNull();
+    expect(MEASURES[0].of(group.A.regular)).toBe(50);
+    // One store's own sums, or a store picked, don't count stores.
+    expect(MEASURES[0].of(basketSums([parts[0]]).A.deal)).toBe(50);
+  });
 });
 
 describe("carts by store and by week", () => {
