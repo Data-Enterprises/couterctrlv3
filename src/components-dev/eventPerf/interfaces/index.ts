@@ -52,8 +52,6 @@ export interface EventPerfMobileProps {
   ) => Promise<ReceiptLine[]>;
   /** Which help page the "?" opens — this screen serves more than one. */
   helpPage: HelpPage;
-  /** More is worse (LP's exceptions): a rise reads red and a fall green. */
-  higherIsWorse?: boolean;
 }
 
 /** What the screens read: the view, plus the type picker's open state. */

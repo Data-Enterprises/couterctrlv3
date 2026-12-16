@@ -32,8 +32,10 @@ const EventPerfMobile = (props: EventPerfMobileProps) => {
     allLabel,
     measure,
     helpPage,
-    higherIsWorse = false,
+    pageKey,
   } = props;
+  // More is worse on Loss Prevention (exceptions), so a rise reads red there.
+  const higherIsWorse = pageKey === "lossPrevention";
   /** Narrows a long store list. Ephemeral by design — it describes what you
    *  are looking for right now, not what the search returned. */
   const [storeFilter, setStoreFilter] = useState("");
