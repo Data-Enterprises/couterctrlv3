@@ -34,8 +34,9 @@ const EventPerfMobile = (props: EventPerfMobileProps) => {
     helpPage,
     pageKey,
   } = props;
-  // More is worse on Loss Prevention (exceptions), so a rise reads red there.
-  const higherIsWorse = pageKey === "lossPrevention";
+  // More is worse on both pages (exceptions, coupon money given away), so a rise reads red.
+  const higherIsWorse =
+    pageKey === "lossPrevention" || pageKey === "couponSales";
   /** Narrows a long store list. Ephemeral by design — it describes what you
    *  are looking for right now, not what the search returned. */
   const [storeFilter, setStoreFilter] = useState("");
