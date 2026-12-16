@@ -70,6 +70,13 @@ export const UP_COLOR = "#17803f";
  *  UP_COLOR above and chosen on the same grounds. */
 export const DOWN_COLOR = "#8e1010";
 
+/** The colours for a rise and a fall. Where more is worse (Loss Prevention's
+ *  exceptions) a rise is red and a fall green, as on its desktop page. */
+export const moveColours = (higherIsWorse = false) =>
+  higherIsWorse
+    ? { rise: DOWN_COLOR, fall: UP_COLOR }
+    : { rise: UP_COLOR, fall: DOWN_COLOR };
+
 /**
  * The legend swatch for the TY series, as a hard-edged half-and-half.
  *

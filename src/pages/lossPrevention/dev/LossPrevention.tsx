@@ -116,6 +116,7 @@ const LossPrevention = () => {
         buttonLabel="Load exceptions"
         allLabel="All exceptions"
         measure="transactions"
+        higherIsWorse
         load={(start, end, onProgress) =>
           fetchLpEvents(
             {

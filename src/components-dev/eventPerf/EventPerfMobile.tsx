@@ -25,8 +25,15 @@ import EventListScreen from "./components/EventListScreen";
  * in hand rather than firing a request.
  */
 const EventPerfMobile = (props: EventPerfMobileProps) => {
-  const { title, description, buttonLabel, allLabel, measure, helpPage } =
-    props;
+  const {
+    title,
+    description,
+    buttonLabel,
+    allLabel,
+    measure,
+    helpPage,
+    higherIsWorse = false,
+  } = props;
   /** Narrows a long store list. Ephemeral by design — it describes what you
    *  are looking for right now, not what the search returned. */
   const [storeFilter, setStoreFilter] = useState("");
@@ -49,7 +56,7 @@ const EventPerfMobile = (props: EventPerfMobileProps) => {
 
   return (
     <EventPerfCtx.Provider
-      value={{ ...view, typePickerOpen, setTypePickerOpen }}
+      value={{ ...view, typePickerOpen, setTypePickerOpen, higherIsWorse }}
     >
       {screen === "loading" ? (
         <EventLoading />
