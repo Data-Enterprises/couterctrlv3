@@ -1,3 +1,6 @@
+// Hooks
+import { useEventPerfCtx } from "../hooks";
+
 // Utils
 import { formatCurrency2 } from "../../../utils";
 import { fmtInt } from "../utils/display";
@@ -53,6 +56,7 @@ const EventStoreReport = ({
   busiest,
   onViewDetails,
 }: EventStoreReportProps) => {
+  const { higherIsWorse } = useEventPerfCtx();
   const fmt = measure === "amount" ? formatCurrency2 : fmtInt;
   const value = measure === "amount" ? totals.amount : totals.transactions;
   const base =
@@ -71,6 +75,7 @@ const EventStoreReport = ({
           }))}
           selected={selectedDay}
           onToggle={onToggleDay}
+          higherIsWorse={higherIsWorse}
         />
         <div className="mt-1 flex gap-3.5 px-1 text-[12px] text-content/95">
           <span className="inline-flex items-center gap-1.5">
@@ -107,7 +112,13 @@ const EventStoreReport = ({
           {/* Same gate as the bar below: no baseline at this level means there
               is nothing to difference against. */}
           {base !== null && (
-            <PerfDelta ty={value} ly={base} format={fmt} className="ml-auto" />
+            <PerfDelta
+              ty={value}
+              ly={base}
+              format={fmt}
+              higherIsWorse={higherIsWorse}
+              className="ml-auto"
+            />
           )}
         </div>
 
@@ -123,6 +134,7 @@ const EventStoreReport = ({
               labels={["WK", "AVG"]}
               format={fmt}
               compact
+              higherIsWorse={higherIsWorse}
             />
             <p className="mt-1.5 text-[11px] text-content/95">
               WK {dayLabel ? "selected day" : "this week"} · AVG prior 2-wk avg

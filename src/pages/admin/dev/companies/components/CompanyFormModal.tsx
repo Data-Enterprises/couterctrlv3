@@ -2,7 +2,14 @@
 import { useState } from "react";
 
 // Utils
-import { membersOf, parentChoices, blankCompany, canSubmit } from "../utils";
+import {
+  membersOf,
+  parentChoices,
+  blankCompany,
+  canSave,
+  canEdit,
+  editFormOf,
+} from "../utils";
 
 // Interfaces
 import type { Company } from "../../../../../interfaces";
@@ -31,7 +38,9 @@ const CompanyFormModal = ({
   onSave,
   onClose,
 }: CompanyFormModalProps) => {
-  const [form, setForm] = useState<Company>(initial ?? blankCompany);
+  const [form, setForm] = useState<Company>(
+    initial ? editFormOf(initial) : blankCompany,
+  );
   const isCreate = !initial;
   const [parent, setParent] = useState<number | null>(
     initial?.parent_company_id ?? null,
@@ -49,7 +58,7 @@ const CompanyFormModal = ({
     form.name.trim() !== "" &&
     existingNames.some((n) => n.toLowerCase() === form.name.toLowerCase());
 
-  const ok = canSubmit(form) && !alreadyExists;
+  const ok = (isCreate ? canSave(form) : canEdit(form)) && !alreadyExists;
 
   return (
     <div className="cc-modal-backdrop z-50">
@@ -61,7 +70,7 @@ const CompanyFormModal = ({
         <div className="grid grid-cols-2 gap-3 mb-4">
           <div className="relative">
             <Input
-              label="Name"
+              label="Name - Required"
               value={form.name}
               setValue={set("name")}
               className="py-1.5 text-[13px]"
@@ -91,7 +100,7 @@ const CompanyFormModal = ({
             className="py-1.5 text-[13px]"
           />
           <Input
-            label="Zip"
+            label={isCreate ? "Zip" : "Zip - Required"}
             value={form.zip === 0 ? "" : form.zip.toString()}
             setValue={set("zip")}
             className="py-1.5 text-[13px]"
@@ -104,7 +113,7 @@ const CompanyFormModal = ({
           />
           <div className="col-span-2">
             <Input
-              label="Contact email"
+              label={isCreate ? "Contact Email" : "Contact Email - Required"}
               value={form.contact_email}
               setValue={set("contact_email")}
               className="py-1.5 text-[13px]"

@@ -45,4 +45,13 @@ describe("PairedBars colour", () => {
       tyColour(<PairedBars ty={10} ly={0} lyUnavailable lw={0} lwUnavailable max={10} />),
     ).toBe(rgb(TY_COLOR));
   });
+
+  it("reads a rise red where more is worse", () => {
+    expect(
+      tyColour(<PairedBars ty={110} ly={100} max={110} higherIsWorse />),
+    ).toBe(rgb(DOWN_COLOR));
+    expect(
+      tyColour(<PairedBars ty={90} ly={100} max={100} higherIsWorse />),
+    ).toBe(rgb(UP_COLOR));
+  });
 });
