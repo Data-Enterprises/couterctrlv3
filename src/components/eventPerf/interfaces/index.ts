@@ -58,4 +58,5 @@ export interface EventPerfMobileProps {
 export type EventPerfCtxValue = ReturnType<typeof useEventPerfView> & {
   typePickerOpen: boolean;
   setTypePickerOpen: (v: boolean) => void;
+  higherIsWorse: boolean;
 };
