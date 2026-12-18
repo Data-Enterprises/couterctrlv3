@@ -17,3 +17,10 @@ export const fileDateLabel = (from: string, to: string) => {
     ? `${md(from)} – ${md(to)}, ${ty}`
     : `${md(from)}, ${fy} – ${md(to)}, ${ty}`;
 };
+
+/** A download's name: the store, what it holds, and its dates. Anything
+ *  Windows won't take in a name is left out. */
+export const exportFileName = (store: string, what: string, dates: string) =>
+  `${[store.replace(/[^a-z0-9]/gi, "_"), what.replace(/[\\/:*?"<>|]/g, " "), dates]
+    .map((part) => part.replace(/\s+/g, " ").trim())
+    .join("_")}.csv`;

@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { evohCsv } from "@/pages/sales/dev/storePanel/evoh/utils/csv";
+import { evohRow } from "@/pages/sales/dev/storePanel/evoh/utils";
+
+/* The file reads as the tab does: the KPIs of the items in it, then the items. */
+
+const row = (code: string, name: string, cogs: number, received: number, sold: number, weighed = false) =>
+  evohRow(
+    {
+      code, name, subDeptId: 1, subDeptName: "Grocery", units: 10, pounds: weighed ? 10 : 0,
+      net: 40, cogs, costed: cogs ? 10 : 0, vendors: [],
+    },
+    { weighed, movement: { days: 14, start: "", received, sold, net: 0, deliveries: 1 } },
+  );
+const about = {
+  store: "Sample Store 101",
+  week: { from: "2026-12-06", to: "2026-12-12" },
+  days: { from: "2026-11-29", to: "2026-12-12" },
+  scope: "All items",
+};
+const lines = (csv: string) => csv.split("\n");
+
+describe("an EVOH file", () => {
+  const csv = evohCsv(
+    [row("1", "Rice", 20, 50, 20), row("2", "Beef, ground", 30, 10.5, 12, true), row("3", "Juice", 0, 0, 4)],
+    about,
+  );
+
+  it("opens on the store, its dates and what it shows", () => {
+    expect(lines(csv).slice(0, 5)).toEqual([
+      "Store,Sample Store 101",
+      'Items Sold,"Dec 6 – Dec 12, 2026"',
+      'Received and Sold,"Nov 29 – Dec 12, 2026"',
+      "Showing,All items",
+      "Items,3",
+    ]);
+  });
+
+  it("carries the KPIs and averages of its own items, blank where there is none", () => {
+    expect(lines(csv)).toContain("Est. Value on Hand,60");
+    expect(lines(csv)).toContain("Negative on Hand,-20.5");
+    expect(lines(csv)).toContain("No Receiver Items,1");
+    expect(lines(csv)).toContain("Avg Inventory per Item (units),30");
+    expect(lines(csv)).toContain("Avg Cost per lb,");
+  });
+
+  it("lists each item in plain numbers, minus signs kept", () => {
+    const list = lines(csv).slice(lines(csv).indexOf("") + 1);
+    expect(list[0]).toContain("Received,Sold,Count,Sell-through %,Cost,Cost Source");
+    expect(list[1]).toBe("1,Rice,Grocery,,each,50,20,30,40,2,Cost,4,60,120");
+    expect(list[2]).toBe('2,"Beef, ground",Grocery,Negative,lb,10.5,12,-1.5,114.3,3,Cost,4,-4.5,-6');
+    expect(list[3]).toBe("3,Juice,Grocery,No receiver,each,0,4,-4,,4,Avg sold price,4,-16,-16");
+  });
+});

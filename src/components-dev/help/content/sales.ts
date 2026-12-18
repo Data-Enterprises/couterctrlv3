@@ -234,6 +234,11 @@ export const SALES_HELP: HelpContent = {
           anchor: "evoh-filters",
         },
         {
+          title: "Export the list",
+          pre: "Click Export above the grid. It downloads every item the grid is showing, not just the page, with the figures and averages of those items above them.",
+          anchor: "evoh-export",
+        },
+        {
           title: "Open an item",
           pre: "Click an item to see received against sold, what is left or over, and the count times the cost. Click it again to close it.",
           anchor: "evoh-item",

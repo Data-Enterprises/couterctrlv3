@@ -72,6 +72,16 @@ export interface EvohBand {
   bar: string;
 }
 
+/** What an export says about itself above its figures. */
+export interface EvohFileAbout {
+  store: string;
+  /** The searched week, and the 14 days ending it, as yyyy-mm-dd. */
+  week: { from: string; to: string };
+  days: { from: string; to: string };
+  /** What the list is narrowed to. */
+  scope: string;
+}
+
 /** Units and pounds, never added together. */
 export interface EvohAmounts {
   units: number;

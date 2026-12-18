@@ -11,7 +11,9 @@ import type { StoreSelection } from "@/interfaces";
 
 /* EVOH as it is read: the figures follow whatever the grid is showing. */
 
-const api = vi.hoisted(() => ({ day: vi.fn(), moved: vi.fn() }));
+const api = vi.hoisted(() => ({ day: vi.fn(), moved: vi.fn(), save: vi.fn(), toast: vi.fn() }));
+vi.mock("@/utils/csvExport", async (orig) => ({ ...(await orig<object>()), downloadCsv: api.save }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => ({ success: api.toast }) }));
 vi.mock("@/pages/sales/dev/storePanel/summary/utils/recapLoad", async (orig) => ({ ...(await orig<object>()), loadDayItems: api.day }));
 vi.mock("@/pages/sales/dev/storePanel/utils/movement", async (orig) => ({ ...(await orig<object>()), fetchMovements: api.moved }));
 
@@ -50,6 +52,8 @@ beforeEach(() => {
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
   api.day.mockReset();
   api.moved.mockReset();
+  api.save.mockReset();
+  api.toast.mockReset();
 });
 
 describe("the EVOH tab", () => {
@@ -137,10 +141,23 @@ describe("the EVOH tab", () => {
     expect(document.querySelector('[data-help="evoh-item"]')).toBeNull();
   });
 
-  it("says when nothing matches", async () => {
+  it("exports what the grid is showing, with the figures of those items", async () => {
+    draw();
+    await userEvent.click(screen.getByRole("button", { name: "Flagged 2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    const [csv, name] = api.save.mock.calls[0];
+    expect(name).toBe("Store_12_EVOH_Flagged_Dec 6 – Dec 12, 2026.csv");
+    expect(csv).toContain("Negative on Hand,-276.72");
+    expect(csv).toContain("Flour 5 lb");
+    expect(csv).not.toContain("Ground coffee");
+    expect(api.toast).toHaveBeenCalledWith("Exported Flagged: 2 items with their KPIs and averages");
+  });
+
+  it("says when nothing matches, with nothing to export", async () => {
     draw();
     await userEvent.type(screen.getByPlaceholderText("Item or UPC"), "zzz");
     expect(screen.getAllByText("No items match these filters")).toHaveLength(5);
+    expect((screen.getByRole("button", { name: "Export" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("holds its shape while the 14 days are read, and says how far along they are", async () => {
