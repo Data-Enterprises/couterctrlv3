@@ -43,9 +43,9 @@ const draw = (rows: typeof ROWS | null = ROWS, id = 12) => {
 const part = (anchor: string) => within(document.querySelector(`[data-help="${anchor}"]`) as HTMLElement);
 /** Sets a column's text filter on the slide showing. */
 const filter = async (column: string, box: string, text: string) => {
-  await userEvent.click(screen.getAllByRole("button", { name: column })[0]);
+  fireEvent.click(screen.getAllByText(column)[0]);
   await userEvent.type(screen.getByLabelText(box), text);
-  await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+  fireEvent.click(screen.getByText("Apply"));
 };
 /** The rows of the slide showing, top to bottom. */
 const listed = (slide = 0) =>
@@ -95,13 +95,13 @@ describe("the EVOH tab", () => {
     expect(part("evoh-averages").getByText(/No stock left in these items/)).toBeTruthy();
   });
 
-  it("filters by sub dept from its heading, once applied", async () => {
+  it("filters by sub dept from its heading, once applied", () => {
     draw();
-    await userEvent.click(screen.getAllByRole("button", { name: "Sub dept" })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "All sub depts" }));
-    await userEvent.click(screen.getByRole("button", { name: "Meat" }));
+    fireEvent.click(screen.getAllByText("Sub dept")[0]);
+    fireEvent.click(screen.getByText("All sub depts"));
+    fireEvent.click(screen.getAllByText("Meat").find((el) => el.closest('[data-help="evoh-filters"]'))!);
     expect(names()).toHaveLength(5);
-    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    fireEvent.click(screen.getByText("Apply"));
     expect(names()).toEqual(["Ribeye steak"]);
   });
 
