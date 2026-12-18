@@ -217,8 +217,8 @@ export const SALES_HELP: HelpContent = {
         },
         {
           title: "Read the value on hand",
-          pre: "Est. value on hand is each item's count times its cost, for the items with stock left. Received and sold are the 14 days at the same cost.",
-          see: "The lines under it are the sum: received, less sold, with the negative items added back. Those sold more than they received, so they are kept out of the value on hand. The figure at the top right is the same count at the average sold price.",
+          pre: "Est. value on hand is each item's count times its cost, for the items with stock left. At avg sold price is the same count at what it sold for.",
+          see: "Negative is the items that sold more than they received, and No receiver the items with none in the 14 days. Neither is in the value on hand.",
           anchor: "evoh-value",
         },
         {
@@ -226,6 +226,13 @@ export const SALES_HELP: HelpContent = {
           pre: "All items, Most value, Sold more than received, No receiver and No cost each list their own items. A count and value in red sold more than it received; a dash under Received is no receiver.",
           see: "The three cards follow the items the grid is showing.",
           anchor: "evoh-grid",
+        },
+        {
+          title: "Break a card down",
+          pre: "Click",
+          chip: "View breakdown",
+          post: "on a card. Est. value on hand shows the sum and each sub dept's part of it; Averages shows the margin on hand, each sub dept's averages and the items costing more than they sold for; Sell-through shows how many items have sold how much, the slowest to sell and what runs out first.",
+          see: "Click a sub dept or a band to narrow the grid to it, and again to list them all. Click an item to open it.",
         },
         {
           title: "Narrow the list",
@@ -239,18 +246,18 @@ export const SALES_HELP: HelpContent = {
         },
         {
           title: "Open an item",
-          pre: "Click an item to see received against sold, what is left or over, and the count times the cost. Click it again to close it.",
+          pre: "Click an item to open it on the right: its value and the sum behind it, received against sold, how many days the stock lasts at what it sells a day, its receivers, and its share of its sub dept. Click a week to see its days. Click the item again, or the X, to close it.",
+          see: "Count in the weeks is what is left at the end of that line. It starts from nothing 14 days ago, so it can be below zero until a receiver comes in.",
           anchor: "evoh-item",
         },
         {
           title: "Check the averages",
-          pre: "Averages gives the average cost, sold price, inventory and EVOH over what is on hand, units and pounds apart.",
+          pre: "Averages gives the average EVOH, cost, sold price and count over the items with stock left, units and pounds apart.",
           anchor: "evoh-averages",
         },
         {
           title: "Check the sell-through",
-          pre: "Sell-through is sold over received. Its bands group the items by how much of what came in has sold.",
-          see: "Click a sell-through band to list its items, and again to list them all.",
+          pre: "Sell-through is sold over received at cost, for the items with a receiver. The lines under it group those items by how much of what came in has sold.",
           anchor: "evoh-sell-through",
         },
       ],

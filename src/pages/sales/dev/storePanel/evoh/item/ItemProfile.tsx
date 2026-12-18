@@ -12,12 +12,15 @@ interface ItemProfileProps {
   row: EvohRow;
   /** Every item in the store, for where this one stands in its sub dept. */
   rows: EvohRow[];
+  /** Where help points while the item is open, not as it slides away. */
+  helpAnchor: string;
+  open: boolean;
 }
 
 /** One item in the slide-out: what it is worth and why, its 14 days, the
  *  receivers it came in on, and its part of its sub dept. */
-const ItemProfile = ({ row, rows }: ItemProfileProps) => (
-  <div data-help="evoh-item">
+const ItemProfile = ({ row, rows, helpAnchor, open }: ItemProfileProps) => (
+  <div data-help={open ? helpAnchor : undefined}>
     <ItemHeadline row={row} />
     <ReceivedVsSold row={row} />
     {row.detail && <ItemWeeks row={row} detail={row.detail} />}

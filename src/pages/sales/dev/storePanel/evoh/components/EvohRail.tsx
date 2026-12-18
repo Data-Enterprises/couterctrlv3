@@ -31,7 +31,15 @@ const EvohRail = ({ grid, rows }: EvohRailProps) => {
       : { title: "", sub: "" };
   return (
     <SlideRail open={grid.open !== null} {...head} wide={!item} onClose={grid.close}>
-      {item && <ItemProfile key={item.code} row={item} rows={rows} />}
+      {item && (
+        <ItemProfile
+          key={item.code}
+          row={item}
+          rows={rows}
+          helpAnchor="evoh-item"
+          open={grid.open !== null}
+        />
+      )}
       {shown?.show === "value" && <ValueBreakdown grid={grid} />}
       {shown?.show === "averages" && <AveragesBreakdown grid={grid} />}
       {shown?.show === "sellThrough" && <SellThroughBreakdown grid={grid} />}

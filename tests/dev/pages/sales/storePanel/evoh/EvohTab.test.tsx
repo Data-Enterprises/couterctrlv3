@@ -190,6 +190,7 @@ describe("the EVOH tab", () => {
     expect(listed()[0].getAttribute("aria-expanded")).toBe("false");
     await userEvent.click(listed()[4]);
     expect(rail().getAttribute("aria-hidden")).toBe("true");
+    expect(document.querySelector('[data-help="evoh-item"]')).toBeNull();
   });
 
   it("opens a week to its days, one week at a time, counting down to what is left", async () => {
