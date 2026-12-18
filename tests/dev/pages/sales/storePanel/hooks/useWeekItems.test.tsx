@@ -35,6 +35,8 @@ const item = (code: string) => ({
   units: 1,
   pounds: 0,
   net: 1,
+  cogs: 0,
+  costed: 0,
   vendors: [],
 });
 

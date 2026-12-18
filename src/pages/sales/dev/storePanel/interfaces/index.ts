@@ -90,6 +90,14 @@ export interface WeekDayItems {
 /** One of the six. */
 export type PopupPart = keyof PopupStoreData;
 
+/** Where a 14-day read runs: one store, back from `end` (yyyy-mm-dd). */
+export interface MovementScope {
+  url: string;
+  token: string;
+  storeid: number;
+  end: string;
+}
+
 /** What one item's 14 days came to. `movement` is null when it neither arrived
  *  nor sold; `weighed` says the figures are pounds. */
 export interface ItemMovement {

@@ -1,0 +1,87 @@
+/** What an item's count says: stock left, all sold, more sold than received,
+ *  or nothing received at all. */
+export type EvohFlag = "left" | "out" | "neg" | "none";
+
+/**
+ * One item sold in the searched week, with its last 14 days: received and sold
+ * over the 14 days, cost and sold price from the week's own sales.
+ */
+export interface EvohRow {
+  code: string;
+  name: string;
+  subDept: string;
+  /** The figures are pounds rather than units. */
+  weighed: boolean;
+  received: number;
+  sold: number;
+  /** Received less sold. */
+  count: number;
+  /** Sold as a percent of received. Null when nothing was received. */
+  sellThru: number | null;
+  /** What one unit (or pound) is valued at: its cost, or its average sold
+   *  price when it has no cost on file. */
+  cost: number;
+  noCost: boolean;
+  /** The week's net sales over what it sold. */
+  price: number;
+  /** Count at cost. */
+  value: number;
+  /** Count at the average sold price. */
+  priceValue: number;
+  flag: EvohFlag;
+}
+
+/** A store-week on its way: its rows, how many reads have landed, and who to
+ *  tell as the next ones do. */
+export interface EvohReading {
+  rows: Promise<EvohRow[]>;
+  done: () => number;
+  tell: Set<(done: number) => void>;
+}
+
+/** Every way the grid is narrowed besides the search and sub dept: the five
+ *  slides, the Flagged button, and the sell-through bands. */
+export type EvohPick =
+  "all" | "left" | "neg" | "none" | "cost" | "flag" | "under50" | "under100" | "out";
+
+/** Units and pounds, never added together. */
+export interface EvohAmounts {
+  units: number;
+  pounds: number;
+}
+
+/** The same average for items sold by the each and by the pound; null where
+ *  there are none of that kind to average. */
+export interface EvohPair {
+  unit: number | null;
+  pound: number | null;
+}
+
+/** The averages, all over items with stock left. */
+export interface EvohAverages {
+  items: number;
+  cost: EvohPair;
+  price: EvohPair;
+  inventory: EvohPair;
+  value: number | null;
+}
+
+/** What a set of rows comes to: the KPIs and the averages. */
+export interface EvohTotals {
+  items: number;
+  /** Items with stock left, at cost and at the average sold price. */
+  value: number;
+  priceValue: number;
+  /** The 14 days' units at each item's cost. */
+  received: number;
+  sold: number;
+  receivedAmounts: EvohAmounts;
+  soldAmounts: EvohAmounts;
+  /** Zero or below: the items that sold more than they received. */
+  negative: number;
+  /** Sold as a percent of received, in money. Null with nothing received. */
+  sellThru: number | null;
+  negativeItems: number;
+  noReceiverItems: number;
+  averages: EvohAverages;
+}

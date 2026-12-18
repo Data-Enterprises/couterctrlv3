@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { evohRow, evohTotals, filterEvoh, pickRows, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
+import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
+import type { RecapItem } from "@/pages/sales/dev/storePanel/summary/interfaces";
+
+/* Received and sold over 14 days, valued at the searched week's cost. */
+
+const item = (code: string, over: Partial<RecapItem> = {}): RecapItem => ({
+  code, name: `Item ${code}`, subDeptId: 1, subDeptName: "Grocery",
+  units: 10, pounds: 0, net: 100, cogs: 0, costed: 0, vendors: [], ...over,
+});
+const moved = (received: number, sold: number, weighed = false): ItemMovement => ({
+  movement: { days: 14, start: "2026-11-29", received, sold, net: received - sold, deliveries: 1 },
+  weighed,
+});
+/** An item costing `cost` a unit and selling for `price`. */
+const priced = (code: string, cost: number, price: number, over: Partial<RecapItem> = {}) =>
+  item(code, { net: price * 10, cogs: cost * 10, costed: cost ? 10 : 0, ...over });
+
+const coffee = evohRow(priced("1", 9.84, 13.99), moved(288, 176));
+const sugar = evohRow(priced("2", 2.46, 3.49), moved(160, 214));
+const flour = evohRow(priced("3", 2.18, 3.29), moved(0, 66));
+const granola = evohRow(priced("4", 0, 4.79), moved(72, 38));
+const ribeye = evohRow(
+  item("5", { subDeptName: "Meat", units: 4, pounds: 10, net: 139.9, cogs: 98.7, costed: 10 }),
+  moved(186.4, 121.9, true),
+);
+const gum = evohRow(priced("6", 1, 2), moved(24, 24));
+const rows = [coffee, sugar, flour, granola, ribeye, gum];
+
+describe("an item's estimated value on hand", () => {
+  it("is what it received less what it sold, at its cost", () => {
+    expect(coffee).toMatchObject({ count: 112, flag: "left", noCost: false, weighed: false });
+    expect(coffee.value).toBeCloseTo(1102.08);
+    expect(coffee.priceValue).toBeCloseTo(1566.88);
+    expect(coffee.sellThru).toBeCloseTo(61.1, 1);
+  });
+
+  it("goes below zero when more sold than was received", () => {
+    expect(sugar).toMatchObject({ count: -54, flag: "neg" });
+    expect(sugar.value).toBeCloseTo(-132.84);
+  });
+
+  it("has no sell-through when nothing was received", () => {
+    expect(flour).toMatchObject({ count: -66, flag: "none", sellThru: null });
+    expect(evohRow(priced("9", 1, 2), undefined)).toMatchObject({ received: 0, sold: 0, count: 0, flag: "none" });
+  });
+
+  it("uses the average sold price when there is no cost on file", () => {
+    expect(granola).toMatchObject({ noCost: true });
+    expect(granola.cost).toBeCloseTo(4.79);
+    expect(granola.value).toBeCloseTo(162.86);
+  });
+
+  it("values a weighed item by the pound", () => {
+    expect(ribeye).toMatchObject({ weighed: true, count: 64.5 });
+    expect(ribeye.cost).toBeCloseTo(9.87);
+    expect(ribeye.price).toBeCloseTo(13.99);
+  });
+});
+
+describe("the week's items", () => {
+  it("adds an item's days together under one code, named by its biggest day", () => {
+    const week = weekItems([
+      { date: "2026-12-06", items: [item("7", { name: "SODA", net: 5, units: 2, cogs: 2, costed: 2 })] },
+      { date: "2026-12-07", items: [item("7.0", { name: "Soda 12 oz", net: 9, units: 3, cogs: 3, costed: 3 }), item("8")] },
+    ]);
+    expect(week.map((i) => i.code)).toEqual(["7", "8"]);
+    expect(week[0]).toMatchObject({ name: "Soda 12 oz", units: 5, net: 14, cogs: 5, costed: 5 });
+  });
+});
+
+describe("what the grid shows comes to", () => {
+  it("adds up: received less sold, plus the negative items, is the value on hand", () => {
+    const t = evohTotals(rows);
+    expect(t.received - t.sold - t.negative).toBeCloseTo(t.value);
+    expect(t.value).toBeCloseTo(1102.08 + 162.86 + 64.5 * 9.87);
+    expect(t.negative).toBeCloseTo(-132.84 - 143.88);
+    expect(t).toMatchObject({ items: 6, negativeItems: 1, noReceiverItems: 1 });
+    expect(t.receivedAmounts).toEqual({ units: 544, pounds: 186.4 });
+  });
+
+  it("averages what is on hand, units and pounds apart, with no-cost items left out of the cost", () => {
+    const { averages } = evohTotals(rows);
+    expect(averages.items).toBe(3);
+    expect(averages.cost.unit).toBeCloseTo(9.84);
+    expect(averages.cost.pound).toBeCloseTo(9.87);
+    expect(averages.price.unit).toBeCloseTo((112 * 13.99 + 34 * 4.79) / 146);
+    expect(averages.inventory).toEqual({ unit: 73, pound: 64.5 });
+    expect(averages.value).toBeCloseTo((1102.08 + 162.86 + 64.5 * 9.87) / 3);
+  });
+
+  it("has nothing to average or divide when nothing is left or received", () => {
+    const t = evohTotals([flour]);
+    expect(t).toMatchObject({ value: 0, sellThru: null });
+    expect(t.averages).toEqual({
+      items: 0, value: null,
+      cost: { unit: null, pound: null }, price: { unit: null, pound: null }, inventory: { unit: null, pound: null },
+    });
+  });
+});
+
+describe("narrowing the grid", () => {
+  const codes = (pick: Parameters<typeof pickRows>[1]) => pickRows(rows, pick).map((r) => r.code);
+
+  it("keeps each slide to its own items", () => {
+    expect(codes("all")).toHaveLength(6);
+    expect(codes("left")).toEqual(["1", "4", "5"]);
+    expect(codes("neg")).toEqual(["2"]);
+    expect(codes("none")).toEqual(["3"]);
+    expect(codes("cost")).toEqual(["4"]);
+    expect(codes("flag")).toEqual(["2", "3"]);
+  });
+
+  it("puts every item in exactly one sell-through band", () => {
+    const bands = (["under50", "under100", "out", "neg", "none"] as const).map(codes);
+    expect(bands.flat().sort()).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(bands[2]).toEqual(["6"]);
+  });
+
+  it("finds by name or UPC, within the sub depts picked", () => {
+    expect(filterEvoh(rows, "item 2", []).map((r) => r.code)).toEqual(["2"]);
+    expect(filterEvoh(rows, "", ["Meat"]).map((r) => r.code)).toEqual(["5"]);
+    expect(filterEvoh(rows, "2", ["Meat"])).toEqual([]);
+  });
+});

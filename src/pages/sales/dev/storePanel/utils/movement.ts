@@ -4,17 +4,22 @@ import { getItemActions, type ItemActionsResp } from "../../../../../api/subMarg
 // Utils
 import { shiftIso } from "../../../../../utils/grading";
 import { isWeighted } from "../../../../../utils/pricedUnits";
+import { inBatches } from "../../../../../utils/paging";
 import { normalizeProductCode } from "../../../../../utils/productCode";
 import { fetchReceiversByItem, toReceiptLineFromSearch } from "../../../../../utils/receivers";
 import { onlyStoreNumber } from "../../../../../utils/storeIdentity";
 import { MOVEMENT_DAYS, stockMovement } from "../../../../../utils/stockMovement";
 
 // Interfaces
-import type { ReceivedLine } from "../../../../../interfaces";
-import type { ItemMovement, MovementFigure } from "../interfaces";
+import type { ReceivedLine, SubDeptMargin } from "../../../../../interfaces";
+import type { ItemMovement, MovementFigure, MovementScope } from "../interfaces";
 
-/** The most receivers read for one item's 14 days. */
-const MAX_RECEIVERS = 600;
+/** The most receivers read per request's worth of items. Past it the read
+ *  fails, since part of the receivers would pass for all of them. */
+const MAX_RECEIVERS = 3000;
+
+/** The most items the sales read takes at once. */
+const MAX_CODES = 2000;
 
 export const MOVEMENT_FAILED = "Could not load the last 14 days";
 
@@ -26,44 +31,95 @@ export const movementStart = (end: string) => shiftIso(end, -(MOVEMENT_DAYS - 1)
 export const inPounds = (line: ReceivedLine): ReceivedLine =>
   line.weight ? { ...line, sellingUnits: line.weight } : line;
 
-/** One item's last 14 days: what its receivers carried against what rang.
- *  `storeNumber` narrows to one of two stores sharing a storeid. Throws when
- *  either read fails, so a failure never reads as nothing received. */
-export const fetchItemMovement = async (
-  scope: { url: string; token: string; storeid: number; end: string },
-  code: string,
+/** Rows filed under their item. */
+const byCode = <T>(rows: T[], codeOf: (row: T) => string) => {
+  const out = new Map<string, T[]>();
+  for (const r of rows) {
+    const held = out.get(codeOf(r));
+    if (held) held.push(r);
+    else out.set(codeOf(r), [r]);
+  }
+  return out;
+};
+
+/** The items' 14 days of sales, a request per 2,000 items. */
+const readSales = async (scope: MovementScope, start: string, codes: string[]) => {
+  const answers = await Promise.all(
+    inBatches(codes, MAX_CODES).map((batch) =>
+      getItemActions(scope.url, scope.token, start, scope.end, 0, scope.storeid, 1, batch),
+    ),
+  );
+  return answers.flatMap((sold): SubDeptMargin[] => {
+    const body: ItemActionsResp = sold.data;
+    if (body.error !== 0) throw new Error(body.msg ?? "Could not load sales");
+    return body.data;
+  });
+};
+
+/** The last 14 days for a list of items: what their carried against what rang,
+ *  by product code. `storeNumber` narrows to one of two stores sharing a
+ *  storeid; `onPart` is told as each of the two reads lands. Throws when either
+ *  fails or is cut short, so that never reads as nothing received. */
+export const fetchMovements = async (
+  scope: MovementScope,
+  codes: string[],
   storeNumber: string | null,
-): Promise<ItemMovement> => {
-  const wanted = normalizeProductCode(code);
+  onPart?: () => void,
+): Promise<Map<string, ItemMovement>> => {
+  const wanted = [...new Set(codes.map(normalizeProductCode))].filter(Boolean);
+  if (!wanted.length) return new Map();
   const start = movementStart(scope.end);
+  const landed = <T>(value: T) => {
+    onPart?.();
+    return value;
+  };
   const [found, sold] = await Promise.all([
-    fetchReceiversByItem(scope, [wanted], MOVEMENT_DAYS - 1, MAX_RECEIVERS),
-    getItemActions(scope.url, scope.token, start, scope.end, 0, scope.storeid, 1, [wanted]),
+    fetchReceiversByItem(scope, wanted, MOVEMENT_DAYS - 1, MAX_RECEIVERS).then(landed),
+    readSales(scope, start, wanted).then(landed),
   ]);
-  const body: ItemActionsResp = sold.data;
-  if (body.error !== 0) throw new Error(body.msg ?? "Could not load sales");
+  if (found.skipped > 0) throw new Error("Too many receivers to read");
 
   const here = <T extends { store_number: string }>(rows: T[]) =>
     storeNumber === null ? rows : onlyStoreNumber(rows, storeNumber);
-  const sales = here(body.data).filter(
-    (r) => normalizeProductCode(r.product_code) === wanted,
-  );
-  const receipts = here(found.receivers)
-    .flatMap((r) => (r.lines ?? []).map((l) => toReceiptLineFromSearch(r, l)))
-    .filter((r) => r.productCode === wanted);
-
-  const weighed = sales.some((r) => isWeighted(r.weight));
-
-  return {
-    movement: stockMovement(
-      start,
-      scope.end,
-      sales,
-      weighed ? receipts.map(inPounds) : receipts,
+  const salesOf = byCode(here(sold), (r) => normalizeProductCode(r.product_code));
+  const receiptsOf = byCode(
+    here(found.receivers).flatMap((r) =>
+      (r.lines ?? []).map((l) => toReceiptLineFromSearch(r, l)),
     ),
-    weighed,
-  };
+    (r) => r.productCode,
+  );
+
+  return new Map(
+    wanted.map((code): [string, ItemMovement] => {
+      const sales = salesOf.get(code) ?? [];
+      const receipts = receiptsOf.get(code) ?? [];
+      const weighed = sales.some((r) => isWeighted(r.weight));
+      return [
+        code,
+        {
+          movement: stockMovement(
+            start,
+            scope.end,
+            sales,
+            weighed ? receipts.map(inPounds) : receipts,
+          ),
+          weighed,
+        },
+      ];
+    }),
+  );
 };
+
+/** One item's last 14 days. */
+export const fetchItemMovement = async (
+  scope: MovementScope,
+  code: string,
+  storeNumber: string | null,
+): Promise<ItemMovement> =>
+  (await fetchMovements(scope, [code], storeNumber)).get(normalizeProductCode(code)) ?? {
+    movement: null,
+    weighed: false,
+  };
 
 const amount = (n: number, weighed: boolean) =>
   weighed

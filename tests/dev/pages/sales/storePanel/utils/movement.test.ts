@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchItemMovement, movementFigures } from "@/pages/sales/dev/storePanel/utils/movement";
+import { fetchItemMovement, fetchMovements, movementFigures } from "@/pages/sales/dev/storePanel/utils/movement";
 import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
 
 /* One item's last 14 days: received, sold and the count between them. */
@@ -50,6 +50,39 @@ describe("fetchItemMovement", () => {
   it("leaves an item sold by the each on its quantity, whatever the case weighs", async () => {
     answer([receiver("1", 48, 36)], [sale("1", 30)]);
     expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["48", "30", "+18"]);
+  });
+
+  it("reads a list of items in one go, each with its own 14 days", async () => {
+    api.receivers.mockResolvedValue({
+      data: {
+        error: 0, total_pages: 1, page_size: 75, receiver_count: 1,
+        receivers: [{ store_number: "1", invoice_date: "2026-12-08T00:00:00", lines: [
+          { product_code: "111", qty: 12, weight: 0, cases: 1 },
+          { product_code: "222.0", qty: 3, weight: 40.5, cases: 3 },
+        ] }],
+      },
+    });
+    api.sales.mockResolvedValue({ data: { error: 0, data: [sale("1", 5), sale("1", 9, 30.2, "222")] } });
+    const parts = vi.fn();
+    const moved = await fetchMovements(scope, ["111", "222", "222.0", "333", ""], null, parts);
+    expect([...moved.keys()]).toEqual(["111", "222", "333"]);
+    expect(moved.get("111")).toMatchObject({ weighed: false, movement: { received: 12, sold: 5 } });
+    expect(moved.get("222")).toMatchObject({ weighed: true, movement: { received: 40.5, sold: 30.2 } });
+    expect(moved.get("333")).toEqual({ movement: null, weighed: false });
+    expect(parts).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks for more items than one request takes in several", async () => {
+    answer([], []);
+    await fetchMovements(scope, Array.from({ length: 4668 }, (_, i) => String(i + 1)), null);
+    expect(api.sales.mock.calls.map((c) => c[7].length)).toEqual([2000, 2000, 668]);
+    expect(api.receivers).toHaveBeenCalledTimes(3);
+  });
+
+  it("fails when there are more receivers than it can read, never a part of them", async () => {
+    answer([], []);
+    api.receivers.mockResolvedValue({ data: { error: 0, receivers: [], total_pages: 1, page_size: 75, receiver_count: 9 } });
+    await expect(fetchMovements(scope, ["111"], null)).rejects.toThrow("Too many receivers");
   });
 
   it("fails rather than reading as nothing received or sold", async () => {

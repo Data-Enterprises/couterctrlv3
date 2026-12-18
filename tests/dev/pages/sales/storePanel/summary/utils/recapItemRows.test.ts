@@ -24,6 +24,8 @@ const item = (code: string, name: string, dept: string, vendors: RecapVendorPart
   units: vendors.reduce((t, v) => t + v.units, 0),
   pounds: vendors.reduce((t, v) => t + v.pounds, 0),
   net: vendors.reduce((t, v) => t + v.net, 0),
+  cogs: 0,
+  costed: 0,
   vendors,
 });
 

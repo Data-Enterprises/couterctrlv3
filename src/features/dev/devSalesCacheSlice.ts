@@ -12,6 +12,7 @@ import type {
   SalesWave,
 } from "../../pages/sales/dev/investigate/utils/investigationData";
 import type { ItemMovement } from "../../pages/sales/dev/storePanel/interfaces";
+import type { EvohRow } from "../../pages/sales/dev/storePanel/evoh/interfaces";
 
 /**
  * What the Sales comparison has already asked for.
@@ -59,6 +60,10 @@ interface SalesCacheState {
   /** An item's last 14 days, by store, item and week end. */
   movement: Record<string, ItemMovement>;
   movementOrder: string[];
+  /** Every item a store sold in its week with its last 14 days, by store
+   *  location and week end. */
+  evoh: Record<string, EvohRow[]>;
+  evohOrder: string[];
 }
 
 /**
@@ -74,6 +79,8 @@ const INVESTIGATION_CAP = 4;
 const COUNTERPART_CAP = 8;
 /** Six numbers an item, so a long browse through a list stays held. */
 const MOVEMENT_CAP = 100;
+/** A few thousand rows each, so only the stores being gone between. */
+const EVOH_CAP = 4;
 
 const initialState: SalesCacheState = {
   counterpart: {},
@@ -82,6 +89,8 @@ const initialState: SalesCacheState = {
   investigationOrder: [],
   movement: {},
   movementOrder: [],
+  evoh: {},
+  evohOrder: [],
 };
 
 /**
@@ -149,6 +158,18 @@ const devSalesCacheSlice = createSlice({
         MOVEMENT_CAP,
       ),
 
+    rememberEvoh: (
+      state,
+      action: PayloadAction<{ key: string; value: EvohRow[] }>,
+    ) =>
+      void remember(
+        state.evoh,
+        state.evohOrder,
+        action.payload.key,
+        action.payload.value,
+        EVOH_CAP,
+      ),
+
     forgetSalesCache: () => initialState,
   },
   extraReducers: (builder) => {
@@ -162,6 +183,7 @@ export const {
   rememberCounterpart,
   rememberInvestigation,
   rememberMovement,
+  rememberEvoh,
   forgetSalesCache,
 } = devSalesCacheSlice.actions;
 
