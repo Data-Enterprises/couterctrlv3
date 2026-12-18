@@ -1,6 +1,6 @@
 // Utils
 import { formatCurrency2 } from "../../../utils";
-import { DOWN_COLOR, UP_COLOR } from "./perfColors";
+import { moveColours } from "./perfColors";
 
 interface PerfDeltaProps {
   ty: number;
@@ -16,6 +16,8 @@ interface PerfDeltaProps {
    * whole figure — a rise from nothing, asserted in words.
    */
   unavailable?: boolean;
+  /** More is worse (Loss Prevention): a rise reads red and a fall green. */
+  higherIsWorse?: boolean;
   /** Trails the headline it belongs to, so it needs to sit on that baseline.
    *  The cards pass `ml-auto` to push it to the card's right edge. */
   className?: string;
@@ -47,9 +49,12 @@ const PerfDelta = ({
   ly,
   format = formatCurrency2,
   unavailable = false,
+  higherIsWorse = false,
   className = "",
 }: PerfDeltaProps) => {
   if (unavailable) return null;
+
+  const { rise, fall } = moveColours(higherIsWorse);
 
   const delta = ty - ly;
   // Signed by hand off the absolute value rather than handing a negative to
@@ -68,9 +73,9 @@ const PerfDelta = ({
       className={`font-display text-[15px] font-bold leading-none tracking-tight ${className}`}
       style={
         delta > 0
-          ? { color: UP_COLOR }
+          ? { color: rise }
           : delta < 0
-            ? { color: DOWN_COLOR }
+            ? { color: fall }
             : undefined
       }
     >

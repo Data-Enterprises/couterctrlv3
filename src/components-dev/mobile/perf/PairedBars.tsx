@@ -1,6 +1,6 @@
 // Utils
 import { formatCurrency2 } from "../../../utils";
-import { DOWN_COLOR, LW_COLOR, LY_COLOR, TY_COLOR, UP_COLOR } from "./perfColors";
+import { LW_COLOR, LY_COLOR, TY_COLOR, moveColours } from "./perfColors";
 
 interface PairedBarsProps {
   ty: number;
@@ -34,6 +34,8 @@ interface PairedBarsProps {
    */
   lw?: number;
   lwUnavailable?: boolean;
+  /** More is worse (Loss Prevention): the TY bar is red above its baseline. */
+  higherIsWorse?: boolean;
 }
 
 /**
@@ -69,6 +71,7 @@ const PairedBars = ({
   lyUnavailable = false,
   lw,
   lwUnavailable = false,
+  higherIsWorse = false,
 }: PairedBarsProps) => {
   const safeMax = max > 0 ? max : 1;
   // Graded against last year, falling back to last week when last year has
@@ -86,8 +89,9 @@ const PairedBars = ({
       : lwUsable
         ? lw
         : null;
+  const { rise, fall } = moveColours(higherIsWorse);
   const tyColour =
-    against === null ? TY_COLOR : ty >= against ? UP_COLOR : DOWN_COLOR;
+    against === null ? TY_COLOR : ty >= against ? rise : fall;
 
   const bar = (label: string, value: number, colour: string) => (
     <div className="flex items-center gap-2">

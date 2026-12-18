@@ -155,11 +155,6 @@
   .cc-bar-y {
     @apply origin-bottom animate-grow-y transition-[flex-grow] duration-500 ease-out motion-reduce:animate-none motion-reduce:transition-none;
   }
-  /* A line chart, drawn left to right. */
-  .cc-line-draw {
-    @apply animate-wipe motion-reduce:animate-none;
-  }
-
   /* ── marks ────────────────────────────────────────────────────────────── */
 
   /* A value corrected by hand. */

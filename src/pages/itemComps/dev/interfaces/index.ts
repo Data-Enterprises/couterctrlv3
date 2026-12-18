@@ -111,15 +111,14 @@ export interface WeekPair {
   values: Record<Side, number | null>;
 }
 
-/** One line of the line chart, in its colour. */
+/** One thing the week chart compares, in its colour. */
 export interface ChartLine {
   name: string;
-  /** Its dots and its key, then the line itself. */
+  /** Its bars and its key. */
   fill: string;
-  stroke: string;
 }
 
-/** One week of the line chart, with a value for each line: null where there is none. */
+/** One week of the week chart, with a value for each thing compared: null where there is none. */
 export interface ChartWeek {
   days: DayRange;
   values: (number | null)[];

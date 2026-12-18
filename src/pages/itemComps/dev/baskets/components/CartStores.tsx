@@ -17,7 +17,7 @@ interface CartStoresProps {
   stores: StoreParts[];
 }
 
-/** The four sets of carts at every store, each over its change on the prior weeks. It scrolls under its own headings. */
+/** The four sets of carts at every store, each over its change on the prior weeks, on zebra rows. It scrolls under its own headings. */
 const CartStores = ({ measure, stores }: CartStoresProps) => {
   const names = useSideNames();
   const labels = useStoreLabels();
@@ -40,10 +40,11 @@ const CartStores = ({ measure, stores }: CartStoresProps) => {
           )),
         )}
       </div>
+      {/* The heading is the first child, so the odd rows take the stripe. */}
       {stores.map((s) => (
         <div
           key={s.key}
-          className={`${STORE_COLS} h-11 border-b border-line_hair text-[13px] tabular-nums`}
+          className={`${STORE_COLS} h-11 rounded-md odd:bg-row_stripe text-[13px] tabular-nums`}
         >
           <span className="truncate font-semibold" title={labels[s.key]}>
             {labels[s.key]}

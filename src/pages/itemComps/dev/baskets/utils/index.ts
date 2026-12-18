@@ -1,5 +1,4 @@
 // Utils
-import { SIDE_FILL } from "../../../../../components-dev/compare/utils";
 import { SIDES } from "../../utils";
 import {
   basketSums,
@@ -32,19 +31,51 @@ import type { CartGroup } from "../interfaces";
 export const STORE_COLS =
   "grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-3 items-center px-2";
 
-/** A list's deal carts over its regular ones, which take a paler shade of its colour. */
-export const DEAL_ROWS: {
-  kind: "deal" | "regular";
-  label: string;
-  fill: Record<Side, string>;
-}[] = [
-  { kind: "deal", label: "Deal", fill: SIDE_FILL },
-  {
-    kind: "regular",
-    label: "Regular",
-    fill: { A: "bg-brand_navy/50", B: "bg-compare_b/50" },
-  },
+/** A list's deal carts, then its regular ones. */
+export const DEAL_ROWS: { kind: "deal" | "regular"; label: string }[] = [
+  { kind: "deal", label: "Deal" },
+  { kind: "regular", label: "Regular" },
 ];
+
+/** The deal box's columns: what the line is, then deal, then regular. */
+export const DEAL_BOX_COLS =
+  "grid grid-cols-[minmax(0,1fr)_64px_64px] gap-x-3 items-center";
+
+/** A list's colour under its name, at the head of its deal block. */
+export const SIDE_RULE: Record<Side, string> = {
+  A: "border-brand_navy",
+  B: "border-compare_b",
+};
+
+/** Each list's deal bar, then its regular one, lighter. */
+export const DEAL_BAR: Record<Side, Record<"deal" | "regular", string>> = {
+  A: { deal: "bg-brand_navy", regular: "bg-brand_navy/40" },
+  B: { deal: "bg-compare_b", regular: "bg-compare_b/40" },
+};
+
+/** Each list's prior bar: a pale outline beside the last weeks'. */
+export const PRIOR_BAR: Record<Side, string> = {
+  A: "bg-brand_navy/15 border-brand_navy/35",
+  B: "bg-compare_b/15 border-compare_b/35",
+};
+
+/** The top of the deal bars' scale: the largest figure of either list, then or before, so the two blocks compare. */
+export const dealTop = (measure: CartMeasure, ...periods: BasketSums[]) =>
+  Math.max(
+    0,
+    ...periods.flatMap((sums) =>
+      SIDES.flatMap((s) =>
+        DEAL_ROWS.map(({ kind }) => measure.of(sums[s][kind]) ?? 0),
+      ),
+    ),
+  );
+
+/** The tallest deal bar, in pixels, under its figure. */
+export const BAR_MAX = 44;
+
+/** A bar's height, as its share of the scale's top. */
+export const barHeight = (value: number | null, top: number) =>
+  value && value > 0 && top > 0 ? `${(value / top) * BAR_MAX}px` : "0px";
 
 /** The four sets of carts, in the order a store row has them. */
 export const cartGroups = (sums: BasketSums): CartGroup[] =>
@@ -79,6 +110,12 @@ export const storeCells = (
 const pct = (v: number | null) => (v === null ? "—" : `${v.toFixed(1)}%`);
 
 const partOf = (part: number, all: number) => (all ? (part / all) * 100 : null);
+
+/** How many of a list's baskets were on deal, of all of them, as the figure strip has it. */
+export const dealShare = ({ all, deal }: BasketSums[Side]) => {
+  const share = partOf(deal.carts, all.carts);
+  return { share, text: pct(share), deal: deal.carts, total: all.carts };
+};
 
 /** Each list's carts and the share that had it on deal, then the carts that had both. */
 export const basketFigures = (

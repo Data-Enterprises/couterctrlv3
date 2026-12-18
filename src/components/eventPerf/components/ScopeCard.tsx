@@ -44,6 +44,7 @@ const ScopeCard = ({ allLabel, measure }: ScopeCardProps) => {
     baseOf,
     cardBusiest,
     pageIndex,
+    higherIsWorse,
   } = useEventPerfCtx();
   return (
     <div className="px-3 pt-3">
@@ -90,6 +91,7 @@ const ScopeCard = ({ allLabel, measure }: ScopeCardProps) => {
                 ty={valueOf(current)}
                 ly={baseOf(current) as number}
                 format={fmt}
+                higherIsWorse={higherIsWorse}
                 className="ml-auto"
               />
             )}
@@ -107,6 +109,7 @@ const ScopeCard = ({ allLabel, measure }: ScopeCardProps) => {
                 labels={["WK", "AVG"]}
                 format={fmt}
                 compact
+                higherIsWorse={higherIsWorse}
               />
               <p className="mt-1.5 text-[11px] text-content/95">
                 WK {groupDayLabel ? "selected day" : "this week"} · AVG prior

@@ -37,6 +37,7 @@ const EventStoreCard = ({ r, measure }: EventStoreCardProps) => {
     heroCaption,
     dayLabel,
     storeBusiest,
+    higherIsWorse,
   } = useEventPerfCtx();
   const isOpen = perf.selectedStoreKey === r.key;
   return (
@@ -64,6 +65,7 @@ const EventStoreCard = ({ r, measure }: EventStoreCardProps) => {
             ty={measure === "amount" ? r.amount : r.transactions}
             ly={r.baseline}
             format={fmt}
+            higherIsWorse={higherIsWorse}
             className="!text-[12px] !font-semibold"
           />
         )
@@ -79,6 +81,7 @@ const EventStoreCard = ({ r, measure }: EventStoreCardProps) => {
           labels={["WK", "AVG"]}
           format={fmt}
           compact
+          higherIsWorse={higherIsWorse}
         />
       }
     >

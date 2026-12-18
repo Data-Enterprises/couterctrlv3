@@ -322,10 +322,6 @@ export default {
           "0%": { transform: "scaleY(0)" },
           "100%": { transform: "scaleY(1)" },
         },
-        wipe: {
-          "0%": { clipPath: "inset(-8px 100% -8px -8px)" },
-          "100%": { clipPath: "inset(-8px -8px -8px -8px)" },
-        },
         // A dev toast slides in from the right on a desktop, up on a phone;
         // its bar runs down as its timer.
         toastIn: {
@@ -372,7 +368,6 @@ export default {
         slideup: "slideup 0.15s ease-in forwards",
         "grow-x": "growX 0.6s cubic-bezier(0.2,0.7,0.2,1) both",
         "grow-y": "growY 0.6s cubic-bezier(0.2,0.7,0.2,1) both",
-        wipe: "wipe 0.9s cubic-bezier(0.4,0,0.2,1) both",
         // A column's figure, once its column has grown.
         "fade-late": "windowIn 0.3s ease-out 0.4s both",
       },

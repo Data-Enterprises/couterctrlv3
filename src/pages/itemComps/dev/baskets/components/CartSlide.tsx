@@ -15,12 +15,12 @@ interface CartSlideProps {
   measure: CartMeasure;
 }
 
-/** One measure of each list's deal carts against its regular ones, then the same at every store of a group. */
+/** One measure of each list's deal baskets against its regular ones, then the same at every store of a group. */
 const CartSlide = ({ measure }: CartSlideProps) => {
   const stores = useCartStores();
   return (
     <>
-      <div className="flex-none grid grid-cols-2 gap-7">
+      <div className="flex-none grid grid-cols-2 gap-3">
         {SIDES.map((side) => (
           <DealBlock key={side} side={side} measure={measure} />
         ))}

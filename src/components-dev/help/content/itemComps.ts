@@ -201,7 +201,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
         },
         {
           title: "Compare deal baskets with regular ones",
-          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones, with what it was in the prior 4 weeks. The two are under it as bars, and on a whole group every store is under those, each figure with its change on the prior 4.",
+          pre: "The large figure is how much more or less a list's deal baskets had than its regular ones in the last 4 weeks. Under it, how many of the list's baskets were on deal, then the deal and regular baskets side by side: a bar each for the last 4 weeks beside a pale one for the prior 4, then the prior 4, the change and how many baskets each is from; an average needs at least 2 baskets, and on a whole group baskets from at least 2 stores, so one basket or one store shows —. On a whole group every store is under those. See baskets lists every basket that held the list in the last 4 weeks, biggest first, with its receipt, the list's items marked. Search the receipt, or show only the list's items. On a whole group, pick a store first.",
           anchor: "cart-slides",
         },
       ],
@@ -447,7 +447,7 @@ export const ITEM_COMPS_HELP: HelpContent = {
           tone: "ok",
           badge: "Nothing to work it out from",
           title: "There were no deal baskets, or no regular ones",
-          why: "In Week by week, a gap in a line means that week didn't load.",
+          why: "In Week by week, a week with no bars and a dash in its tooltip didn't load.",
           todo: [],
         },
         {

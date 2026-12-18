@@ -19,7 +19,7 @@ const MOST_STEPS = 4;
 /** Rounding left over from dividing, which would otherwise cost a step. */
 const DUST = 1e-9;
 
-/** The round numbers up the side of a chart, lowest first. They fit the values rather than start at zero, so a small difference still shows. */
+/** The round numbers up the side of a chart, lowest first. They fit the values given, so pass zero among them for a scale that starts there. */
 export const scaleOf = (values: (number | null)[]): number[] => {
   const held = values.filter((v) => v !== null);
   let low = held.length ? Math.min(...held) : 0;
@@ -47,35 +47,6 @@ export const scaleOf = (values: (number | null)[]): number[] => {
 export const downOf = (value: number, scale: number[]) => {
   const [low, high] = [scale[0], scale[scale.length - 1]];
   return (1 - (value - low) / (high - low)) * 100;
-};
-
-/** A line's points as SVG reads them, on a chart 100 by 100. A week with no value breaks it in two. */
-export const linePieces = (
-  values: (number | null)[],
-  scale: number[],
-): string[] => {
-  const pieces: string[][] = [[]];
-  values.forEach((v, i) => {
-    if (v === null) pieces.push([]);
-    else
-      pieces[pieces.length - 1].push(
-        `${((i + 0.5) / values.length) * 100},${downOf(v, scale)}`,
-      );
-  });
-  return pieces.filter((p) => p.length > 1).map((p) => p.join(" "));
-};
-
-/** How far down each line's last figure goes. Two that finish closer than `apart` are pushed that far from each other. */
-export const endsOf = (
-  last: (number | null)[],
-  scale: number[],
-  apart: number,
-): (number | null)[] => {
-  const at = last.map((v) => (v === null ? null : downOf(v, scale)));
-  const [a, b] = at;
-  if (at.length !== 2 || a === null || b === null) return at;
-  const push = Math.max(0, apart - Math.abs(a - b)) / 2;
-  return a <= b ? [a - push, b + push] : [a + push, b - push];
 };
 
 /** The weeks to draw: all of them, with the prior ones empty until they are in and gone if they didn't load. */

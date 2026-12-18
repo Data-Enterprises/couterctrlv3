@@ -2,7 +2,7 @@
 import { useWeekLoad } from "../../hooks/report";
 
 // Utils
-import { amount, endAmount, tickAmount } from "../../utils/format";
+import { amount, tickAmount } from "../../utils/format";
 import { WEEKS } from "../../utils/weeks";
 import { dealChart, dealLines, dealReadouts } from "../utils/chart";
 
@@ -31,7 +31,6 @@ const WeekSlide = ({ weeks, side }: WeekSlideProps) => {
         readouts={dealReadouts([...weeks.prior, ...weeks.now])}
         show={(v) => amount(v, "qty")}
         tick={(v) => tickAmount(v, "qty")}
-        end={(v) => endAmount(v, "qty")}
         note={
           prior === "in"
             ? "units | average price paid"

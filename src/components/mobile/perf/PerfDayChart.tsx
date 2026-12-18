@@ -1,10 +1,5 @@
 // Utils
-import {
-  DOWN_COLOR,
-  LY_COLOR,
-  UNSCOPED_OPACITY,
-  UP_COLOR,
-} from "./perfColors";
+import { LY_COLOR, UNSCOPED_OPACITY, moveColours } from "./perfColors";
 
 // Interfaces
 import type { PerfDay } from "../../../utils/perfPairs";
@@ -13,6 +8,8 @@ interface PerfDayChartProps {
   days: PerfDay[];
   selected: string | null;
   onToggle: (iso: string) => void;
+  /** More is worse (Loss Prevention): a day above its baseline is red. */
+  higherIsWorse?: boolean;
 }
 
 /**
@@ -30,8 +27,14 @@ interface PerfDayChartProps {
  * While a day is selected the other six drop right back rather than
  * disappearing, so the week's shape survives while you read one day of it.
  */
-const PerfDayChart = ({ days, selected, onToggle }: PerfDayChartProps) => {
+const PerfDayChart = ({
+  days,
+  selected,
+  onToggle,
+  higherIsWorse = false,
+}: PerfDayChartProps) => {
   const max = days.reduce((m, d) => Math.max(m, d.ty, d.ly), 0) || 1;
+  const { rise, fall } = moveColours(higherIsWorse);
 
   return (
     <div className="flex items-end gap-1 px-1">
@@ -40,7 +43,7 @@ const PerfDayChart = ({ days, selected, onToggle }: PerfDayChartProps) => {
         const dim = selected !== null && !isSel;
         // Same rule as the bars: the TY column says which way the day went,
         // the LY column stays neutral as the thing it went against.
-        const tyColour = d.ty >= d.ly ? UP_COLOR : DOWN_COLOR;
+        const tyColour = d.ty >= d.ly ? rise : fall;
 
         const col = (value: number, colour: string) => (
           <span

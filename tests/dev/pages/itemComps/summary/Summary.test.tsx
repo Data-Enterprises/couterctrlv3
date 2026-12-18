@@ -32,11 +32,12 @@ const sale = (product_code: string, net_sales: number, price_type: string, price
   vendor_name: `Vendor ${product_code}`,
 });
 const ok = (data: object) => Promise.resolve({ data: { error: 0, ...data } });
-/** Each list is in 10 baskets a week, at $40 now and $32 before. */
+/** Each list is in 10 baskets a week, at $40 now and $32 before, split between two stores: a group's average needs more than one. */
 const baskets = ({ endDate }: { endDate: string }) => {
-  const sums = { baskets: 10, items: 50, spend: endDate > "2026-11-07" ? 400 : 320, small: 1 };
+  const sums = { baskets: 5, items: 25, spend: endDate > "2026-11-07" ? 200 : 160, small: 0.5 };
   const list = { all: sums, deal: sums, regular: sums };
-  return ok({ stores: [{ ...at, both: 1, list_a: list, list_b: list }] });
+  const store = (s: object) => ({ ...s, both: 0.5, list_a: list, list_b: list });
+  return ok({ stores: [store(at), store({ storeid: 11, store_number: "011", store_name: "OAK" })] });
 };
 const others = () => ok({ stores: [{ ...at, codes: ["3"], in_a: [5], in_b: [1] }], names: { "3": "ITEM 3" } });
 
@@ -80,7 +81,7 @@ describe("the Summary tab", () => {
     expect(await card("Deals").findByText("40.0%")).toBeInTheDocument();
     expect(await card("Baskets").findByText("ITEM 3")).toBeInTheDocument();
     expect(card("Baskets").getAllByText("$40.00")).toHaveLength(2);
-    expect(card("Baskets").getAllByText("was $32.00")).toHaveLength(2);
+    expect(card("Baskets").getAllByText("$32.00")).toHaveLength(2);
     expect(await card("Vendors").findByText("Vendor 1")).toBeInTheDocument();
     expect(card("Movement").getByText("Prior 4 weeks")).toBeInTheDocument();
     await waitFor(() => expect(reads()).toEqual([8, 8, 8, 8]));
@@ -120,8 +121,8 @@ describe("the Summary tab", () => {
     const held = new Promise<void>((r) => (finish = r));
     api.along.mockImplementation(() => held.then(others));
     draw(true, 64);
-    expect(await card("Baskets").findAllByText("was $32.00")).toHaveLength(2);
-    expect(card("Baskets").queryByText("With")).not.toBeInTheDocument();
+    expect(await card("Baskets").findAllByText("$32.00")).toHaveLength(2);
+    expect(card("Baskets").queryByText("ITEM 3")).not.toBeInTheDocument();
     finish();
     expect(await card("Baskets").findByText("ITEM 3")).toBeInTheDocument();
   });
