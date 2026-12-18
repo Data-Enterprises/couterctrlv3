@@ -25,6 +25,29 @@ export interface WeekWindow {
   staticTwDate: string;
 }
 
+/** The first and last day of each of the three weeks a store is read over. */
+export type WeekSpans = Pick<
+  WeekWindow,
+  "twStart" | "twEnd" | "lwStart" | "lwEnd" | "lyStart" | "lyEnd"
+>;
+
+/** Last week's and last year's days that match this week's. */
+export type MatchedDates = Pick<WeekWindow, "lwWeekDates" | "lyWeekDates">;
+
+/** The store a panel is set against. Co-located stores share a storeid, so its
+ *  rows are narrowed by number as well. */
+export interface OtherStore {
+  storeid: number;
+  storeNumber: string;
+}
+
+/** A store's rows for this week, last week and last year. */
+export interface Weeks<T> {
+  tw: T[];
+  lw: T[];
+  ly: T[];
+}
+
 /** The KPI strip's date lines: the week, or the picked day. */
 export interface DateLabels {
   twDateLabel: string;
