@@ -88,6 +88,13 @@ export const useEvohReader = () => {
   return { key, rows, read, steps: twRealDates.length + 2 };
 };
 
+/** What is open, or what last was, so a slide-out keeps it while it slides away. */
+export const useLastOpen = <T>(open: T | null): T | null => {
+  const [held, setHeld] = useState<T | null>(open);
+  if (open !== null && open !== held) setHeld(open);
+  return open ?? held;
+};
+
 /** The EVOH tab's read: the rows, or how far along they are. `retry` tries a
  *  failed one again. */
 export const useEvohWeek = () => {

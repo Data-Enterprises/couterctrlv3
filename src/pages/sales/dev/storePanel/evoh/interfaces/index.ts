@@ -2,7 +2,7 @@
 import type { useEvohGrid } from "../hooks/grid";
 
 // Interfaces
-import type { StatRow } from "../../interfaces";
+import type { MovementDetail, StatRow } from "../../interfaces";
 
 /** What an item's count says: stock left, all sold, more sold than received,
  *  or nothing received at all. */
@@ -35,6 +35,8 @@ export interface EvohRow {
   /** Count at the average sold price. */
   priceValue: number;
   flag: EvohFlag;
+  /** The days and receivers behind received and sold. */
+  detail?: MovementDetail;
 }
 
 /** A store-week on its way: its rows, how many reads have landed, and who to
@@ -68,6 +70,18 @@ export interface EvohView {
   depts: string[];
   pick: EvohPick;
 }
+
+/** A label and its figure in the slide-out. */
+export interface EvohLine {
+  label: string;
+  value: string;
+  /** What the lines above it come to. */
+  total?: boolean;
+  red?: boolean;
+}
+
+/** What the slide-out is showing. */
+export type EvohOpen = { show: "item"; code: string };
 
 /** The grid's filters and everything that follows from them. */
 export type EvohGridState = ReturnType<typeof useEvohGrid>;

@@ -1,6 +1,6 @@
 import { EMPTY_EVOH_VIEW } from "@/pages/sales/dev/storePanel/evoh/utils/view";
 import { describe, expect, it } from "vitest";
-import { barWidths, evohBands, evohRow, evohTotals, filterEvoh, isFiltered, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
+import { columnHeights, evohBands, evohRow, evohTotals, filterEvoh, isFiltered, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
 import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
 import type { RecapItem } from "@/pages/sales/dev/storePanel/summary/interfaces";
 
@@ -152,11 +152,11 @@ describe("narrowing the grid", () => {
     expect(isFiltered({ ...EMPTY_EVOH_VIEW, upc: "4" })).toBe(true);
   });
 
-  it("draws an opened item's bars on one scale, the gap closing the difference", () => {
-    const over = barWidths(sugar);
+  it("draws an opened item's columns on one scale, the gap closing the difference", () => {
+    const over = columnHeights(sugar);
     expect(over.sold + over.gap).toBeCloseTo(100);
-    expect(barWidths(flour)).toEqual({ received: 0, sold: 0, gap: 100 });
-    expect(barWidths(coffee).received).toBe(100);
+    expect(columnHeights(flour)).toEqual({ received: 0, sold: 0, gap: 100 });
+    expect(columnHeights(coffee).received).toBe(100);
   });
 
   it("finds by name or UPC, within the sub depts picked", () => {

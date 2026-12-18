@@ -3,7 +3,7 @@ import { getItemActions, type ItemActionsResp } from "../../../../../api/subMarg
 
 // Utils
 import { shiftIso } from "../../../../../utils/grading";
-import { isWeighted } from "../../../../../utils/pricedUnits";
+import { isWeighted, rowPricedUnits } from "../../../../../utils/pricedUnits";
 import { inBatches } from "../../../../../utils/paging";
 import { normalizeProductCode } from "../../../../../utils/productCode";
 import { fetchReceiversByItem, toReceiptLineFromSearch } from "../../../../../utils/receivers";
@@ -12,7 +12,13 @@ import { MOVEMENT_DAYS, stockMovement } from "../../../../../utils/stockMovement
 
 // Interfaces
 import type { ReceivedLine, SubDeptMargin } from "../../../../../interfaces";
-import type { ItemMovement, MovementFigure, MovementScope } from "../interfaces";
+import type {
+  ItemMovement,
+  MovementDetail,
+  MovementFigure,
+  MovementReceiver,
+  MovementScope,
+} from "../interfaces";
 
 /** The most receivers read per request's worth of items. Past it the read
  *  fails, since part of the receivers would pass for all of them. */
@@ -30,6 +36,37 @@ export const movementStart = (end: string) => shiftIso(end, -(MOVEMENT_DAYS - 1)
  *  cases or packs. A line with no weight on it keeps its qty. */
 export const inPounds = (line: ReceivedLine): ReceivedLine =>
   line.weight ? { ...line, sellingUnits: line.weight } : line;
+
+/** The days and receivers behind one item's 14 days. A weighed line's cost is
+ *  per pound, whatever its receiver counted it in. */
+const movementDetail = (
+  days: string[],
+  sales: SubDeptMargin[],
+  receipts: ReceivedLine[],
+  weighed: boolean,
+): MovementDetail => {
+  const sold = days.map(() => 0);
+  const net = days.map(() => 0);
+  for (const r of sales) {
+    const at = days.indexOf(r.sale_date.slice(0, 10));
+    if (at < 0) continue;
+    sold[at] += rowPricedUnits(r);
+    net[at] += r.net_sales;
+  }
+  const receivers = receipts
+    .filter((l) => l.date.slice(0, 10) >= days[0])
+    .map((l): MovementReceiver => {
+      const qty = weighed ? inPounds(l).sellingUnits : l.sellingUnits;
+      return {
+        date: l.date.slice(0, 10),
+        vendor: l.vendorName,
+        qty,
+        cost: qty ? (l.unitCost * l.sellingUnits) / qty : 0,
+      };
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return { start: days[0], sold, net, receivers };
+};
 
 /** Rows filed under their item. */
 const byCode = <T>(rows: T[], codeOf: (row: T) => string) => {
@@ -89,23 +126,20 @@ export const fetchMovements = async (
     (r) => r.productCode,
   );
 
+  const days = Array.from({ length: MOVEMENT_DAYS }, (_, i) => shiftIso(start, i));
   return new Map(
     wanted.map((code): [string, ItemMovement] => {
       const sales = salesOf.get(code) ?? [];
       const receipts = receiptsOf.get(code) ?? [];
       const weighed = sales.some((r) => isWeighted(r.weight));
-      return [
-        code,
-        {
-          movement: stockMovement(
-            start,
-            scope.end,
-            sales,
-            weighed ? receipts.map(inPounds) : receipts,
-          ),
-          weighed,
-        },
-      ];
+      const movement = stockMovement(
+        start,
+        scope.end,
+        sales,
+        weighed ? receipts.map(inPounds) : receipts,
+      );
+      const detail = movement ? movementDetail(days, sales, receipts, weighed) : undefined;
+      return [code, { movement, weighed, detail }];
     }),
   );
 };

@@ -72,6 +72,23 @@ describe("fetchItemMovement", () => {
     expect(parts).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps the days and receivers behind the figures, a pound's cost worked out from its line", async () => {
+    const line = (qty: number, weight: number, ucost: number) => ({ product_code: "111", qty, weight, ucost, cases: 0 });
+    const on = (date: string, vendor_name: string, l: object) => ({ store_number: "1", invoice_date: `${date}T00:00:00`, vendor_name, lines: [l] });
+    answer(
+      [on("2026-12-05", "A", line(2, 80, 100)), on("2026-12-16", "B", line(30, 0, 3)), on("2026-12-01", "Old", line(9, 9, 9))],
+      [{ ...sale("1", 4, 12.5), net_sales: 50 }, { ...sale("1", 1, 2.5), net_sales: 10 }, { ...sale("1", 2, 6), net_sales: 24, sale_date: "2026-12-17T00:00:00" }],
+    );
+    const { movement, detail } = await fetchItemMovement(scope, "111", null);
+    expect(movement).toMatchObject({ received: 110, sold: 21 });
+    expect(detail).toMatchObject({
+      start: "2026-12-04",
+      receivers: [{ date: "2026-12-16", vendor: "B", qty: 30, cost: 3 }, { date: "2026-12-05", vendor: "A", qty: 80, cost: 2.5 }],
+    });
+    expect(detail?.sold).toHaveLength(14);
+    expect([detail?.sold[6], detail?.sold[13], detail?.net[6], detail?.net[13]]).toEqual([15, 6, 60, 24]);
+  });
+
   it("asks for more items than one request takes in several", async () => {
     answer([], []);
     await fetchMovements(scope, Array.from({ length: 4668 }, (_, i) => String(i + 1)), null);

@@ -23,7 +23,7 @@ import {
 import { EMPTY_EVOH_VIEW } from "../utils/view";
 
 // Interfaces
-import type { EvohCol, EvohPick, EvohRow, EvohSlide, EvohView } from "../interfaces";
+import type { EvohCol, EvohOpen, EvohPick, EvohRow, EvohSlide, EvohView } from "../interfaces";
 
 /**
  * The EVOH grid's filters and what they leave: the five slides' lists, the
@@ -32,14 +32,15 @@ import type { EvohCol, EvohPick, EvohRow, EvohSlide, EvohView } from "../interfa
  * The column filters narrow every slide; `pick` is the slide showing, or All
  * items narrowed to a band. They are in the slice, so the Export window can
  * offer the same list, and clear when the tab closes. A change of any of them
- * closes the open item and starts again on page 1.
+ * closes the open item and starts again on page 1. `open` is what the
+ * slide-out beside them shows.
  */
 export const useEvohGrid = (rows: EvohRow[]) => {
   const dispatch = useAppDispatch();
   const { evohView: view } = useSalesCtx();
   const { upc, name, depts, pick } = view;
   const [sort, setSort] = useState<SortState<EvohCol>>(null);
-  const [openItem, setOpenItem] = useState<string | null>(null);
+  const [open, setOpen] = useState<EvohOpen | null>(null);
   const [pageSize, setPageSize] = useState<number>(100);
   const listKey = [pick, upc, name, depts.join("|"), sort?.col, sort?.dir, pageSize].join("~");
   const [paged, setPaged] = useState<{ key: string; page: number }>({ key: listKey, page: 0 });
@@ -86,27 +87,32 @@ export const useEvohGrid = (rows: EvohRow[]) => {
     [dispatch],
   );
 
+  const close = useCallback(() => setOpen(null), []);
   const setPick = useCallback(
     (next: EvohPick) => {
       dispatch(setEvohView({ pick: next }));
       setSort(null);
-      setOpenItem(null);
+      close();
     },
-    [dispatch],
+    [dispatch, close],
   );
   const setFilter = useCallback(
     (next: Partial<Omit<EvohView, "pick">>) => {
       dispatch(setEvohView(next));
-      setOpenItem(null);
+      close();
     },
-    [dispatch],
+    [dispatch, close],
   );
-  const onSort = useCallback((col: EvohCol) => {
-    setSort((prev) => nextSort(prev, col));
-    setOpenItem(null);
-  }, []);
+  const onSort = useCallback(
+    (col: EvohCol) => {
+      setSort((prev) => nextSort(prev, col));
+      close();
+    },
+    [close],
+  );
   const toggleItem = useCallback(
-    (code: string) => setOpenItem((prev) => (prev === code ? null : code)),
+    (code: string) =>
+      setOpen((prev) => (prev?.code === code ? null : { show: "item", code })),
     [],
   );
 
@@ -114,7 +120,8 @@ export const useEvohGrid = (rows: EvohRow[]) => {
     view,
     pick,
     sort,
-    openItem,
+    open,
+    openItem: open?.code ?? null,
     page,
     pageSize,
     at,
@@ -128,9 +135,10 @@ export const useEvohGrid = (rows: EvohRow[]) => {
     setPick,
     onSort,
     toggleItem,
+    close,
     setPage: (next: number) => {
       setPaged({ key: listKey, page: next });
-      setOpenItem(null);
+      close();
     },
     setPageSize,
     clear: () => {

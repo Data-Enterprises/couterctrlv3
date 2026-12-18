@@ -7,9 +7,6 @@ import { amount, COLS, COLS_NARROW, money, percent } from "../utils/format";
 // Interfaces
 import type { EvohRow } from "../interfaces";
 
-// Components
-import OpenedItem from "./OpenedItem";
-
 interface EvohListRowProps {
   row: EvohRow;
   open: boolean;
@@ -18,13 +15,19 @@ interface EvohListRowProps {
   narrow: boolean;
 }
 
-/** One item on one line, striped like Summary's item list, opening to its
- *  breakdown under it. What sold more than it received is in red; a dash is
+/** One item on one line, striped like Summary's item list, opening in the
+ *  slide-out and staying marked while it is there. What sold more than it received is in red; a dash is
  *  nothing received, or no cost on file. */
 const EvohListRow = ({ row: r, open, onToggle, onMenu, narrow }: EvohListRowProps) => {
   const over = r.count < 0 ? "text-severity_critical_text" : "";
   return (
-    <div className="border-b border-line_hair even:bg-row_stripe">
+    <div
+      className={`relative border-b ${
+        open
+          ? "cc-row-selected before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand_navy"
+          : "border-line_hair even:bg-row_stripe"
+      }`}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -61,7 +64,6 @@ const EvohListRow = ({ row: r, open, onToggle, onMenu, narrow }: EvohListRowProp
         </span>
         <span className={`text-right font-semibold ${over}`}>{money(r.value)}</span>
       </button>
-      {open && <OpenedItem row={r} />}
     </div>
   );
 };

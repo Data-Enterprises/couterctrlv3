@@ -9,6 +9,7 @@ import { MOVEMENT_FAILED } from "../utils/movement";
 // Components
 import AveragesCard from "./components/AveragesCard";
 import EvohGrid from "./components/EvohGrid";
+import EvohRail from "./components/EvohRail";
 import GridSkeleton from "./components/GridSkeleton";
 import SellThroughCard from "./components/SellThroughCard";
 import ValueCard from "./components/ValueCard";
@@ -42,7 +43,7 @@ const EvohTab = () => {
     <div
       ref={ref}
       aria-busy={!ready}
-      className="h-full min-h-0 flex flex-col bg-custom-white text-content"
+      className="relative overflow-hidden h-full min-h-0 flex flex-col bg-custom-white text-content"
     >
       <div
         className={`flex-1 min-h-0 flex flex-col ${short ? "gap-3 p-3" : "gap-4 p-4"} ${
@@ -62,6 +63,7 @@ const EvohTab = () => {
           {ready ? <EvohGrid grid={grid} /> : <GridSkeleton step={step} steps={steps} />}
         </div>
       </div>
+      {ready && <EvohRail grid={grid} rows={rows} />}
     </div>
   );
 };

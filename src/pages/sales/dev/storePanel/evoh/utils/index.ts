@@ -113,6 +113,7 @@ export const evohRow = (item: RecapItem, read: ItemMovement | undefined): EvohRo
     value: count * cost,
     priceValue: count * price,
     flag: flagOf(received, count),
+    detail: read?.detail,
   };
 };
 
@@ -179,9 +180,9 @@ export const scopeLabel = ({ upc, name, depts, pick }: EvohView) =>
     .filter(Boolean)
     .join(", ") || "All items";
 
-/** An opened item's bars, as percents of the bigger of its two amounts: what
+/** An opened item's columns, as percents of the bigger of its two amounts: what
  *  came in, what sold of it, and the gap between the two. */
-export const barWidths = ({ received, sold, count }: EvohRow) => {
+export const columnHeights = ({ received, sold, count }: EvohRow) => {
   const top = Math.max(received, sold, 0.1);
   const share = (n: number) => (Math.max(0, n) / top) * 100;
   return {

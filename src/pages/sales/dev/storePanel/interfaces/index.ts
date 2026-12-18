@@ -119,11 +119,33 @@ export interface MovementScope {
   end: string;
 }
 
+/** One receiver's line of an item. */
+export interface MovementReceiver {
+  /** yyyy-mm-dd */
+  date: string;
+  vendor: string;
+  qty: number;
+  /** What one unit (or pound) of it cost. */
+  cost: number;
+}
+
+/** The days and receivers behind an item's 14 days. */
+export interface MovementDetail {
+  /** The first of the days, as yyyy-mm-dd. */
+  start: string;
+  /** A figure a day, oldest first. */
+  sold: number[];
+  net: number[];
+  /** Newest first. */
+  receivers: MovementReceiver[];
+}
+
 /** What one item's 14 days came to. `movement` is null when it neither arrived
  *  nor sold; `weighed` says the figures are pounds. */
 export interface ItemMovement {
   movement: StockMovement | null;
   weighed: boolean;
+  detail?: MovementDetail;
 }
 
 /** An item's 14 days as a tab draws them: the dates, and how the read stands. */

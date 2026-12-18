@@ -34,7 +34,7 @@ export const percent = (n: number | null, places = 0) =>
 export const itemCount = (n: number) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? "item" : "items"}`;
 
-/** An opened item's gap: the end of its sold bar, and the words under it. */
+/** An opened item's gap: the top of its sold column, and the words beside its value. */
 export const GAP: Record<EvohFlag, { bar: string; ink: string }> = {
   left: { bar: "bg-brand_navy/30", ink: "text-content" },
   out: { bar: "bg-brand_navy", ink: "text-content" },
