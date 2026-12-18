@@ -39,12 +39,12 @@ const PICK_NAMES: Record<EvohPick, string> = {
 };
 
 /** The sell-through bands, and each one's bar. */
-const BANDS: { pick: EvohPick; label: string; brief: string; bar: string }[] = [
-  { pick: "under50", label: "Under 50%", brief: "Under 50%", bar: "bg-brand_navy" },
-  { pick: "under100", label: "50% to 99%", brief: "50% to 99%", bar: "bg-brand_navy" },
-  { pick: "out", label: "All sold (100%)", brief: "All sold", bar: "bg-brand_navy" },
-  { pick: "neg", label: "Over 100% (negative)", brief: "Over 100%", bar: "bg-severity_critical_text" },
-  { pick: "none", label: "No receiver", brief: "No receiver", bar: "bg-severity_watch_text" },
+const BANDS: { pick: EvohPick; label: string; bar: string }[] = [
+  { pick: "under50", label: "Under 50%", bar: "bg-brand_navy" },
+  { pick: "under100", label: "50% to 99%", bar: "bg-brand_navy" },
+  { pick: "out", label: "All sold (100%)", bar: "bg-brand_navy" },
+  { pick: "neg", label: "Over 100% (negative)", bar: "bg-severity_critical_text" },
+  { pick: "none", label: "No receiver", bar: "bg-severity_watch_text" },
 ];
 
 /** A tenth of a unit or pound, as the 14 days are counted in. */

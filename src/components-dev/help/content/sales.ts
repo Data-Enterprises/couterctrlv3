@@ -216,15 +216,15 @@ export const SALES_HELP: HelpContent = {
           see: "Every item the store sold in the searched week, the same list as View items on Summary, with what it received and sold over the 14 days ending that week. It stays on the week whatever day is picked.",
         },
         {
-          title: "Read the figures across the top",
-          pre: "Est. value on hand is each item's count times its cost, for the items with stock left. Received and Sold are the 14 days at the same cost, and Sell-through is one over the other.",
-          see: "Negative on hand is the items that sold more than they received. It is kept out of the value on hand. How it adds up shows the sum.",
-          anchor: "evoh-kpis",
+          title: "Read the value on hand",
+          pre: "Est. value on hand is each item's count times its cost, for the items with stock left. Received and sold are the 14 days at the same cost.",
+          see: "The lines under it are the sum: received, less sold, with the negative items added back. Those sold more than they received, so they are kept out of the value on hand. The figure at the top right is the same count at the average sold price.",
+          anchor: "evoh-value",
         },
         {
           title: "Move through the slides",
           pre: "All items, Most value, Sold more than received, No receiver and No cost each list their own items. Negative items are red and items with no receiver are amber.",
-          see: "The figures, the averages and How it adds up follow the items the grid is showing.",
+          see: "The three cards follow the items the grid is showing.",
           anchor: "evoh-grid",
         },
         {
@@ -244,10 +244,15 @@ export const SALES_HELP: HelpContent = {
           anchor: "evoh-item",
         },
         {
-          title: "Check the averages and sell-through",
-          pre: "Averages gives the average cost, sold price, inventory and EVOH over what is on hand, units and pounds apart. Sell-through groups the items by how much of what came in has sold.",
+          title: "Check the averages",
+          pre: "Averages gives the average cost, sold price, inventory and EVOH over what is on hand, units and pounds apart.",
+          anchor: "evoh-averages",
+        },
+        {
+          title: "Check the sell-through",
+          pre: "Sell-through is sold over received. Its bands group the items by how much of what came in has sold.",
           see: "Click a sell-through band to list its items, and again to list them all.",
-          anchor: "evoh-side",
+          anchor: "evoh-sell-through",
         },
       ],
       issues: [
@@ -597,7 +602,7 @@ export const SALES_HELP: HelpContent = {
     {
       term: "EVOH",
       def: "Estimated value on hand: an item's count, received less sold over the last 14 days, times its cost in the searched week. A scale item is counted and costed by the pound. It does not know what was on the shelf 14 days ago, so it is an estimate, not a count.",
-      anchor: "evoh-kpis",
+      anchor: "evoh-value",
     },
     {
       term: "Pounds, not units",

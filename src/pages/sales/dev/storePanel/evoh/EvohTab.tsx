@@ -11,19 +11,19 @@ import { itemCount } from "./utils/format";
 
 // Components
 import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
-import AddsUpCard from "./components/AddsUpCard";
+import AveragesCard from "./components/AveragesCard";
 import EvohGrid from "./components/EvohGrid";
-import EvohKpis from "./components/EvohKpis";
 import GridSkeleton from "./components/GridSkeleton";
-import SideCards from "./components/SideCards";
+import SellThroughCard from "./components/SellThroughCard";
+import ValueCard from "./components/ValueCard";
 
 /**
  * Estimated value on hand for the whole store: every item the searched week
  * sold, what it received less what it sold over the 14 days ending that week,
  * at the week's cost.
  *
- * Always the week, whatever day is picked. The KPIs, How it adds up and the
- * averages are the items the grid is showing.
+ * Laid out like Summary: three cards, then the grid. Always the week, whatever
+ * day is picked, and the cards are the items the grid is showing.
  */
 const EvohTab = () => {
   const { twStart, twEnd } = useWeekWindow();
@@ -49,7 +49,7 @@ const EvohTab = () => {
       aria-busy={!ready}
       className="h-full min-h-0 flex flex-col bg-custom-white text-content"
     >
-      <div className="flex-shrink-0 flex items-center gap-3 px-4 min-h-[32px] text-[12px]">
+      <div className="flex-shrink-0 flex items-center gap-3 px-4 h-8 text-[12px]">
         <span className="flex-shrink-0 font-semibold">Items sold {fmtRangeLabel(twStart, twEnd)}</span>
         <span className="truncate">
           Received and sold over 14 days, {fmtRangeLabel(movementStart(twEnd), twEnd)}
@@ -69,33 +69,26 @@ const EvohTab = () => {
         </div>
       </div>
 
-      <EvohKpis totals={totals} />
-
       <div
-        className={`flex-1 min-h-0 flex ${short ? "gap-3 p-3" : "gap-4 p-4"} ${
-          narrow ? "flex-col overflow-y-auto thin-scrollbar" : ""
+        className={`flex-1 min-h-0 flex flex-col pt-1 ${short ? "gap-3 px-3 pb-3" : "gap-4 px-4 pb-4"} ${
+          narrow ? "overflow-y-auto thin-scrollbar" : ""
         }`}
       >
-        {/* The padding leaves room for the cards' shadows where it scrolls. */}
         <div
-          className={
-            narrow
-              ? "flex-shrink-0 grid grid-cols-2 items-start gap-4"
-              : `w-[calc(27%+16px)] min-w-[266px] max-w-[336px] -m-2 p-2 flex-shrink-0 flex flex-col overflow-y-auto thin-scrollbar ${
-                  short ? "gap-3" : "gap-4"
-                }`
-          }
+          className={`flex-shrink-0 grid ${short ? "gap-3" : "gap-4"} ${
+            narrow ? "grid-cols-2 [&>*:last-child]:col-span-2" : "grid-cols-3"
+          }`}
         >
-          <AddsUpCard totals={totals} short={short} />
-          <SideCards
-            averages={totals?.averages ?? null}
+          <ValueCard totals={totals} />
+          <AveragesCard averages={totals?.averages ?? null} />
+          <SellThroughCard
+            totals={totals}
             bands={ready ? grid.bands : null}
             pick={grid.pick}
             onPick={grid.setPick}
-            short={short}
           />
         </div>
-        <div className={`flex-1 min-w-0 ${narrow ? "min-h-[440px]" : "min-h-0"}`}>
+        <div className={narrow ? "flex-shrink-0 h-[440px]" : "flex-1 min-h-0"}>
           {ready ? <EvohGrid grid={grid} /> : <GridSkeleton />}
         </div>
       </div>

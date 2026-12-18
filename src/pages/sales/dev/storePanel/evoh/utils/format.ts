@@ -2,7 +2,7 @@
 import { formatCurrency2 } from "../../../../../../utils";
 
 // Interfaces
-import type { EvohAmounts, EvohFlag, EvohPair } from "../interfaces";
+import type { EvohAmounts, EvohFlag } from "../interfaces";
 
 const minus = (n: number, text: string) => (n < 0 ? `−${text}` : text);
 
@@ -42,20 +42,6 @@ export const percent = (n: number | null, places = 0) =>
 
 export const itemCount = (n: number) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? "item" : "items"}`;
-
-/** An average's figures, a unit and a pound apart, or a dash with neither. */
-export const pairFigures = (
-  pair: EvohPair,
-  show: (n: number) => string,
-  unit: string,
-  pound: string,
-) => {
-  const figures = [
-    { value: pair.unit, of: unit },
-    { value: pair.pound, of: pound },
-  ].flatMap((f) => (f.value === null ? [] : [{ value: show(f.value), of: f.of }]));
-  return figures.length ? figures : [{ value: "—", of: "" }];
-};
 
 /** An item's row: pale red over, pale amber with no receiver, else striped. */
 export const ROW_FILL: Record<EvohFlag, string> = {

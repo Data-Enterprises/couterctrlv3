@@ -59,13 +59,11 @@ beforeEach(() => {
 describe("the EVOH tab", () => {
   it("leads with the store's value on hand and shows how it adds up", () => {
     draw();
-    const kpis = part("evoh-kpis");
-    expect(kpis.getByText("$1,901.56")).toBeTruthy();
-    expect(kpis.getByText("−$276.72")).toBeTruthy();
-    expect(kpis.getByText("1 negative | 1 no receiver")).toBeTruthy();
-    expect(kpis.getByText("520 units | 186.4 lb")).toBeTruthy();
-    expect(part("evoh-adds-up").getByText("+$276.72")).toBeTruthy();
-    expect(part("evoh-adds-up").getByText("$1,901.56")).toBeTruthy();
+    const value = part("evoh-value");
+    expect(value.getByText("$1,901.56")).toBeTruthy();
+    expect(value.getByText("+$276.72")).toBeTruthy();
+    expect(value.getByText("1 item")).toBeTruthy();
+    expect(value.getByText("520 units | 186.4 lb")).toBeTruthy();
     expect(screen.getByText("Items sold Dec 6 – Dec 12")).toBeTruthy();
     expect(screen.getByText(/Received and sold over 14 days, Nov 29 – Dec 12/)).toBeTruthy();
   });
@@ -84,17 +82,17 @@ describe("the EVOH tab", () => {
   it("moves the figures with the filters, and puts them back", async () => {
     draw();
     await userEvent.type(screen.getByPlaceholderText("Item or UPC"), "ribeye");
-    expect(part("evoh-kpis").getByText("$636.62")).toBeTruthy();
+    expect(part("evoh-value").getByText("$636.62")).toBeTruthy();
     expect(screen.getByText(/1 of 5 items/)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(part("evoh-kpis").getByText("$1,901.56")).toBeTruthy();
+    expect(part("evoh-value").getByText("$1,901.56")).toBeTruthy();
   });
 
   it("keeps only the negative and no receiver items under Flagged", async () => {
     draw();
     await userEvent.click(screen.getByRole("button", { name: "Flagged 2" }));
     expect(names()).toEqual(["Flour 5 lb", "Sugar 4 lb"]);
-    expect(part("evoh-side").getByText(/No stock left in these items/)).toBeTruthy();
+    expect(part("evoh-averages").getByText(/No stock left in these items/)).toBeTruthy();
   });
 
   it("narrows to a sell-through band, and shows them all again on a second click", async () => {
@@ -111,7 +109,7 @@ describe("the EVOH tab", () => {
     await userEvent.click(screen.getByRole("button", { name: "No cost1" }));
     expect(screen.getByText("No cost", { selector: ".font-semibold" })).toBeTruthy();
     expect(names(4)).toEqual(["Granola"]);
-    expect(part("evoh-kpis").getByText("$162.86", { selector: ".font-bold" })).toBeTruthy();
+    expect(part("evoh-value").getByText("$162.86", { selector: ".font-bold" })).toBeTruthy();
   });
 
   it("sorts by a column: biggest, smallest, then back", async () => {
@@ -165,7 +163,7 @@ describe("the EVOH tab", () => {
     api.moved.mockReturnValue(new Promise(() => {}));
     draw(null, 21);
     await waitFor(() => expect(screen.getByText("Reading the last 14 days | 7 of 9")).toBeTruthy());
-    expect(screen.getByText("Est. value on hand", { selector: ".cc-caps-strong" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Est. value on hand" })).toBeTruthy();
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
@@ -174,7 +172,7 @@ describe("the EVOH tab", () => {
     api.moved.mockRejectedValueOnce(new Error("down")).mockResolvedValue(new Map());
     draw(null, 22);
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Could not load the last 14 days"));
-    expect(document.querySelector('[data-help="evoh-kpis"]')).toBeNull();
+    expect(document.querySelector('[data-help="evoh-value"]')).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(screen.getAllByText("No items match these filters").length).toBe(5));
   });
