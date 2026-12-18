@@ -14,6 +14,7 @@ import type {
   EvohPick,
   EvohRow,
   EvohTotals,
+  EvohView,
 } from "../interfaces";
 
 /** The grid's slides. `brief` names one where the tabs have less room. */
@@ -25,14 +26,13 @@ export const SLIDES: { pick: EvohPick; label: string; brief: string }[] = [
   { pick: "cost", label: "No cost", brief: "No cost" },
 ];
 
-/** What each pick is called where it is named beside the other filters. */
+/** What each pick is called where it is named beside the column filters. */
 const PICK_NAMES: Record<EvohPick, string> = {
   all: "",
   left: "Most value",
   neg: "Sold more than received",
   none: "No receiver",
   cost: "No cost",
-  flag: "Flagged",
   under50: "Under 50% sold",
   under100: "50% to 99% sold",
   out: "All sold",
@@ -123,7 +123,6 @@ const KEEPS: Record<EvohPick, (r: EvohRow) => boolean> = {
   neg: (r) => r.flag === "neg",
   none: (r) => r.flag === "none",
   cost: (r) => r.noCost,
-  flag: (r) => r.flag === "neg" || r.flag === "none",
   under50: (r) => r.flag === "left" && (r.sellThru ?? 0) < 50,
   under100: (r) => r.flag === "left" && (r.sellThru ?? 0) >= 50,
   out: (r) => r.flag === "out",
@@ -131,18 +130,23 @@ const KEEPS: Record<EvohPick, (r: EvohRow) => boolean> = {
 
 export const pickRows = (rows: EvohRow[], pick: EvohPick) => rows.filter(KEEPS[pick]);
 
-/** The rows the search (name or UPC) and the sub dept filter leave. */
-export const filterEvoh = (rows: EvohRow[], search: string, depts: string[]) => {
-  const q = search.trim().toLowerCase();
+/** The rows the column filters leave. */
+export const filterEvoh = (
+  rows: EvohRow[],
+  { upc, name, depts }: Omit<EvohView, "pick">,
+) => {
+  const code = upc.trim();
+  const words = name.trim().toLowerCase();
   const only = depts.length ? new Set(depts) : null;
   return rows.filter(
     (r) =>
       (!only || only.has(r.subDept)) &&
-      (!q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)),
+      (!code || r.code.includes(code)) &&
+      (!words || r.name.toLowerCase().includes(words)),
   );
 };
 
-/** The slide a pick shows on: the bands and Flagged narrow All items. */
+/** The slide a pick shows on: a band narrows All items. */
 export const slideOf = (pick: EvohPick) =>
   Math.max(0, SLIDES.findIndex((s) => s.pick === pick));
 
@@ -157,12 +161,20 @@ export const slideOrder = (rows: EvohRow[], pick: EvohPick) => {
   return [...rows].sort((a, b) => size(b) - size(a));
 };
 
+/** Whether the grid shows less than its slide holds. */
+export const isFiltered = ({ upc, name, depts, pick }: EvohView) =>
+  upc.trim() !== "" ||
+  name.trim() !== "" ||
+  depts.length > 0 ||
+  SLIDES[slideOf(pick)].pick !== pick;
+
 /** What the grid is narrowed to, in words. */
-export const scopeLabel = (pick: EvohPick, depts: string[], search: string) =>
+export const scopeLabel = ({ upc, name, depts, pick }: EvohView) =>
   [
     depts.length > 1 ? `${depts.length} sub depts` : (depts[0] ?? ""),
     PICK_NAMES[pick],
-    search.trim() ? `"${search.trim()}"` : "",
+    name.trim() && `"${name.trim()}"`,
+    upc.trim() && `UPC ${upc.trim()}`,
   ]
     .filter(Boolean)
     .join(", ") || "All items";
@@ -189,7 +201,7 @@ export const gapText = (r: EvohRow, size: string) =>
         ? "All sold"
         : `${size} left`;
 
-/** The sell-through bands over the rows the search and sub depts leave. */
+/** The sell-through bands over the rows the column filters leave. */
 export const evohBands = (rows: EvohRow[]): EvohBand[] => {
   const bands = BANDS.map((b) => {
     const held = pickRows(rows, b.pick);

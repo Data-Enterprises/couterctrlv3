@@ -20,6 +20,7 @@ export type ExportDataset =
   | "top200"
   | "topshare"
   | `evoh-${EvohPick}`
+  | "evoh-shown"
   | "financials"
   | "vs-subdept"
   | "vs-hours"

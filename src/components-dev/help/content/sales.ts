@@ -223,20 +223,19 @@ export const SALES_HELP: HelpContent = {
         },
         {
           title: "Move through the slides",
-          pre: "All items, Most value, Sold more than received, No receiver and No cost each list their own items. Negative items are red and items with no receiver are amber.",
+          pre: "All items, Most value, Sold more than received, No receiver and No cost each list their own items. A count and value in red sold more than it received; a dash under Received is no receiver.",
           see: "The three cards follow the items the grid is showing.",
           anchor: "evoh-grid",
         },
         {
           title: "Narrow the list",
-          pre: "Search by item or UPC, pick sub departments, or click Flagged on All items for the negative and no receiver items together.",
-          see: "The scope and the count of items showing are at the top right of the tab.",
+          pre: "Click the UPC, Description or Sub dept heading, set the filter and click Apply. Click a figure's heading to sort by it. Right-click an item to copy its UPC, or every UPC in the list.",
+          see: "Each filtered heading shows what it is set to, and each slide's tab counts the items left. Clear filters is beside the open slide's tab.",
           anchor: "evoh-filters",
         },
         {
           title: "Export the list",
-          pre: "Click Export above the grid. It downloads every item the grid is showing, not just the page, with the figures and averages of those items above them.",
-          anchor: "evoh-export",
+          pre: "Open Export CSV from the panel's header. Each slide is its own option under EVOH, and with the grid filtered, What the grid is showing saves just those items. Every file has the figures and averages of its items above them.",
         },
         {
           title: "Open an item",
@@ -257,8 +256,8 @@ export const SALES_HELP: HelpContent = {
       ],
       issues: [
         {
-          q: "A cost says Retail",
-          a: "The item has no cost on file for the week, so it is valued at its average sold price instead. No cost lists all of them, and they are left out of the average cost.",
+          q: "An item has a dash for its cost",
+          a: "It has no cost on file for the week, so it is valued at its average sold price instead. Point at the dash to see that price. No cost lists all of them, and they are left out of the average cost.",
         },
         {
           q: "Could not load the last 14 days",

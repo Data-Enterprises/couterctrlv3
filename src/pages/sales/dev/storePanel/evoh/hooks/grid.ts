@@ -1,5 +1,10 @@
 // Hooks
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAppDispatch } from "../../../../../../hooks";
+import { useSalesCtx } from "../../../hooks";
+
+// Redux
+import { setEvohView } from "../../../../../../features/dev/devSalesLedgerSlice";
 
 // Utils
 import { nextSort, sortRows, type SortState } from "../../../../../../utils/useTriStateSort";
@@ -9,36 +14,41 @@ import {
   evohBands,
   evohTotals,
   filterEvoh,
+  isFiltered,
   pickRows,
-  scopeLabel,
   slideOf,
   slideOrder,
   SLIDES,
 } from "../utils";
+import { EMPTY_EVOH_VIEW } from "../utils/view";
 
 // Interfaces
-import type { EvohCol, EvohPick, EvohRow, EvohSlide } from "../interfaces";
+import type { EvohCol, EvohPick, EvohRow, EvohSlide, EvohView } from "../interfaces";
 
 /**
  * The EVOH grid's filters and what they leave: the five slides' lists, the
  * open one's page, and the KPIs, averages and bands that follow the grid.
  *
- * The search and sub depts narrow every slide; `pick` is the slide showing, or
- * All items narrowed to a band or to what is flagged. A change of any of them
+ * The column filters narrow every slide; `pick` is the slide showing, or All
+ * items narrowed to a band. They are in the slice, so the Export window can
+ * offer the same list, and clear when the tab closes. A change of any of them
  * closes the open item and starts again on page 1.
  */
 export const useEvohGrid = (rows: EvohRow[]) => {
-  const [search, setSearchText] = useState<string>("");
-  const [depts, setDeptList] = useState<string[]>([]);
-  const [pick, setPickOnly] = useState<EvohPick>("all");
+  const dispatch = useAppDispatch();
+  const { evohView: view } = useSalesCtx();
+  const { upc, name, depts, pick } = view;
   const [sort, setSort] = useState<SortState<EvohCol>>(null);
   const [openItem, setOpenItem] = useState<string | null>(null);
   const [pageSize, setPageSize] = useState<number>(100);
-  const listKey = [pick, search, depts.join("|"), sort?.col, sort?.dir, pageSize].join("~");
+  const listKey = [pick, upc, name, depts.join("|"), sort?.col, sort?.dir, pageSize].join("~");
   const [paged, setPaged] = useState<{ key: string; page: number }>({ key: listKey, page: 0 });
 
   const at = slideOf(pick);
-  const base = useMemo(() => filterEvoh(rows, search, depts), [rows, search, depts]);
+  const base = useMemo(
+    () => filterEvoh(rows, { upc, name, depts }),
+    [rows, upc, name, depts],
+  );
   const lists = useMemo(
     () =>
       SLIDES.map((s, i) => {
@@ -61,7 +71,6 @@ export const useEvohGrid = (rows: EvohRow[]) => {
   );
   const totals = useMemo(() => evohTotals(shown), [shown]);
   const bands = useMemo(() => evohBands(base), [base]);
-  const flagged = useMemo(() => pickRows(base, "flag").length, [base]);
   const deptOptions = useMemo(
     () =>
       [...new Set(rows.map((r) => r.subDept))]
@@ -70,11 +79,28 @@ export const useEvohGrid = (rows: EvohRow[]) => {
     [rows],
   );
 
-  const setPick = useCallback((next: EvohPick) => {
-    setPickOnly(next);
-    setSort(null);
-    setOpenItem(null);
-  }, []);
+  useEffect(
+    () => () => {
+      dispatch(setEvohView(EMPTY_EVOH_VIEW));
+    },
+    [dispatch],
+  );
+
+  const setPick = useCallback(
+    (next: EvohPick) => {
+      dispatch(setEvohView({ pick: next }));
+      setSort(null);
+      setOpenItem(null);
+    },
+    [dispatch],
+  );
+  const setFilter = useCallback(
+    (next: Partial<Omit<EvohView, "pick">>) => {
+      dispatch(setEvohView(next));
+      setOpenItem(null);
+    },
+    [dispatch],
+  );
   const onSort = useCallback((col: EvohCol) => {
     setSort((prev) => nextSort(prev, col));
     setOpenItem(null);
@@ -85,8 +111,7 @@ export const useEvohGrid = (rows: EvohRow[]) => {
   );
 
   return {
-    search,
-    depts,
+    view,
     pick,
     sort,
     openItem,
@@ -97,18 +122,9 @@ export const useEvohGrid = (rows: EvohRow[]) => {
     shown,
     totals,
     bands,
-    flagged,
     deptOptions,
-    narrowed: search.trim() !== "" || depts.length > 0 || SLIDES[at].pick !== pick,
-    scope: scopeLabel(pick, depts, search),
-    setSearch: (text: string) => {
-      setSearchText(text);
-      setOpenItem(null);
-    },
-    setDepts: (next: string[]) => {
-      setDeptList(next);
-      setOpenItem(null);
-    },
+    narrowed: isFiltered(view),
+    setFilter,
     setPick,
     onSort,
     toggleItem,
@@ -118,8 +134,7 @@ export const useEvohGrid = (rows: EvohRow[]) => {
     },
     setPageSize,
     clear: () => {
-      setSearchText("");
-      setDeptList([]);
+      setFilter({ upc: "", name: "", depts: [] });
       setPick(SLIDES[at].pick);
     },
   };

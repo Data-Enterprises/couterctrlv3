@@ -2,7 +2,7 @@
 import { memo } from "react";
 
 // Utils
-import { amount, COLS, COLS_NARROW, money, percent, ROW_FILL, TAGS } from "../utils/format";
+import { amount, COLS, COLS_NARROW, money, percent } from "../utils/format";
 
 // Interfaces
 import type { EvohRow } from "../interfaces";
@@ -18,12 +18,13 @@ interface EvohListRowProps {
   narrow: boolean;
 }
 
-/** One item: tinted and tagged when it sold more than it received or has no
- *  receiver, opening to its breakdown under it. */
+/** One item on one line, striped like Summary's item list, opening to its
+ *  breakdown under it. What sold more than it received is in red; a dash is
+ *  nothing received, or no cost on file. */
 const EvohListRow = ({ row: r, open, onToggle, onMenu, narrow }: EvohListRowProps) => {
-  const tag = TAGS[r.flag];
+  const over = r.count < 0 ? "text-severity_critical_text" : "";
   return (
-    <div className={`border-b border-line_hair ${ROW_FILL[r.flag]}`}>
+    <div className="border-b border-line_hair even:bg-row_stripe">
       <button
         type="button"
         aria-expanded={open}
@@ -32,37 +33,33 @@ const EvohListRow = ({ row: r, open, onToggle, onMenu, narrow }: EvohListRowProp
           e.preventDefault();
           onMenu({ x: e.clientX, y: e.clientY, upc: r.code });
         }}
-        className="w-full grid items-center gap-2 px-2 py-1 min-h-[42px] text-left text-[13px] tabular-nums hover:bg-brand_navy/[0.04] transition-colors"
+        className={`w-full grid items-center px-[18px] h-[34px] text-left text-[13px] tabular-nums hover:bg-brand_navy/[0.04] transition-colors ${
+          narrow ? "gap-2" : "gap-3"
+        }`}
         style={{ gridTemplateColumns: narrow ? COLS_NARROW : COLS }}
       >
-        <span className="min-w-0">
-          <span className="flex items-center gap-1.5">
-            <span className="truncate font-medium" title={r.name}>
-              {r.name}
-            </span>
-            {tag && (
-              <span className={`flex-shrink-0 text-[10px] cc-tag ${tag.tone}`}>{tag.label}</span>
-            )}
-          </span>
-          <span className="block truncate text-[11px]">
-            {r.code}
-            {narrow && ` | ${r.subDept}`}
-          </span>
+        <span className="truncate">{r.code}</span>
+        <span className="truncate" title={r.name}>
+          {r.name}
         </span>
-        {!narrow && <span className="truncate text-[12px]">{r.subDept}</span>}
-        <span className="text-right">{amount(r.received, r.weighed && r.received !== 0)}</span>
-        <span className="text-right">{amount(r.sold, r.weighed)}</span>
-        <span className="text-right font-semibold">{amount(r.count, r.weighed)}</span>
-        <span className="text-right">{percent(r.sellThru)}</span>
-        <span className="text-right">
-          {money(r.cost)}
-          {r.noCost && <span className="block text-[10px]">Retail</span>}
+        <span className="truncate">{r.subDept}</span>
+        <span className="text-right font-semibold">
+          {r.received > 0 ? amount(r.received, r.weighed) : "—"}
         </span>
+        <span className="text-right font-semibold">{amount(r.sold, r.weighed)}</span>
+        <span className={`text-right font-semibold ${over}`}>{amount(r.count, r.weighed)}</span>
+        <span className="text-right font-semibold">{percent(r.sellThru)}</span>
         <span
-          className={`text-right font-semibold ${r.value < 0 ? "text-severity_critical_text" : ""}`}
+          className="text-right font-semibold"
+          title={
+            r.noCost
+              ? `No cost on file: valued at its average sold price, ${money(r.price)}`
+              : undefined
+          }
         >
-          {money(r.value)}
+          {r.noCost ? "—" : money(r.cost)}
         </span>
+        <span className={`text-right font-semibold ${over}`}>{money(r.value)}</span>
       </button>
       {open && <OpenedItem row={r} />}
     </div>

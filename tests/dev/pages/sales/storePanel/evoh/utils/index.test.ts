@@ -1,5 +1,6 @@
+import { EMPTY_EVOH_VIEW } from "@/pages/sales/dev/storePanel/evoh/utils/view";
 import { describe, expect, it } from "vitest";
-import { barWidths, evohBands, evohRow, evohTotals, filterEvoh, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
+import { barWidths, evohBands, evohRow, evohTotals, filterEvoh, isFiltered, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
 import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
 import type { RecapItem } from "@/pages/sales/dev/storePanel/summary/interfaces";
 
@@ -109,7 +110,6 @@ describe("narrowing the grid", () => {
     expect(codes("neg")).toEqual(["2"]);
     expect(codes("none")).toEqual(["3"]);
     expect(codes("cost")).toEqual(["4"]);
-    expect(codes("flag")).toEqual(["2", "3"]);
   });
 
   it("puts every item in exactly one sell-through band", () => {
@@ -127,9 +127,15 @@ describe("narrowing the grid", () => {
     const bands = evohBands(rows);
     expect(bands.map((b) => b.items)).toEqual([0, 3, 1, 1, 1]);
     expect(bands[1].width).toBe(100);
-    expect(scopeLabel("all", [], "")).toBe("All items");
-    expect(scopeLabel("flag", ["Grocery"], " corn ")).toBe('Grocery, Flagged, "corn"');
-    expect(scopeLabel("under50", ["Grocery", "Meat"], "")).toBe("2 sub depts, Under 50% sold");
+    expect(scopeLabel(EMPTY_EVOH_VIEW)).toBe("All items");
+    expect(scopeLabel({ upc: " 41 ", name: " corn ", depts: ["Grocery"], pick: "neg" })).toContain('"corn", UPC 41');
+    expect(scopeLabel({ ...EMPTY_EVOH_VIEW, depts: ["Grocery", "Meat"], pick: "under50" })).toBe("2 sub depts, Under 50% sold");
+  });
+
+  it("counts a slide as whole, and a band or a column filter as narrowed", () => {
+    expect(isFiltered({ ...EMPTY_EVOH_VIEW, pick: "neg" })).toBe(false);
+    expect(isFiltered({ ...EMPTY_EVOH_VIEW, pick: "under50" })).toBe(true);
+    expect(isFiltered({ ...EMPTY_EVOH_VIEW, upc: "4" })).toBe(true);
   });
 
   it("draws an opened item's bars on one scale, the gap closing the difference", () => {
@@ -140,8 +146,11 @@ describe("narrowing the grid", () => {
   });
 
   it("finds by name or UPC, within the sub depts picked", () => {
-    expect(filterEvoh(rows, "item 2", []).map((r) => r.code)).toEqual(["2"]);
-    expect(filterEvoh(rows, "", ["Meat"]).map((r) => r.code)).toEqual(["5"]);
-    expect(filterEvoh(rows, "2", ["Meat"])).toEqual([]);
+    const left = (at: Partial<typeof EMPTY_EVOH_VIEW>) =>
+      filterEvoh(rows, { ...EMPTY_EVOH_VIEW, ...at }).map((r) => r.code);
+    expect(left({ name: "item 2" })).toEqual(["2"]);
+    expect(left({ upc: "3" })).toEqual(["3"]);
+    expect(left({ depts: ["Meat"] })).toEqual(["5"]);
+    expect(left({ upc: "2", depts: ["Meat"] })).toEqual([]);
   });
 });

@@ -14,17 +14,16 @@ import Carousel from "../../../../../../components-dev/Carousel";
 import UpcContextMenu from "../../../../../../components-dev/UpcContextMenu";
 import ItemPager from "../../components/ItemPager";
 import EvohList from "./EvohList";
-import GridFilters from "./GridFilters";
 
 interface EvohGridProps {
   grid: EvohGridState;
 }
 
-/** The items, a slide for each way of looking at them, with the filters they
- *  share above and the open slide's pager below. Right-click an item for the
- *  app's UPC menu. */
+/** The items, a slide for each way of looking at them, with the open slide's
+ *  pager below. Right-click an item to copy its UPC, or every UPC the filters
+ *  leave, across all the pages. */
 const EvohGrid = ({ grid }: EvohGridProps) => {
-  const { ref, narrow } = usePanelSize(760);
+  const { ref, narrow } = usePanelSize(1000);
   const [menu, setMenu] = useState<{ x: number; y: number; upc: string } | null>(null);
 
   return (
@@ -41,17 +40,24 @@ const EvohGrid = ({ grid }: EvohGridProps) => {
           onAt={(i) => {
             if (i !== grid.at) grid.setPick(SLIDES[i].pick);
           }}
-          above={<GridFilters grid={grid} />}
           slides={grid.slides.map((s, i) => ({
             label: narrow ? SLIDES[i].brief : s.label,
             count: s.rows.length,
+            tabAction: grid.narrowed && (
+              <button
+                type="button"
+                onClick={grid.clear}
+                className="px-1.5 text-[12px] underline underline-offset-2 cc-muted-link"
+              >
+                Clear filters
+              </button>
+            ),
             body: (
               <EvohList
+                grid={grid}
                 rows={s.page}
                 sort={i === grid.at ? grid.sort : null}
-                onSort={grid.onSort}
                 openItem={i === grid.at ? grid.openItem : null}
-                onToggle={grid.toggleItem}
                 onMenu={setMenu}
                 narrow={narrow}
               />

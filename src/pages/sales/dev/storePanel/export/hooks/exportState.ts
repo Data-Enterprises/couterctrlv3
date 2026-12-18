@@ -85,6 +85,7 @@ export const useSalesExport = (props: SalesExportProps) => {
     hasGroup: !!stores && stores.length > 1,
     deptName: exportSubDeptItems?.length ? (exportSubDeptName ?? "") : null,
     evoh: files.evohRows,
+    evohShown: files.evohShown,
   });
   // With a second store chosen these tabs show the two side by side, and those
   // lists are the first group.

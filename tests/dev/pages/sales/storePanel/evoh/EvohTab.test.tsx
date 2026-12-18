@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
@@ -11,9 +11,8 @@ import type { StoreSelection } from "@/interfaces";
 
 /* EVOH as it is read: the figures follow whatever the grid is showing. */
 
-const api = vi.hoisted(() => ({ day: vi.fn(), moved: vi.fn(), save: vi.fn(), toast: vi.fn() }));
-vi.mock("@/utils/csvExport", async (orig) => ({ ...(await orig<object>()), downloadCsv: api.save }));
-vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => ({ success: api.toast }) }));
+const api = vi.hoisted(() => ({ day: vi.fn(), moved: vi.fn(), copy: vi.fn() }));
+vi.mock("@/components/toasts/hooks/useToast", () => ({ useToast: () => ({ success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/pages/sales/dev/storePanel/summary/utils/recapLoad", async (orig) => ({ ...(await orig<object>()), loadDayItems: api.day }));
 vi.mock("@/pages/sales/dev/storePanel/utils/movement", async (orig) => ({ ...(await orig<object>()), fetchMovements: api.moved }));
 
@@ -42,6 +41,12 @@ const draw = (rows: typeof ROWS | null = ROWS, id = 12) => {
   return { store, ...view };
 };
 const part = (anchor: string) => within(document.querySelector(`[data-help="${anchor}"]`) as HTMLElement);
+/** Sets a column's text filter on the slide showing. */
+const filter = async (column: string, box: string, text: string) => {
+  await userEvent.click(screen.getAllByRole("button", { name: column })[0]);
+  await userEvent.type(screen.getByLabelText(box), text);
+  await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+};
 /** The rows of the slide showing, top to bottom. */
 const listed = (slide = 0) =>
   [...document.querySelectorAll('[data-help="evoh-grid"] .snap-start')][slide].querySelectorAll("[aria-expanded]");
@@ -52,8 +57,7 @@ beforeEach(() => {
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
   api.day.mockReset();
   api.moved.mockReset();
-  api.save.mockReset();
-  api.toast.mockReset();
+  api.copy.mockReset();
 });
 
 describe("the EVOH tab", () => {
@@ -64,35 +68,60 @@ describe("the EVOH tab", () => {
     expect(value.getByText("+$276.72")).toBeTruthy();
     expect(value.getByText("1 item")).toBeTruthy();
     expect(value.getByText("520 units | 186.4 lb")).toBeTruthy();
-    expect(screen.getByText("Items sold Dec 6 – Dec 12")).toBeTruthy();
-    expect(screen.getByText(/Received and sold over 14 days, Nov 29 – Dec 12/)).toBeTruthy();
   });
 
-  it("lists the biggest values first and tags what is negative or has no receiver", () => {
+  it("lists the biggest values first, with a dash for no receiver or no cost", () => {
     draw();
     expect(names()).toEqual(["Ground coffee", "Ribeye steak", "Granola", "Flour 5 lb", "Sugar 4 lb"]);
     const [, , granola, flour, sugar] = listed();
-    expect(within(granola as HTMLElement).getByText("Retail")).toBeTruthy();
-    expect(within(flour as HTMLElement).getByText("No receiver")).toBeTruthy();
-    expect(within(flour as HTMLElement).getByText("—")).toBeTruthy();
-    expect(within(sugar as HTMLElement).getByText("Negative")).toBeTruthy();
+    expect(within(granola as HTMLElement).getByTitle(/valued at its average sold price, \$4\.79/).textContent).toBe("—");
+    expect(within(flour as HTMLElement).getAllByText("—")).toHaveLength(2);
     expect(within(sugar as HTMLElement).getByText("−$132.84")).toBeTruthy();
   });
 
   it("moves the figures with the filters, and puts them back", async () => {
     draw();
-    await userEvent.type(screen.getByPlaceholderText("Item or UPC"), "ribeye");
+    await filter("Description", "Search description…", "ribeye");
     expect(part("evoh-value").getByText("$636.62")).toBeTruthy();
-    expect(screen.getByText(/1 of 5 items/)).toBeTruthy();
+    expect(names()).toEqual(["Ribeye steak"]);
     await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(part("evoh-value").getByText("$1,901.56")).toBeTruthy();
   });
 
-  it("keeps only the negative and no receiver items under Flagged", async () => {
+  it("finds an item by its UPC, with nothing to average when it has no stock left", async () => {
     draw();
-    await userEvent.click(screen.getByRole("button", { name: "Flagged 2" }));
-    expect(names()).toEqual(["Flour 5 lb", "Sugar 4 lb"]);
+    await filter("UPC", "Search UPC…", "1003");
+    expect(names()).toEqual(["Flour 5 lb"]);
     expect(part("evoh-averages").getByText(/No stock left in these items/)).toBeTruthy();
+  });
+
+  it("filters by sub dept from its heading, once applied", async () => {
+    draw();
+    await userEvent.click(screen.getAllByRole("button", { name: "Sub dept" })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "All sub depts" }));
+    await userEvent.click(screen.getByRole("button", { name: "Meat" }));
+    expect(names()).toHaveLength(5);
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(names()).toEqual(["Ribeye steak"]);
+  });
+
+  it("copies one UPC, or every UPC the filters leave, from a right-click", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: api.copy.mockResolvedValue(undefined) }, configurable: true });
+    draw();
+    fireEvent.contextMenu(listed()[1]);
+    fireEvent.click(screen.getByText("Copy UPC"));
+    expect(api.copy).toHaveBeenLastCalledWith("1005");
+    fireEvent.contextMenu(listed()[1]);
+    fireEvent.click(screen.getByText(/^Copy all/));
+    expect(api.copy.mock.lastCall?.[0].split(/[\s,]+/)).toEqual(["1001", "1005", "1004", "1003", "1002"]);
+  });
+
+  it("forgets its filters when the tab closes", async () => {
+    const { store, unmount } = draw();
+    await filter("UPC", "Search UPC…", "1003");
+    expect(store.getState().dev.salesLedger.evohView.upc).toBe("1003");
+    unmount();
+    expect(store.getState().dev.salesLedger.evohView.upc).toBe("");
   });
 
   it("narrows to a sell-through band, and shows them all again on a second click", async () => {
@@ -107,7 +136,6 @@ describe("the EVOH tab", () => {
   it("opens a slide's own items from its tab", async () => {
     draw();
     await userEvent.click(screen.getByRole("button", { name: "No cost1" }));
-    expect(screen.getByText("No cost", { selector: ".font-semibold" })).toBeTruthy();
     expect(names(4)).toEqual(["Granola"]);
     expect(part("evoh-value").getByText("$162.86", { selector: ".font-bold" })).toBeTruthy();
   });
@@ -139,23 +167,10 @@ describe("the EVOH tab", () => {
     expect(document.querySelector('[data-help="evoh-item"]')).toBeNull();
   });
 
-  it("exports what the grid is showing, with the figures of those items", async () => {
+  it("says when nothing matches", async () => {
     draw();
-    await userEvent.click(screen.getByRole("button", { name: "Flagged 2" }));
-    await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    const [csv, name] = api.save.mock.calls[0];
-    expect(name).toBe("Store_12_EVOH_Flagged_Dec 6 – Dec 12, 2026.csv");
-    expect(csv).toContain("Negative on Hand,-276.72");
-    expect(csv).toContain("Flour 5 lb");
-    expect(csv).not.toContain("Ground coffee");
-    expect(api.toast).toHaveBeenCalledWith("Exported Flagged: 2 items with their KPIs and averages");
-  });
-
-  it("says when nothing matches, with nothing to export", async () => {
-    draw();
-    await userEvent.type(screen.getByPlaceholderText("Item or UPC"), "zzz");
+    await filter("Description", "Search description…", "zzz");
     expect(screen.getAllByText("No items match these filters")).toHaveLength(5);
-    expect((screen.getByRole("button", { name: "Export" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("holds its shape while the 14 days are read, and says how far along they are", async () => {

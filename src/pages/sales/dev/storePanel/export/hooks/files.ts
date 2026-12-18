@@ -9,7 +9,14 @@ import { useExportReads } from "./reads";
 // Utils
 import { applyStoreNumberToName } from "../../../utils/ledgerUtils";
 import { compareForView } from "../../../utils/storeComparison";
-import { pickRows, slideOrder, SLIDES } from "../../evoh/utils";
+import {
+  filterEvoh,
+  isFiltered,
+  pickRows,
+  scopeLabel,
+  slideOrder,
+  SLIDES,
+} from "../../evoh/utils";
 import { evohCsv } from "../../evoh/utils/csv";
 import { buildRecapDays, sellsByWeight } from "../../summary/utils/recapDays";
 import { dayLabel } from "../../summary/utils/recapFormat";
@@ -39,6 +46,7 @@ import { dayByDayCsv, exceptionsCsv } from "../utils/summaryCsv";
 import { topItemsCsv, topShareCsv } from "../utils/topItemsCsv";
 
 // Interfaces
+import type { EvohPick, EvohRow } from "../../evoh/interfaces";
 import type {
   ExportDataset,
   ExportFile,
@@ -70,6 +78,7 @@ export const useExportFiles = (
     rawSubs,
     rawHourly,
     exportSubDeptItems,
+    evohView,
   } = useSalesCtx();
   const {
     subSales,
@@ -111,6 +120,17 @@ export const useExportFiles = (
     theirs: counterpart?.storeName ?? "",
   };
 
+  /** The EVOH grid's items, as its filters leave them. */
+  const inGrid = (rows: EvohRow[]) =>
+    pickRows(filterEvoh(rows, evohView), evohView.pick);
+  const evohFile = (rows: EvohRow[], pick: EvohPick, scope: string) =>
+    evohCsv(slideOrder(rows, pick), {
+      store: storeName,
+      week: { from: twStart, to: twEnd },
+      days: { from: movementStart(twEnd), to: twEnd },
+      scope,
+    });
+
   const start = () => {
     let evohRows: ReturnType<typeof evoh.read> | undefined;
     let topRows: ReturnType<typeof reads.topItems> | undefined;
@@ -120,13 +140,14 @@ export const useExportFiles = (
     const csvOf = async (id: ExportDataset): Promise<string> => {
       const pick = evohPickOf(id);
       if (pick)
-        return evohCsv(slideOrder(pickRows(await readEvoh(), pick), pick), {
-          store: storeName,
-          week: { from: twStart, to: twEnd },
-          days: { from: movementStart(twEnd), to: twEnd },
-          scope: SLIDES.find((s) => s.pick === pick)?.label ?? "",
-        });
+        return evohFile(
+          pickRows(await readEvoh(), pick),
+          pick,
+          SLIDES.find((s) => s.pick === pick)?.label ?? "",
+        );
       switch (id) {
+        case "evoh-shown":
+          return evohFile(inGrid(await readEvoh()), evohView.pick, scopeLabel(evohView));
         case "days":
           return dayByDayCsv(
             buildRecapDays(shown, days, rawSubs, rawHourly),
@@ -243,7 +264,7 @@ export const useExportFiles = (
       if (id === "financials")
         return { what, dates: fileDateLabel(financials.from, financials.to), csv };
       // EVOH and the two stores' Top 200 are always the week.
-      const weekOnly = evohPickOf(id) !== null || id === "vs-top200";
+      const weekOnly = id.startsWith("evoh-") || id === "vs-top200";
       return { what, dates: weekOnly ? weekDates : dates, csv };
     };
   };
@@ -255,6 +276,10 @@ export const useExportFiles = (
     hours,
     panelRead,
     evohRows: evoh.rows,
+    evohShown:
+      evoh.rows && isFiltered(evohView)
+        ? { scope: scopeLabel(evohView), items: inGrid(evoh.rows).length }
+        : null,
     mineName: pair.mine,
     otherName: counterpart ? counterpart.storeName : null,
   };

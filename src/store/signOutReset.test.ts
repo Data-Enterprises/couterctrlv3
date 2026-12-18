@@ -8,6 +8,7 @@ import {
   openStoreRead,
   setInvestigationGrid,
   setThreshold as devSetLedgerThreshold,
+  setEvohView,
   setTop200View,
 } from "../features/dev/devSalesLedgerSlice";
 import {
@@ -36,6 +37,7 @@ describe("sign-out", () => {
     store.dispatch(devSetLedgerThreshold({ amount: 42, op: "gt" }));
     store.dispatch(setInvestigationGrid({ page: 4, vendorQ: "Acme" }));
     store.dispatch(setTop200View({ search: "rc", selectedCode: "A" }));
+    store.dispatch(setEvohView({ upc: "41", pick: "neg" }));
     store.dispatch(openStoreRead("18__018__2026-11-02"));
     store.dispatch(setOpenGroups(["reply", "wait"]));
     store.dispatch(openFollowUp(20));
@@ -65,6 +67,9 @@ describe("sign-out", () => {
     );
     expect(s.dev.salesLedger.top200View).toEqual(
       pristine.dev.salesLedger.top200View,
+    );
+    expect(s.dev.salesLedger.evohView).toEqual(
+      pristine.dev.salesLedger.evohView,
     );
     expect(s.dev.salesLedger.storeRead).toEqual(
       pristine.dev.salesLedger.storeRead,

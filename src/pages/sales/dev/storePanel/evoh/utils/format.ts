@@ -43,20 +43,6 @@ export const percent = (n: number | null, places = 0) =>
 export const itemCount = (n: number) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? "item" : "items"}`;
 
-/** An item's row: pale red over, pale amber with no receiver, else striped. */
-export const ROW_FILL: Record<EvohFlag, string> = {
-  left: "even:bg-row_stripe",
-  out: "even:bg-row_stripe",
-  neg: "bg-severity_critical_bg/45",
-  none: "bg-severity_watch_bg/45",
-};
-
-/** The two flags a row is tagged with. */
-export const TAGS: Partial<Record<EvohFlag, { label: string; tone: string }>> = {
-  neg: { label: "Negative", tone: "bg-severity_critical_bg text-severity_critical_text" },
-  none: { label: "No receiver", tone: "bg-severity_watch_bg text-severity_watch_text" },
-};
-
 /** An opened item's gap: the end of its sold bar, and the words under it. */
 export const GAP: Record<EvohFlag, { bar: string; ink: string }> = {
   left: { bar: "bg-brand_navy/30", ink: "text-content" },
@@ -65,7 +51,7 @@ export const GAP: Record<EvohFlag, { bar: string; ink: string }> = {
   none: { bar: "bg-severity_watch_text", ink: "text-severity_watch_text" },
 };
 
-/** The grid's columns: item, sub dept, then the six figures. A narrow grid
- *  puts the sub dept under the item instead. */
-export const COLS = "minmax(0,1fr) 96px 72px 72px 80px 74px 72px 92px";
-export const COLS_NARROW = "minmax(0,1fr) 66px 66px 72px 66px 64px 84px";
+/** The grid's columns, as Summary's item list lays them out: UPC, description,
+ *  sub dept, then the six figures. A narrower panel tightens them. */
+export const COLS = "125px minmax(0,1fr) 125px 86px 86px 86px 84px 80px 104px";
+export const COLS_NARROW = "100px minmax(0,1fr) 100px 70px 70px 70px 72px 62px 84px";

@@ -42,10 +42,10 @@ export interface EvohReading {
   tell: Set<(done: number) => void>;
 }
 
-/** Every way the grid is narrowed besides the search and sub dept: the five
- *  slides, the Flagged button, and the sell-through bands. */
+/** Every way the grid is narrowed besides its column filters: the five slides
+ *  and the sell-through bands. */
 export type EvohPick =
-  "all" | "left" | "neg" | "none" | "cost" | "flag" | "under50" | "under100" | "out";
+  "all" | "left" | "neg" | "none" | "cost" | "under50" | "under100" | "out";
 
 /** The grid's columns that sort. */
 export type EvohCol = "received" | "sold" | "count" | "sellThru" | "value";
@@ -56,6 +56,14 @@ export interface EvohSlide {
   label: string;
   rows: EvohRow[];
   page: EvohRow[];
+}
+
+/** What the grid is narrowed to, read by the Export window too. */
+export interface EvohView {
+  upc: string;
+  name: string;
+  depts: string[];
+  pick: EvohPick;
 }
 
 /** The grid's filters and everything that follows from them. */

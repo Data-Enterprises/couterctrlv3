@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { setupStore } from "@/store";
 import { rememberEvoh } from "@/features/dev/devSalesCacheSlice";
@@ -9,6 +9,7 @@ import {
   landStorePart,
   openStoreRead,
   setCounterpart,
+  setEvohView,
   setExportSubDeptItems,
   setExportSubDeptName,
   setLedgerSelection,
@@ -186,6 +187,26 @@ describe("SalesExportModal", () => {
     expect(saved()[0].name).toBe("104_Oakdale_EVOH Sold more than received_Nov 23 – Nov 29, 2026.csv");
     expect(saved()[0].csv).toContain("Sugar");
     expect(saved()[0].csv).not.toContain("Coffee");
+  });
+
+  it("offers the EVOH grid as it is filtered, with those items' figures", async () => {
+    const { store } = open();
+    expect(screen.queryByRole("checkbox", { name: /^what the grid is showing/i })).toBeNull();
+    const row = (code: string, name: string) =>
+      evohRow(
+        { code, name, subDeptId: 1, subDeptName: "Grocery", units: 10, pounds: 0, net: 40, cogs: 20, costed: 10, vendors: [] },
+        { weighed: false, movement: { days: 14, start: "", received: 20, sold: 5, net: 15, deliveries: 1 } },
+      );
+    act(() => {
+      store.dispatch(rememberEvoh({ key: "104__104__2026-11-29", value: [row("1", "Coffee"), row("2", "Sugar")] }));
+      store.dispatch(setEvohView({ name: "sug" }));
+    });
+    tick(/^what the grid is showing/i);
+    fireEvent.click(download());
+    await waitFor(() => expect(saved()).toHaveLength(1));
+    expect(saved()[0].csv).toContain("Sugar");
+    expect(saved()[0].csv).not.toContain("Coffee");
+    expect(saved()[0].csv).toMatch(/^Received,40$/m);
   });
 
   it("adds the day by day week up from its days, and lists the exceptions", async () => {

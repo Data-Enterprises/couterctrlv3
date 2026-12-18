@@ -29,7 +29,7 @@ const OpenedItem = ({ row: r }: OpenedItemProps) => {
   return (
     <div
       data-help="evoh-item"
-      className={`mx-2 mb-2 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] divide-x divide-line_hair animate-slidedown motion-reduce:animate-none ${DAY_CARD}`}
+      className={`mx-[18px] mb-2.5 mt-0.5 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] divide-x divide-line_hair animate-slidedown motion-reduce:animate-none ${DAY_CARD}`}
     >
       <div className="min-w-0 px-4 py-3">
         <div className="flex items-baseline justify-between gap-2">

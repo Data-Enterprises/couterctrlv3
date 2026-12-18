@@ -34,9 +34,10 @@ const EVOH_ABOUT: Record<string, string> = {
   cost: "Items valued at their average sold price",
 };
 
-/** An EVOH option's slide. */
+/** The slide an EVOH option saves; null for the rest, and for the grid as it
+ *  is filtered. */
 export const evohPickOf = (id: ExportDataset) =>
-  id.startsWith("evoh-") ? (id.slice(5) as EvohPick) : null;
+  id.startsWith("evoh-") && id !== "evoh-shown" ? (id.slice(5) as EvohPick) : null;
 
 /** What a list is called in a file's name and in messages. */
 export const listName = (p: SalesPreset) => p.file ?? p.label;
@@ -55,8 +56,10 @@ export const exportGroups = (at: {
   deptName: string | null;
   /** The EVOH rows, if the tab has read them: the options then say how many. */
   evoh: EvohRow[] | undefined;
+  /** What the EVOH grid is filtered to, if it is. */
+  evohShown: { scope: string; items: number } | null;
 }): ExportTabGroup[] => {
-  const { storeName, otherName, hasGroup, deptName, evoh } = at;
+  const { storeName, otherName, hasGroup, deptName, evoh, evohShown } = at;
   const vs = (label: string) => `${label} vs ${otherName}`;
   const groups: (ExportTabGroup | false)[] = [
     otherName !== null && {
@@ -182,13 +185,26 @@ export const exportGroups = (at: {
     {
       title: "EVOH",
       tab: "evoh",
-      presets: SLIDES.map(({ pick, label }) => ({
-        id: `evoh-${pick}` as ExportDataset,
-        label,
-        file: `EVOH ${label}`,
-        description: EVOH_ABOUT[pick],
-        note: evoh && itemCount(pickRows(evoh, pick).length),
-      })),
+      presets: [
+        ...(evohShown
+          ? [
+              {
+                id: "evoh-shown" as const,
+                label: "What the grid is showing",
+                file: `EVOH ${evohShown.scope}`,
+                description: evohShown.scope,
+                note: itemCount(evohShown.items),
+              },
+            ]
+          : []),
+        ...SLIDES.map(({ pick, label }) => ({
+          id: `evoh-${pick}` as ExportDataset,
+          label,
+          file: `EVOH ${label}`,
+          description: EVOH_ABOUT[pick],
+          note: evoh && itemCount(pickRows(evoh, pick).length),
+        })),
+      ],
     },
     // Offered only once the router is deployed: see FINANCIALS_READY.
     FINANCIALS_READY && {
