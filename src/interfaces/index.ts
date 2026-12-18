@@ -2385,6 +2385,8 @@ export interface ReceivedLine {
    * `ext_retail = retail * qty` are exact on every one.
    */
   sellingUnits: number;
+  /** What the line weighed; `0` or absent when the receiver carries none. */
+  weight?: number;
   /** Shipping containers, `0` on a unit-received line. */
   cases: number;
   /**

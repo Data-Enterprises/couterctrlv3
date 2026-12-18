@@ -9,10 +9,10 @@ vi.mock("@/api/receivers", async (orig) => ({ ...(await orig<object>()), searchR
 vi.mock("@/api/subMargins", async (orig) => ({ ...(await orig<object>()), getItemActions: api.sales }));
 
 const scope = { url: "u/", token: "t", storeid: 685, end: "2026-12-17" };
-const receiver = (store_number: string, qty: number, product_code = "111.0", invoice_date = "2026-12-08T00:00:00") => ({
+const receiver = (store_number: string, qty: number, weight = 0) => ({
   store_number,
-  invoice_date,
-  lines: [{ product_code, qty, cases: 0 }],
+  invoice_date: "2026-12-08T00:00:00",
+  lines: [{ product_code: "111.0", qty, weight, cases: 0 }],
 });
 const sale = (store_number: string, qty: number, weight = 0, product_code = "111") => ({ store_number, product_code, qty, weight, sale_date: "2026-12-10" });
 const answer = (receivers: object[], sales: object[]) => {
@@ -40,6 +40,16 @@ describe("fetchItemMovement", () => {
     answer([receiver("369", 48)], [sale("369", 30), sale("370", 5)]);
     expect(said(await fetchItemMovement(scope, "111", "370"))).toEqual(["0", "5", "-5"]);
     expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["48", "35", "+13"]);
+  });
+
+  it("receives a weighed item by weight, and by quantity where the receiver has none", async () => {
+    answer([receiver("1", 10, 412.5), receiver("1", 20)], [sale("1", 90, 340.2)]);
+    expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["432.5 lb", "340.2 lb", "+92.3 lb"]);
+  });
+
+  it("leaves an item sold by the each on its quantity, whatever the case weighs", async () => {
+    answer([receiver("1", 48, 36)], [sale("1", 30)]);
+    expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["48", "30", "+18"]);
   });
 
   it("fails rather than reading as nothing received or sold", async () => {
