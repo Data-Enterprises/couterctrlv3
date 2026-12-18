@@ -6,8 +6,8 @@ import { combineExceptions } from "../utils/recapPeriod";
 import type { WeekExceptionsState } from "../interfaces/index";
 
 // Components
-import RecapStatCard from "./RecapStatCard";
-import RecapStatSkeleton from "./RecapStatSkeleton";
+import StatCard from "../../components/StatCard";
+import StatSkeleton from "../../components/StatSkeleton";
 
 interface RecapExceptionsCardProps {
   /** The day, or the week's seven. */
@@ -34,7 +34,7 @@ const RecapExceptionsCard = ({
 }: RecapExceptionsCardProps) => {
   if (state.status === "error") {
     return (
-      <RecapStatCard
+      <StatCard
         title="Exceptions"
         hero="—"
         heroSub="could not be read"
@@ -44,11 +44,11 @@ const RecapExceptionsCard = ({
     );
   }
   if (state.status !== "ready") {
-    return <RecapStatSkeleton title="Exceptions" rows={3} short={short} />;
+    return <StatSkeleton title="Exceptions" rows={3} short={short} />;
   }
   const day = combineExceptions(state.byDay, dates);
   return (
-    <RecapStatCard
+    <StatCard
       title="Exceptions"
       hero={count(day.transactions)}
       heroSub={`transactions | ${money(day.amount)}`}

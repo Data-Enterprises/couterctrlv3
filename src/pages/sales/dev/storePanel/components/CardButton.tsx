@@ -1,10 +1,10 @@
 // Hooks
-import { useCursorTip } from "../../../../../../components-dev/tooltip/useCursorTip";
+import { useCursorTip } from "../../../../../components-dev/tooltip/useCursorTip";
 
 // Components
-import CursorTip from "../../../../../../components-dev/tooltip/CursorTip";
+import CursorTip from "../../../../../components-dev/tooltip/CursorTip";
 
-interface RecapViewItemsButtonProps {
+interface CardButtonProps {
   tip: string;
   onClick: () => void;
 }
@@ -14,10 +14,10 @@ interface RecapViewItemsButtonProps {
  * its item view. Hovering it says what the list will hold, for the week or
  * the day picked, in a tip that follows the mouse like the hour chart's.
  */
-const RecapViewItemsButton = ({
+const CardButton = ({
   tip: text,
   onClick,
-}: RecapViewItemsButtonProps) => {
+}: CardButtonProps) => {
   const { tip, track, clear } = useCursorTip<true>();
   return (
     <>
@@ -35,4 +35,4 @@ const RecapViewItemsButton = ({
   );
 };
 
-export default RecapViewItemsButton;
+export default CardButton;

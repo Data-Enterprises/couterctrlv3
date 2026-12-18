@@ -29,6 +29,14 @@ import type {
 export const DAY_CARD =
   "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
 
+/** A stat card's box (Money, Baskets, Exceptions), shared with its skeleton
+ *  so the figures land without the card moving. */
+export const statCard = (short: boolean) =>
+  `${DAY_CARD} h-full min-w-0 flex flex-col px-[18px] ${short ? "pt-2.5 pb-2" : "pt-3.5 pb-3"}`;
+
+/** A stat line's label bar, line by line. */
+export const SKETCH_LABEL_W = ["46%", "58%", "38%", "52%"];
+
 const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
     month: "short",

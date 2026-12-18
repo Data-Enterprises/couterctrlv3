@@ -134,6 +134,15 @@ export interface ItemMovementRead {
   figures: MovementFigure[];
 }
 
+/** One line under a stat card's headline: what it is, its figure, and a quieter aside. */
+export interface StatRow {
+  label: string;
+  value: string;
+  sub?: string;
+  /** The figure is still being read: a bar stands where it will go. */
+  pending?: boolean;
+}
+
 /** One figure of the Unit Movement block, worded. */
 export interface MovementFigure {
   label: string;

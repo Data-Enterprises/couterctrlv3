@@ -1,14 +1,13 @@
 // Utils
-import { statCard } from "../utils/recapGrid";
-import { SKETCH_LABEL_W } from "../utils/recapSkeleton";
+import { SKETCH_LABEL_W, statCard } from "../utils";
 
 // Interfaces
 import type { ReactNode } from "react";
 
 // Components
-import Bar from "../../../../../../components-dev/skeleton/Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
-interface RecapStatSkeletonProps {
+interface StatSkeletonProps {
   title: string;
   /** How many lines to draw under the headline. */
   rows: number;
@@ -21,12 +20,12 @@ interface RecapStatSkeletonProps {
  * A stat card whose figures are still being read: its title, then bars where
  * the headline and its lines will go, in the card's own box.
  */
-const RecapStatSkeleton = ({
+const StatSkeleton = ({
   title,
   rows,
   short,
   children,
-}: RecapStatSkeletonProps) => (
+}: StatSkeletonProps) => (
   <section aria-label={title} aria-busy="true" className={statCard(short)}>
     <h4 className="text-[14px] font-semibold text-content">{title}</h4>
     <div
@@ -52,4 +51,4 @@ const RecapStatSkeleton = ({
   </section>
 );
 
-export default RecapStatSkeleton;
+export default StatSkeleton;
