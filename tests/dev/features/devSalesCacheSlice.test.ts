@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import reducer, {
   rememberCounterpart,
   rememberInvestigation,
+  rememberMovement,
   forgetSalesCache,
   type CounterpartWeeks,
   type InvestigationWaves,
@@ -25,6 +26,7 @@ const waves = (tag: string) =>
 type CacheAction =
   | ReturnType<typeof rememberCounterpart>
   | ReturnType<typeof rememberInvestigation>
+  | ReturnType<typeof rememberMovement>
   | ReturnType<typeof forgetSalesCache>;
 
 /** Apply a list of actions in order, from empty. */
@@ -83,14 +85,18 @@ describe("the Sales comparison cache", () => {
     const loaded = after(
       rememberCounterpart({ key: "a", value: weeks("one") }),
       rememberInvestigation({ key: "a", value: waves("one") }),
+      rememberMovement({ key: "a", value: { movement: null, weighed: false } }),
     );
     expect(loaded.counterpartOrder).toHaveLength(1);
+    expect(loaded.movement.a).toBeDefined();
 
     const searched = reducer(loaded, setHasSearched(true));
     expect(searched.counterpart).toEqual({});
     expect(searched.investigation).toEqual({});
     expect(searched.counterpartOrder).toEqual([]);
     expect(searched.investigationOrder).toEqual([]);
+    expect(searched.movement).toEqual({});
+    expect(searched.movementOrder).toEqual([]);
   });
 
   it("forgets everything on the way back to the entry screen too", () => {

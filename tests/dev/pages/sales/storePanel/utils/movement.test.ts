@@ -1,0 +1,79 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fetchItemMovement, movementFigures } from "@/pages/sales/dev/storePanel/utils/movement";
+import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
+
+/* One item's last 14 days: received, sold and the count between them. */
+
+const api = vi.hoisted(() => ({ receivers: vi.fn(), sales: vi.fn() }));
+vi.mock("@/api/receivers", async (orig) => ({ ...(await orig<object>()), searchReceiversByItem: api.receivers }));
+vi.mock("@/api/subMargins", async (orig) => ({ ...(await orig<object>()), getItemActions: api.sales }));
+
+const scope = { url: "u/", token: "t", storeid: 685, end: "2026-12-17" };
+const receiver = (store_number: string, qty: number, product_code = "111.0", invoice_date = "2026-12-08T00:00:00") => ({
+  store_number,
+  invoice_date,
+  lines: [{ product_code, qty, cases: 0 }],
+});
+const sale = (store_number: string, qty: number, weight = 0, product_code = "111") => ({ store_number, product_code, qty, weight, sale_date: "2026-12-10" });
+const answer = (receivers: object[], sales: object[]) => {
+  api.receivers.mockResolvedValue({ data: { error: 0, receivers, total_pages: 1, page_size: 75, receiver_count: receivers.length } });
+  api.sales.mockResolvedValue({ data: { error: 0, data: sales } });
+};
+const said = (m: ItemMovement) => movementFigures(m).map((f) => f.value);
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("fetchItemMovement", () => {
+  it("asks both reads for the same 14 days, ending on the day given", async () => {
+    answer([], []);
+    await fetchItemMovement(scope, "111.0", null);
+    expect(api.receivers).toHaveBeenCalledWith("u/", "t", 685, ["111"], "2026-12-04", "2026-12-17", 1);
+    expect(api.sales).toHaveBeenCalledWith("u/", "t", "2026-12-04", "2026-12-17", 0, 685, 1, ["111"]);
+  });
+
+  it("takes what sold from what was received", async () => {
+    answer([receiver("1", 48), receiver("1", 24)], [sale("1", 30), sale("1", 12), sale("1", 99, 0, "222")]);
+    expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["72", "42", "+30"]);
+  });
+
+  it("keeps to the open store when two share an id, even if only the other received it", async () => {
+    answer([receiver("369", 48)], [sale("369", 30), sale("370", 5)]);
+    expect(said(await fetchItemMovement(scope, "111", "370"))).toEqual(["0", "5", "-5"]);
+    expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["48", "35", "+13"]);
+  });
+
+  it("fails rather than reading as nothing received or sold", async () => {
+    answer([], [sale("1", 5)]);
+    api.receivers.mockResolvedValue({ data: { error: 1, msg: "down" } });
+    await expect(fetchItemMovement(scope, "111", null)).rejects.toThrow("down");
+    answer([], []);
+    api.sales.mockResolvedValue({ data: { error: 1, msg: "no sales" } });
+    await expect(fetchItemMovement(scope, "111", null)).rejects.toThrow("no sales");
+  });
+});
+
+describe("movementFigures", () => {
+  const of = (received: number, sold: number, deliveries = 1, weighed = false): ItemMovement => ({
+    movement: { days: 14, start: "2026-12-04", received, sold, net: Math.round((received - sold) * 10) / 10, deliveries },
+    weighed,
+  });
+
+  it("names the three figures", () => {
+    expect(movementFigures(of(1, 1)).map((f) => f.label)).toEqual(["Received", "Sold", "Inventory Count"]);
+  });
+
+  it("signs the count, and leaves a level one bare", () => {
+    expect(said(of(24, 29))).toEqual(["24", "29", "-5"]);
+    expect(said(of(1640, 596))).toEqual(["1,640", "596", "+1,044"]);
+    expect(said(of(20, 20))).toEqual(["20", "20", "0"]);
+  });
+
+  it("counts nothing received as 0, so the count is what sold", () => {
+    expect(said(of(0, 18, 0))).toEqual(["0", "18", "-18"]);
+    expect(said({ movement: null, weighed: false })).toEqual(["0", "0", "0"]);
+  });
+
+  it("reads a weighed item in pounds", () => {
+    expect(said(of(180, 164.3, 2, true))).toEqual(["180.0 lb", "164.3 lb", "+15.7 lb"]);
+  });
+});

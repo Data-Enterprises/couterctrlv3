@@ -1,6 +1,6 @@
 // Interfaces
 import type { TopItemPricePoint, TopItemRow } from "../../../../../api/topItems";
-import type { DayDot, HourlySale, SubSale } from "../../../../../interfaces";
+import type { DayDot, HourlySale, StockMovement, SubSale } from "../../../../../interfaces";
 import type { PopupReadStatus } from "../../interfaces";
 import type { DayMatchedTotals, LyWindow } from "../../utils/ledgerUtils";
 
@@ -81,3 +81,24 @@ export interface PopupStoreData {
 
 /** One of the six. */
 export type PopupPart = keyof PopupStoreData;
+
+/** What one item's 14 days came to. `movement` is null when it neither arrived
+ *  nor sold; `weighed` says the figures are pounds. */
+export interface ItemMovement {
+  movement: StockMovement | null;
+  weighed: boolean;
+}
+
+/** An item's 14 days as a tab draws them: the dates, and how the read stands. */
+export interface ItemMovementRead {
+  status: PopupReadStatus;
+  /** "Dec 4 – Dec 17" */
+  dates: string;
+  figures: MovementFigure[];
+}
+
+/** One figure of the Unit Movement block, worded. */
+export interface MovementFigure {
+  label: string;
+  value: string;
+}

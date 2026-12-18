@@ -11,6 +11,7 @@ import type {
   ReceiptsWave,
   SalesWave,
 } from "../../pages/sales/dev/investigate/utils/investigationData";
+import type { ItemMovement } from "../../pages/sales/dev/storePanel/interfaces";
 
 /**
  * What the Sales comparison has already asked for.
@@ -55,6 +56,9 @@ interface SalesCacheState {
   counterpartOrder: string[];
   investigation: Record<string, InvestigationWaves>;
   investigationOrder: string[];
+  /** An item's last 14 days, by store, item and week end. */
+  movement: Record<string, ItemMovement>;
+  movementOrder: string[];
 }
 
 /**
@@ -68,12 +72,16 @@ interface SalesCacheState {
  */
 const INVESTIGATION_CAP = 4;
 const COUNTERPART_CAP = 8;
+/** Six numbers an item, so a long browse through a list stays held. */
+const MOVEMENT_CAP = 100;
 
 const initialState: SalesCacheState = {
   counterpart: {},
   counterpartOrder: [],
   investigation: {},
   investigationOrder: [],
+  movement: {},
+  movementOrder: [],
 };
 
 /**
@@ -129,6 +137,18 @@ const devSalesCacheSlice = createSlice({
         INVESTIGATION_CAP,
       ),
 
+    rememberMovement: (
+      state,
+      action: PayloadAction<{ key: string; value: ItemMovement }>,
+    ) =>
+      void remember(
+        state.movement,
+        state.movementOrder,
+        action.payload.key,
+        action.payload.value,
+        MOVEMENT_CAP,
+      ),
+
     forgetSalesCache: () => initialState,
   },
   extraReducers: (builder) => {
@@ -138,7 +158,11 @@ const devSalesCacheSlice = createSlice({
   },
 });
 
-export const { rememberCounterpart, rememberInvestigation, forgetSalesCache } =
-  devSalesCacheSlice.actions;
+export const {
+  rememberCounterpart,
+  rememberInvestigation,
+  rememberMovement,
+  forgetSalesCache,
+} = devSalesCacheSlice.actions;
 
 export default devSalesCacheSlice.reducer;
