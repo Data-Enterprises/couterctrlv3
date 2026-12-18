@@ -15,10 +15,21 @@ interface ItemsTableProps {
   onSort: (column: ItemSortColumn) => void;
   /** Right-click on an item: opens the UPC menu for it. */
   onItemMenu: (e: MouseEvent, upc: string) => void;
+  /** The item open under its row, by product code. */
+  openItem: string | null;
+  onToggleItem: (code: string) => void;
 }
 
-/** The open sub department's items: TY, LW and LY, sortable. */
-const ItemsTable = ({ items, sort, onSort, onItemMenu }: ItemsTableProps) => {
+/** The open sub department's items: TY, LW and LY, sortable. One
+ *  opens at a time, under its row. */
+const ItemsTable = ({
+  items,
+  sort,
+  onSort,
+  onItemMenu,
+  openItem,
+  onToggleItem,
+}: ItemsTableProps) => {
   const chevron = (column: ItemSortColumn) =>
     sort?.column === column &&
     (sort.direction === "desc" ? (
@@ -67,6 +78,8 @@ const ItemsTable = ({ items, sort, onSort, onItemMenu }: ItemsTableProps) => {
           <ItemRow
             key={item.productCode}
             item={item}
+            open={openItem === item.productCode}
+            onToggle={() => onToggleItem(item.productCode)}
             onMenu={(e) => onItemMenu(e, item.upc)}
           />
         ))}

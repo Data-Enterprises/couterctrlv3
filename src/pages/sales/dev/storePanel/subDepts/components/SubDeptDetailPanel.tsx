@@ -94,10 +94,13 @@ const SubDeptDetailPanel = ({
   // Both go with the department: another one starts clean.
   const [pinned, setPinned] = useState<ListFilter | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  // The item open under its row, which goes with the department too.
+  const [openItem, setOpenItem] = useState<string | null>(null);
 
   useEffect(() => {
     setPinned(null);
     setCompareOpen(false);
+    setOpenItem(null);
   }, [selectedKey]);
 
   // Active and inactive graded once each, so A and the list can pick their own.
@@ -211,6 +214,8 @@ const SubDeptDetailPanel = ({
                   setItemSort((prev) => nextItemSort(prev, column))
                 }
                 onItemMenu={(e, upc) => setCtxMenu({ x: e.clientX, y: e.clientY, upc })}
+                openItem={openItem}
+                onToggleItem={(code) => setOpenItem((prev) => (prev === code ? null : code))}
               />
             )}
           </div>

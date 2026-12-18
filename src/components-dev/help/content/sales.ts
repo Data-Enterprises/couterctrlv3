@@ -70,6 +70,12 @@ export const SALES_HELP: HelpContent = {
           pre: "Open the Sub depts tab and click a department to list its items. You can search by UPC or description.",
           see: "Items for that department. Inactive items sold last week or last year but have not sold this week.",
         },
+        {
+          title: "Open an item",
+          pre: "Click an item to open its unit movement under it: received, sold and the inventory count over the last 14 days. Click it again to close it.",
+          see: "The 14 days end on the last day of the week searched, whatever day is picked.",
+          anchor: "sub-item-movement",
+        },
       ],
     },
     {
@@ -173,6 +179,12 @@ export const SALES_HELP: HelpContent = {
           pre: "The next section holds the price against the cost, at today's price and at its top price. What it costs to buy compares your last invoice with the cheapest you have paid in the last 60 days; the invoices open from the right.",
           see: "A paid price in green on the invoice list is an allowance — you paid under the vendor's list price on that delivery.",
           anchor: "item-buy",
+        },
+        {
+          title: "Check what came in",
+          pre: "Unit movement, under the cost, shows what was received, what was sold and the inventory count over the last 14 days.",
+          see: "The 14 days end on the last day of the week searched, whatever day is picked.",
+          anchor: "item-movement",
         },
       ],
       issues: [
@@ -517,6 +529,11 @@ export const SALES_HELP: HelpContent = {
       term: "Invoices",
       def: "Every delivery of that item in the last 60 days, in a panel that slides over the item from the right. Nothing is fetched to open it — the invoices arrive with the item. Cases are what the invoice was written in, not units sold; turning one into the other needs a case size this does not carry. A paid price in green is an allowance: you paid under the vendor's list price on that delivery.",
       anchor: "store-tabs",
+    },
+    {
+      term: "Inventory Count",
+      def: "Received less sold over the last 14 days, as a change: +12 means 12 more came in than went out, and -5 means 5 more sold than arrived. It does not know what was on the shelf 14 days ago, so it is not a count of what is there now. With no receiver on file in those days, Received is 0 and the count is what sold, as a minus. A scale item reads in pounds.",
+      anchor: "item-movement",
     },
     {
       term: "Pounds, not units",
