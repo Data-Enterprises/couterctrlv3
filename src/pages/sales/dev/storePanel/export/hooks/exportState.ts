@@ -22,11 +22,8 @@ import { sellsByWeight } from "../../summary/utils/recapDays";
 import { dayLabel } from "../../summary/utils/recapFormat";
 import { mergeItems } from "../../summary/utils/recapItemRows";
 import { recapCsv } from "../utils/recapCsv";
-import {
-  MAX_EXPORT_DAYS,
-  datesBetween,
-  fileDateLabel,
-} from "../utils/recapRange";
+import { fileDateLabel } from "../../utils/files";
+import { MAX_EXPORT_DAYS, datesBetween } from "../utils/recapRange";
 import {
   buildFinancialsCsv,
   buildSubDeptCsv,

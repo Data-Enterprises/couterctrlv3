@@ -3,7 +3,7 @@ import { useState } from "react";
 import { usePanelSize } from "../../hooks/usePanelSize";
 
 // Utils
-import { DAY_CARD } from "../../summary/utils/recapGrid";
+import { DAY_CARD } from "../../utils";
 import { SLIDES } from "../utils";
 
 // Interfaces

@@ -2,7 +2,7 @@
 import { Fragment } from "react";
 
 // Utils
-import { DAY_CARD } from "../../summary/utils/recapGrid";
+import { DAY_CARD } from "../../utils";
 import { barWidths, gapText } from "../utils";
 import { amount, GAP, money, percent } from "../utils/format";
 

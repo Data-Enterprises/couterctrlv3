@@ -1,5 +1,5 @@
 // Utils
-import { DAY_CARD } from "../../summary/utils/recapGrid";
+import { DAY_CARD } from "../../utils";
 
 // Interfaces
 import type { EvohAverages, EvohBand, EvohPick } from "../interfaces";

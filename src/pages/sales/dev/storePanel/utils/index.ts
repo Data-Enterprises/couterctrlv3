@@ -23,6 +23,12 @@ import type {
   WeekWindow,
 } from "../interfaces";
 
+/** A card in the panel: a border and the theme's navy card shadow, so the four
+ *  sit up off the panel's white (Steve asked for more lift than boards 15
+ *  and 16's flat cards). */
+export const DAY_CARD =
+  "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
+
 const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
     month: "short",
