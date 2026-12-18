@@ -57,7 +57,14 @@ export const useAwgInvoices = (): AwgInvoicesView => {
     // ones — the whole point of a correction is that the checks move.
     const invoices = applyEdits(parsed.invoices, edits);
     const reconciliation = reconcileAll(invoices);
-    const rows = presentInvoices(invoices, reconciliation);
+    // The hand corrections alone, while the suggested set is on, so the card
+    // can mark which cells the suggested set changed.
+    const handEdits = edits.filter((edit) => edit.kind !== "suggested");
+    const unsuggested =
+      handEdits.length < edits.length
+        ? applyEdits(parsed.invoices, handEdits)
+        : undefined;
+    const rows = presentInvoices(invoices, reconciliation, unsuggested);
 
     return {
       rows,

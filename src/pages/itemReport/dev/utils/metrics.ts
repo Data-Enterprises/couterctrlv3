@@ -73,22 +73,6 @@ export const COST_CUMULATIVE_PCT = 10;
  *  ends up where it started. */
 export const COST_REVERSALS_FLAG = 2;
 
-/**
- * The span stock movement is measured over.
- *
- * It has to be a window where **both** sides are complete. Deliveries reach back
- * 90 days and sales cover the report window, so subtracting one from the other
- * across their own spans would credit every item with three months of receipts
- * against one week of sales — a few hundred phantom units on everything in the
- * store.
- *
- * Fourteen days is the most we can honestly claim and it costs nothing: the LW
- * rows are already fetched for the baseline columns, they just aren't displayed.
- * A shorter picked window narrows this automatically, because the span is
- * clamped to the sales actually in hand.
- */
-export const MOVEMENT_DAYS = 14;
-
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 const DAY_MS = 86400000;
@@ -386,16 +370,5 @@ export const shortDate = (iso: string) => {
   const [, m, d] = iso.split("-");
   return `${m}/${d}`;
 };
-
-/** Inclusive day count between two yyyy-mm-dd dates. */
-export const daySpan = (start: string, end: string) =>
-  Math.max(
-    1,
-    Math.round(
-      (new Date(`${end}T12:00:00`).getTime() -
-        new Date(`${start}T12:00:00`).getTime()) /
-        DAY_MS,
-    ) + 1,
-  );
 
 /* ------------------------------------------------------------------- items */

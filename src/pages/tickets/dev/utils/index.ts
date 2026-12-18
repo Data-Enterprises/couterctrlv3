@@ -4,6 +4,7 @@ import { PROGRAMMER_LEVEL } from "../../../../utils/userLevels";
 // Interfaces
 import type {
   Ticket,
+  TicketComment,
   TicketScope,
   TicketStore,
   TicketStoreOption,
@@ -11,6 +12,10 @@ import type {
 } from "../../../../api/tickets";
 import type { Store } from "../../../../interfaces";
 import type { StoreCompanyGroup, TicketReader } from "../interfaces";
+
+/** The thread as one reader sees it: an internal note shows only to whoever wrote it. */
+export const visibleComments = (comments: TicketComment[], userid: number): TicketComment[] =>
+  comments.filter((c) => !c.is_internal || c.userid === userid);
 
 /**
  * Who may mark a ticket internal: an active ticket tech, or a programmer. The
@@ -21,6 +26,19 @@ export const canMarkInternal = (
   ticketTech: TicketTech | null,
   userLevel: number,
 ): boolean => Boolean(ticketTech?.is_active) || userLevel >= PROGRAMMER_LEVEL;
+
+/**
+ * Which list groups are open: the reader's own picks once they have made any;
+ * until then only the first group with tickets, the rest folded.
+ */
+export const openGroupKeys = (
+  groups: { key: string }[],
+  picked: string[] | null,
+): string[] => picked ?? (groups[0] ? [groups[0].key] : []);
+
+/** The open keys after one group is opened or folded. */
+export const toggleGroup = (open: string[], key: string): string[] =>
+  open.includes(key) ? open.filter((k) => k !== key) : [...open, key];
 
 /**
  * The stores a ticket is about, and who that lets see it. The server scopes by

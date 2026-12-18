@@ -3,6 +3,7 @@ import { formatCurrency2 } from "../../../../../utils";
 import { dash } from "../../utils";
 
 // Components
+import Bar from "../../../../../components-dev/skeleton/Bar";
 import ItemKpi from "./ItemKpi";
 
 interface ItemKpiStripProps {
@@ -53,7 +54,13 @@ const ItemKpiStrip = ({
     </ItemKpi>
     <ItemKpi label="Prices">{totals.prices}</ItemKpi>
     <ItemKpi label="Trans">
-      {transLoading ? <span className="text-content/95">…</span> : totals.trans}
+      {transLoading ? (
+        <span className="inline-block align-middle">
+          <Bar w="32px" h={14} />
+        </span>
+      ) : (
+        totals.trans
+      )}
     </ItemKpi>
   </div>
 );

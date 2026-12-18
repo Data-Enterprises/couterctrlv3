@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { formatCurrency2, formatDateSimple } from "../../../utils";
 import { XMarkIcon } from "@heroicons/react/20/solid";
 import type { ReceiptCase as CaseState } from "./useReceiptCase";
+import Bar from "../../../components-dev/skeleton/Bar";
+import ReceiptSkeleton from "../../../components-dev/skeleton/ReceiptSkeleton";
 
 /**
  * The case: one receipt, with the exception lines called out against the rest
@@ -53,8 +55,9 @@ const ReceiptCase = ({ state, onClose }: Props) => {
           <p className="text-[11.5px] text-content/95 truncate">
             {head
               ? `${formatDateSimple(head.sale_date.slice(0, 10))} · lane ${head.terminal || "—"} · ${head.cashier_name}`
-              : "Opening receipt…"}
+              : null}
           </p>
+          {!head && loading && <Bar w="60%" h={9} />}
         </div>
         <button
           onClick={onClose}
@@ -65,11 +68,7 @@ const ReceiptCase = ({ state, onClose }: Props) => {
         </button>
       </div>
 
-      {loading && (
-        <div className="py-8 text-center text-[12px] text-content/95">
-          Opening receipt…
-        </div>
-      )}
+      {loading && <ReceiptSkeleton label="Opening receipt" />}
       {error && (
         <div className="m-3 px-3 py-2 rounded bg-severity_critical_bg text-[12px] text-severity_critical_text">
           {error}

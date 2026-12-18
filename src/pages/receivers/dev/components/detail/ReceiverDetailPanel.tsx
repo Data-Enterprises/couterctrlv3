@@ -3,14 +3,14 @@ import { useState } from "react";
 import { useReceiversState } from "../../hooks";
 
 // Components
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import ReceiversExportModal from "../modal/ReceiversExportModal";
 import DetailNavyHeader from "./components/DetailNavyHeader";
 import DetailTable from "./components/detailTable/DetailTable";
 import NoReceiver from "./components/NoReceiver";
 import DetailKpiStrip from "./components/DetailKpiStrip";
 
-/** The right-hand receiver detail panel: header, then an empty state, a loading indicator, or the totals strip and line-item table.
+/** The right-hand receiver detail panel: header, then an empty state, its rows as a skeleton while they load, or the totals strip and line-item table.
  *  Also opens the CSV export modal for the selected receiver. */
 const ReceiverDetailPanel = () => {
   const [exportOpen, setExportOpen] = useState(false);
@@ -43,9 +43,7 @@ const ReceiverDetailPanel = () => {
 
       {/* Loading details */}
       {selectedReceiver && state.isFetchingDetails && (
-        <div className="flex-1 relative">
-          <LoadingIndicator message="Loading details" />
-        </div>
+        <SkeletonRows label="Loading details" rows={10} figures={4} />
       )}
 
       {/* Line items */}

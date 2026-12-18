@@ -155,4 +155,15 @@
   .cc-bar-y {
     @apply origin-bottom animate-grow-y transition-[flex-grow] duration-500 ease-out motion-reduce:animate-none motion-reduce:transition-none;
   }
+  /* ── marks ────────────────────────────────────────────────────────────── */
+
+  /* A value corrected by hand. */
+  .cc-mark-hand {
+    @apply bg-filter_active font-semibold text-content ring-1 ring-inset ring-filter_active_border/60;
+  }
+  /* A value the app changed for the user, read apart from .cc-mark-hand. The
+     violet text is what stays visible when a browser recolours the page. */
+  .cc-mark-suggested {
+    @apply bg-suggested_bg font-semibold text-suggested_text ring-1 ring-inset ring-suggested_text/60;
+  }
 }

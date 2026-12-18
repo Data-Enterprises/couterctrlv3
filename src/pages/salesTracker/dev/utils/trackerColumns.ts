@@ -21,3 +21,6 @@ export const WEEK_GRID = "auto minmax(0,1fr) 120px 178px";
  * Tabular figures, so a dollar column lines up digit under digit.
  */
 export const NUM = "tabular-nums";
+
+/** The sub dept list's skeleton figure columns: SUB_GRID after the name. */
+export const SUB_SKELETON_COLS = SUB_GRID.split(" ").slice(1);

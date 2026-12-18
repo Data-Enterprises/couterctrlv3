@@ -35,6 +35,8 @@
  *                      src/styles/components-dev.css instead of using it (§11)
  *   off-reference-look a page pinned to a reference page in STYLE_REFERENCE
  *                      uses a text colour or size that page does not (§11)
+ *   loading-spinner    a dev-tree file imports the old LoadingIndicator; a
+ *                      screen loads as a skeleton (src/components-dev/skeleton)
  */
 import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -202,6 +204,10 @@ function check(f) {
       if ((/^src\/components\//.test(f) || /^src\/pages\/[^/]+\/prod\//.test(f) || /^src\/features\/(?!dev\/)/.test(f)) &&
           /^src\/(components-dev|features\/dev)(\/|$)/.test(target))
         hit("prod-imports-dev", lineOf(imp), `the prod library imports ${target}`);
+      // Only Quicksight still has it, in the baseline; the spinner's own folder may use itself.
+      if (isDevTree(f) && !/^src\/components-dev\/loading\//.test(f) &&
+          /\/loading\/LoadingIndicator(Dev)?$/.test(target))
+        hit("loading-spinner", lineOf(imp), "the old loading spinner; load as a skeleton from components-dev/skeleton");
       const from = pageOf(f), to = pageOf(target);
       if (from && to && from !== to) hit("cross-page-import", lineOf(imp), `imports another page's folder: ${target}`);
     }

@@ -13,10 +13,13 @@ import {
 // Interfaces
 import type { GradingMetric } from "../../../../../features/dev/devSalesLedgerSlice";
 import type { DayDot } from "../../../../../interfaces";
+import type { PopupReadStatus } from "../../interfaces";
 import type {
   DateLabels,
   HeaderTotals,
+  PopupPart,
   PopupTab,
+  StoreRead,
   WeekWindow,
 } from "../interfaces";
 
@@ -242,4 +245,68 @@ export const LABELS: Record<PopupTab, string> = {
   comparison: "Compare",
   hourly: "Hourly",
   topitems: "Top 200",
+};
+
+/** A store's panel reads are filed under its location and the searched week. */
+export const storeReadKey = (
+  storeId: number,
+  storeNumber: string,
+  twStart: string,
+) => `${storeId}__${storeNumber}__${twStart}`;
+
+/** All six of a store's reads. */
+export const ALL_PARTS: PopupPart[] = [
+  "rawSubs",
+  "rawLWSubs",
+  "rawLYSubs",
+  "rawHourly",
+  "rawLWHourly",
+  "rawLYHourly",
+];
+
+/** All six reads at one status. */
+export const allParts = (
+  status: PopupReadStatus,
+): Record<PopupPart, PopupReadStatus> => ({
+  rawSubs: status,
+  rawLWSubs: status,
+  rawLYSubs: status,
+  rawHourly: status,
+  rawLWHourly: status,
+  rawLYHourly: status,
+});
+
+/** Sub depts' three: this week, last week and last year. */
+export const SUB_PARTS: PopupPart[] = ["rawSubs", "rawLWSubs", "rawLYSubs"];
+
+/** Hourly's three. */
+export const HOUR_PARTS: PopupPart[] = [
+  "rawHourly",
+  "rawLWHourly",
+  "rawLYHourly",
+];
+
+/** Where the reads a tab uses stand for this store: loading while any is out
+ *  (or the live rows are another store's), then failed if any failed. */
+export const readOf = (
+  storeRead: StoreRead,
+  key: string,
+  parts: PopupPart[],
+): PopupReadStatus => {
+  if (storeRead.key !== key) return "loading";
+  const st = parts.map((p) => storeRead.parts[p]);
+  if (st.includes("loading")) return "loading";
+  return st.includes("error") ? "error" : "ready";
+};
+
+/**
+ * Each store panel list's skeleton: the list's width, its figure columns left
+ * to right, and its rows' shape, copied from the real list so nothing moves
+ * when it lands.
+ */
+export const LIST_SKELETONS = {
+  top200: { listWidth: "471px", cols: ["68px", "56px", "56px"], subline: true, dot: true, height: 50 },
+  top200Compare: { listWidth: "471px", cols: ["40px"], subline: true, height: 56 },
+  depts: { listWidth: "39.5%", cols: ["88px", "76px"], dot: true },
+  items: { cols: ["64px", "64px", "64px"], subline: true },
 };

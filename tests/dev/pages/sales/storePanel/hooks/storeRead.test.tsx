@@ -150,4 +150,33 @@ describe("the store panel's rows", () => {
     await land(1);
     expect(next.store.getState().dev.salesLedger.rawSubs.map((r) => r.sale_date)).toEqual(["2026-11-09"]);
   });
+
+  it("show each read as it lands, before the other five are in", async () => {
+    const p = openPanel(1);
+    await settle((w) => w.id === 1 && w.start === "2026-11-02", (w) => w.ok());
+    const { salesLedger: l } = p.store.getState().dev;
+    expect(l.rawSubs.map((r) => r.storeid)).toEqual([1]);
+    expect(l.rawHourly.map((r) => r.storeid)).toEqual([1]);
+    expect(l.rawLWSubs).toEqual([]);
+    expect(l.storeRead.parts.rawSubs).toBe("ready");
+    expect(l.storeRead.parts.rawLYHourly).toBe("loading");
+    expect(p.result.current).toBe(true);
+    expect(l.storeCache).toEqual({});
+    await land(1);
+    expect(p.result.current).toBe(false);
+    expect(Object.keys(p.store.getState().dev.salesLedger.storeCache)).toHaveLength(1);
+  });
+
+  it("mark only the read that failed, with one toast for the store", async () => {
+    toastError.mockClear();
+    const p = openPanel(1);
+    await settle((w) => w.id === 1 && w.start === "2026-11-02", (w) => w.fail());
+    await land(1);
+    const { parts } = p.store.getState().dev.salesLedger.storeRead;
+    expect(parts.rawSubs).toBe("error");
+    expect(parts.rawHourly).toBe("error");
+    expect(parts.rawLWSubs).toBe("ready");
+    expect(p.result.current).toBe(false);
+    expect(toastError).toHaveBeenCalledTimes(1);
+  });
 });

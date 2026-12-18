@@ -4,6 +4,7 @@ import type {
   SubDeptMargin,
   ActionKind,
   ReceivedLine,
+  StockMovement,
 } from "../../../../interfaces";
 
 // Defined in src/interfaces: Item Report actions. Re-exported for this page's files.
@@ -105,35 +106,6 @@ export interface DayPoint {
 export interface PeriodTotals {
   sales: number;
   units: number;
-}
-
-/**
- * Stock movement over a window where receipts and sales are both known.
- *
- * Not an inventory level — nothing in the API reports one, and there is no
- * opening balance to start from. This is the *change*: what came in against
- * what went out. An item can show +40 and still have an empty shelf if the
- * opening position was −40, which is why nothing here is labelled "on hand".
- *
- * It is also blind to shrink, damage, theft, transfers and markdowns to zero,
- * all of which leave through the back door without a sales row. Net movement
- * therefore reads high rather than low when something is going missing.
- */
-export interface StockMovement {
-  /** Days actually covered — the movement window clamped to the sales in hand. */
-  days: number;
-  start: string;
-  received: number;
-  sold: number;
-  /** Received less sold. Positive means the shelf filled over the window. */
-  net: number;
-  /** How many deliveries landed inside the span. Drives which of the two stock
-   *  blocks the rail shows: at exactly one, this block is a contaminated copy
-   *  of "since last delivery" — its `sold` counts days *before* that delivery
-   *  arrived, charging pre-delivery sales against it — so the anchored block
-   *  replaces it. At two or more the two answer different questions and both
-   *  are shown. */
-  deliveries: number;
 }
 
 /** What is left of the most recent delivery. Sharper than net movement because

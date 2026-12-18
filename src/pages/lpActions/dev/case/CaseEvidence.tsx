@@ -3,6 +3,8 @@ import HourStackChart from "./HourStackChart";
 import type { CaseType } from "./caseModel";
 import type { HourProfile } from "./hourProfile";
 import type { WeekWindow } from "../lpActionsMetrics";
+import Bar from "../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 
 /**
  * The two shapes the summary is checked against.
@@ -53,11 +55,14 @@ const CaseEvidence = ({
         <Heading text="Movement — by hour, latest week" />
         {profile ? (
           <HourStackChart profile={profile} types={names} selected={selected} />
+        ) : profileLoading ? (
+          <div aria-busy="true" className="h-[120px]">
+            <SkeletonStatus label="Reading the receipts" />
+            <Bar h="100%" />
+          </div>
         ) : (
           <div className="h-[120px] flex items-center justify-center text-center text-[12px] text-content/95 px-2">
-            {profileLoading
-              ? "Reading the receipts…"
-              : (profileError ?? "No hour data on these receipts")}
+            {profileError ?? "No hour data on these receipts"}
           </div>
         )}
       </div>

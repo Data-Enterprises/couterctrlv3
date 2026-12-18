@@ -2,6 +2,7 @@
 import { formatCurrency2 } from "../../../utils";
 import { receiptLabel, type EventReceipt } from "../utils";
 import { fmtInt } from "../utils/display";
+import { SKETCH_LINE_W } from "../../skeleton/utils";
 
 // Interfaces
 import type { EventReceiptState } from "../../../features/dev/devEventPerfSlice";
@@ -10,6 +11,8 @@ import type { ReceiptLine } from "../interfaces";
 // Components
 import Rule from "./Rule";
 import Total from "./Total";
+import Bar from "../../skeleton/Bar";
+import SkeletonStatus from "../../skeleton/SkeletonStatus";
 
 interface ReceiptProps {
   txn: EventReceipt;
@@ -50,8 +53,16 @@ const Receipt = ({ txn, receipt, when }: ReceiptProps) => {
 
       <div className="mx-auto w-full max-w-md overflow-y-auto px-5 pb-6">
         {status === "loading" ? (
-          <div className="py-8 text-center font-mono text-[12px] text-content/95">
-            Loading receipt...
+          <div aria-busy="true" className="py-1.5">
+            <SkeletonStatus label="Loading receipt" />
+            {SKETCH_LINE_W.map((w) => (
+              <div key={w} className="flex items-center gap-3 py-1.5">
+                <span className="min-w-0 flex-1">
+                  <Bar w={w} />
+                </span>
+                <Bar w="48px" />
+              </div>
+            ))}
           </div>
         ) : status === "error" ? (
           // Not "no lines": a fetch that failed says nothing about what was on

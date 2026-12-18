@@ -7,8 +7,8 @@ interface LoadingIndicatorProps {
 }
 
 /**
- * The loading screen. Always the current one — the legacy spinner went with
- * the devMode (Preview/Live) switch.
+ * The old loading pill, kept only for Quicksight. Every other dev screen loads
+ * as a skeleton (src/components-dev/skeleton); check:rules fails a new use.
  */
 const LoadingIndicator = (props: LoadingIndicatorProps) => <LoadingIndicatorDev {...props} />;
 

@@ -17,6 +17,7 @@ import ItemWeekScreen from "./components/ItemWeekScreen";
 import ItemSearchScreen from "./components/ItemSearchScreen";
 import GroupItemsScreen from "./components/GroupItemsScreen";
 import StoreGroupsScreen from "./components/StoreGroupsScreen";
+import PhoneResultsSkeleton from "../skeleton/PhoneResultsSkeleton";
 
 interface ItemPerfMobileProps {
   /** What this page groups by. One per page — the same rows could group the
@@ -75,6 +76,8 @@ const ItemPerfMobile = ({
    *  the page we came from, so nothing may be read from it. */
   const mine = perf.active === dimension;
 
+  // A first search shows the results' shape rather than holding the search card.
+  const firstLoad = mine && perf.loading && !perf.hasSearched;
   // The search card until there are rows for this page to show.
   const screen =
     !mine || !perf.hasSearched || (!perf.loading && perf.itemsTy.length === 0)
@@ -86,7 +89,9 @@ const ItemPerfMobile = ({
     <ItemPerfCtx.Provider
       value={{ ...view, groupFilter, setGroupFilter, scrollCarry }}
     >
-      {screen === null ? (
+      {firstLoad ? (
+        <PhoneResultsSkeleton label="Loading items" list="rows" />
+      ) : screen === null ? (
         <ItemPerfSearchCard title={title} onSearch={fetchItems} />
       ) : screen === "item" ? (
         <ItemWeekScreen />

@@ -16,6 +16,8 @@ import type { ShareRow } from "../../interfaces";
 // Components
 import CtaStrip from "../../../../../components-dev/CtaStrip";
 import QuestionSection from "../../../../../components-dev/QuestionSection";
+import Bar from "../../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../../components-dev/skeleton/SkeletonStatus";
 
 interface ShareRailProps {
   row: ShareRow;
@@ -54,7 +56,16 @@ const ShareRail = ({ row, threshold, onOpenStore }: ShareRailProps) => {
           {lines.error ? (
             <div className="cc-notice text-[12px] mt-2">{lines.error}</div>
           ) : !ready ? (
-            <div className="text-[12px] text-content/95 mt-2">Reading this store&rsquo;s exceptions&hellip;</div>
+            <div aria-busy="true" className="flex flex-col gap-4 mt-2">
+              <SkeletonStatus label="Reading this store's exceptions" />
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="flex flex-col gap-1.5">
+                  <Bar w="45%" h={11} />
+                  <Bar h={9} />
+                  <Bar w="80%" h={9} />
+                </div>
+              ))}
+            </div>
           ) : (
             <>
               <QuestionSection question="Is this new?" {...isThisNew(usual, start, ctx.metric, threshold)} />

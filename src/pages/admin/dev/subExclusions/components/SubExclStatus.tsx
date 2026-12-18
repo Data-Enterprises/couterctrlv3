@@ -1,6 +1,9 @@
 // Utils
 import { CATALOG_DAYS } from "../utils";
 
+// Components
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
+
 interface SubExclStatusProps {
   loading: boolean;
   /** Catalogue batches read so far, when it takes more than one. */
@@ -24,10 +27,12 @@ const SubExclStatus = ({
 }: SubExclStatusProps) => (
   <>
     {loading && (
-      <div className="flex items-center justify-center py-8 text-[12px] text-content">
-        Reading sub departments
-        {progress ? ` — ${progress.done} of ${progress.total} batches` : "…"}
-      </div>
+      <SkeletonRows
+        label="Reading sub departments"
+        progress={progress ? `Reading sub departments — ${progress.done} of ${progress.total} batches` : undefined}
+        rows={8}
+        figures={1}
+      />
     )}
     {!loading && noStores && (
       <div className="flex items-center justify-center py-8 text-[12px] text-content">

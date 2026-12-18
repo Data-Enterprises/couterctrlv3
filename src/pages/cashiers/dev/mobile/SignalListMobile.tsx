@@ -17,7 +17,7 @@ import { LENSES } from "../utils";
 // Components
 import InfoModal from "../../../../components-dev/InfoModal";
 import MobileSortChips from "../../../../components-dev/mobile/MobileSortChips";
-import { TY_COLOR } from "../../../../components-dev/mobile/perf/perfColors";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import ExplorerScopeCard from "./components/ExplorerScopeCard";
 import SignalRowMobile from "./components/SignalRowMobile";
 import ExceptionPickerSheet from "./components/ExceptionPickerSheet";
@@ -86,13 +86,7 @@ const SignalListMobile = ({
             />
 
             {explorerLoading ? (
-              <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-content/95">
-                <span
-                  className="cc-spinner"
-                  style={{ borderTopColor: TY_COLOR }}
-                />
-                Loading signals...
-              </div>
+              <SkeletonRows label="Loading signals" rows={6} figures={1} />
             ) : signals.length === 0 ? (
               <div className="px-4 py-8 text-center text-[12.5px] text-content/95">
                 No {explorerFetchedException || "exceptions"} for this week.

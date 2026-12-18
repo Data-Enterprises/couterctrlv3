@@ -8,7 +8,6 @@ import {
   parseServerTime,
   resolutionLabel,
   sendFailureText,
-  tabCounts,
   visibleTickets,
   whenText,
 } from "@/pages/tickets/dev/utils/ticketsUtils";
@@ -71,16 +70,6 @@ describe("what each tab shows", () => {
     expect(visibleTickets(rows, "closed", "", 517).map((t) => t.id)).toEqual([
       4,
     ]);
-  });
-
-  it("counts each tab the way the tab filters", () => {
-    expect(tabCounts(rows, 517)).toEqual({
-      all: 3,
-      unassigned: 1,
-      mine: 1,
-      urgent: 1,
-      closed: 1,
-    });
   });
 
   it("does not call a closed ticket mine", () => {

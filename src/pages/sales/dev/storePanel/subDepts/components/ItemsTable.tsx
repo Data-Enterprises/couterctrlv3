@@ -1,8 +1,4 @@
-// Hooks
-import { useSalesCtx } from "../../../hooks";
-
 // Utils
-import { DEPT_RING_KEY, DEPT_RING_NOTE } from "../../../../../../utils/departmentRings";
 import { ITEMS_HEAD } from "../utils";
 
 // Interfaces
@@ -11,8 +7,7 @@ import type { GradedItem, ItemSortColumn, ItemSortState } from "../interfaces";
 
 // Components
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/20/solid";
-import SeverityBadge from "../../../../../../components-dev/SeverityBadge";
-import Cell from "./Cell";
+import ItemRow from "./ItemRow";
 
 interface ItemsTableProps {
   items: GradedItem[];
@@ -20,12 +15,21 @@ interface ItemsTableProps {
   onSort: (column: ItemSortColumn) => void;
   /** Right-click on an item: opens the UPC menu for it. */
   onItemMenu: (e: MouseEvent, upc: string) => void;
+  /** The item open under its row, by product code. */
+  openItem: string | null;
+  onToggleItem: (code: string) => void;
 }
 
-/** The open sub department's items: TY, LW and LY, sortable. */
-const ItemsTable = ({ items, sort, onSort, onItemMenu }: ItemsTableProps) => {
-  const { gradingMetric } = useSalesCtx();
-  const isQty = gradingMetric === "qty";
+/** The open sub department's items: TY, LW and LY, sortable. One
+ *  opens at a time, under its row. */
+const ItemsTable = ({
+  items,
+  sort,
+  onSort,
+  onItemMenu,
+  openItem,
+  onToggleItem,
+}: ItemsTableProps) => {
   const chevron = (column: ItemSortColumn) =>
     sort?.column === column &&
     (sort.direction === "desc" ? (
@@ -71,45 +75,13 @@ const ItemsTable = ({ items, sort, onSort, onItemMenu }: ItemsTableProps) => {
 
       <div className="flex-1 overflow-y-auto thin-scrollbar">
         {items.map((item) => (
-          <div
+          <ItemRow
             key={item.productCode}
-            className="flex items-start gap-2.5 px-3 py-2 border-b border-b-brand_navy/15 last:border-0"
-            onContextMenu={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onItemMenu(e, item.upc);
-            }}
-          >
-            <SeverityBadge severity={item.sev} showBackground={false} />
-            <div className="min-w-0 flex-1">
-              <span className="text-[13px] font-medium text-content truncate block">
-                {item.desc}
-              </span>
-              <span className="text-[11px] text-content block">
-                {item.productCode === DEPT_RING_KEY ? DEPT_RING_NOTE : item.upc}
-              </span>
-            </div>
-            <div className="flex items-start gap-[14px]">
-              {/* An item that did not sell this week has no TY figure at all. */}
-              {item.hasTY === false ? (
-                <div className="flex-shrink-0 pl-2.5" style={{ width: 64 }}>
-                  <div className="text-[13px] font-semibold text-content">
-                    —
-                  </div>
-                  <div className="text-[10px] text-content"></div>
-                </div>
-              ) : (
-                <Cell
-                  net={item.tyNet}
-                  qty={item.tyQty}
-                  isQty={isQty}
-                  className="pl-2.5"
-                />
-              )}
-              <Cell net={item.lwNet} qty={item.lwQty} isQty={isQty} />
-              <Cell net={item.lyNet} qty={item.lyQty} isQty={isQty} />
-            </div>
-          </div>
+            item={item}
+            open={openItem === item.productCode}
+            onToggle={() => onToggleItem(item.productCode)}
+            onMenu={(e) => onItemMenu(e, item.upc)}
+          />
         ))}
       </div>
     </div>

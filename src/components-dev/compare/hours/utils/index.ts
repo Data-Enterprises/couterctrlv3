@@ -11,6 +11,9 @@ export const HOUR_ROW_COLS = "10px minmax(0,1fr) 92px 64px";
 /** The hour list's share of the panel, as Sales' compare lists. */
 export const HOUR_LIST_WIDTH = "39.5%";
 
+/** The hour list's skeleton: its width, then gap and trans as HOUR_ROW_COLS lays them out. */
+export const HOURS_SKELETON = { listWidth: HOUR_LIST_WIDTH, cols: ["92px", "64px"], dot: true };
+
 /** Each tone's dot on the list. */
 export const HOUR_TONE_DOT: Record<HourTone, string> = {
   critical: "bg-red-500",

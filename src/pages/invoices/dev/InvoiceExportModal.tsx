@@ -16,29 +16,27 @@ interface InvoiceExportModalProps {
   onClose: () => void;
   /** The file's own records, as decoded. */
   onRaw: () => void;
-  /** The POS order layout, corrections applied. */
-  onOrders: () => void;
-  /** Upload for decoding and archiving, corrections written in. */
+  /** The `awg_invoice_lines` rows, corrections applied. */
+  onLines: () => void;
+  /** The same rows to the server, for the pipeline. */
   onSend: () => void;
   sending: boolean;
   fileName: string;
-  /** Only the send is per store -- the endpoint takes one. The orders export
-   *  does not ask, because a file carries several AWG stores and the
-   *  pipeline maps them off `storenumber`. */
+  /** The file has a store: the lines go out under it, downloaded or sent. */
   storeChosen: boolean;
   handEditCount: number;
   suggestedApplied: boolean;
 }
 
 /**
- * The invoice file's export or send: raw, as orders, or to the server, one at
+ * The invoice file's export or send: raw, as invoice lines, or to the server, one at
  * a time. Every choice shows what it carries whether or not it is picked,
  * because comparing them is what a reader opens this to do.
  */
 const InvoiceExportModal = ({
   onClose,
   onRaw,
-  onOrders,
+  onLines,
   onSend,
   sending,
   fileName,
@@ -46,7 +44,7 @@ const InvoiceExportModal = ({
   handEditCount,
   suggestedApplied,
 }: InvoiceExportModalProps) => {
-  const [choice, setChoice] = useState<InvoiceChoice>("orders");
+  const [choice, setChoice] = useState<InvoiceChoice>("lines");
 
   const carrying = carriedText(handEditCount, suggestedApplied);
   const options = invoiceOptions(carrying);
@@ -56,7 +54,7 @@ const InvoiceExportModal = ({
 
   const run = () => {
     if (choice === "raw") onRaw();
-    else if (choice === "orders") onOrders();
+    else if (choice === "lines") onLines();
     else onSend();
   };
 

@@ -10,7 +10,7 @@ import {
 
 // Components
 import SearchCard from "../../../components-dev/SearchCard";
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
+import PageSkeleton from "../../../components-dev/skeleton/PageSkeleton";
 import SearchPopup from "../../../components-dev/SearchPopup";
 import CouponsMobile from "./mobile/CouponsMobile";
 import CouponListPanel from "./listPanel/CouponListPanel";
@@ -37,12 +37,16 @@ const Coupons = () => {
   // newer mobile view (was devMobile/CouponsMobileDev); the old one is gone.
   if (context.isMobile) return <CouponsMobile />;
 
-  // Loading
+  // Loading: the two panels' shape, the store list at its 22%
   if (context.isFetching) {
     return (
-      <div className="w-full h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator message="Loading coupons..." />
-      </div>
+      <PageSkeleton
+        label="Loading coupons"
+        listWidth="22%"
+        listFigures={2}
+        kpis={6}
+        detailFigures={4}
+      />
     );
   }
 

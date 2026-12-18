@@ -32,12 +32,23 @@ export const STATUS_CLASS: Record<TicketStatus, string> = {
   closed: "bg-brand_green_tint text-brand_green_darker",
 };
 
+/** Urgent is a grade, so it is severity-critical; `brand_danger` is for errors and removing. */
 export const PRIORITY_CLASS: Record<string, string> = {
-  urgent: "bg-brand_danger_bg text-brand_danger",
+  urgent: "bg-severity_critical_bg text-severity_critical_text",
   high: "bg-severity_watch_bg text-severity_watch_text",
   normal: "bg-row_selected text-content/95",
   low: "bg-row_selected text-content/95",
 };
+
+/** A tag's size: on the ticket's navy header, or on a list row. */
+export const TAG_SIZE: Record<"head" | "row", string> = {
+  head: "text-[11.5px] font-semibold rounded px-2 py-0.5",
+  row: "text-[10px] font-semibold rounded px-1.5 py-[1px]",
+};
+
+/** How a priority reads: "urgent" is "Urgent". */
+export const priorityLabel = (priority: string) =>
+  priority[0].toUpperCase() + priority.slice(1);
 
 /**
  * Is this one mine? Compares `assignee_id` (a users.id), not
@@ -128,19 +139,6 @@ export const visibleTickets = (
       (!filters || matchesFilters(ticket, filters)),
   );
 
-/** What each tab would show, for the counts on the tabs themselves. */
-export const tabCounts = (tickets: Ticket[], userid: number) => ({
-  all: tickets.filter((t) => t.status !== "closed").length,
-  unassigned: tickets.filter((t) => t.status !== "closed" && isUnassigned(t))
-    .length,
-  mine: tickets.filter((t) => t.status !== "closed" && isMine(t, userid))
-    .length,
-  urgent: tickets.filter(
-    (t) => t.status !== "closed" && t.priority === "urgent",
-  ).length,
-  closed: tickets.filter((t) => t.status === "closed").length,
-});
-
 /**
  * A server timestamp, as a moment. The API sends UTC with no zone, which
  * JavaScript reads as local time, so a stamp without one is read as UTC.
@@ -149,6 +147,12 @@ export const parseServerTime = (iso: string): number => {
   const zoned = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(iso.trim());
   return Date.parse(zoned ? iso : `${iso}Z`);
 };
+
+/** Newest opened first, the left panels' order; the ticket number breaks a tie. */
+export const newestFirst = (rows: Ticket[]): Ticket[] =>
+  [...rows].sort(
+    (a, b) => parseServerTime(b.created_at) - parseServerTime(a.created_at) || b.id - a.id,
+  );
 
 /**
  * Why a new ticket did not send, in words the sender can act on. The server's
@@ -247,18 +251,8 @@ export const initialsOf = (name: string | null) => {
   return (first + last).toUpperCase();
 };
 
-/**
- * The reply preview and unread flag, which the list endpoint does not send yet.
- * Read through here so there is one place to change when they arrive.
- */
-export const snippetOf = (ticket: Ticket): string | null =>
-  (ticket as Ticket & { last_comment?: string | null }).last_comment ?? null;
-
-export const isUnread = (ticket: Ticket): boolean =>
-  (ticket as Ticket & { unread?: boolean }).unread === true;
-
-/** What each status folder would show. Open work only, matching `tabCounts`
- *  — the Closed folder is the one place finished tickets live. */
+/** What each status filter would show. Open work only: closed tickets live
+ *  in Closed. */
 export const statusCounts = (tickets: Ticket[]) => {
   const out: Record<string, number> = {};
   for (const t of tickets) {

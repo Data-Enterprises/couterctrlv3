@@ -10,6 +10,7 @@ import {
   lruPut,
   lruTouch,
 } from "../../pages/sales/dev/utils/storeCache";
+import { allParts } from "../../pages/sales/dev/storePanel/utils";
 import {
   RECAP_ITEMS_MAX,
   RECAP_MIX_MAX,
@@ -35,6 +36,12 @@ import type {
   RecapItem,
   RecapMix,
 } from "../../pages/sales/dev/storePanel/summary/interfaces/index";
+import type {
+  PopupPart,
+  PopupStoreData,
+  StoreRead,
+  TopItemsEntry,
+} from "../../pages/sales/dev/storePanel/interfaces";
 import type {
   Cause,
   Col,
@@ -121,36 +128,6 @@ export interface InvestigationTarget {
    * rather than an empty grid.
    */
   focus?: "ringing" | "orders" | "price" | "mix" | "unknown";
-}
-
-/**
- * One store-week's top items, all three windows.
- *
- * The baselines are held WITH the rows rather than beside them: a hit that
- * restored this week but not last week would send all three calls out again,
- * which is the whole cost the cache exists to avoid.
- */
-export interface TopItemsEntry {
-  rows: TopItemRow[];
-  points: TopItemPricePoint[];
-  lw: TopItemRow[];
-  ly: TopItemRow[];
-}
-
-/** Which store and week the popup's live rows are for, and whether they are in. */
-export interface StoreRead {
-  key: string | null;
-  status: "loading" | "ready" | "error";
-}
-
-/** One store's popup rows, as the six calls return them. */
-export interface PopupStoreData {
-  rawSubs: SubSale[];
-  rawLWSubs: SubSale[];
-  rawLYSubs: SubSale[];
-  rawHourly: HourlySale[];
-  rawLWHourly: HourlySale[];
-  rawLYHourly: HourlySale[];
 }
 
 /** The open investigation's Items grid: what it is filtered, sorted and paged
@@ -401,7 +378,7 @@ const initialState: SalesLedgerState = {
   ledgerLoading: false,
   reportLoading: false,
   top10Loading: false,
-  storeRead: { key: null, status: "ready" },
+  storeRead: { key: null, parts: allParts("ready") },
   storeCache: {},
   storeCacheOrder: [],
   recapMix: {},
@@ -596,19 +573,38 @@ const salesLedgerSlice = createSlice({
       const key = action.payload;
       const held = state.storeCache[key];
       Object.assign(state, held ?? NO_STORE_DATA);
-      state.storeRead = { key, status: held ? "ready" : "loading" };
+      state.storeRead = { key, parts: allParts(held ? "ready" : "loading") };
       state.storeCacheOrder = lruTouch(state.storeCacheOrder, key);
     },
-    /** A store's read failed. Ignored if another store is open by then. */
-    failStoreRead: (state, action: PayloadAction<string>) => {
-      if (state.storeRead.key === action.payload) state.storeRead.status = "error";
+    /** One of a store's six reads is in. It becomes the live rows only if that
+     *  store is still the open one; the whole set is cached once all six are. */
+    landStorePart: (
+      state,
+      action: PayloadAction<{
+        key: string;
+        part: PopupPart;
+        rows: (SubSale | HourlySale)[];
+      }>,
+    ) => {
+      const { key, part, rows } = action.payload;
+      if (state.storeRead.key !== key) return;
+      Object.assign(state, { [part]: rows });
+      state.storeRead.parts[part] = "ready";
+    },
+    /** One of a store's reads failed. Ignored if another store is open by then. */
+    failStorePart: (
+      state,
+      action: PayloadAction<{ key: string; part: PopupPart }>,
+    ) => {
+      const { key, part } = action.payload;
+      if (state.storeRead.key === key) state.storeRead.parts[part] = "error";
     },
     /**
      * Take one store's six arrays in and remember them under its key. They
      * become the live rows only if that store is still the open one.
      *
-     * One action rather than six, because the six are one answer: a partial
-     * cache entry would serve a store its subs and somebody else's hourly.
+     * Cached whole, never part by part: a partial entry would open as if it
+     * were complete, with a tab's rows missing.
      */
     cacheStoreData: (
       state,
@@ -617,7 +613,7 @@ const salesLedgerSlice = createSlice({
       const { key, data } = action.payload;
       if (state.storeRead.key === key) {
         Object.assign(state, data);
-        state.storeRead.status = "ready";
+        state.storeRead.parts = allParts("ready");
       }
 
       state.storeCache[key] = data;
@@ -842,7 +838,8 @@ export const {
   setReportLoading,
   setTop10Loading,
   openStoreRead,
-  failStoreRead,
+  landStorePart,
+  failStorePart,
   cacheStoreData,
   cacheRecapMix,
   cacheRecapExceptions,

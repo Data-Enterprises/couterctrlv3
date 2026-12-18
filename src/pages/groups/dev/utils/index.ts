@@ -38,3 +38,6 @@ export const groupsTabs: { id: GroupsTab; label: string }[] = [
     label: "Shared Groups",
   },
 ];
+
+/** A store column's skeleton: one figure, the add or remove square. */
+export const STORE_COLUMN_SKELETON_COLS = ["20px"];

@@ -23,6 +23,8 @@ import ScopeOpenPanel from "./ScopeOpenPanel";
 import StoreListControls from "./StoreListControls";
 import EventStoreCard from "./EventStoreCard";
 import TypePickerSheet from "./TypePickerSheet";
+import PhoneCardSkeleton from "../../skeleton/PhoneCardSkeleton";
+import SkeletonStatus from "../../skeleton/SkeletonStatus";
 
 interface EventListScreenProps {
   allLabel: string;
@@ -86,14 +88,17 @@ const EventListScreen = ({
           {/* ── the stores ──────────────────────────────────────── */}
           {multiStore &&
             (listBuilding ? (
-              <section
-                className="rounded-2xl border border-line_field bg-custom-white px-4 py-10 text-center text-[12.5px] text-content/95 shadow-md"
+              <div
+                className="flex flex-col gap-3"
                 style={{
                   animation: "delayed-fade-in 140ms ease-out 200ms both",
                 }}
               >
-                Building the list...
-              </section>
+                <SkeletonStatus label="Building the list" />
+                {Array.from({ length: 4 }, (_, i) => (
+                  <PhoneCardSkeleton key={i} />
+                ))}
+              </div>
             ) : listRows.length === 0 ? (
               <section className="rounded-2xl border border-line_field bg-custom-white px-4 py-8 text-center text-[12.5px] text-content/95 shadow-md">
                 {storeFilter.trim()

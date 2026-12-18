@@ -3,8 +3,10 @@ import { Decimal, sumDecimals } from "./core/Decimal";
 import type { AwgInvoice } from "./vendors/awg";
 import type { ReconcileResult } from "./vendors/awg";
 import { invoiceTotals } from "./vendors/awg/totals";
+import { exportLines } from "./vendors/awg/exportLines";
 import type { InvoiceRow, InvoiceLineRow } from "../../../interfaces";
-import type { DiscardedInvoice } from "../../../api/invoices";
+import type { AwgInvoiceLine } from "../../../api/invoices";
+import type { InvoiceEdit } from "./vendors/awg/applyEdit";
 // Defined in src/interfaces — Invoices. Re-exported for this page's files.
 export type { InvoiceRow, InvoiceLineRow } from "../../../interfaces";
 
@@ -77,13 +79,25 @@ const signed = (value: Decimal): string =>
  *  "something on this invoice is wrong". */
 const TEN_CENTS = new Decimal(10n, 2);
 
+/**
+ * `before` is the same invoice without the suggested corrections, given only
+ * while they are applied. Retail is compared with it. Cost keeps showing the
+ * file's figure, so it is compared with what the totals count instead:
+ * per-pound cost unrounded, less per-pound deals the line did not take off.
+ */
 const presentLines = (
   invoice: AwgInvoice,
   retails: Decimal[],
-): InvoiceLineRow[] =>
-  invoice.lineItems.map((record, index) => {
+  before?: AwgInvoice,
+): InvoiceLineRow[] => {
+  const retailsBefore = before ? invoiceTotals(before).lineRetails : null;
+  const counted = before ? exportLines([invoice]) : null;
+
+  return invoice.lineItems.map((record, index) => {
     const extCost = money(record.fields.cost_ext);
     const extRetail = retails[index];
+    const retailBefore = retailsBefore?.[index];
+    const net = counted?.[index]?.net;
     const billedUnits =
       count(record.fields.case_qty_billed).units *
       count(record.fields.pack).units;
@@ -107,16 +121,29 @@ const presentLines = (
       extCost: extCost.toString(),
       extRetail: extRetail.toString(),
       marginPct: marginPct(extCost, extRetail),
+      retailBefore:
+        retailBefore && !retailBefore.equals(extRetail)
+          ? retailBefore.toString()
+          : null,
+      costCounted:
+        net && !net.equals(extCost) ? net.divideBy(1n, 4).toString() : null,
     };
   });
+};
 
+/**
+ * `unsuggested` is the same invoices, in the same order, with every hand
+ * correction but not the suggested ones. While those are applied, it is what
+ * tells which cells they changed.
+ */
 export const presentInvoices = (
   invoices: AwgInvoice[],
   reconciliation: ReconcileResult[],
+  unsuggested?: AwgInvoice[],
 ): InvoiceRow[] => {
   const byInvoice = new Map(reconciliation.map((r) => [r.invoiceNbr, r]));
 
-  return invoices.map((invoice) => {
+  return invoices.map((invoice, at) => {
     const result = byInvoice.get(invoice.invoiceNbr);
     // The derived side of the checks, so the figures above them agree.
     const figures = invoiceTotals(invoice);
@@ -168,19 +195,84 @@ export const presentInvoices = (
       })),
       // Judged across the lines, not one at a time: a random-weight line's
       // retail depends on the lines beside it — see `vendors/awg/retail`.
-      lines: presentLines(invoice, figures.lineRetails),
+      lines: presentLines(
+        invoice,
+        figures.lineRetails,
+        invoice.suggested ? unsuggested?.[at] : undefined,
+      ),
     };
   });
 };
 
 /**
- * Invoices the server would not save, in one line: each by number with the
- * server's own reason, since the reason is what says how to fix it.
+ * Why a send failed, in the server's words. A refusal is `msg`; a store the
+ * user cannot use is `detail`; a value the table cannot hold is a list of
+ * `detail` entries whose `loc` points into `lines`, so the first is named by
+ * its invoice and line rather than its place in the request.
  */
-export const discardedText = (list: DiscardedInvoice[]): string =>
-  list
-    .map(
-      (d) =>
-        `${d.invoiceNumber ? `invoice ${d.invoiceNumber}` : "an invoice with no number"} (${d.error})`,
-    )
-    .join("; ");
+export const refusalText = (
+  failure: unknown,
+  lines: AwgInvoiceLine[],
+): string => {
+  const data = (failure as { response?: { data?: unknown } } | null)?.response
+    ?.data as { msg?: unknown; detail?: unknown } | undefined;
+  if (typeof data?.msg === "string" && data.msg) return data.msg;
+  if (typeof data?.detail === "string" && data.detail) return data.detail;
+  if (Array.isArray(data?.detail) && data.detail.length > 0) {
+    const first = data.detail[0] as { loc?: unknown[]; msg?: string };
+    const [, part, at, field] = first.loc ?? [];
+    const line = part === "lines" && typeof at === "number" ? lines[at] : undefined;
+    const where = line
+      ? `Invoice ${line.invoice_nbr}, line ${line.line_number}, ${String(field)}: `
+      : "";
+    return `${where}${first.msg ?? "a value was refused"}`;
+  }
+  return "The send could not be completed.";
+};
+
+/** One correction's place: invoice, field and line, as one key. */
+const editKey = (edit: InvoiceEdit): string =>
+  [edit.docId, edit.kind, edit.field, edit.rowIndex ?? ""].join("\0");
+
+/**
+ * What one Ctrl+Z undoes, in words: going from `current` back to `before`.
+ * Names the invoice and line when one correction changes, since it may be in a
+ * card that is closed or scrolled away; counts them when several come back.
+ */
+export const undoneText = (
+  current: InvoiceEdit[],
+  before: InvoiceEdit[],
+  rows: InvoiceRow[],
+): string => {
+  const byKey = (list: InvoiceEdit[]) =>
+    new Map(
+      list
+        .filter((edit) => edit.kind !== "suggested")
+        .map((edit) => [editKey(edit), edit]),
+    );
+  const now = byKey(current);
+  const then = byKey(before);
+  const changed = [...new Set([...now.keys(), ...then.keys()])].filter(
+    (key) => now.get(key)?.value !== then.get(key)?.value,
+  );
+
+  if (changed.length > 1) return `Put back ${changed.length} corrections`;
+  const edit = changed.length === 1 ? (now.get(changed[0]) ?? then.get(changed[0])) : undefined;
+  if (!edit) return "Undid the last change";
+  const invoice =
+    rows.find((row) => row.id === edit.docId)?.invoiceNbr ?? edit.docId;
+  const line =
+    edit.kind === "line" && edit.rowIndex !== undefined
+      ? `, line ${edit.rowIndex + 1}`
+      : "";
+  return `Undid the last change | invoice ${invoice}${line}`;
+};
+
+/** The invoices an export could not date, five named at most:
+ *  "No delivery date on 2 invoices — 0087755, 0087756." */
+export const undatedText = (invoiceNbrs: string[]): string =>
+  `No delivery date on ${invoiceNbrs.length} invoice${
+    invoiceNbrs.length === 1 ? "" : "s"
+  } — ${invoiceNbrs.slice(0, 5).join(", ")}${
+    invoiceNbrs.length > 5 ? " and others" : ""
+  }.`;

@@ -3,7 +3,8 @@ import { calculateCogs } from "../../../../utils/cogs";
 import { shiftIso } from "../../../../utils/grading";
 import { rowPricedUnits as pricedUnits } from "../../../../utils/pricedUnits";
 import { normalizeProductCode } from "../../../../utils/productCode";
-import { MOVEMENT_DAYS, round2, round1, pctMove, daySpan } from "./metrics";
+import { MOVEMENT_DAYS, stockMovement } from "../../../../utils/stockMovement";
+import { round2, round1, pctMove } from "./metrics";
 
 // Interfaces
 import type {
@@ -14,7 +15,6 @@ import type {
 import type {
   DayPoint,
   PeriodTotals,
-  StockMovement,
   SinceDelivery,
   ReportItem,
   Verdict,
@@ -147,20 +147,12 @@ export const buildReport = (
       ...lw.filter((r) => r.sale_date.slice(0, 10) < windowStart),
     ].filter((r) => r.sale_date.slice(0, 10) >= movementStart);
 
-    const soldInSpan = movementSales.reduce((s, r) => s + pricedUnits(r), 0);
-    const inSpan = receipts.filter((r) => r.date.slice(0, 10) >= movementStart);
-    const receivedInSpan = inSpan.reduce((s, r) => s + r.sellingUnits, 0);
-    const movement: StockMovement | null =
-      movementSales.length > 0 || receivedInSpan > 0
-        ? {
-            days: daySpan(movementStart, windowEnd),
-            start: movementStart,
-            received: round1(receivedInSpan),
-            sold: round1(soldInSpan),
-            net: round1(receivedInSpan - soldInSpan),
-            deliveries: inSpan.length,
-          }
-        : null;
+    const movement = stockMovement(
+      movementStart,
+      windowEnd,
+      movementSales,
+      receipts,
+    );
 
     // Anchored to the last delivery rather than a span, so it needs no opening
     // balance — but only when that delivery is inside the days we hold sales

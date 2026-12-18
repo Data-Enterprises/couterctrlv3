@@ -5,6 +5,7 @@ import { useEventPerfCtx } from "../hooks";
 import { formatCurrency2, formatDateSimple } from "../../../utils";
 import { receiptLabel, type EventGroupRow, type EventReceipt } from "../utils";
 import { fmtInt } from "../utils/display";
+import { PHONE_ROW_SKELETON } from "../../skeleton/utils";
 
 // Interfaces
 import type { EventSort } from "../../../features/dev/devEventPerfSlice";
@@ -16,6 +17,7 @@ import MobileSortChips from "../../mobile/MobileSortChips";
 import PairedBars from "../../mobile/perf/PairedBars";
 import { TY_COLOR } from "../../mobile/perf/perfColors";
 import Empty from "./Empty";
+import SkeletonRows from "../../skeleton/SkeletonRows";
 
 interface EventDrillListProps {
   view: "cashiers" | "receipts";
@@ -92,11 +94,9 @@ const EventDrillList = ({
 
   const spinner = (
     <div
-      className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-content/95"
       style={{ animation: "delayed-fade-in 140ms ease-out 200ms both" }}
     >
-      <span className="cc-spinner" style={{ borderTopColor: TY_COLOR }} />
-      Building the list...
+      <SkeletonRows label="Building the list" rows={8} {...PHONE_ROW_SKELETON} />
     </div>
   );
 

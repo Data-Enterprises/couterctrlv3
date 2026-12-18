@@ -1,5 +1,7 @@
 // Interfaces
-import type { DayDot } from "../../../../../interfaces";
+import type { TopItemPricePoint, TopItemRow } from "../../../../../api/topItems";
+import type { DayDot, HourlySale, StockMovement, SubSale } from "../../../../../interfaces";
+import type { PopupReadStatus } from "../../interfaces";
 import type { DayMatchedTotals, LyWindow } from "../../utils/ledgerUtils";
 
 export type PopupTab =
@@ -44,4 +46,59 @@ export interface HeaderTotals {
   headerLWDays: number;
   headerDays: number;
   noLyHistory: boolean;
+}
+
+/**
+ * One store-week's top items, all three windows.
+ *
+ * The baselines are held WITH the rows rather than beside them: a hit that
+ * restored this week but not last week would send all three calls out again,
+ * which is the whole cost the cache exists to avoid.
+ */
+export interface TopItemsEntry {
+  rows: TopItemRow[];
+  points: TopItemPricePoint[];
+  lw: TopItemRow[];
+  ly: TopItemRow[];
+}
+
+/** Which store and week the popup's live rows are for, and how each of its
+ *  six reads stands, so a tab can draw once the reads it uses are in. */
+export interface StoreRead {
+  key: string | null;
+  parts: Record<PopupPart, PopupReadStatus>;
+}
+
+/** One store's popup rows, as the six calls return them. */
+export interface PopupStoreData {
+  rawSubs: SubSale[];
+  rawLWSubs: SubSale[];
+  rawLYSubs: SubSale[];
+  rawHourly: HourlySale[];
+  rawLWHourly: HourlySale[];
+  rawLYHourly: HourlySale[];
+}
+
+/** One of the six. */
+export type PopupPart = keyof PopupStoreData;
+
+/** What one item's 14 days came to. `movement` is null when it neither arrived
+ *  nor sold; `weighed` says the figures are pounds. */
+export interface ItemMovement {
+  movement: StockMovement | null;
+  weighed: boolean;
+}
+
+/** An item's 14 days as a tab draws them: the dates, and how the read stands. */
+export interface ItemMovementRead {
+  status: PopupReadStatus;
+  /** "Dec 4 – Dec 17" */
+  dates: string;
+  figures: MovementFigure[];
+}
+
+/** One figure of the Unit Movement block, worded. */
+export interface MovementFigure {
+  label: string;
+  value: string;
 }

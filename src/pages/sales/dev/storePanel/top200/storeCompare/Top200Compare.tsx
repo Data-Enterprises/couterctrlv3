@@ -16,9 +16,10 @@ import {
   type CompareFilter,
   type CompareMetric,
 } from "./utils/topItemsCompare";
+import { LIST_SKELETONS } from "../../utils";
 
 // Components
-import LoadingIndicator from "../../../../../../components-dev/loading/LoadingIndicator";
+import SplitSkeleton from "../../../../../../components-dev/skeleton/SplitSkeleton";
 import UpcContextMenu from "../../../../../../components-dev/UpcContextMenu";
 import CompareFilters from "./components/CompareFilters";
 import CompareHeadline from "./components/CompareHeadline";
@@ -138,9 +139,11 @@ const Top200Compare = ({
 
   if (loading) {
     return (
-      <div className="relative h-full">
-        <LoadingIndicator message="Reading both stores' top 200" />
-      </div>
+      <SplitSkeleton
+        label="Reading both stores' top 200"
+        headline
+        {...LIST_SKELETONS.top200Compare}
+      />
     );
   }
 

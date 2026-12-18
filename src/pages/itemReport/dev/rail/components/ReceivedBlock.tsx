@@ -21,6 +21,7 @@ import Head from "./Head";
 import Line from "./Line";
 import ShowAll from "./ShowAll";
 import ReceiptDetail from "./ReceiptDetail";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface ReceivedBlockProps {
   fold: Fold;
@@ -71,9 +72,11 @@ const ReceivedBlock = ({
         (lastDays ?? 0) > 21 ? "text-severity_critical_text" : "text-content"
       }
     >
-      {receipts.length === 0 ? (
+      {receipts.length === 0 && !receivingComplete ? (
+        <SkeletonRows label="Reading deliveries" rows={3} figures={2} />
+      ) : receipts.length === 0 ? (
         <div className="text-[12px] text-content">
-          {receivingComplete ? `None in ${lookbackDays} days` : "Reading…"}
+          {`None in ${lookbackDays} days`}
         </div>
       ) : (
         <>

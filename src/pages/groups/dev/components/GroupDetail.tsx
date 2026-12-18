@@ -14,16 +14,16 @@ import {
 } from "../../../../api/groups";
 
 // Utils
-import { byFilter } from "../utils";
+import { byFilter, STORE_COLUMN_SKELETON_COLS } from "../utils";
 
 // Interfaces
 import type { Group } from "../../../../features/groupSlice";
 import type { JsonError, StoreWithGroupStatus } from "../../../../interfaces";
 
 // Components
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import IconButton from "../../../../components-dev/IconButton";
 import ConfirmModal from "../../../../components-dev/ConfirmModal";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import { PencilIcon, TrashIcon } from "@heroicons/react/20/solid";
 import StoreColumn from "./StoreColumn";
 
@@ -208,8 +208,19 @@ const GroupDetail = ({ group, onRenamed, onDeleted }: GroupDetailProps) => {
 
       <div data-help="assign" className="flex-1 min-h-0 p-4">
         {stores === null ? (
-          <div className="relative min-h-[260px]">
-            <LoadingIndicator message="Loading stores" />
+          <div className="h-full flex gap-3">
+            {!readOnly && (
+              <SkeletonRows
+                label="Loading stores"
+                rows={10}
+                cols={STORE_COLUMN_SKELETON_COLS}
+              />
+            )}
+            <SkeletonRows
+              label={readOnly ? "Loading stores" : undefined}
+              rows={10}
+              cols={STORE_COLUMN_SKELETON_COLS}
+            />
           </div>
         ) : (
           <div className="h-full flex gap-3">

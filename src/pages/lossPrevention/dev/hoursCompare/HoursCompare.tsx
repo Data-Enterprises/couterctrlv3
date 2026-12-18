@@ -11,6 +11,7 @@ import { setCounterpart } from "../../../../features/dev/devLossPreventionSlice"
 // Utils
 import { exceptionRowsOf } from "../utils/lines";
 import { hourCompareRows, hourPairs, hourTypeBreakdown } from "./utils";
+import { HOURS_SKELETON } from "../../../../components-dev/compare/hours/utils";
 
 // Interfaces
 import type { HourWords } from "../../../../components-dev/compare/hours/interfaces";
@@ -18,7 +19,7 @@ import type { HourWords } from "../../../../components-dev/compare/hours/interfa
 // Components
 import HoursCompareView from "../../../../components-dev/compare/hours/HoursCompareView";
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SplitSkeleton from "../../../../components-dev/skeleton/SplitSkeleton";
 import PageInfoButton from "../../../../components-dev/PageInfoButton";
 import TypePicker from "../components/TypePicker";
 
@@ -59,8 +60,8 @@ const HoursCompare = () => {
       <div className="cc-notice text-[12px]">{cp.storeName}&rsquo;s exceptions could not be loaded.</div>
     </div>
   ) : theirLines.loading ? (
-    <div className="relative flex-1">
-      <LoadingIndicator message="Loading hours" />
+    <div className="flex-1 min-h-0">
+      <SplitSkeleton label="Loading hours" headline {...HOURS_SKELETON} />
     </div>
   ) : !rows.length ? (
     <EmptyPrompt title="No exceptions" description="Neither store had exceptions this week" />
