@@ -29,7 +29,7 @@ const EvohTab = () => {
   const { twStart, twEnd } = useWeekWindow();
   const { status, rows, step, steps, retry } = useEvohWeek();
   const grid = useEvohGrid(rows);
-  const { ref, narrow, short } = usePanelSize(1080, 520);
+  const { ref, narrow, short } = usePanelSize(780, 640);
   const ready = status === "ready";
   const totals = ready ? grid.totals : null;
 
@@ -72,27 +72,30 @@ const EvohTab = () => {
       <EvohKpis totals={totals} />
 
       <div
-        className={`flex-1 min-h-0 flex gap-4 p-4 ${narrow ? "flex-col" : ""} ${
-          narrow || short ? "overflow-y-auto thin-scrollbar" : ""
+        className={`flex-1 min-h-0 flex ${short ? "gap-3 p-3" : "gap-4 p-4"} ${
+          narrow ? "flex-col overflow-y-auto thin-scrollbar" : ""
         }`}
       >
         {/* The padding leaves room for the cards' shadows where it scrolls. */}
         <div
           className={
             narrow
-              ? "flex-shrink-0 grid grid-cols-2 gap-4"
-              : "w-[320px] -m-2 p-2 flex-shrink-0 flex flex-col gap-4 overflow-y-auto thin-scrollbar"
+              ? "flex-shrink-0 grid grid-cols-2 items-start gap-4"
+              : `w-[calc(27%+16px)] min-w-[266px] max-w-[336px] -m-2 p-2 flex-shrink-0 flex flex-col overflow-y-auto thin-scrollbar ${
+                  short ? "gap-3" : "gap-4"
+                }`
           }
         >
-          <AddsUpCard totals={totals} />
+          <AddsUpCard totals={totals} short={short} />
           <SideCards
             averages={totals?.averages ?? null}
             bands={ready ? grid.bands : null}
             pick={grid.pick}
             onPick={grid.setPick}
+            short={short}
           />
         </div>
-        <div className={`flex-1 min-w-0 ${narrow || short ? "min-h-[440px]" : "min-h-0"}`}>
+        <div className={`flex-1 min-w-0 ${narrow ? "min-h-[440px]" : "min-h-0"}`}>
           {ready ? <EvohGrid grid={grid} /> : <GridSkeleton />}
         </div>
       </div>

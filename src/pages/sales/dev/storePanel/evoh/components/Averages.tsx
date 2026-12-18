@@ -4,18 +4,24 @@ import { itemCount, money, pairFigures, tenth } from "../utils/format";
 // Interfaces
 import type { EvohAverages } from "../interfaces";
 
+// Components
+import AveragesTable from "./AveragesTable";
+
 interface AveragesProps {
   averages: EvohAverages;
+  /** One line an average, for a short panel. */
+  short: boolean;
 }
 
 /** The averages over what is on hand, a unit and a pound apart. */
-const Averages = ({ averages: a }: AveragesProps) => {
+const Averages = ({ averages: a, short }: AveragesProps) => {
   if (!a.items)
     return (
       <p className="text-[13px] text-content">
         No stock left in these items, so there is nothing to average
       </p>
     );
+  if (short) return <AveragesTable averages={a} />;
   const rows = [
     { label: "Avg cost", figures: pairFigures(a.cost, money, "a unit", "a lb") },
     { label: "Avg sold price", figures: pairFigures(a.price, money, "a unit", "a lb") },

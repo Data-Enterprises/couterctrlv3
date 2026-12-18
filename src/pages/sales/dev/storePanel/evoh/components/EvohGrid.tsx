@@ -43,7 +43,7 @@ const EvohGrid = ({ grid }: EvohGridProps) => {
           }}
           above={<GridFilters grid={grid} />}
           slides={grid.slides.map((s, i) => ({
-            label: s.label,
+            label: narrow ? SLIDES[i].brief : s.label,
             count: s.rows.length,
             body: (
               <EvohList

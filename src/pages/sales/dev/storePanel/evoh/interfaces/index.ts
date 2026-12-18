@@ -65,6 +65,8 @@ export type EvohGridState = ReturnType<typeof useEvohGrid>;
 export interface EvohBand {
   pick: EvohPick;
   label: string;
+  /** Its name where there is less room. */
+  brief: string;
   items: number;
   value: number;
   /** Its bar's width, against the biggest band. */

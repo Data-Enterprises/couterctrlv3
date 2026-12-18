@@ -16,7 +16,7 @@ interface EvohKpisProps {
 const EvohKpis = ({ totals: t }: EvohKpisProps) => (
   <div
     data-help="evoh-kpis"
-    className="flex-shrink-0 grid grid-cols-[1.3fr_repeat(5,minmax(0,1fr))] divide-x divide-line_hair border-y border-line_hair bg-fill_soft"
+    className="flex-shrink-0 grid grid-cols-[minmax(0,1.25fr)_repeat(4,minmax(0,1fr))_minmax(0,1.25fr)] divide-x divide-line_hair border-y border-line_hair bg-fill_soft"
   >
     <EvohKpi
       hero

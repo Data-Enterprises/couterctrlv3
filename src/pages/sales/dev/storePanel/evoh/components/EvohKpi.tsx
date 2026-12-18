@@ -12,7 +12,7 @@ interface EvohKpiProps {
 
 /** One figure of the KPI band, or bars where it will land. */
 const EvohKpi = ({ label, value, sub, hero = false, negative = false }: EvohKpiProps) => (
-  <div className="min-w-0 px-3 py-2 text-center">
+  <div className="min-w-0 px-2 py-2 text-center">
     <div className="truncate text-[10px] cc-caps-strong">{label}</div>
     {value === null ? (
       <div className="flex flex-col items-center justify-center gap-2 h-[42px]">

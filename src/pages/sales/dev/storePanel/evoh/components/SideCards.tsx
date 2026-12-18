@@ -16,11 +16,13 @@ interface SideCardsProps {
   bands: EvohBand[] | null;
   pick: EvohPick;
   onPick: (pick: EvohPick) => void;
+  /** Closer rows, for a short panel. */
+  short: boolean;
 }
 
 /** The averages for what the grid shows, and its items by sell-through. */
-const SideCards = ({ averages, bands, pick, onPick }: SideCardsProps) => (
-  <div className={`flex-1 min-h-[300px] min-w-0 overflow-hidden ${DAY_CARD}`}>
+const SideCards = ({ averages, bands, pick, onPick, short }: SideCardsProps) => (
+  <div className={`flex-1 ${short ? "min-h-[180px]" : "min-h-[300px]"} min-w-0 overflow-hidden ${DAY_CARD}`}>
     <Carousel
       bare
       fill
@@ -29,17 +31,17 @@ const SideCards = ({ averages, bands, pick, onPick }: SideCardsProps) => (
         {
           label: "Averages",
           body: averages ? (
-            <Averages averages={averages} />
+            <Averages averages={averages} short={short} />
           ) : (
-            <SkeletonRows rows={4} figures={1} height={56} />
+            <SkeletonRows rows={short ? 5 : 4} figures={1} height={short ? 21 : 56} />
           ),
         },
         {
           label: "Sell-through",
           body: bands ? (
-            <SellThrough bands={bands} pick={pick} onPick={onPick} />
+            <SellThrough bands={bands} pick={pick} onPick={onPick} short={short} />
           ) : (
-            <SkeletonRows rows={5} figures={1} height={44} />
+            <SkeletonRows rows={5} figures={1} height={short ? 24 : 44} />
           ),
         },
       ]}
