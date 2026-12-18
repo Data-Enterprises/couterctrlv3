@@ -60,14 +60,15 @@ export const createCompany = async (
       Authorization: "Bearer " + token,
     },
     url: url + "company/create_company",
+    // Blank fields go as empty strings; a blank zip or email goes as null, which the backend accepts.
     data: {
       company_name: data.name,
       address: data.address,
       city: data.city,
       state: data.state,
-      zip: data.zip,
+      zip: data.zip || null,
       phone: data.phone,
-      contact_email: data.contact_email,
+      contact_email: (data.contact_email ?? "").trim() || null,
       ...parentField(parent),
     },
   });
@@ -87,15 +88,16 @@ export const updateCompany = async (
       Authorization: "Bearer " + token,
     },
     url: url + "company/update_company",
+    // As create: blank text fields as empty strings, a blank zip or email as null.
     data: {
       company_id: data.id,
       company_name: data.name,
       address: data.address,
       city: data.city,
       state: data.state,
-      zip: data.zip,
+      zip: data.zip || null,
       phone: data.phone,
-      contact_email: data.contact_email,
+      contact_email: (data.contact_email ?? "").trim() || null,
       ...parentField(parent),
     },
   });

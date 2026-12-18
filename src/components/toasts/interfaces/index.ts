@@ -1,10 +1,14 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { ToastAnimationType, ToastType } from "../types";
 
 export interface ToastProviderProps {
   children: ReactNode;
   autoClose?: boolean;
   duration?: number;
+  /** What draws the toasts. Today's container when not given. */
+  container?: ComponentType<ToastContainerProps>;
+  /** The container closes each toast itself, so the provider sets no timers. */
+  selfTimed?: boolean;
 }
 
 export interface ToastOptions {

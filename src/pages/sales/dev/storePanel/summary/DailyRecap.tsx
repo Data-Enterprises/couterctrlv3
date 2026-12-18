@@ -1,6 +1,7 @@
 // Hooks
 import { useEffect, useMemo, useState } from "react";
 import { useSalesCtx } from "../../hooks";
+import { useStoreReadOf } from "../hooks";
 import { useDayMix } from "./hooks/useDayMix";
 import { usePanelSize } from "./hooks/usePanelSize";
 import { useWeekExceptions } from "./hooks/useWeekExceptions";
@@ -46,7 +47,8 @@ interface DailyRecapProps {
  * chosen in Stores. Its download is Items Sold in Export CSV.
  *
  * Everything but a day's item count and price mix, and the week's exceptions,
- * comes from what the popup already loaded for Sub depts and Hourly. The item
+ * comes from this week's subs and hours, two of the popup's six reads; each
+ * card fills in as the reads it uses land, not when all six have. The item
  * rows are read a day at a time; the exceptions for every day of the week at
  * once, from Loss Prevention's summary (/cashiers/).
  *
@@ -61,7 +63,19 @@ const DailyRecap = ({
   days: dayDots,
   selectedDate,
 }: DailyRecapProps) => {
-  const { rawSubs, rawHourly } = useSalesCtx();
+  const { rawSubs: liveSubs, rawHourly: liveHourly } = useSalesCtx();
+  // This week's subs and hours, once each has landed for this store; until
+  // then none, so a card never draws the last store's rows.
+  const subsRead = useStoreReadOf(storeId, storeNumber, ["rawSubs"]);
+  const hoursRead = useStoreReadOf(storeId, storeNumber, ["rawHourly"]);
+  const rawSubs = useMemo(
+    () => (subsRead === "ready" ? liveSubs : []),
+    [subsRead, liveSubs],
+  );
+  const rawHourly = useMemo(
+    () => (hoursRead === "ready" ? liveHourly : []),
+    [hoursRead, liveHourly],
+  );
   // The popup rebuilds its date list on every render; key it on its content
   // so nothing below re-runs (or re-asks) unless the week really changed.
   const datesKey = datesIn.join(",");
@@ -135,6 +149,8 @@ const DailyRecap = ({
           money={money}
           mix={mix}
           exceptions={exceptions}
+          subsRead={subsRead}
+          hoursRead={hoursRead}
           withPounds={withPounds}
           narrow={narrow}
           short={short}

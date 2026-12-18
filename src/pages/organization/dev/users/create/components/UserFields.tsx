@@ -20,6 +20,7 @@ import {
   passwordRules,
 } from "../../../../../../utils/passwordRules";
 import { NOT_AVAILABLE } from "../utils/wizardRules";
+import { NOT_VALID_EMAIL, emailOk } from "../utils/email";
 import { nextUp } from "../utils";
 
 // Interfaces
@@ -84,6 +85,16 @@ const UserFields = ({ onValidityChange, editing }: UserFieldsProps) => {
 
   const handleEmailValidation = () => {
     if (ctx.userInfo.email.length === 0) return;
+    // The format first: only an address the server would take is checked for availability.
+    if (!emailOk(ctx.userInfo.email)) {
+      ctx.dispatch(
+        setAvailableEmailDetails({
+          availableEmailText: NOT_VALID_EMAIL,
+          emailTextColor: "text-brand_danger",
+        }),
+      );
+      return;
+    }
     if (
       editing &&
       ctx.userInfo.email.trim().toLowerCase() ===
@@ -118,12 +129,13 @@ const UserFields = ({ onValidityChange, editing }: UserFieldsProps) => {
   };
 
   /**
-   * User info is complete. In Add the password must meet the listed rules, and
-   * a username or email marked Not available holds Continue.
+   * User info is complete. In Add the password must meet the listed rules, the
+   * email must pass the server's rules, and a username or email marked Not
+   * available holds Continue.
    */
   const canContinue =
     ctx.userInfo.username.trim() !== "" &&
-    ctx.userInfo.email.trim() !== "" &&
+    emailOk(ctx.userInfo.email) &&
     (ctx.userInfo.first_name.trim() !== "" || !!editing?.blankNames?.first) &&
     (ctx.userInfo.last_name.trim() !== "" || !!editing?.blankNames?.last) &&
     (editing !== undefined ||
@@ -226,7 +238,8 @@ const UserFields = ({ onValidityChange, editing }: UserFieldsProps) => {
             autoComplete="off"
             value={ctx.userInfo.email}
             setValue={(v) =>
-              ctx.dispatch(setUserInfo({ key: "email", value: v }))
+              // An email never holds a space, so the field trims as it is typed or pasted.
+              ctx.dispatch(setUserInfo({ key: "email", value: v.trim() }))
             }
             className="py-2 text-[13px]"
             validateEmail={handleEmailValidation}

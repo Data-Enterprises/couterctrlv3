@@ -1,3 +1,6 @@
+// Hooks
+import { useEventPerfCtx } from "../hooks";
+
 // Utils
 import { formatCurrency2, formatDateSimple } from "../../../utils";
 import { receiptLabel, type EventGroupRow, type EventReceipt } from "../utils";
@@ -75,6 +78,7 @@ const EventDrillList = ({
   remaining,
   onShowMore,
 }: EventDrillListProps) => {
+  const { higherIsWorse } = useEventPerfCtx();
   const fmt = measure === "amount" ? formatCurrency2 : fmtInt;
   const listMax = Math.max(
     ...rows.map((r) =>
@@ -239,6 +243,7 @@ const EventDrillList = ({
                   labels={["WK", "AVG"]}
                   format={fmt}
                   compact
+                  higherIsWorse={higherIsWorse}
                 />
               </div>
             </button>

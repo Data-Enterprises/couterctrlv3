@@ -8,6 +8,8 @@ import type { TransactionListItem } from "../../../../../interfaces";
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
 import BottomSheet from "../../../../../components-dev/BottomSheet";
+import Bar from "../../../../../components-dev/skeleton/Bar";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 
 interface CpnReceiptSheetProps {
   /** The receipt's lines; empty while it loads. */
@@ -33,7 +35,7 @@ const CpnReceiptSheet = ({
       <div className="px-4 pb-3 border-b border-line_hair flex items-start justify-between gap-2">
         <div>
           <div className="text-[13px] font-bold text-content">
-            {txMeta?.cashier_name ?? "Loading…"}
+            {txMeta ? txMeta.cashier_name : <Bar w="120px" h={13} />}
             {txMeta?.terminal && (
               <span className="ml-2 text-[10px] font-normal text-content/95">
                 Terminal {txMeta.terminal}
@@ -59,9 +61,7 @@ const CpnReceiptSheet = ({
         )}
       </div>
       {txLines.length === 0 ? (
-        <div className="py-8 text-center text-[11px] text-content/95">
-          Loading transaction…
-        </div>
+        <SkeletonRows label="Loading transaction" rows={6} figures={3} />
       ) : (
         <>
           <div className="overflow-y-auto max-h-[420px]">

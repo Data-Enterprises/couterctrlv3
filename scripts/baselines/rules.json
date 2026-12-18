@@ -133,6 +133,9 @@
   "src/components-dev/modals/ExportModal.tsx": {
     "any-in-props": 1
   },
+  "src/components-dev/toasts/utils/index.ts": {
+    "commented-code": 1
+  },
   "src/components/Carousel.tsx": {
     "doc-comment": 1,
     "labels": 1
@@ -180,9 +183,6 @@
     "labels": 1
   },
   "src/components/toasts/ToastContext.ts": {
-    "labels": 1
-  },
-  "src/components/toasts/ToastProvider.tsx": {
     "labels": 1
   },
   "src/components/toasts/hooks/useToast.ts": {
@@ -296,8 +296,7 @@
     "labels": 1
   },
   "src/main.tsx": {
-    "commented-code": 2,
-    "labels": 2
+    "commented-code": 2
   },
   "src/pages/exportBuilder/dev/preview/components/CsvTable.tsx": {
     "commented-code": 2
@@ -429,9 +428,6 @@
     "labels": 1,
     "shape-props-name": 1
   },
-  "src/pages/invoices/dev/core/encodeField.ts": {
-    "labels": 1
-  },
   "src/pages/invoices/dev/core/fixedWidth.ts": {
     "labels": 1
   },
@@ -467,16 +463,10 @@
   "src/pages/invoices/dev/vendors/awg/exportLines.ts": {
     "labels": 1
   },
-  "src/pages/invoices/dev/vendors/awg/exportOrders.ts": {
-    "labels": 1
-  },
   "src/pages/invoices/dev/vendors/awg/group.ts": {
     "labels": 1
   },
   "src/pages/invoices/dev/vendors/awg/index.ts": {
-    "labels": 1
-  },
-  "src/pages/invoices/dev/vendors/awg/rebuildFile.ts": {
     "labels": 1
   },
   "src/pages/invoices/dev/vendors/awg/reconcile.ts": {
@@ -719,7 +709,8 @@
   },
   "src/pages/quicksight/dev/Dashboard.tsx": {
     "doc-comment": 1,
-    "labels": 1
+    "labels": 1,
+    "loading-spinner": 1
   },
   "src/pages/receivers/Receivers.tsx": {
     "labels": 1

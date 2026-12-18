@@ -1,5 +1,6 @@
 // Utils
 import { measureOf } from "../../utils/signals";
+import { PERF_LIST_COLS } from "../../../../../components-dev/skeleton/utils";
 
 // Interfaces
 import type { LpMetric } from "../../../../../features/dev/devLossPreventionSlice";
@@ -9,6 +10,9 @@ import type { LedgerSortCol } from "../interfaces";
 
 /** The width of the This wk column, header and cells. */
 export const TY_COL_W = 64;
+
+/** The ledger's skeleton columns: This wk and vs Usual, a Performance list's first two. */
+export const LEDGER_SKELETON_COLS = PERF_LIST_COLS.slice(0, 2);
 
 /** The header switch's choices, in order: exception dollars or units. */
 export const METRIC_CHOICES: LpMetric[] = ["amount", "qty"];

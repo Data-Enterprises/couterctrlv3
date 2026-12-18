@@ -100,7 +100,7 @@ describe("StoreChecklist", () => {
     expect(screen.getByText("S&C Foods 9")).toBeTruthy();
     expect(screen.queryByText("S&C Foods 54")).toBeNull();
 
-    await userEvent.type(screen.getByLabelText("Find a store"), "54");
+    await userEvent.type(screen.getByPlaceholderText(/Find a store/), "54");
     expect(screen.getByText("S&C Foods 54")).toBeTruthy();
   });
 
@@ -128,7 +128,7 @@ describe("StoreChecklist", () => {
       />,
     );
     await userEvent.click(screen.getByText("S&C Foods 54"));
-    await userEvent.type(screen.getByLabelText("Find a store"), "75");
+    await userEvent.type(screen.getByPlaceholderText(/Find a store/), "75");
     expect(screen.queryByText("S&C Foods 54")).toBeNull();
     expect(last(spy).picked).toEqual([540]);
     expect(screen.getByText("1 picked")).toBeTruthy();

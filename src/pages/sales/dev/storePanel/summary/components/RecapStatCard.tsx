@@ -1,9 +1,12 @@
 // Utils
-import { DAY_CARD } from "../utils/recapGrid";
+import { statCard } from "../utils/recapGrid";
 
 // Interfaces
 import type { ReactNode } from "react";
 import type { StatRow } from "../interfaces";
+
+// Components
+import Bar from "../../../../../../components-dev/skeleton/Bar";
 
 interface RecapStatCardProps {
   title: string;
@@ -22,7 +25,7 @@ interface RecapStatCardProps {
  * Money, Baskets and Exceptions are all this shape, so they read alike: the
  * figure that answers the card first, the working underneath. `children`
  * goes under the lines (Money's price mix); `action` sits at the right of
- * the title (Baskets' View items).
+ * the title (Baskets' View items). A line still being read shows a bar.
  */
 const RecapStatCard = ({
   title,
@@ -33,10 +36,7 @@ const RecapStatCard = ({
   action,
   children,
 }: RecapStatCardProps) => (
-  <section
-    aria-label={title}
-    className={`${DAY_CARD} h-full min-w-0 flex flex-col px-[18px] ${short ? "pt-2.5 pb-2" : "pt-3.5 pb-3"}`}
-  >
+  <section aria-label={title} className={statCard(short)}>
     <div className="flex items-center justify-between gap-2">
       <h4 className="text-[14px] font-semibold text-content">{title}</h4>
       {action}
@@ -63,10 +63,16 @@ const RecapStatCard = ({
             } text-[14px] text-content`}
           >
             <span className="min-w-0 truncate">{r.label}</span>
-            <span className="tabular-nums whitespace-nowrap">
-              <span className="font-semibold">{r.value}</span>
-              {r.sub && <span className="text-[13px]">{r.sub}</span>}
-            </span>
+            {r.pending ? (
+              <span className="flex-none w-12 self-center">
+                <Bar h={12} />
+              </span>
+            ) : (
+              <span className="tabular-nums whitespace-nowrap">
+                <span className="font-semibold">{r.value}</span>
+                {r.sub && <span className="text-[13px]">{r.sub}</span>}
+              </span>
+            )}
           </div>
         ))}
       </div>

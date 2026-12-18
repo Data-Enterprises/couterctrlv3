@@ -39,12 +39,7 @@ const RecapBasketsCard = ({
   const basket = avgBasket(day.net, day.transactions);
   const perBasket = itemsPerBasket(day.units, day.transactions);
   const unitPrice = avgItemPrice(day.net, day.units);
-  const items =
-    mix.status === "ready"
-      ? count(mix.mix.items)
-      : mix.status === "error"
-        ? "—"
-        : "…";
+  const items = mix.status === "ready" ? count(mix.mix.items) : "—";
   return (
     <RecapStatCard
       title="Baskets"
@@ -75,7 +70,11 @@ const RecapBasketsCard = ({
               },
             ]
           : []),
-        { label: "Items", value: items },
+        {
+          label: "Items",
+          value: items,
+          pending: mix.status === "idle" || mix.status === "loading",
+        },
       ]}
     />
   );

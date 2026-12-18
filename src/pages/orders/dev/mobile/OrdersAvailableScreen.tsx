@@ -17,6 +17,7 @@ import { ChevronRightIcon } from "@heroicons/react/20/solid";
 import TextFilter from "../../../../components-dev/filters/TextFilter";
 import SelectFilter from "../../../../components-dev/filters/SelectFilter";
 import MobilePerfHeader from "../../../../components-dev/mobile/MobilePerfHeader";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 
 interface OrdersAvailableScreenProps {
   cards: GroupedOrderCard[];
@@ -209,9 +210,7 @@ const OrdersAvailableScreen = ({
       {/* List — pb-14 clears the fixed bottom tab bar. */}
       <div className="flex-1 overflow-y-auto thin-scrollbar pb-14">
         {loading && (
-          <div className="flex items-center justify-center py-16 text-[12px] text-content">
-            Loading…
-          </div>
+          <SkeletonRows label="Loading orders" rows={8} figures={2} />
         )}
         {!loading && cards.length === 0 && (
           <div className="flex items-center justify-center py-16 text-[12px] text-content">

@@ -60,3 +60,6 @@ export interface PeriodRow {
   vsLWPct: number;
   vsLYPct: number;
 }
+
+/** How one of the open store's six reads stands. */
+export type PopupReadStatus = "loading" | "ready" | "error";

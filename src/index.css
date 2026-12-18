@@ -197,6 +197,12 @@ body {
        selection glow in the app already uses (rgba(37,99,235,...)). */
     --color-filter-active: 219 234 254;
     --color-filter-active-border: 37 99 235;
+    /* A value the app changed for the user, such as AWG Invoices' suggested
+       corrections. Violet, so it stays apart from filter-active, which marks
+       a value corrected by hand on the same rows. The text is violet-700,
+       readable on the fill and on white. */
+    --color-suggested-bg: 237 233 254;
+    --color-suggested-text: 109 40 217;
     /* Alternating-row (zebra-stripe) background for dense grids/tables app-
        wide — one place to retune every grid's stripe at once. */
     --color-row-stripe: 236 237 239;
@@ -270,6 +276,11 @@ body {
     --color-severity-watch-text: 127 77 0;
     --color-severity-healthy-bg: 216 235 225;
     --color-severity-healthy-text: 14 99 49;
+    /* Solid signal colours for a dot, a bar or a toast's tile: the same pixels as
+       emerald-500, amber-400 and red-500. Neutral names, because a toast is not a grade. */
+    --color-signal-good: 16 185 129;
+    --color-signal-warn: 251 191 36;
+    --color-signal-bad: 239 68 68;
     --color-delta-positive-bg: 209 242 225;
     --color-delta-positive-text: 16 96 56;
     /* A lighter stop for the same job, where the delta is a GRAPHIC rather

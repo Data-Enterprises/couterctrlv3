@@ -6,7 +6,7 @@ import type { TicketsCtx } from "@/pages/tickets/dev/hooks";
 import ReportIssueModal from "@/pages/tickets/dev/components/modals/ReportIssueModal";
 
 // The form itself is tested on its own; here only whether it opens.
-vi.mock("@/pages/tickets/dev/components/modals/NewTicketModal", () => ({
+vi.mock("@/pages/tickets/dev/components/newTicket/NewTicketModal", () => ({
   default: () => <div>the form</div>,
 }));
 

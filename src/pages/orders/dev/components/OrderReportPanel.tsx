@@ -14,7 +14,7 @@ import type { AllOrder } from "../../../../interfaces";
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/16/solid";
 import EmptyPrompt from "../../../../components-dev/EmptyPrompt";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import SortHeader from "../../../../components-dev/SortHeader";
 import PagerButton from "../../../../components-dev/PagerButton";
 import GridKpi from "../../../../components-dev/kpi/GridKpi";
@@ -164,9 +164,7 @@ const OrderReportPanel = ({
       </div>
 
       {loading ? (
-        <div className="flex-1 relative">
-          <LoadingIndicator message="Loading orders" />
-        </div>
+        <SkeletonRows label="Loading orders" rows={14} figures={5} />
       ) : rows.length === 0 ? (
         <EmptyPrompt
           title="Nothing matches"

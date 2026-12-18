@@ -14,7 +14,7 @@ import { groupShareOf, storeDayCards, storeKpis } from "./utils";
 
 // Components
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import CompareTab from "../compare/CompareTab";
 import KpiStrip from "../components/KpiStrip";
 import LPExportModal from "../export/LPExportModal";
@@ -75,9 +75,7 @@ const StorePanel = () => {
             <div className="cc-notice text-[12px]">{store.error}</div>
           </div>
         ) : store.loading ? (
-          <div className="flex-1 relative">
-            <LoadingIndicator message="Loading this store's exceptions" />
-          </div>
+          <SkeletonRows label="Loading this store's exceptions" rows={10} figures={3} dot />
         ) : ctx.storeTab === "summary" ? (
           <SummaryTab />
         ) : ctx.storeTab === "types" ? (

@@ -14,7 +14,7 @@ import type { ActionKind } from "../../interfaces";
 // Components
 import { XMarkIcon, ArrowLeftIcon } from "@heroicons/react/20/solid";
 import ResizableModalShell from "../../../../../components-dev/modals/ResizableModalShell";
-import LoadingIndicator from "../../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../../components-dev/skeleton/SkeletonRows";
 import SaleList from "./SaleList";
 import BasketTable from "./BasketTable";
 
@@ -105,9 +105,7 @@ const TransactionSheet = ({
 
       <div className="cc-scroll">
         {inBasket && loading ? (
-          <div className="relative h-full min-h-[240px]">
-            <LoadingIndicator message="Opening transaction" />
-          </div>
+          <SkeletonRows label="Opening transaction" rows={8} figures={3} />
         ) : inBasket && error ? (
           <div className="px-4 py-6 text-[12px] text-content">{error}</div>
         ) : inBasket ? (

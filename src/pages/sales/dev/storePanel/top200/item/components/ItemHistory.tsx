@@ -139,14 +139,6 @@ const ItemHistory = ({ history, periodLabel, selected }: ItemHistoryProps) => {
           </span>
         </div>
       ))}
-
-      {/* The gap, named. Deliveries are a different endpoint and
-          this tab does not call it; saying so beats a bar that
-          cannot be drawn. */}
-      <p className="text-[13px] text-content/95 mt-1.5 leading-snug">
-        What arrived this week is not read here &mdash; the department
-        investigation reads ordering against sales.
-      </p>
     </div>
   );
 };

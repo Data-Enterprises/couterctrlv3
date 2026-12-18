@@ -51,6 +51,7 @@ import MeasureSwitch from "../../../../../components-dev/mobile/perf/MeasureSwit
 import PerfCardHeader from "../../../../../components-dev/mobile/perf/PerfCardHeader";
 import MobilePerfCard from "../../../../../components-dev/mobile/MobilePerfCard";
 import MobilePerfDetail from "../../../../../components-dev/mobile/MobilePerfDetail";
+import PhoneResultsSkeleton from "../../../../../components-dev/skeleton/PhoneResultsSkeleton";
 import PerfStoreReport from "./components/PerfStoreReport";
 import PerfDrillList from "./components/PerfDrillList";
 import PerfSearchScreen from "./components/PerfSearchScreen";
@@ -203,6 +204,10 @@ const SalesPerfMobile = () => {
   // hasSearched false means "show me the search card" — either the first visit
   // or a deliberate return via the range chip. The second clause covers a
   // search that came back empty.
+  // A search on its way shows the results' shape rather than holding the card.
+  if (!perf.hasSearched && perf.loading) {
+    return <PhoneResultsSkeleton label="Finding sales" list="cards" />;
+  }
   if (!perf.hasSearched || (!perf.loading && perf.weekTy.length === 0)) {
     return <PerfSearchScreen onSearch={fetchPerf} />;
   }

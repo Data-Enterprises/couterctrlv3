@@ -2,6 +2,8 @@ import { ArrowDownTrayIcon, ArrowLeftIcon } from "@heroicons/react/20/solid";
 import FacetDrillChart from "./FacetDrillChart";
 import { FACETS } from "./facetModel";
 import type { FacetBranch, FacetKey, FacetSpec } from "./facetModel";
+import Bar from "../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 
 /**
  * The zoomed node: a facet switcher over one exception type.
@@ -25,10 +27,8 @@ interface Props {
   linesLoading: boolean;
 }
 
-const emptyText = (spec: FacetSpec, loading: boolean) =>
-  spec.needsLines && loading
-    ? "Reading the receipts…"
-    : `No ${spec.noun} data came back for these receipts.`;
+const emptyText = (spec: FacetSpec) =>
+  `No ${spec.noun} data came back for these receipts.`;
 
 const DrillPanel = ({
   saleType,
@@ -87,9 +87,14 @@ const DrillPanel = ({
         })}
       </div>
 
-      {branches.length === 0 ? (
+      {branches.length === 0 && spec.needsLines && linesLoading ? (
+        <div aria-busy="true" className="h-[180px] flex items-center justify-center">
+          <SkeletonStatus label="Reading the receipts" />
+          <Bar w="160px" h={160} />
+        </div>
+      ) : branches.length === 0 ? (
         <div className="h-[180px] flex items-center justify-center text-center text-[12px] text-content/95 px-4">
-          {emptyText(spec, linesLoading)}
+          {emptyText(spec)}
         </div>
       ) : (
         <FacetDrillChart

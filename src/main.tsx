@@ -1,12 +1,17 @@
-import { StrictMode } from "react";
+// Redux
+import { store } from "./store";
+
+// Utils
 import { createRoot } from "react-dom/client";
+import { armPageCalls } from "./utils/pageCalls.ts";
+import { armSessionGuard } from "./utils/sessionGuard.ts";
 import "./index.css";
 import "./fonts.css";
-import { store } from "./store";
+
+// Components
+import { StrictMode } from "react";
 import { Provider } from "react-redux";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import { ToastProvider } from "./components/toasts/ToastProvider.tsx";
-// Pages
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import App from "./App.tsx";
 import Home from "./pages/home/Home.tsx";
@@ -23,6 +28,7 @@ import ExportBuilder from "./pages/exportBuilder/ExportBuilder.tsx";
 import UpcScanner from "./pages/upcScanner/UpcScanner.tsx";
 // Suggested Weight — commented out for publish; dev-API only (see navigation/categoryPages/comingSoon.ts)
 // import Suggested from "./pages/suggested/Suggested.tsx";
+// These are all pages that have Legacy versions so the view toggle determines which route to display these pages as
 import {
   SalesPage,
   LossPreventionPage,
@@ -37,14 +43,14 @@ import {
   OrganizationPage,
   ForecastPage,
   SubDeptMarginsPage,
+  ToastSwitch,
 } from "./DevPages.tsx";
 import Settings from "./pages/settings/Settings.tsx";
 import Dashboard from "./pages/quicksight/Dashboard.tsx";
 import Tickets from "./pages/tickets/Tickets.tsx";
 import Markdowns from "./pages/markdowns/Markdowns.tsx";
 import ItemComps from "./pages/itemComps/ItemComps.tsx";
-import { armPageCalls } from "./utils/pageCalls.ts";
-import { armSessionGuard } from "./utils/sessionGuard.ts";
+import Notifications from "./pages/notifications/Notifications.tsx";
 
 // Before the first render, so nothing is missed — a ticket filed about the
 // screen somebody is looking at wants every call that drew it.
@@ -58,7 +64,7 @@ createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <Provider store={store}>
         <BrowserRouter>
-          <ToastProvider autoClose={true} duration={4000}>
+          <ToastSwitch>
             <Routes>
               <Route path="/" element={<App />}>
                 <Route index element={<Home />} />
@@ -102,18 +108,22 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="categories" element={<Categories />} />
                 <Route path="vendors" element={<Vendors />} />
                 <Route path="admin" element={<AdminPage />} />
-                <Route path="sub-dept-margins" element={<SubDeptMarginsPage />} />
+                <Route
+                  path="sub-dept-margins"
+                  element={<SubDeptMarginsPage />}
+                />
                 <Route path="cashiers" element={<CashiersPage />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="tickets" element={<Tickets />} />
                 <Route path="markdowns" element={<Markdowns />} />
                 <Route path="item-comps" element={<ItemComps />} />
+                <Route path="notifications" element={<Notifications />} />
                 {/* A last_route saved in user prefs can name a page that no
                     longer exists; land on Sales rather than a blank outlet. */}
                 <Route path="*" element={<Navigate to="/sales" replace />} />
               </Route>
             </Routes>
-          </ToastProvider>
+          </ToastSwitch>
         </BrowserRouter>
       </Provider>
     </ErrorBoundary>

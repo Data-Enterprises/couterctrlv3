@@ -27,6 +27,7 @@ import ItemCost from "./components/ItemCost";
 import ItemDisplay from "./components/ItemDisplay";
 import ItemHistory from "./components/ItemHistory";
 import ItemIdentity from "./components/ItemIdentity";
+import ItemMovement from "./components/ItemMovement";
 import ItemRetail from "./components/ItemRetail";
 
 interface ItemReportProps {
@@ -37,8 +38,9 @@ interface ItemReportProps {
 }
 
 /** The picked item's report, scrolling as one: who it is, how retail sold it,
- *  its cost, what it costs to buy, whether it is new to the list, whether it
- *  belongs on display, and the way into its invoices. */
+ *  its cost, what it costs to buy, its last 14 days in and out, whether it is
+ *  new to the list, whether it belongs on display, and the way into its
+ *  invoices. */
 const ItemReport = ({
   ranked,
   periodLabel,
@@ -140,6 +142,9 @@ const ItemReport = ({
       {/* What it costs to buy, with the cost it compares against directly
           above it. */}
       <ItemBuyCost detail={detail} detailLoading={detailLoading} />
+
+      {/* What came in against what rang, over the last 14 days. */}
+      <ItemMovement code={selected.ty.product_code} />
 
       {/* 3 — is any of this new. An item that has sat at #40 all year is a
           different conversation from one that arrived this week, and that has

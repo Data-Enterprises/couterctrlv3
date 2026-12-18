@@ -17,6 +17,7 @@ import type { RightSide } from "./interfaces";
 import type { SharedGroup, SharedGroupsResp } from "../../../../interfaces";
 
 // Components
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import TextFilter from "../../../../components-dev/filters/TextFilter";
 import SharedGroupDetail from "./components/SharedGroupDetail";
 import { PlusIcon } from "@heroicons/react/20/solid";
@@ -101,9 +102,12 @@ const SharedGroups = () => {
 
         <div className="cc-scroll divide-y divide-line_hair">
           {groups === null ? (
-            <div className="px-3 py-2 text-[11px] text-content/95">
-              Loading…
-            </div>
+            <SkeletonRows
+              label="Loading shared groups"
+              rows={6}
+              figures={0}
+              subline
+            />
           ) : shown.length === 0 ? (
             <div className="px-3 py-2 text-[11px] text-content/95">
               {q ? "No matches" : "No shared groups yet — make one with +"}

@@ -19,6 +19,8 @@ import type { Signal } from "../interfaces";
 // Components
 import { ArrowDownTrayIcon } from "@heroicons/react/20/solid";
 import DayCardStrip from "../../../../components-dev/DayCardStrip";
+import Bar from "../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 import PopupTipButton from "../../../../components-dev/PopupTipButton";
 import ShareBalance from "./components/ShareBalance";
 import ShareTiles from "./components/ShareTiles";
@@ -70,7 +72,18 @@ const GroupSharePanel = ({ onOpenStore }: GroupSharePanelProps) => {
             formatDelta={formatChange}
           />
         ) : (
-          <div className="px-4 py-2 text-[12px] text-content/95 border-b border-line_hair">{daysFailed ? "The days could not be read. Search again to retry." : "Reading the days…"}</div>
+          daysFailed ? (
+            <div className="px-4 py-2 text-[12px] text-content/95 border-b border-line_hair">The days could not be read. Search again to retry.</div>
+          ) : (
+            <div aria-busy="true" className="flex gap-2 px-4 py-2 border-b border-line_hair">
+              <SkeletonStatus label="Reading the days" />
+              {Array.from({ length: 8 }, (_, i) => (
+                <span key={i} className="flex-1 min-w-0">
+                  <Bar h={44} />
+                </span>
+              ))}
+            </div>
+          )
         )}
       </div>
 

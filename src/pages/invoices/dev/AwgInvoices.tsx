@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownTrayIcon,
   DocumentArrowUpIcon,
@@ -8,10 +8,12 @@ import { useAppDispatch, useAppSelector } from "../../../hooks";
 import { useDevApi } from "../../../hooks/useDevApi";
 import { useToast } from "../../../components/toasts/hooks/useToast";
 import ComingSoonHelp from "../../../components-dev/ComingSoonHelp";
+import SelectFilter from "../../../components-dev/filters/SelectFilter";
 import {
   clearInvoiceEdits,
   editInvoiceField,
   toggleSuggestedCorrections,
+  undoHandCorrection,
   revertInvoiceField,
   setInvoiceExpanded,
   setInvoiceFailedOnly,
@@ -23,24 +25,26 @@ import {
   setInvoicesSendError,
   setInvoicesSending,
   setInvoicesSent,
+  setInvoicesStore,
   setInvoiceTextFilter,
 } from "../../../features/dev/devInvoicesSlice";
 import {
-  discardedIn,
   invoiceFailed,
-  parseEdiInvoices,
-  type InvoiceParseResp,
+  sendAwgInvoiceLines,
+  type AwgInvoiceLinesResp,
 } from "../../../api/invoices";
-import { discardedText } from "./present";
+import { refusalText, undatedText, undoneText } from "./present";
 import InvoicesEntry from "./InvoicesEntry";
 import { readInvoiceFile } from "./readInvoiceFile";
 import InvoiceExportModal from "./InvoiceExportModal";
-import { rebuildAwgFile } from "./vendors/awg/rebuildFile";
 import InvoiceCard from "./InvoiceCard";
 import { useAwgInvoices } from "./useAwgInvoices";
 import { parseAwgFile } from "./vendors/awg";
 import { awgRecordsToCsv } from "./vendors/awg/exportCsv";
-import { awgInvoicesToOrdersCsv } from "./vendors/awg/exportOrders";
+import {
+  awgInvoiceLines,
+  awgInvoicesToLinesCsv,
+} from "./vendors/awg/exportInvoiceLines";
 import { applyEdits } from "./vendors/awg/applyEdit";
 import { downloadCsv } from "../../../utils/csvExport";
 import type { InvoiceEdit } from "./vendors/awg/applyEdit";
@@ -88,6 +92,7 @@ const AwgInvoices = () => {
   const fileName = useAppSelector((s) => s.dev.invoices.fileName);
   const fileText = useAppSelector((s) => s.dev.invoices.fileText);
   const edits = useAppSelector((s) => s.dev.invoices.edits);
+  const undo = useAppSelector((s) => s.dev.invoices.undo);
   const expandedId = useAppSelector((s) => s.dev.invoices.expandedId);
   const failedOnly = useAppSelector((s) => s.dev.invoices.failedOnly);
   const overTenCentsOnly = useAppSelector(
@@ -100,11 +105,10 @@ const AwgInvoices = () => {
   const error = useAppSelector((s) => s.dev.invoices.error);
   const sending = useAppSelector((s) => s.dev.invoices.sending);
   const sentAt = useAppSelector((s) => s.dev.invoices.sentAt);
-  const serverWarnings = useAppSelector((s) => s.dev.invoices.serverWarnings);
-  const serverDiscarded = useAppSelector(
-    (s) => s.dev.invoices.serverDiscarded,
-  );
-  const storeid = useAppSelector((s) => s.search.selectedStore?.storeid);
+  const storeid = useAppSelector((s) => s.dev.invoices.storeid);
+  const assignedStores = useAppSelector((s) => s.user.assignedStores);
+  const storeName =
+    assignedStores.find((store) => store.storeid === storeid)?.store_name ?? "";
 
   /** The toolbar button opens this rather than an overlay holding a drop
    *  zone — see the drop handlers on the frame below. */
@@ -114,6 +118,22 @@ const AwgInvoices = () => {
 
   const { rows, allReconciled, failedCount, warnings, trailer } =
     useAwgInvoices();
+
+  /** The store list for the chooser, number first, as an invoice names it. */
+  const storeOptions = useMemo(
+    () =>
+      assignedStores.map((store) => ({
+        value: String(store.storeid),
+        label: `${store.store_number} — ${store.store_name}`,
+      })),
+    [assignedStores],
+  );
+
+  /** How many AWG store numbers the file holds: all of them go out as one. */
+  const awgStoreCount = useMemo(
+    () => new Set(rows.map((row) => row.storeNbr)).size,
+    [rows],
+  );
 
   /** Why the file may not be whole, or null when its trailers agree. */
   const trailerProblem = useMemo(() => {
@@ -154,6 +174,24 @@ const AwgInvoices = () => {
     [edits],
   );
 
+  /** Ctrl+Z (⌘Z) steps back the last hand change. A field being typed in
+   *  keeps its own undo, so the filter and an open cell are left alone. */
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "z") return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      const before = undo[undo.length - 1];
+      if (!before) return;
+      e.preventDefault();
+      toast.info(undoneText(edits, before, rows));
+      dispatch(undoHandCorrection());
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [dispatch, edits, undo, rows, toast]);
+
   const overTenCentsCount = useMemo(
     () => rows.filter((row) => row.overTenCents).length,
     [rows],
@@ -185,7 +223,7 @@ const AwgInvoices = () => {
   const correctedInvoices = () =>
     applyEdits(parseAwgFile(fileText).invoices, edits);
 
-  const handleFile = (text: string, name: string) => {
+  const handleFile = (text: string, name: string, forStore: number) => {
     dispatch(setInvoicesParsing(true));
     try {
       const parsed = parseAwgFile(text);
@@ -199,7 +237,9 @@ const AwgInvoices = () => {
         );
         return;
       }
-      dispatch(setInvoicesFile({ fileName: name, fileText: text }));
+      dispatch(
+        setInvoicesFile({ fileName: name, fileText: text, storeid: forStore }),
+      );
     } catch (e) {
       // A decode error names the field it failed on, which is the one thing
       // that makes a malformed file diagnosable.
@@ -211,138 +251,83 @@ const AwgInvoices = () => {
     }
   };
 
-  /**
-   * The file itself, back as bytes.
-   *
-   * It was read as ISO-8859-1, so every character is one byte and the mapping
-   * back is exact. Handing the server a UTF-8 re-encode would shift every
-   * column after the first byte above 0x7F — the same failure the reader
-   * exists to avoid.
-   */
-  /** Text back to the bytes it was read from. ISO-8859-1 round trip: every
-   *  code point came from one byte, so one byte is what it goes back as. */
-  const fileBytes = (text: string) => {
-    const bytes = new Uint8Array(text.length);
-    for (let i = 0; i < text.length; i += 1) {
-      bytes[i] = text.charCodeAt(i) & 0xff;
-    }
-    return new File([bytes], fileName);
-  };
-
   /** The file's records as decoded — no sums, no corrections. */
   const handleExport = () => {
     const base = fileName.replace(/\.[^.]*$/, "") || "awg_invoices";
     downloadCsv(awgRecordsToCsv(fileText), `${base}_raw.csv`);
   };
 
-  /**
-   * The invoices as the page has them — corrections and suggested
-   * corrections included — in the order layout.
-   *
-   * No store is asked for. A file carries several AWG stores -- the sample
-   * holds ten invoices across two -- so one chosen on screen would stamp the
-   * same id on all of them. `storenumber` goes out per invoice, from the
-   * file, and the pipeline maps it.
-   */
-  const handleOrdersExport = () => {
-    const base = fileName.replace(/\.[^.]*$/, "") || "awg_invoices";
-    const invoices = correctedInvoices();
-    const { csv, undatedInvoices } = awgInvoicesToOrdersCsv(invoices);
-
-    // A delivery date that could not be read leaves `order_date` blank, and a
-    // blank date in a loaded order is the kind of thing nobody notices until
-    // it matters. Named here rather than left to the file.
-    if (undatedInvoices.length > 0) {
-      toast.warn(
-        `No delivery date on ${undatedInvoices.length} invoice${
-          undatedInvoices.length === 1 ? "" : "s"
-        } — ${undatedInvoices.slice(0, 5).join(", ")}${
-          undatedInvoices.length > 5 ? " and others" : ""
-        }. Those rows export with an empty order_date.`,
-      );
-    }
-
-    // Which reading it came from, in the name. The same invoices export
-    // materially different costs with suggested corrections applied, and two
-    // files called the same thing are indistinguishable once downloaded.
-    const corrected = invoices.some((invoice) => invoice.suggested === true);
-    downloadCsv(
-      csv,
-      `${base}_orders${corrected ? "_corrected" : ""}.csv`,
+  /** The billed lines as `awg_invoice_lines` rows, corrections included, for
+   *  the pipeline. An undated invoice is left out: the table keys on the date. */
+  const handleLinesExport = () => {
+    const { csv, fileName: name, undatedInvoices } = awgInvoicesToLinesCsv(
+      correctedInvoices(),
+      fileName,
+      storeid,
     );
+    if (undatedInvoices.length > 0) {
+      toast.warn(`${undatedText(undatedInvoices)} Those invoices are left out.`);
+    }
+    downloadCsv(csv, name);
   };
 
+  /**
+   * The billed lines, corrections included, to the server as the chosen store,
+   * whatever AWG numbers each invoice: it writes them for the pipeline to
+   * load. The server checks every value before writing any, so a refusal
+   * sends nothing.
+   */
   const handleSend = async () => {
     if (!storeid) {
       toast.warn("Choose a store before sending.");
       return;
     }
-    // The whole point of being able to edit: what the server decodes is
-    // what is on screen. This used to upload the file exactly as it arrived,
-    // so ten corrections and a send archived the file as if none had been
-    // made -- and nothing said so.
-    const rebuilt = rebuildAwgFile(fileText, correctedInvoices());
-    if (rebuilt.refused.length > 0) {
-      // A value that will not fit its column cannot be sent. Saying which is
-      // the difference between a refusal and a silent revert.
-      toast.warn(
-        `${rebuilt.refused.length} correction${
-          rebuilt.refused.length === 1 ? "" : "s"
-        } will not fit the file's own columns and cannot be sent — ${rebuilt.refused
-          .slice(0, 3)
-          .join(", ")}${rebuilt.refused.length > 3 ? " and others" : ""}.`,
-      );
+    const { lines, undatedInvoices } = awgInvoiceLines(correctedInvoices());
+    if (lines.length === 0) {
+      toast.warn("Nothing to send: no billed line has a delivery date that can be read.");
       return;
+    }
+    if (undatedInvoices.length > 0) {
+      toast.warn(`${undatedText(undatedInvoices)} Those invoices are not sent.`);
     }
 
     dispatch(setInvoicesSending(true));
     try {
-      const res = await parseEdiInvoices(url, token, storeid, [
-        fileBytes(rebuilt.text),
-      ]);
-      const body = res.data as InvoiceParseResp;
+      const res = await sendAwgInvoiceLines(url, token, {
+        storeid,
+        awg_file_name: fileName,
+        lines,
+      });
+      const body = res.data as AwgInvoiceLinesResp;
       if (invoiceFailed(body)) {
-        dispatch(setInvoicesSendError(body.msg || "The send was refused."));
-        toast.warn(body.msg || "The send was refused.");
-        return;
-      }
-      // Per-file failures do not fail the request, so they have to be read
-      // off the file report rather than off `error`.
-      const failed = body.files.filter((f) => f.error);
-      if (failed.length > 0) {
-        const why = failed[0].error ?? "The file could not be decoded.";
+        const why = body.msg || "The send was refused.";
         dispatch(setInvoicesSendError(why));
         toast.warn(why);
         return;
       }
-      // Invoices the server read and would not save are not a file error, so
-      // without this a send that lost one still toasted as a clean one.
-      const discarded = discardedIn(body.files);
-      dispatch(
-        setInvoicesSent({
-          runId: body.runId,
-          warnings: body.files.flatMap((f) => f.warnings ?? []),
-          discarded,
-        }),
+      dispatch(setInvoicesSent({ key: body.key ?? null }));
+      const sent = body.line_count ?? lines.length;
+      const invoices = body.invoice_count ?? 0;
+      toast.success(
+        `Sent ${sent} line${sent === 1 ? "" : "s"} on ${invoices} invoice${
+          invoices === 1 ? "" : "s"
+        }.`,
       );
-      const saved = body.invoices.length;
-      if (discarded.length > 0) {
-        toast.warn(
-          `Sent ${saved} of ${saved + discarded.length} invoices. Not saved: ${discardedText(discarded)}.`,
-        );
-      } else {
-        toast.success(`Sent ${saved} invoice${saved === 1 ? "" : "s"}.`);
-      }
-    } catch {
-      dispatch(setInvoicesSendError("The send could not be completed."));
-      toast.warn("The send could not be completed.");
+    } catch (failure) {
+      const why = refusalText(failure, lines);
+      dispatch(setInvoicesSendError(why));
+      toast.warn(why);
     }
   };
 
   if (!fileText) {
     return (
       <div className="flex min-h-[calc(100vh-3rem)] w-full select-none items-center justify-center p-4">
-        <InvoicesEntry onFile={handleFile} error={error} />
+        <InvoicesEntry
+          onFile={handleFile}
+          stores={assignedStores}
+          error={error}
+        />
       </div>
     );
   }
@@ -368,7 +353,9 @@ const AwgInvoices = () => {
         e.preventDefault();
         setDraggingFile(false);
         const file = e.dataTransfer.files?.[0];
-        if (file) readInvoiceFile(file, handleFile);
+        if (file) {
+          readInvoiceFile(file, (text, name) => handleFile(text, name, storeid));
+        }
       }}
     >
       <div className="mx-auto flex h-full max-w-[1180px] flex-col gap-3">
@@ -392,7 +379,11 @@ const AwgInvoices = () => {
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) readInvoiceFile(file, handleFile);
+                if (file) {
+                  readInvoiceFile(file, (text, name) =>
+                    handleFile(text, name, storeid),
+                  );
+                }
                 // Cleared so re-picking the same file still fires.
                 e.target.value = "";
               }}
@@ -511,7 +502,7 @@ const AwgInvoices = () => {
               <button
                 type="button"
                 onClick={() => dispatch(clearInvoiceEdits())}
-                title="Discard every figure typed by hand on this file"
+                title="Discard every figure typed by hand on this file. Ctrl+Z steps back one change at a time, this one included."
                 className={`flex-none rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors ${PILL_IDLE}`}
               >
                 Undo {handEditCount}{" "}
@@ -519,14 +510,25 @@ const AwgInvoices = () => {
               </button>
             )}
 
-            {/* One door. Three buttons said what each one did and nothing
-                about how they differ, and they differ a lot: two ignore every
-                correction on the page and one does not, two make a file and
-                one talks to the server. That does not fit on a button. */}
+            {/* The store the file was read for, which every line exports and
+                sends as. Changeable, so a wrong pick costs no corrections.
+                `plain`: it chooses rather than filters. */}
+            <SelectFilter
+              plain
+              searchable
+              placeholder="Choose a store"
+              searchPlaceholder="Type a store name..."
+              options={storeOptions}
+              value={storeid ? String(storeid) : ""}
+              onChange={(id) => dispatch(setInvoicesStore(Number(id)))}
+              className="w-[280px]"
+            />
+
+            {/* One door: how the choices differ does not fit on a button. */}
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              title="Download the records, download the order layout, or send the file to be decoded"
+              title="Download the records or the invoice lines, or send the lines to the pipeline"
               className="flex flex-none items-center gap-1.5 rounded-lg bg-brand_navy px-3.5 py-2 font-display text-[13px] font-semibold text-custom-white hover:bg-brand_navy_hover"
             >
               <ArrowDownTrayIcon className="h-4 w-4" />
@@ -545,44 +547,25 @@ const AwgInvoices = () => {
               {trailerProblem}
             </p>
           )}
+          {awgStoreCount > 1 && (
+            <p className="border-t border-line_hair bg-severity_watch_bg px-3.5 py-2 text-[12px] text-severity_watch_text">
+              This file holds {awgStoreCount} AWG store numbers. Every line
+              exports and sends as {storeName || "the chosen store"}.
+            </p>
+          )}
           {/* Sending a file that does not balance is the one thing this page
               exists to prevent, so the reason sits under the control rather
               than only in its tooltip. */}
           {!allReconciled && (
             <p className="border-t border-line_hair bg-severity_watch_bg px-3.5 py-2 text-[12px] text-severity_watch_text">
               {failedCount} {failedCount === 1 ? "invoice does" : "invoices do"}{" "}
-              not reconcile here. The server decodes the file again and reaches
-              its own verdict, so this does not stop a send &mdash; but the two
-              disagreeing is worth knowing about.
+              not reconcile here. A send still carries {failedCount === 1 ? "it" : "them"},
+              with reconciled set to false.
             </p>
           )}
-          {sentAt &&
-            allReconciled &&
-            serverWarnings.length === 0 &&
-            serverDiscarded.length === 0 && (
+          {sentAt && allReconciled && (
             <p className="border-t border-line_hair bg-severity_healthy_bg px-3.5 py-2 text-[12px] text-severity_healthy_text">
-              Sent. Any correction made from here replaces what was sent.
-            </p>
-          )}
-          {/* Invoices the server read and would not save. Named one by one,
-              with the server's reason, because each is an invoice that is
-              missing from the import until it is corrected and sent again. */}
-          {sentAt && serverDiscarded.length > 0 && (
-            <p className="border-t border-line_hair bg-severity_critical_bg px-3.5 py-2 text-[12px] text-severity_critical_text">
-              Sent, but {serverDiscarded.length}{" "}
-              {serverDiscarded.length === 1 ? "invoice was" : "invoices were"}{" "}
-              not saved: {discardedText(serverDiscarded)}.
-            </p>
-          )}
-          {/* Record types the decoder had no layout for — AWG's credit memos
-              among them. Money it saw and did not understand, so a run that
-              carries these must not read as a clean one. */}
-          {sentAt && serverWarnings.length > 0 && (
-            <p className="border-t border-line_hair bg-severity_watch_bg px-3.5 py-2 text-[12px] text-severity_watch_text">
-              Sent, with {serverWarnings.length}{" "}
-              {serverWarnings.length === 1 ? "record type" : "record types"} the
-              decoder has no layout for: {serverWarnings.join(", ")}. Nothing
-              was dropped silently, but those records were not read.
+              Sent. Send again after any further correction.
             </p>
           )}
         </section>
@@ -636,9 +619,9 @@ const AwgInvoices = () => {
             setExportOpen(false);
             handleExport();
           }}
-          onOrders={() => {
+          onLines={() => {
             setExportOpen(false);
-            handleOrdersExport();
+            handleLinesExport();
           }}
           onSend={() => {
             setExportOpen(false);

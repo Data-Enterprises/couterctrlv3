@@ -234,7 +234,8 @@ export const buildItemRows = (
   const lwMap = aggregateByUpc(lwRows);
   const lyMap = aggregateByUpc(lyRows);
 
-  const tyTotal = tyMargins.reduce((s, m) => s + m.total_sales, 0);
+  // Net sales (total sales − tax) for all three weeks, so contribution compares like with like.
+  const tyTotal = tyMargins.reduce((s, m) => s + m.total_sales - m.total_tax, 0);
   const lwTotal = lwRows.reduce((s, m) => s + m.total_sales - m.total_tax, 0);
   const lyTotal = lyRows.reduce((s, m) => s + m.total_sales - m.total_tax, 0);
 

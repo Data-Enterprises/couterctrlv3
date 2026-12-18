@@ -6,6 +6,7 @@ import type { CompanyBaseGroup, Store } from "../../../../../../../interfaces";
 import TextFilter from "../../../../../../../components-dev/filters/TextFilter";
 import GrantModeChip from "../../components/GrantModeChip";
 import Checkbox from "../../../../../../../components-dev/Checkbox";
+import Bar from "../../../../../../../components-dev/skeleton/Bar";
 
 interface BaseGroupColumnProps {
   activeCompany: number | null;
@@ -95,9 +96,11 @@ const BaseGroupColumn = ({
                     {group.name}
                   </div>
                   <div className="text-[10.5px] text-content/95">
-                    {total === undefined
-                      ? "Loading…"
-                      : held && mode === "all"
+                    {total === undefined ? (
+                      <span className="inline-block w-[40%] align-middle">
+                        <Bar h={9} />
+                      </span>
+                    ) : held && mode === "all"
                         ? `all ${total} stores, and new ones`
                         : inGroup > 0
                           ? `${inGroup} of ${total} picked`

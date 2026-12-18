@@ -13,14 +13,27 @@ export const blankCompany: Company = {
   zip: 0,
 };
 
-export const canSubmit = (c: Company) =>
-  c.name !== "" &&
-  c.address !== "" &&
-  c.city !== "" &&
-  c.contact_email !== "" &&
-  c.state !== "" &&
-  c.zip !== 0 &&
-  c.phone !== "";
+/** Creating a company needs only its name; the other fields can stay blank. */
+export const canSave = (c: Company) => c.name.trim() !== "";
+
+/** Enough of an email address for the backend's check: something@something.something. */
+const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
+
+/** Saving an edit also needs a zip and an email: update_company requires both. */
+export const canEdit = (c: Company) =>
+  canSave(c) && c.zip > 0 && isEmail(c.contact_email);
+
+/** The edit form's starting values: a field the company never had is an empty box, not null. */
+export const editFormOf = (r: CompanyRecord): Company => ({
+  id: r.id,
+  name: r.name ?? "",
+  address: r.address ?? "",
+  city: r.city ?? "",
+  state: r.state ?? "",
+  zip: r.zip ?? 0,
+  phone: r.phone ?? "",
+  contact_email: r.contact_email ?? "",
+});
 
 /** The Companies table's columns: name, city, state, phone, email, actions. */
 export const COMPANY_GRID = "grid-cols-[22%_18%_10%_16%_24%_10%]";

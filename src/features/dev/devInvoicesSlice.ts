@@ -11,9 +11,6 @@ import {
   type InvoiceEdit,
 } from "../../pages/invoices/dev/vendors/awg/applyEdit";
 
-// Interfaces
-import type { DiscardedInvoice } from "../../api/invoices";
-
 /**
  * AWG Invoices page state.
  *
@@ -36,8 +33,14 @@ export interface InvoicesState {
   fileName: string;
   /** The file, read as ISO-8859-1. Empty until one is dropped. */
   fileText: string;
+  /** The store the file is for, chosen before it is read; 0 until then.
+   *  Every line exports and sends as this store, whatever AWG numbers it. */
+  storeid: number;
   /** Corrections, oldest first. Replayed over every parse. */
   edits: InvoiceEdit[];
+  /** `edits` as it stood before each hand change, newest last, so Ctrl+Z can
+   *  step back one change at a time. Emptied with a new file. */
+  undo: InvoiceEdit[][];
   /** The one invoice open in the list, by `${storeNbr}-${invoiceNbr}`. */
   expandedId: string | null;
   /** Narrows the list to invoices that failed reconciliation. */
@@ -55,22 +58,16 @@ export interface InvoicesState {
   sending: boolean;
   sendError: string | null;
   sentAt: string | null;
-  /** The server's own run id. Kept because it is how a result is fetched again
-   *  without re-uploading. */
-  runId: string | null;
-  /** Record types the server's decoder had no layout for — AWG's 20/21 credit
-   *  memos among them. Money it saw and did not understand, so a run carrying
-   *  these must not look like a clean one. */
-  serverWarnings: string[];
-  /** Invoices the server read and would not save, with why. A send with any
-   *  of these is a partial one, whatever the toast said. */
-  serverDiscarded: DiscardedInvoice[];
+  /** Where the last send was written for the pipeline, its bucket key. */
+  sentKey: string | null;
 }
 
 const initialState: InvoicesState = {
   fileName: "",
   fileText: "",
+  storeid: 0,
   edits: [],
+  undo: [],
   expandedId: null,
   failedOnly: false,
   overTenCentsOnly: false,
@@ -81,9 +78,7 @@ const initialState: InvoicesState = {
   sending: false,
   sendError: null,
   sentAt: null,
-  runId: null,
-  serverWarnings: [],
-  serverDiscarded: [],
+  sentKey: null,
 };
 
 const invoicesSlice = createSlice({
@@ -104,14 +99,20 @@ const invoicesSlice = createSlice({
 
     setInvoicesFile: (
       state,
-      action: PayloadAction<{ fileName: string; fileText: string }>,
+      action: PayloadAction<{
+        fileName: string;
+        fileText: string;
+        storeid: number;
+      }>,
     ) => {
       state.fileName = action.payload.fileName;
       state.fileText = action.payload.fileText;
+      state.storeid = action.payload.storeid;
       // A new file gets a clean view. Carrying edits over would apply one
       // file's corrections to another's line numbers, which is the one way
       // this page could produce a wrong figure silently.
       state.edits = [];
+      state.undo = [];
       state.expandedId = null;
       state.failedOnly = false;
       state.overTenCentsOnly = false;
@@ -122,9 +123,15 @@ const invoicesSlice = createSlice({
       state.sending = false;
       state.sendError = null;
       state.sentAt = null;
-      state.runId = null;
-      state.serverWarnings = [];
-      state.serverDiscarded = [];
+      state.sentKey = null;
+    },
+
+    /** Another store for the open file. What was sent went as the old one,
+     *  so the file reads as unsent again. */
+    setInvoicesStore: (state, action: PayloadAction<number>) => {
+      if (state.storeid === action.payload) return;
+      state.storeid = action.payload;
+      state.sentAt = null;
     },
 
     /**
@@ -136,6 +143,7 @@ const invoicesSlice = createSlice({
      */
     editInvoiceField: (state, action: PayloadAction<InvoiceEdit>) => {
       const next = action.payload;
+      state.undo.push(state.edits.map((edit) => ({ ...edit })));
       const at = state.edits.findIndex(
         (edit) =>
           edit.docId === next.docId &&
@@ -160,7 +168,7 @@ const invoicesSlice = createSlice({
       action: PayloadAction<Omit<InvoiceEdit, "value">>,
     ) => {
       const target = action.payload;
-      state.edits = state.edits.filter(
+      const kept = state.edits.filter(
         (edit) =>
           !(
             edit.docId === target.docId &&
@@ -169,6 +177,10 @@ const invoicesSlice = createSlice({
             edit.rowIndex === target.rowIndex
           ),
       );
+      if (kept.length < state.edits.length) {
+        state.undo.push(state.edits.map((edit) => ({ ...edit })));
+      }
+      state.edits = kept;
       state.sentAt = null;
     },
 
@@ -197,7 +209,31 @@ const invoicesSlice = createSlice({
     },
 
     clearInvoiceEdits: (state) => {
+      if (state.edits.length > 0) {
+        state.undo.push(state.edits.map((edit) => ({ ...edit })));
+      }
       state.edits = [];
+      state.sentAt = null;
+    },
+
+    /**
+     * Back one hand change: a correction typed, one put back, or the lot
+     * discarded. The suggested corrections stay as they are now; their pill
+     * turns them on and off, not this.
+     */
+    undoHandCorrection: (state) => {
+      const before = state.undo.pop();
+      if (!before) return;
+      const suggested = state.edits.find((edit) => edit.kind === "suggested");
+      const restored = before.filter(
+        (edit) => edit.kind !== "suggested" || suggested !== undefined,
+      );
+      // Turned on after the change being undone, so after every correction
+      // left: last, where the pill put it.
+      if (suggested && !restored.some((edit) => edit.kind === "suggested")) {
+        restored.push({ ...suggested });
+      }
+      state.edits = restored;
       state.sentAt = null;
     },
 
@@ -231,18 +267,9 @@ const invoicesSlice = createSlice({
       state.sending = false;
     },
 
-    setInvoicesSent: (
-      state,
-      action: PayloadAction<{
-        runId: string;
-        warnings: string[];
-        discarded?: DiscardedInvoice[];
-      }>,
-    ) => {
+    setInvoicesSent: (state, action: PayloadAction<{ key: string | null }>) => {
       state.sentAt = new Date().toISOString();
-      state.runId = action.payload.runId;
-      state.serverWarnings = action.payload.warnings;
-      state.serverDiscarded = action.payload.discarded ?? [];
+      state.sentKey = action.payload.key;
       state.sending = false;
       state.sendError = null;
     },
@@ -255,10 +282,12 @@ export const {
   setInvoicesParsing,
   setInvoicesError,
   setInvoicesFile,
+  setInvoicesStore,
   editInvoiceField,
   revertInvoiceField,
   toggleSuggestedCorrections,
   clearInvoiceEdits,
+  undoHandCorrection,
   setInvoiceExpanded,
   setInvoiceFailedOnly,
   setInvoiceOverTenCentsOnly,

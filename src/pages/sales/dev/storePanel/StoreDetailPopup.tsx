@@ -7,6 +7,7 @@ import {
   useDayScopedSales,
   useStoreNames,
   useStorePanelFetch,
+  useStoreReadOf,
   useWeekWindow,
 } from "./hooks";
 
@@ -16,14 +17,14 @@ import { setCounterpart } from "../../../../features/dev/devSalesLedgerSlice";
 // Utils
 import { sameWeekDayLastYear } from "../../../../utils";
 import { shiftIsoDay } from "../../../../utils/dates";
-import { buildHeaderTotals } from "./utils";
+import { HOUR_PARTS, SUB_PARTS, buildHeaderTotals } from "./utils";
 
 // Interfaces
 import type { StoreSelection } from "../../../../interfaces";
 import type { LedgerRowData } from "../interfaces";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import PopupDaySidebar from "../components/PopupDaySidebar";
 import SalesExportModal from "./export/SalesExportModal";
 import PopupTopItems from "./top200/PopupTopItems";
@@ -65,6 +66,13 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
   const [exportOpen, setExportOpen] = useState(false);
 
   const loading = useStorePanelFetch(selection);
+  // Sub depts and Hourly each wait only for their own three reads; Summary
+  // waits card by card, and Stores and Top 200 use none of the six.
+  const tabRead = useStoreReadOf(
+    selection.storeId,
+    selection.storeNumber,
+    tab === "subdept" ? SUB_PARTS : HOUR_PARTS,
+  );
   useDayScopedSales();
   const {
     twStart,
@@ -125,10 +133,19 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
 
         {/* Content — fills remaining height */}
         <div className="flex-1 overflow-hidden">
-          {loading ? (
-            <div className="relative h-full">
-              <LoadingIndicator message="Loading store detail" />
-            </div>
+          {tab === "dailyrecap" ? (
+            /* Always the open store, counterpart or not: a recap is a summary
+               of one store's week, not a comparison. Not held for the six
+               reads: each card waits on its own. Keyed on the store so its
+               open rows and its read items start again with a new one. */
+            <DailyRecap
+              key={`${selection.storeId}__${selection.storeNumber}`}
+              storeId={selection.storeId}
+              storeNumber={selection.storeNumber}
+              dates={twRealDates}
+              days={selection.days}
+              selectedDate={selectedDate}
+            />
           ) : tab === "comparison" ? (
             hasGroup ? (
               <PopupComparisonList
@@ -139,18 +156,6 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
                 openStoreName={headerStoreName}
               />
             ) : null
-          ) : tab === "dailyrecap" ? (
-            /* Always the open store, counterpart or not: a recap is a summary
-               of one store's week, not a comparison. Keyed on the store so its
-               open rows and its read items start again with a new one. */
-            <DailyRecap
-              key={`${selection.storeId}__${selection.storeNumber}`}
-              storeId={selection.storeId}
-              storeNumber={selection.storeNumber}
-              dates={twRealDates}
-              days={selection.days}
-              selectedDate={selectedDate}
-            />
           ) : tab === "topitems" ? (
             /* Same rule as Sub depts above: with a counterpart chosen in
                Stores, this tab IS the comparison. Without one it is the
@@ -196,6 +201,17 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
               lyEnd={selectedDate ? sameWeekDayLastYear(selectedDate).date : lyEnd}
             />
             )
+          ) : tabRead === "loading" ? (
+            <SkeletonRows
+              label={
+                tab === "subdept"
+                  ? "Loading sub departments"
+                  : "Loading hourly sales"
+              }
+              rows={10}
+              figures={3}
+              dot
+            />
           ) : tab === "subdept" ? (
             /* With a counterpart chosen in Stores, this tab IS the comparison;
                without one it is the store's own departments, graded, exactly as

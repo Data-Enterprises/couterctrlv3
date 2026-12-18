@@ -12,6 +12,7 @@ import {
 // Utils
 import { itemSeverity } from "../../../../../../utils/itemGrading";
 import { getCta, isNarrowed, listItems, listLabel, nextItemSort, pickItems, sameFilter, sortItems, upcsOf } from "../utils";
+import { LIST_SKELETONS } from "../../utils";
 
 // Interfaces
 import type { SevFilter } from "../../../utils/index";
@@ -20,6 +21,7 @@ import type { DeptRow, ItemMenu, ItemSortColumn, ItemSortState, ListFilter } fro
 
 // Components
 import UpcContextMenu from "../../../../../../components-dev/UpcContextMenu";
+import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import InsightToggle from "../../../components/InsightToggle";
 import PeriodKpis from "../../../components/PeriodKpis";
 import ItemsToolbar from "./ItemsToolbar";
@@ -92,10 +94,13 @@ const SubDeptDetailPanel = ({
   // Both go with the department: another one starts clean.
   const [pinned, setPinned] = useState<ListFilter | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  // The item open under its row, which goes with the department too.
+  const [openItem, setOpenItem] = useState<string | null>(null);
 
   useEffect(() => {
     setPinned(null);
     setCompareOpen(false);
+    setOpenItem(null);
   }, [selectedKey]);
 
   // Active and inactive graded once each, so A and the list can pick their own.
@@ -198,7 +203,7 @@ const SubDeptDetailPanel = ({
             )}
 
             {itemsLoading ? (
-              <div className="px-4 py-3 text-[11px] text-content">Loading…</div>
+              <SkeletonRows label="Loading items" rows={10} {...LIST_SKELETONS.items} />
             ) : textFilteredItems.length === 0 ? (
               <div className="px-4 py-3 text-[11px] text-content">No data</div>
             ) : (
@@ -209,6 +214,8 @@ const SubDeptDetailPanel = ({
                   setItemSort((prev) => nextItemSort(prev, column))
                 }
                 onItemMenu={(e, upc) => setCtxMenu({ x: e.clientX, y: e.clientY, upc })}
+                openItem={openItem}
+                onToggleItem={(code) => setOpenItem((prev) => (prev === code ? null : code))}
               />
             )}
           </div>

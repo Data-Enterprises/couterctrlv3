@@ -12,7 +12,7 @@ import {
 import { availableOptions } from "../utils/orderFilters";
 import { markAvailability } from "../../../../utils/filterAvailability";
 import { lineFlags } from "../utils/ordersRows";
-import { FLAG_LABEL, FLAG_ON } from "./utils";
+import { CONFIG_FIELD_BARS, FLAG_LABEL, FLAG_ON } from "./utils";
 import { fmtOrderDate } from "../utils";
 import { padStoreNumber } from "../../../../utils/storeIdentity";
 
@@ -23,9 +23,10 @@ import type { AllOrder } from "../../../../interfaces";
 import BackButton from "../../../../components-dev/BackButton";
 import { ArrowPathIcon } from "@heroicons/react/16/solid";
 import MultiSelectFilter from "../../../../components-dev/filters/MultiSelectFilter";
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
 import ThresholdFilter from "../../../../components-dev/filters/ThresholdFilter";
 import Field from "../../../../components-dev/filters/Field";
+import Bar from "../../../../components-dev/skeleton/Bar";
+import SkeletonStatus from "../../../../components-dev/skeleton/SkeletonStatus";
 
 interface OrdersConfigPanelProps {
   /** Every line item in the search, before any filter. */
@@ -231,8 +232,18 @@ const OrdersConfigPanel = ({
       </div>
 
       {loading ? (
-        <div className="flex-1 relative">
-          <LoadingIndicator message="Loading orders" />
+        /* The filter fields as bars, in the list's own padding. */
+        <div
+          aria-busy="true"
+          className="flex-1 overflow-hidden p-3 flex flex-col gap-3"
+        >
+          <SkeletonStatus label="Loading orders" />
+          {CONFIG_FIELD_BARS.map((w) => (
+            <div key={w} className="flex flex-col gap-1.5">
+              <Bar w={w} h={10} />
+              <Bar h={30} />
+            </div>
+          ))}
         </div>
       ) : lines.length === 0 ? (
         <div className="flex-1 flex items-center justify-center px-6 text-center">

@@ -28,7 +28,7 @@ const line = (over: Partial<AllOrder>) =>
     ...over,
   }) as AllOrder;
 
-const setup = (rows: AllOrder[]) => {
+const setup = (rows: AllOrder[], loading = false) => {
   const store = setupStore();
   store.dispatch(
     setAssignedStores([
@@ -43,7 +43,7 @@ const setup = (rows: AllOrder[]) => {
         sort={null}
         marginOver={null}
         onSort={() => undefined}
-        loading={false}
+        loading={loading}
         onExport={() => undefined}
         onEnterEdit={() => undefined}
         canEdit={false}
@@ -72,5 +72,16 @@ describe("the Orders report's Stores figure", () => {
     ]);
     fireEvent.click(button);
     expect(list.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("the Orders report while its orders load", () => {
+  it("draws the grid as bars and says what is loading, holding back the figures", () => {
+    const view = setup([line({})], true);
+    expect(screen.getByRole("status").textContent).toBe("Loading orders");
+    expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(screen.queryByText("Lines")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Stores/ })).toBeNull();
+    expect(screen.queryByTestId("loading-indicator")).toBeNull();
   });
 });

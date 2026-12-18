@@ -143,9 +143,9 @@ export const CTA_SEVERITY_CLASSES: Record<
 };
 
 export const severityDotClass: Record<Severity, string> = {
-  critical: "bg-red-500",
-  watch: "bg-amber-400",
-  healthy: "bg-emerald-500",
+  critical: "bg-signal_bad",
+  watch: "bg-signal_warn",
+  healthy: "bg-signal_good",
 };
 
 export const severityHeaderBgClass: Record<Severity, string> = {

@@ -66,6 +66,8 @@ export default {
         filter_active: "rgb(var(--color-filter-active) / <alpha-value>)",
         filter_active_border:
           "rgb(var(--color-filter-active-border) / <alpha-value>)",
+        suggested_bg: "rgb(var(--color-suggested-bg) / <alpha-value>)",
+        suggested_text: "rgb(var(--color-suggested-text) / <alpha-value>)",
         brand_green: "rgb(var(--color-brand-green) / <alpha-value>)",
         brand_green_dark:
           "rgb(var(--color-brand-green-dark) / <alpha-value>)",
@@ -120,6 +122,9 @@ export default {
           "rgb(var(--color-severity-healthy-bg) / <alpha-value>)",
         severity_healthy_text:
           "rgb(var(--color-severity-healthy-text) / <alpha-value>)",
+        signal_good: "rgb(var(--color-signal-good) / <alpha-value>)",
+        signal_warn: "rgb(var(--color-signal-warn) / <alpha-value>)",
+        signal_bad: "rgb(var(--color-signal-bad) / <alpha-value>)",
         delta_positive_bg:
           "rgb(var(--color-delta-positive-bg) / <alpha-value>)",
         delta_positive_text:
@@ -186,6 +191,8 @@ export default {
         /* A panel laid OVER something, not sitting on the page: it has to
            read as a layer or the grid shows through it as texture. */
         rail: "-12px 0 32px rgb(var(--color-brand-navy) / 0.20), -2px 0 6px rgb(var(--color-brand-navy) / 0.12)",
+        /* A toast floats over everything, so it carries a deeper navy shadow. */
+        toast: "0 2px 6px rgb(var(--color-brand-navy) / 0.24), 0 14px 36px rgb(var(--color-brand-navy) / 0.38)",
       },
       keyframes: {
         nbDrop: {
@@ -315,6 +322,20 @@ export default {
           "0%": { transform: "scaleY(0)" },
           "100%": { transform: "scaleY(1)" },
         },
+        // A dev toast slides in from the right on a desktop, up on a phone;
+        // its bar runs down as its timer.
+        toastIn: {
+          "0%": { transform: "translateX(24px)", opacity: "0" },
+          "100%": { transform: "none", opacity: "1" },
+        },
+        toastUp: {
+          "0%": { transform: "translateY(16px)", opacity: "0" },
+          "100%": { transform: "none", opacity: "1" },
+        },
+        toastBar: {
+          "0%": { transform: "scaleX(1)" },
+          "100%": { transform: "scaleX(0)" },
+        },
       },
 
       animation: {
@@ -327,6 +348,10 @@ export default {
         dissapear: "dissapear .3s ease-in-out forwards",
         dissapearDelay: "dissapear .3s ease-in-out 0.3s forwards",
         slidein: "slidein 0.5s ease-in-out forwards",
+        "toast-in": "toastIn 0.25s cubic-bezier(0.2,0.7,0.2,1) both",
+        "toast-up": "toastUp 0.25s cubic-bezier(0.2,0.7,0.2,1) both",
+        // The duration is the toast's own, set where it is drawn.
+        "toast-bar": "toastBar 4s linear forwards",
         slideout: "slideout 0.5s ease-in-out forwards",
         windowIn: "windowIn 0.3s ease-in-out forwards",
         menuIn: "menuIn .5s ease-in-out forwards",

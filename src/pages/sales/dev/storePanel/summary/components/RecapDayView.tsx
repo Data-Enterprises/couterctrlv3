@@ -1,7 +1,8 @@
 // Utils
-import { TRAY } from "../utils/recapGrid";
+import { bothRead } from "../utils";
 
 // Interfaces
+import type { PopupReadStatus } from "../../../interfaces";
 import type {
   DayMixState,
   RecapDay,
@@ -12,8 +13,13 @@ import type {
 // Components
 import RecapBasketsCard from "./RecapBasketsCard";
 import RecapExceptionsCard from "./RecapExceptionsCard";
+import RecapLayout from "./RecapLayout";
 import RecapMoneyCard from "./RecapMoneyCard";
+import RecapPriceMix from "./RecapPriceMix";
 import RecapShapeCard from "./RecapShapeCard";
+import RecapShapeSkeleton from "./RecapShapeSkeleton";
+import RecapStatSkeleton from "./RecapStatSkeleton";
+import RecapWhenRead from "./RecapWhenRead";
 
 interface RecapDayViewProps {
   /** The period's figures: one day's, or the week's combined. */
@@ -25,6 +31,10 @@ interface RecapDayViewProps {
   money: RecapMoney;
   mix: DayMixState;
   exceptions: WeekExceptionsState;
+  /** This week's subs for the store: Money and Baskets wait on them. */
+  subsRead: PopupReadStatus;
+  /** This week's hours for the store: Baskets and Hourly wait on them. */
+  hoursRead: PopupReadStatus;
   withPounds: boolean;
   narrow: boolean;
   short: boolean;
@@ -38,14 +48,7 @@ interface RecapDayViewProps {
  * card is a filter on one view rather than a door to another.
  *
  * No heading: the highlighted day card already says which period, and Money
- * gives its net sales. A three column grid: Money, Baskets and Exceptions
- * across the first row; net sales by hour across the whole second, taking
- * the rest of the height. On a narrow panel the first row goes two across
- * with Exceptions under them.
- *
- * Nothing has a fixed height it can be squeezed below: the last row's floor
- * is its own content, so a panel too short scrolls instead of cutting
- * anything off, and nothing pushes sideways.
+ * gives its net sales. Each card fills in when its own read lands.
  */
 const RecapDayView = ({
   day,
@@ -54,46 +57,67 @@ const RecapDayView = ({
   money: m,
   mix,
   exceptions,
+  subsRead,
+  hoursRead,
   withPounds,
   narrow,
   short,
   itemsTip,
   onViewItems,
 }: RecapDayViewProps) => (
-  <div
-    className={`${TRAY} h-full min-h-0 overflow-y-auto thin-scrollbar flex flex-col ${
-      short ? "p-2.5" : "p-3.5"
-    }`}
-  >
-    <div
-      className={`grid flex-1 ${short ? "gap-2.5" : "gap-3.5"} ${
-        narrow
-          ? "grid-cols-2 grid-rows-[auto_auto_minmax(min-content,1fr)]"
-          : "grid-cols-3 grid-rows-[auto_minmax(min-content,1fr)]"
-      }`}
-    >
-      <RecapMoneyCard money={m} mix={mix} short={short} />
-      <RecapBasketsCard
-        day={day}
-        mix={mix}
-        withPounds={withPounds}
+  <RecapLayout
+    narrow={narrow}
+    short={short}
+    money={
+      <RecapWhenRead
+        read={subsRead}
+        title="Money"
         short={short}
-        itemsTip={itemsTip}
-        onViewItems={onViewItems}
-      />
-      <div className={narrow ? "col-span-2 min-w-0" : "min-w-0"}>
-        <RecapExceptionsCard dates={dates} state={exceptions} short={short} />
-      </div>
-      <div className={`${narrow ? "col-span-2" : "col-span-3"} min-w-0`}>
+        waiting={
+          <RecapStatSkeleton title="Money" rows={2} short={short}>
+            <RecapPriceMix state={{ status: "loading" }} short={short} />
+          </RecapStatSkeleton>
+        }
+      >
+        <RecapMoneyCard money={m} mix={mix} short={short} />
+      </RecapWhenRead>
+    }
+    baskets={
+      <RecapWhenRead
+        read={bothRead(subsRead, hoursRead)}
+        title="Baskets"
+        short={short}
+        waiting={<RecapStatSkeleton title="Baskets" rows={3} short={short} />}
+      >
+        <RecapBasketsCard
+          day={day}
+          mix={mix}
+          withPounds={withPounds}
+          short={short}
+          itemsTip={itemsTip}
+          onViewItems={onViewItems}
+        />
+      </RecapWhenRead>
+    }
+    exceptions={
+      <RecapExceptionsCard dates={dates} state={exceptions} short={short} />
+    }
+    hourly={
+      <RecapWhenRead
+        read={hoursRead}
+        title="Hourly"
+        short={short}
+        waiting={<RecapShapeSkeleton narrow={narrow} short={short} />}
+      >
         <RecapShapeCard
           day={day}
           period={period}
           narrow={narrow}
           short={short}
         />
-      </div>
-    </div>
-  </div>
+      </RecapWhenRead>
+    }
+  />
 );
 
 export default RecapDayView;

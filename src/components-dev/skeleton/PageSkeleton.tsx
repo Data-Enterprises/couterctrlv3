@@ -10,6 +10,8 @@ interface PageSkeletonProps {
   listWidth: string;
   listRows?: number;
   listFigures?: number;
+  /** The list's figure column widths, as `SkeletonRows` takes them. */
+  listCols?: string[];
   /** Severity dots on the list rows, as a graded list has. */
   dot?: boolean;
   detailRows?: number;
@@ -32,6 +34,7 @@ const PageSkeleton = ({
   listWidth,
   listRows = 12,
   listFigures = 2,
+  listCols,
   dot = false,
   detailRows = 8,
   detailFigures = 3,
@@ -45,6 +48,7 @@ const PageSkeleton = ({
       width={listWidth}
       rows={listRows}
       figures={listFigures}
+      cols={listCols}
       dot={dot}
     />
     {detail && (

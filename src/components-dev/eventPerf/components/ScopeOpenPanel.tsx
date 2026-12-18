@@ -16,7 +16,7 @@ import { TY_SWATCH_BG } from "../../mobile/perf/perfColors";
 /** The scope card, opened: its week by day and the way down to the detail. */
 const ScopeOpenPanel = () => {
   const dispatch = useAppDispatch();
-  const { days, shownGroup, multiStore } = useEventPerfCtx();
+  const { days, shownGroup, multiStore, higherIsWorse } = useEventPerfCtx();
   return (
     <section className="overflow-hidden rounded-2xl border border-line_strong bg-custom-white shadow-md">
       <div className="px-3.5 pb-1 pt-3">
@@ -31,6 +31,7 @@ const ScopeOpenPanel = () => {
           // move on the same render.
           selected={shownGroup.day}
           onToggle={(iso) => dispatch(toggleEventGroupDay(iso))}
+          higherIsWorse={higherIsWorse}
         />
         <div className="mt-1 flex gap-3.5 px-1 text-[12px] text-content/95">
           <span className="inline-flex items-center gap-1.5">

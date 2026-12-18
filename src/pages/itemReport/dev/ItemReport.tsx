@@ -25,8 +25,8 @@ import {
 } from "./utils";
 
 // Components
-import LoadingIndicator from "../../../components-dev/loading/LoadingIndicator";
 import SearchPopup from "../../../components-dev/SearchPopup";
+import SkeletonPanel from "../../../components-dev/skeleton/SkeletonPanel";
 import ItemReportEntry from "./components/ItemReportEntry";
 import InvoiceSheet from "./components/InvoiceSheet";
 import ItemReportSheet from "./sheet/ItemReportSheet";
@@ -100,12 +100,20 @@ const ItemReport = () => {
     />
   );
 
+  // The sheet on the left and the rail at its 38% on the right, as the
+  // page lays them out once the actions are built.
   if (state.loading) {
     return (
-      <div className="w-full select-none min-h-[calc(100vh-3rem)] relative">
-        <LoadingIndicator
-          message={state.loadingMessage || "Building actions..."}
-        />
+      <div className="w-full p-4 select-none min-h-[calc(100vh-3rem)] max-h-[calc(100vh-3rem)] overflow-hidden">
+        <div className="flex gap-4 h-[calc(100vh-5rem)]">
+          <SkeletonPanel
+            label={state.loadingMessage || "Building actions"}
+            rows={12}
+            figures={4}
+            kpis={4}
+          />
+          <SkeletonPanel width="38%" rows={6} figures={1} />
+        </div>
       </div>
     );
   }

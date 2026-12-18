@@ -24,7 +24,7 @@ import type { GroupTab } from "../interfaces";
 import type { GridFilters } from "./interfaces";
 
 // Components
-import LoadingIndicator from "../../../../components-dev/loading/LoadingIndicator";
+import SkeletonRows from "../../../../components-dev/skeleton/SkeletonRows";
 import CouponsExportModal from "./export/CouponsExportModal";
 import DetailHeader from "./components/DetailHeader";
 import KpiStrip from "./components/KpiStrip";
@@ -234,9 +234,7 @@ const CouponDetailPanel = ({
       )}
 
       {ctx.isFetching && (
-        <div className="flex-1 relative min-h-0">
-          <LoadingIndicator message="Loading coupons..." />
-        </div>
+        <SkeletonRows label="Loading coupons" rows={10} figures={4} />
       )}
 
       {!ctx.isFetching && (

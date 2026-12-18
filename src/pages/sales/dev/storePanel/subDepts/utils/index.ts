@@ -529,6 +529,9 @@ export const whole = (v: number) => Math.round(v).toLocaleString("en-US");
 export const ITEMS_HEAD =
   "flex items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-content hover:text-brand_navy flex-shrink-0";
 
+/** An item's line in the list: its grade, its name and its three figures. */
+export const ITEM_LINE = "w-full flex items-start gap-2.5 pl-2.5 pr-3 py-2 text-left";
+
 /** Whole units, signed, with the measure where it is not pieces. */
 export const units = (v: number, weighed: boolean) =>
   (v >= 0 ? "+" : "−") +

@@ -13,6 +13,11 @@ interface SkeletonPanelProps {
   rows?: number;
   figures?: number;
   dot?: boolean;
+  /** Figure column widths, a detail line and a row height, as
+   *  `SkeletonRows` takes them. */
+  cols?: string[];
+  subline?: boolean;
+  height?: number;
   /** KPI tiles under the header, as a detail panel has. */
   kpis?: number;
 }
@@ -28,6 +33,9 @@ const SkeletonPanel = ({
   rows,
   figures,
   dot,
+  cols,
+  subline,
+  height,
   kpis = 0,
 }: SkeletonPanelProps) => (
   <section
@@ -58,6 +66,9 @@ const SkeletonPanel = ({
       rows={rows}
       figures={figures}
       dot={dot}
+      cols={cols}
+      subline={subline}
+      height={height}
     />
   </section>
 );
