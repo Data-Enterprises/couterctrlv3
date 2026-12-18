@@ -5,7 +5,6 @@ import { normalizeProductCode } from "../../../../../../utils/productCode";
 import type { ItemMovement, WeekDayItems } from "../../interfaces";
 import type { RecapItem } from "../../summary/interfaces";
 import type {
-  EvohAmounts,
   EvohAverages,
   EvohBand,
   EvohCol,
@@ -13,6 +12,7 @@ import type {
   EvohPair,
   EvohPick,
   EvohRow,
+  EvohTally,
   EvohTotals,
   EvohView,
 } from "../interfaces";
@@ -119,7 +119,7 @@ export const evohRow = (item: RecapItem, read: ItemMovement | undefined): EvohRo
 /** What each pick keeps. */
 const KEEPS: Record<EvohPick, (r: EvohRow) => boolean> = {
   all: () => true,
-  left: (r) => r.count > 0,
+  left: (r) => r.flag === "left",
   neg: (r) => r.flag === "neg",
   none: (r) => r.flag === "none",
   cost: (r) => r.noCost,
@@ -211,9 +211,9 @@ export const evohBands = (rows: EvohRow[]): EvohBand[] => {
   return bands.map((b) => ({ ...b, width: (Math.abs(b.value) / top) * 100 }));
 };
 
-const amounts = (rows: EvohRow[], of: (r: EvohRow) => number): EvohAmounts => ({
-  units: sum(rows.filter((r) => !r.weighed), of),
-  pounds: sum(rows.filter((r) => r.weighed), of),
+const tally = (rows: EvohRow[]): EvohTally => ({
+  items: rows.length,
+  value: sum(rows, (r) => r.value),
 });
 
 /** One average kept apart for units and for pounds. */
@@ -232,7 +232,7 @@ const pair = (
 /** The averages over what is on hand, so an item with more of it counts for
  *  more. An item with no cost is left out of the average cost. */
 const averagesOf = (rows: EvohRow[]): EvohAverages => {
-  const left = rows.filter((r) => r.count > 0);
+  const left = pickRows(rows, "left");
   const onHand = (xs: EvohRow[]) => sum(xs, (r) => r.count);
   return {
     items: left.length,
@@ -244,22 +244,26 @@ const averagesOf = (rows: EvohRow[]): EvohAverages => {
 };
 
 /** The KPIs and averages for the rows given, which is always what the grid
- *  shows. Negative items are kept out of the value and reported beside it. */
+ *  shows. Only items with stock left are in the value; what sold more than it
+ *  received, or has no receiver, is reported beside it. */
 export const evohTotals = (rows: EvohRow[]): EvohTotals => {
-  const received = sum(rows, (r) => r.received * r.cost);
-  const sold = sum(rows, (r) => r.sold * r.cost);
+  const left = pickRows(rows, "left");
+  const negative = pickRows(rows, "neg");
+  const arrived = rows.filter((r) => r.flag !== "none");
+  const received = sum(arrived, (r) => r.received * r.cost);
+  const sold = sum(arrived, (r) => r.sold * r.cost);
   return {
     items: rows.length,
-    value: sum(rows, (r) => Math.max(0, r.value)),
-    priceValue: sum(rows, (r) => Math.max(0, r.priceValue)),
+    value: sum(left, (r) => r.value),
+    priceValue: sum(left, (r) => r.priceValue),
     received,
     sold,
-    receivedAmounts: amounts(rows, (r) => r.received),
-    soldAmounts: amounts(rows, (r) => r.sold),
-    negative: sum(rows, (r) => Math.min(0, r.value)),
     sellThru: received > 0 ? (sold / received) * 100 : null,
-    negativeItems: pickRows(rows, "neg").length,
-    noReceiverItems: pickRows(rows, "none").length,
+    negative: tally(negative),
+    noReceiver: tally(pickRows(rows, "none")),
+    under50: tally(pickRows(rows, "under50")),
+    under100: tally(pickRows(rows, "under100")),
+    over: tally([...pickRows(rows, "out"), ...negative]),
     averages: averagesOf(rows),
   };
 };

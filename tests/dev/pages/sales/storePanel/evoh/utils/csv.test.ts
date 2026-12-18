@@ -38,8 +38,9 @@ describe("an EVOH file", () => {
 
   it("carries the KPIs and averages of its own items, blank where there is none", () => {
     expect(lines(csv)).toContain("Est. Value on Hand,60");
-    expect(lines(csv)).toContain("Negative on Hand,-20.5");
+    expect(lines(csv)).toContain("Negative on Hand,-4.5");
     expect(lines(csv)).toContain("No Receiver Items,1");
+    expect(lines(csv)).toContain("No Receiver on Hand,-16");
     expect(lines(csv)).toContain("Avg Inventory per Item (units),30");
     expect(lines(csv)).toContain("Avg Cost per lb,");
   });

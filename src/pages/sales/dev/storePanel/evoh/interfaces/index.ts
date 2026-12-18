@@ -1,6 +1,9 @@
 // Hooks
 import type { useEvohGrid } from "../hooks/grid";
 
+// Interfaces
+import type { StatRow } from "../../interfaces";
+
 /** What an item's count says: stock left, all sold, more sold than received,
  *  or nothing received at all. */
 export type EvohFlag = "left" | "out" | "neg" | "none";
@@ -90,10 +93,17 @@ export interface EvohFileAbout {
   scope: string;
 }
 
-/** Units and pounds, never added together. */
-export interface EvohAmounts {
-  units: number;
-  pounds: number;
+/** Some of the items: how many, and their value. */
+export interface EvohTally {
+  items: number;
+  value: number;
+}
+
+/** What one of the cards above the grid says. */
+export interface EvohCardFigures {
+  hero: string;
+  heroSub: string;
+  rows: StatRow[];
 }
 
 /** The same average for items sold by the each and by the pound; null where
@@ -118,16 +128,18 @@ export interface EvohTotals {
   /** Items with stock left, at cost and at the average sold price. */
   value: number;
   priceValue: number;
-  /** The 14 days' units at each item's cost. */
+  /** The 14 days at each item's cost, for the items with a receiver. */
   received: number;
   sold: number;
-  receivedAmounts: EvohAmounts;
-  soldAmounts: EvohAmounts;
-  /** Zero or below: the items that sold more than they received. */
-  negative: number;
   /** Sold as a percent of received, in money. Null with nothing received. */
   sellThru: number | null;
-  negativeItems: number;
-  noReceiverItems: number;
+  /** The items left out of the value: sold more than received, or nothing
+   *  received at all. */
+  negative: EvohTally;
+  noReceiver: EvohTally;
+  /** The items with a receiver, by how much of it has sold. */
+  under50: EvohTally;
+  under100: EvohTally;
+  over: EvohTally;
   averages: EvohAverages;
 }

@@ -74,11 +74,25 @@ describe("the week's items", () => {
 describe("what the grid shows comes to", () => {
   it("adds up: received less sold, plus the negative items, is the value on hand", () => {
     const t = evohTotals(rows);
-    expect(t.received - t.sold - t.negative).toBeCloseTo(t.value);
+    expect(t.received - t.sold - t.negative.value).toBeCloseTo(t.value);
     expect(t.value).toBeCloseTo(1102.08 + 162.86 + 64.5 * 9.87);
-    expect(t.negative).toBeCloseTo(-132.84 - 143.88);
-    expect(t).toMatchObject({ items: 6, negativeItems: 1, noReceiverItems: 1 });
-    expect(t.receivedAmounts).toEqual({ units: 544, pounds: 186.4 });
+    expect(t.negative.items).toBe(1);
+    expect(t.negative.value).toBeCloseTo(-132.84);
+    expect(t.noReceiver.items).toBe(1);
+    expect(t.noReceiver.value).toBeCloseTo(-143.88);
+  });
+
+  it("measures sell-through over the items with a receiver only", () => {
+    const t = evohTotals(rows);
+    expect(t.sellThru).toBeCloseTo(evohTotals(rows.filter((r) => r !== flour)).sellThru!);
+    expect([t.under50.items, t.under100.items, t.over.items]).toEqual([0, 3, 2]);
+  });
+
+  it("values nothing that has no receiver, even when returns put its count above zero", () => {
+    const returned = evohRow(priced("8", 5, 9), moved(0, -2));
+    expect(returned).toMatchObject({ count: 2, flag: "none" });
+    expect(evohTotals([coffee, returned]).value).toBeCloseTo(1102.08);
+    expect(pickRows([coffee, returned], "left")).toEqual([coffee]);
   });
 
   it("averages what is on hand, units and pounds apart, with no-cost items left out of the cost", () => {

@@ -54,14 +54,9 @@ const EvohTab = () => {
             narrow ? "grid-cols-2 [&>*:last-child]:col-span-2" : "grid-cols-3"
           }`}
         >
-          <ValueCard totals={totals} />
-          <AveragesCard averages={totals?.averages ?? null} />
-          <SellThroughCard
-            totals={totals}
-            bands={ready ? grid.bands : null}
-            pick={grid.pick}
-            onPick={grid.setPick}
-          />
+          <ValueCard totals={totals} short={short} />
+          <AveragesCard totals={totals} short={short} />
+          <SellThroughCard totals={totals} short={short} />
         </div>
         <div className={narrow ? "flex-shrink-0 h-[440px]" : "flex-1 min-h-0"}>
           {ready ? <EvohGrid grid={grid} /> : <GridSkeleton step={step} steps={steps} />}

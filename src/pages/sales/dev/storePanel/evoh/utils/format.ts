@@ -2,7 +2,7 @@
 import { formatCurrency2 } from "../../../../../../utils";
 
 // Interfaces
-import type { EvohAmounts, EvohFlag } from "../interfaces";
+import type { EvohFlag } from "../interfaces";
 
 const minus = (n: number, text: string) => (n < 0 ? `−${text}` : text);
 
@@ -27,15 +27,6 @@ export const amount = (n: number, weighed: boolean) => {
       : size.toLocaleString("en-US", { maximumFractionDigits: 1 }),
   );
 };
-
-/** "4,882 units | 1,626.4 lb", leaving out whichever there is none of. */
-export const amountsLine = ({ units, pounds }: EvohAmounts) =>
-  [
-    units || !pounds ? `${amount(units, false)} units` : "",
-    pounds ? amount(pounds, true) : "",
-  ]
-    .filter(Boolean)
-    .join(" | ");
 
 export const percent = (n: number | null, places = 0) =>
   n === null ? "—" : `${minus(n, Math.abs(n).toFixed(places))}%`;

@@ -1,30 +1,27 @@
-// Utils
-import { DAY_CARD } from "../../utils";
-
 // Interfaces
-import type { ReactNode } from "react";
+import type { EvohCardFigures } from "../interfaces";
+
+// Components
+import StatCard from "../../components/StatCard";
+import StatSkeleton from "../../components/StatSkeleton";
 
 interface TopCardProps {
   title: string;
-  /** A figure at the right of the title. */
-  aside?: ReactNode;
   helpAnchor: string;
-  children: ReactNode;
+  short: boolean;
+  /** Null while they are on their way. */
+  figures: EvohCardFigures | null;
 }
 
-/** One of the three cards above the grid. */
-const TopCard = ({ title, aside, helpAnchor, children }: TopCardProps) => (
-  <section
-    aria-label={title}
-    data-help={helpAnchor}
-    className={`min-w-0 px-4 pt-2 pb-1.5 text-content ${DAY_CARD}`}
-  >
-    <div className="flex items-baseline justify-between gap-2 mb-0.5">
-      <h3 className="flex-shrink-0 text-[13px] font-bold">{title}</h3>
-      {aside}
-    </div>
-    {children}
-  </section>
+/** One of the three cards above the grid, the shape Summary's cards are. */
+const TopCard = ({ title, helpAnchor, short, figures }: TopCardProps) => (
+  <div data-help={helpAnchor} className="min-w-0">
+    {figures ? (
+      <StatCard title={title} short={short} {...figures} />
+    ) : (
+      <StatSkeleton title={title} rows={3} short={short} />
+    )}
+  </div>
 );
 
 export default TopCard;

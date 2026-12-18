@@ -61,13 +61,29 @@ beforeEach(() => {
 });
 
 describe("the EVOH tab", () => {
-  it("leads with the store's value on hand and shows how it adds up", () => {
+  it("leads with the store's value on hand, and what is not counted in it", () => {
     draw();
     const value = part("evoh-value");
     expect(value.getByText("$1,901.56")).toBeTruthy();
-    expect(value.getByText("+$276.72")).toBeTruthy();
-    expect(value.getByText("1 item")).toBeTruthy();
-    expect(value.getByText("520 units | 186.4 lb")).toBeTruthy();
+    expect(value.getByText("| −$132.84")).toBeTruthy();
+    expect(value.getByText("| −$143.88")).toBeTruthy();
+    expect(value.getAllByText("1 item")).toHaveLength(2);
+  });
+
+  it("averages what is in stock, a pound beside a unit", () => {
+    draw();
+    const averages = part("evoh-averages");
+    expect(averages.getByText("$633.85")).toBeTruthy();
+    expect(averages.getByText("$9.84")).toBeTruthy();
+    expect(averages.getByText("| $9.87 lb")).toBeTruthy();
+    expect(averages.getByText("| 64.5 lb")).toBeTruthy();
+  });
+
+  it("counts items by how much of what came in has sold", () => {
+    draw();
+    const sell = part("evoh-sell-through");
+    expect(sell.getByText("3 items")).toBeTruthy();
+    expect(sell.getByText("100% and over")).toBeTruthy();
   });
 
   it("lists the biggest values first, with a dash for no receiver or no cost", () => {
@@ -92,7 +108,7 @@ describe("the EVOH tab", () => {
     draw();
     await filter("UPC", "Search UPC…", "1003");
     expect(names()).toEqual(["Flour 5 lb"]);
-    expect(part("evoh-averages").getByText(/No stock left in these items/)).toBeTruthy();
+    expect(part("evoh-averages").getAllByText("—")).toHaveLength(4);
   });
 
   it("filters by sub dept from its heading, once applied", () => {
@@ -122,15 +138,6 @@ describe("the EVOH tab", () => {
     expect(store.getState().dev.salesLedger.evohView.upc).toBe("1003");
     unmount();
     expect(store.getState().dev.salesLedger.evohView.upc).toBe("");
-  });
-
-  it("narrows to a sell-through band, and shows them all again on a second click", async () => {
-    draw();
-    const band = () => screen.getByRole("button", { name: /50% to 99%/ });
-    await userEvent.click(band());
-    expect(names()).toEqual(["Ground coffee", "Ribeye steak", "Granola"]);
-    await userEvent.click(band());
-    expect(names()).toHaveLength(5);
   });
 
   it("opens a slide's own items from its tab", async () => {
