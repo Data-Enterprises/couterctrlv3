@@ -226,6 +226,44 @@ describe("the EVOH tab", () => {
     expect(rail().getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("breaks the value down, and narrows the grid to a sub dept picked from it", async () => {
+    draw();
+    await userEvent.click(part("evoh-value").getByText("View breakdown"));
+    const open = within(rail());
+    expect(open.getByText("$1,901.56 at cost | $2,632.10 at avg sold price")).toBeTruthy();
+    expect(within(open.getByRole("region", { name: "How it adds up" })).getByText("+$132.84")).toBeTruthy();
+    const meat = () => open.getByRole("button", { name: /^Meat/ });
+    await userEvent.click(meat());
+    expect(names(1)).toEqual(["Ribeye steak"]);
+    expect(meat().getAttribute("aria-pressed")).toBe("true");
+    expect(open.getByRole("button", { name: /^Grocery2 items/ })).toBeTruthy();
+    expect(part("evoh-value").getByText("$636.62", { selector: ".font-bold" })).toBeTruthy();
+    await userEvent.click(meat());
+    expect(part("evoh-value").getByText("$1,901.56")).toBeTruthy();
+  });
+
+  it("breaks the sell-through down, its bands narrowing the grid and back", async () => {
+    draw();
+    await userEvent.click(part("evoh-sell-through").getByText("View breakdown"));
+    const band = () => within(rail()).getByRole("button", { name: /^50% to 99%/ });
+    await userEvent.click(band());
+    expect(names()).toEqual(["Ground coffee", "Ribeye steak", "Granola"]);
+    expect(rail().getAttribute("aria-hidden")).toBe("false");
+    await userEvent.click(band());
+    expect(names()).toHaveLength(5);
+  });
+
+  it("breaks the averages down, and opens an item named in a breakdown", async () => {
+    draw([...ROWS, row("1006", "Cigarettes", "Tobacco", 105.6, 9.98, 0, 53)], 13);
+    await userEvent.click(part("evoh-averages").getByText("View breakdown"));
+    const open = within(rail());
+    expect(open.getByText("3 items in stock")).toBeTruthy();
+    expect(open.getByRole("button", { name: /^Meat, lb/ })).toBeTruthy();
+    await userEvent.click(open.getByRole("button", { name: /^Cigarettes/ }));
+    expect(part("evoh-item").getByText("No receiver in these 14 days")).toBeTruthy();
+    expect(open.queryByText("Averages by sub dept")).toBeNull();
+  });
+
   it("says when nothing matches", async () => {
     draw();
     await filter("Description", "Search description…", "zzz");

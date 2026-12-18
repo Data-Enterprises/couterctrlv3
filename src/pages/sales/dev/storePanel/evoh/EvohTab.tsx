@@ -20,7 +20,8 @@ import ValueCard from "./components/ValueCard";
  * at the week's cost.
  *
  * Laid out like Summary: three cards, then the grid. Always the week, whatever
- * day is picked, and the cards are the items the grid is showing.
+ * day is picked, and the cards are the items the grid is showing. A card's
+ * breakdown and a clicked item open in the same slide-out.
  */
 const EvohTab = () => {
   const { status, rows, step, steps, retry } = useEvohWeek();
@@ -55,9 +56,21 @@ const EvohTab = () => {
             narrow ? "grid-cols-2 [&>*:last-child]:col-span-2" : "grid-cols-3"
           }`}
         >
-          <ValueCard totals={totals} short={short} />
-          <AveragesCard totals={totals} short={short} />
-          <SellThroughCard totals={totals} short={short} />
+          <ValueCard
+            totals={totals}
+            short={short}
+            onBreakdown={() => grid.openBreakdown("value")}
+          />
+          <AveragesCard
+            totals={totals}
+            short={short}
+            onBreakdown={() => grid.openBreakdown("averages")}
+          />
+          <SellThroughCard
+            totals={totals}
+            short={short}
+            onBreakdown={() => grid.openBreakdown("sellThrough")}
+          />
         </div>
         <div className={narrow ? "flex-shrink-0 h-[440px]" : "flex-1 min-h-0"}>
           {ready ? <EvohGrid grid={grid} /> : <GridSkeleton step={step} steps={steps} />}

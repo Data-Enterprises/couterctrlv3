@@ -8,17 +8,19 @@ interface SlideRailProps {
   open: boolean;
   title: string;
   sub: string;
+  /** A breakdown takes more room than an item. */
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** The slide-out over the right of the tab, as the app's other ones are. Shut,
  *  it is hidden once it has slid away, so nothing in it can be tabbed to. */
-const SlideRail = ({ open, title, sub, onClose, children }: SlideRailProps) => (
+const SlideRail = ({ open, title, sub, wide, onClose, children }: SlideRailProps) => (
   <aside
     aria-label={title}
     aria-hidden={!open}
-    className={`absolute top-0 right-0 bottom-0 z-30 w-[440px] max-w-full flex flex-col bg-custom-white border-l-2 border-brand_navy/25 shadow-rail text-content transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none ${
+    className={`${wide ? "w-[520px]" : "w-[440px]"} absolute top-0 right-0 bottom-0 z-30 max-w-full flex flex-col bg-custom-white border-l-2 border-brand_navy/25 shadow-rail text-content transition-[transform,visibility,width] duration-200 ease-out motion-reduce:transition-none ${
       open ? "translate-x-0 visible" : "translate-x-full invisible"
     }`}
   >

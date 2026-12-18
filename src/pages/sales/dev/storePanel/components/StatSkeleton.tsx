@@ -12,6 +12,8 @@ interface StatSkeletonProps {
   /** How many lines to draw under the headline. */
   rows: number;
   short: boolean;
+  /** The card has a button beside its title, so leave its room. */
+  button?: boolean;
   /** Goes under the lines, as on the card (Money's price mix). */
   children?: ReactNode;
 }
@@ -24,12 +26,20 @@ const StatSkeleton = ({
   title,
   rows,
   short,
+  button,
   children,
 }: StatSkeletonProps) => (
   <section aria-label={title} aria-busy="true" className={statCard(short)}>
-    <h4 className="text-[14px] font-semibold text-content">{title}</h4>
+    <div className="flex items-center justify-between gap-2">
+      <h4 className="text-[14px] font-semibold text-content">{title}</h4>
+      {button && (
+        <span className="w-[104px]">
+          <Bar h={26} />
+        </span>
+      )}
+    </div>
     <div
-      className={`flex items-center gap-x-2 ${short ? "mt-1 h-7" : "mt-1.5 h-8"}`}
+      className={`flex items-center gap-x-2 ${short ? "mt-1 h-7" : button ? "mt-1 h-8" : "mt-1.5 h-8"}`}
     >
       <Bar w="36%" h={short ? 18 : 22} />
       <Bar w="30%" h={12} />

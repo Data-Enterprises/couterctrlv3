@@ -5,19 +5,17 @@ import { useCursorTip } from "../../../../../components-dev/tooltip/useCursorTip
 import CursorTip from "../../../../../components-dev/tooltip/CursorTip";
 
 interface CardButtonProps {
-  tip: string;
+  label: string;
+  /** What its tip says, where the label needs one. */
+  tip?: string;
   onClick: () => void;
 }
 
 /**
- * View items, top right of the Baskets card (board 17): switches Summary to
- * its item view. Hovering it says what the list will hold, for the week or
- * the day picked, in a tip that follows the mouse like the hour chart's.
+ * A stat card's own button, top right of its title: Summary's View items, and
+ * EVOH's View breakdown. Its tip follows the mouse like the hour chart's.
  */
-const CardButton = ({
-  tip: text,
-  onClick,
-}: CardButtonProps) => {
+const CardButton = ({ label, tip: text, onClick }: CardButtonProps) => {
   const { tip, track, clear } = useCursorTip<true>();
   return (
     <>
@@ -28,9 +26,9 @@ const CardButton = ({
         onMouseLeave={clear}
         className="flex-none px-2.5 py-1 rounded-md bg-brand_navy hover:bg-brand_navy_hover text-custom-white text-[12px] font-semibold transition-colors"
       >
-        View items
+        {label}
       </button>
-      {tip && <CursorTip lines={[text]} x={tip.x} y={tip.y} />}
+      {tip && text && <CursorTip lines={[text]} x={tip.x} y={tip.y} />}
     </>
   );
 };

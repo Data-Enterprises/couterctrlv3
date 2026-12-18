@@ -43,7 +43,7 @@ const RecapBasketsCard = ({
   return (
     <StatCard
       title="Baskets"
-      action={<CardButton tip={itemsTip} onClick={onViewItems} />}
+      action={<CardButton label="View items" tip={itemsTip} onClick={onViewItems} />}
       hero={day.transactions > 0 ? count(day.transactions) : "—"}
       heroSub={`transactions${basket === null ? "" : ` | ${money(basket)} avg basket`}`}
       short={short}

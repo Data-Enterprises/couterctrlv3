@@ -6,7 +6,6 @@ import type { ItemMovement, WeekDayItems } from "../../interfaces";
 import type { RecapItem } from "../../summary/interfaces";
 import type {
   EvohAverages,
-  EvohBand,
   EvohCol,
   EvohFlag,
   EvohPair,
@@ -37,15 +36,6 @@ const PICK_NAMES: Record<EvohPick, string> = {
   under100: "50% to 99% sold",
   out: "All sold",
 };
-
-/** The sell-through bands, and each one's bar. */
-const BANDS: { pick: EvohPick; label: string; bar: string }[] = [
-  { pick: "under50", label: "Under 50%", bar: "bg-brand_navy" },
-  { pick: "under100", label: "50% to 99%", bar: "bg-brand_navy" },
-  { pick: "out", label: "All sold (100%)", bar: "bg-brand_navy" },
-  { pick: "neg", label: "Over 100% (negative)", bar: "bg-severity_critical_text" },
-  { pick: "none", label: "No receiver", bar: "bg-severity_watch_text" },
-];
 
 /** A tenth of a unit or pound, as the 14 days are counted in. */
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -202,17 +192,7 @@ export const gapText = (r: EvohRow, size: string) =>
         ? "All sold"
         : `${size} left`;
 
-/** The sell-through bands over the rows the column filters leave. */
-export const evohBands = (rows: EvohRow[]): EvohBand[] => {
-  const bands = BANDS.map((b) => {
-    const held = pickRows(rows, b.pick);
-    return { ...b, items: held.length, value: sum(held, (r) => r.value) };
-  });
-  const top = Math.max(1, ...bands.map((b) => Math.abs(b.value)));
-  return bands.map((b) => ({ ...b, width: (Math.abs(b.value) / top) * 100 }));
-};
-
-const tally = (rows: EvohRow[]): EvohTally => ({
+export const tally = (rows: EvohRow[]): EvohTally => ({
   items: rows.length,
   value: sum(rows, (r) => r.value),
 });
@@ -232,7 +212,7 @@ const pair = (
 
 /** The averages over what is on hand, so an item with more of it counts for
  *  more. An item with no cost is left out of the average cost. */
-const averagesOf = (rows: EvohRow[]): EvohAverages => {
+export const averagesOf = (rows: EvohRow[]): EvohAverages => {
   const left = pickRows(rows, "left");
   const onHand = (xs: EvohRow[]) => sum(xs, (r) => r.count);
   return {

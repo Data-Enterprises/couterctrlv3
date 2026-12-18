@@ -1,6 +1,6 @@
 import { EMPTY_EVOH_VIEW } from "@/pages/sales/dev/storePanel/evoh/utils/view";
 import { describe, expect, it } from "vitest";
-import { columnHeights, evohBands, evohRow, evohTotals, filterEvoh, isFiltered, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
+import { columnHeights, evohRow, evohTotals, filterEvoh, isFiltered, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
 import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
 import type { RecapItem } from "@/pages/sales/dev/storePanel/summary/interfaces";
 
@@ -137,10 +137,7 @@ describe("narrowing the grid", () => {
     expect(slideOrder(pickRows(rows, "left"), "left").map((r) => r.code)).toEqual(["1", "5", "4"]);
   });
 
-  it("draws the bands against the biggest, and says what the grid is narrowed to", () => {
-    const bands = evohBands(rows);
-    expect(bands.map((b) => b.items)).toEqual([0, 3, 1, 1, 1]);
-    expect(bands[1].width).toBe(100);
+  it("says what the grid is narrowed to", () => {
     expect(scopeLabel(EMPTY_EVOH_VIEW)).toBe("All items");
     expect(scopeLabel({ upc: " 41 ", name: " corn ", depts: ["Grocery"], pick: "neg" })).toContain('"corn", UPC 41');
     expect(scopeLabel({ ...EMPTY_EVOH_VIEW, depts: ["Grocery", "Meat"], pick: "under50" })).toBe("2 sub depts, Under 50% sold");

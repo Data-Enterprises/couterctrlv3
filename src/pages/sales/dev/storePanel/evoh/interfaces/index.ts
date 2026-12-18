@@ -80,22 +80,14 @@ export interface EvohLine {
   red?: boolean;
 }
 
+/** The breakdown a card opens. */
+export type EvohBreakdown = "value" | "averages" | "sellThrough";
+
 /** What the slide-out is showing. */
-export type EvohOpen = { show: "item"; code: string };
+export type EvohOpen = { show: "item"; code: string } | { show: EvohBreakdown };
 
 /** The grid's filters and everything that follows from them. */
 export type EvohGridState = ReturnType<typeof useEvohGrid>;
-
-/** One sell-through band: what it holds, as the bars draw it. */
-export interface EvohBand {
-  pick: EvohPick;
-  label: string;
-  items: number;
-  value: number;
-  /** Its bar's width, against the biggest band. */
-  width: number;
-  bar: string;
-}
 
 /** What an export says about itself above its figures. */
 export interface EvohFileAbout {
