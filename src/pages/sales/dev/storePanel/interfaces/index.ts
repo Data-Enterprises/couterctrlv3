@@ -3,6 +3,7 @@ import type { TopItemPricePoint, TopItemRow } from "../../../../../api/topItems"
 import type { DayDot, HourlySale, StockMovement, SubSale } from "../../../../../interfaces";
 import type { PopupReadStatus } from "../../interfaces";
 import type { DayMatchedTotals, LyWindow } from "../../utils/ledgerUtils";
+import type { RecapItem } from "../summary/interfaces/index";
 
 export type PopupTab =
   "subdept" | "hourly" | "comparison" | "topitems" | "dailyrecap";
@@ -77,6 +78,13 @@ export interface PopupStoreData {
   rawHourly: HourlySale[];
   rawLWHourly: HourlySale[];
   rawLYHourly: HourlySale[];
+}
+
+/** One day of the week's items, and whether they could be read. */
+export interface WeekDayItems {
+  date: string;
+  items: RecapItem[];
+  failed?: true;
 }
 
 /** One of the six. */

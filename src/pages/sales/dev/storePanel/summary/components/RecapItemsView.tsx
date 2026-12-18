@@ -2,9 +2,9 @@
 import { useMemo, useState } from "react";
 
 // Utils
+import { clampPage } from "../../utils/itemPaging";
 import { dayLabel } from "../utils/recapFormat";
 import { TRAY } from "../utils/recapGrid";
-import { clampPage } from "../utils/recapItemPaging";
 import {
   filterItemRows,
   itemTotals,
@@ -27,7 +27,7 @@ import MultiSelectFilter from "../../../../../../components-dev/filters/MultiSel
 import TextFilter from "../../../../../../components-dev/filters/TextFilter";
 import SkeletonRows from "../../../../../../components-dev/skeleton/SkeletonRows";
 import RecapItemsTable from "./RecapItemsTable";
-import RecapPager from "./RecapPager";
+import ItemPager from "../../components/ItemPager";
 
 interface RecapItemsViewProps {
   items: PeriodItems;
@@ -183,7 +183,7 @@ const RecapItemsView = ({
             withPounds={withPounds}
             narrow={narrow}
           />
-          <RecapPager
+          <ItemPager
             page={page}
             pageSize={pageSize}
             total={sorted.length}

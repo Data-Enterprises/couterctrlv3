@@ -4,7 +4,7 @@ interface PagerButtonProps {
   onClick: () => void;
 }
 
-/** A previous / next button under the recap. */
+/** A previous / next button under an item list. */
 const PagerButton = ({ label, disabled, onClick }: PagerButtonProps) => (
   <button
     type="button"

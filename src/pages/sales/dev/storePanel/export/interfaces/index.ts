@@ -1,6 +1,5 @@
 // Interfaces
 import type { DayDot } from "../../../../../../interfaces";
-import type { RecapItem } from "../../summary/interfaces/index";
 
 export type ExportDataset =
   | "subdept"
@@ -25,13 +24,6 @@ export interface SalesPreset {
 export interface MetricDef {
   key: string;
   label: string;
-}
-
-/** One day for the export: its items, and whether they could be read. */
-export interface WeekDayItems {
-  date: string;
-  items: RecapItem[];
-  failed?: true;
 }
 
 /** What the store popup hands its export. */

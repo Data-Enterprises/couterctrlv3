@@ -1,10 +1,10 @@
 // Utils
-import { PAGE_SIZES } from "../utils/recapItemPaging";
+import { PAGE_SIZES } from "../utils/itemPaging";
 
 // Components
 import PagerButton from "./PagerButton";
 
-interface RecapPagerProps {
+interface ItemPagerProps {
   /** 0-based. */
   page: number;
   pageSize: number;
@@ -14,16 +14,16 @@ interface RecapPagerProps {
 }
 
 /**
- * The item view's pager, laid out as the Orders report's: the range shown,
+ * An item list's pager, laid out as the Orders report's: the range shown,
  * rows per page, then First, Prev, page of pages, Next and Last.
  */
-const RecapPager = ({
+const ItemPager = ({
   page,
   pageSize,
   total,
   onPage,
   onPageSize,
-}: RecapPagerProps) => {
+}: ItemPagerProps) => {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
     <div className="flex-none flex items-center gap-3.5 px-[18px] py-1.5 border-t border-brand_line text-[12px] text-content">
@@ -80,4 +80,4 @@ const RecapPager = ({
   );
 };
 
-export default RecapPager;
+export default ItemPager;

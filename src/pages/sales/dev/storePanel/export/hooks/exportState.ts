@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useToast } from "../../../../../../components/toasts/hooks/useToast";
 import { useSalesCtx } from "../../../hooks";
-import { useCustomExport, useRecapWeekItems } from ".";
+import { useWeekItems } from "../../hooks/useWeekItems";
+import { useCustomExport } from ".";
 
 // API
 import {
@@ -84,7 +85,7 @@ export const useSalesExport = ({
   } = useSalesCtx();
   const hasItems = !!subDeptItems && subDeptItems.length > 0;
   const toast = useToast();
-  const loadRecapWeek = useRecapWeekItems(storeId, storeNumber);
+  const loadRecapWeek = useWeekItems(storeId, storeNumber);
 
   // ── Preset state — no default selections ──
   const [mode, setMode] = useState<ExportMode>("presets");

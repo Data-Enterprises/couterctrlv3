@@ -6,8 +6,8 @@ import { setupStore } from "@/store";
 import { cacheRecapItems } from "@/features/dev/devSalesLedgerSlice";
 import type { SubDeptMargin } from "@/interfaces";
 import { RECAP_ITEMS_MAX, dayKey, localIsoToday } from "@/pages/sales/dev/storePanel/summary/utils/recapKeys";
-import { useRecapWeekItems } from "@/pages/sales/dev/storePanel/export/hooks";
-import type { WeekDayItems } from "@/pages/sales/dev/storePanel/export/interfaces";
+import { useWeekItems } from "@/pages/sales/dev/storePanel/hooks/useWeekItems";
+import type { WeekDayItems } from "@/pages/sales/dev/storePanel/interfaces";
 
 const fetchRows = vi.fn();
 vi.mock("@/utils/marginRows", () => ({
@@ -42,7 +42,7 @@ const setup = (store = setupStore()) => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Provider store={store}>{children}</Provider>
   );
-  return { store, ...renderHook(() => useRecapWeekItems(685, "369"), { wrapper }) };
+  return { store, ...renderHook(() => useWeekItems(685, "369"), { wrapper }) };
 };
 
 const read = async (load: (d: string[]) => Promise<WeekDayItems[]>, dates: string[]) => {
