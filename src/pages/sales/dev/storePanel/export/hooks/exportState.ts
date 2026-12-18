@@ -1,9 +1,9 @@
 // Hooks
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "../../../../../../components/toasts/hooks/useToast";
 import { useSalesCtx } from "../../../hooks";
-import { useWeekItems } from "../../hooks/useWeekItems";
 import { useCustomExport } from ".";
+import { useExportFiles } from "./files";
 import { useFinancialsPick } from "./financials";
 
 // Utils
@@ -12,305 +12,214 @@ import {
   datasetSummary,
   withAll,
 } from "../../../../../../components-dev/export/utils";
-import { rowsToCsv, downloadCsv } from "../../../../../../utils/csvExport";
-import { sellsByWeight } from "../../summary/utils/recapDays";
-import { dayLabel } from "../../summary/utils/recapFormat";
-import { mergeItems } from "../../summary/utils/recapItemRows";
-import { recapCsv } from "../utils/recapCsv";
-import { fileDateLabel } from "../../utils/files";
+import { downloadCsv, rowsToCsv } from "../../../../../../utils/csvExport";
+import { exportFileName } from "../../utils/files";
+import { FILE_GAP_MS, oneFile } from "../utils/index";
+import { exportGroups, listName, PANEL_LISTS } from "../utils/presets";
 import { MAX_EXPORT_DAYS, datesBetween } from "../utils/recapRange";
-import {
-  buildFinancialsCsv,
-  buildSubDeptCsv,
-  buildHourlyCsv,
-  buildSummaryCsv,
-  buildDeptDayGridCsv,
-  buildItemsCsv,
-  DATED_PRESETS,
-  WEEK_PRESETS,
-} from "../utils/index";
 
 // Interfaces
 import type { ExportMode } from "../../../../../../components-dev/export/interfaces";
 import type {
   ExportDataset,
+  ExportFile,
   ItemSev,
   SalesExportProps,
-  SalesPreset,
 } from "../interfaces/index";
 
 /**
- * The Sales export pop-up's state: the presets (financials with their dates
- * and stores, items sold over chosen days, sub department items by severity)
- * and the custom builder, the financials read when the search's rows don't
- * cover the asked range, and both downloads.
+ * The Sales export window's state: the lists ticked (with Items sold's dates,
+ * the sub dept items' grades and Financials' picks), whether they go in one
+ * file, the Custom builder, and both downloads.
  */
-export const useSalesExport = ({
-  onClose,
-  storeName,
-  dateLabel,
-  days,
-  storeId,
-  storeNumber,
-  startDate,
-  endDate,
-  group,
-  stores,
-}: SalesExportProps) => {
+export const useSalesExport = (props: SalesExportProps) => {
+  const { onClose, storeName, storeId, startDate, endDate, group, stores } = props;
   const {
-    rawSubs,
-    rawLWSubs,
-    rawLYSubs,
-    rawHourly,
-    rawLWHourly,
-    rawLYHourly,
-    exportSubDeptItems: subDeptItems,
-    exportSubDeptName: subDeptName,
-    // The day picked in the day cards, if any: Items Sold starts on it.
+    exportSubDeptItems,
+    exportSubDeptName,
+    // The day picked in the day cards, if any: Items sold starts on it.
     selectedDate,
+    tab,
   } = useSalesCtx();
-  const hasItems = !!subDeptItems && subDeptItems.length > 0;
   const toast = useToast();
-  const loadRecapWeek = useWeekItems(storeId, storeNumber);
-
-  // ── Preset state — no default selections ──
   const [mode, setMode] = useState<ExportMode>("presets");
   const [selected, setSelected] = useState<Set<ExportDataset>>(new Set());
+  const [consolidate, setConsolidate] = useState<boolean>(false);
   const [itemSevs, setItemSevs] = useState<Set<ItemSev>>(new Set());
-  // Defaults to the store being looked at, even when a group was searched:
-  // this popup is about one store, and the wider answer should be asked for
-  // rather than assumed.
-  const [fetching, setFetching] = useState(false);
-  // Items Sold's dates: one day or a range. Starts on the day picked in the
-  // day cards, as Summary's item grid shows it, else the week.
-  const [itemsFrom, setItemsFrom] = useState(selectedDate ?? startDate);
-  const [itemsTo, setItemsTo] = useState(selectedDate ?? endDate);
-  const itemsDates = datesBetween(itemsFrom, itemsTo);
-  const itemsTooLong = itemsDates.length > MAX_EXPORT_DAYS;
-  const {
-    finFrom,
-    setFinFrom,
-    finTo,
-    setFinTo,
-    finStores,
-    setFinStores,
-    finTicked,
-    canFilterStores,
-    financialsNote,
-    fetchFinancials,
-  } = useFinancialsPick({ storeId, startDate, endDate, group, stores });
+  const [fetching, setFetching] = useState<boolean>(false);
+  const [itemsFrom, setItemsFrom] = useState<string>(selectedDate ?? startDate);
+  const [itemsTo, setItemsTo] = useState<string>(selectedDate ?? endDate);
+  // Closing the window drops whatever is still being read.
+  const open = useRef<boolean>(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
 
-  // The grades only filter: they never tick or untick Sub Dept Items.
+  const financials = useFinancialsPick({
+    storeId,
+    startDate,
+    endDate,
+    group,
+    stores,
+  });
+  const itemsDates = datesBetween(itemsFrom, itemsTo);
+  const files = useExportFiles(props, {
+    itemsDates,
+    itemSevs,
+    financials: {
+      from: financials.finFrom,
+      to: financials.finTo,
+      read: financials.fetchFinancials,
+    },
+  });
+  // Lives here, not in Custom mode, so its picks survive a switch to Presets
+  // and back.
+  const custom = useCustomExport(files.subs, files.hours);
+
+  const groups = exportGroups({
+    storeName: files.mineName,
+    otherName: files.otherName,
+    hasGroup: !!stores && stores.length > 1,
+    deptName: exportSubDeptItems?.length ? (exportSubDeptName ?? "") : null,
+    evoh: files.evohRows,
+  });
+  // With a second store chosen these tabs show the two side by side, and those
+  // lists are the first group.
+  const sideBySide =
+    files.otherName !== null && ["subdept", "hourly", "topitems"].includes(tab);
+  const openAt = groups.find((g) => g.tab === (sideBySide ? null : tab))?.title;
+
+  // The grades only filter: they never tick or untick the items.
   const toggleItemSev = (sev: ItemSev) =>
     setItemSevs((prev) => withAll(prev, [sev], !prev.has(sev)));
 
-  // Ticking Sub Dept Items starts on every grade unless some are picked.
-  const togglePreset = (id: ExportDataset) => {
-    const ticking = !selected.has(id);
-    if (id === "items" && ticking && itemSevs.size === 0)
+  // Ticking the items starts on every grade unless some are picked.
+  const pickPresets = (ids: ExportDataset[], on: boolean) => {
+    if (on && ids.includes("items") && itemSevs.size === 0)
       setItemSevs(new Set(["critical", "watch", "healthy"]));
-    setSelected((prev) => withAll(prev, [id], ticking));
+    setSelected((prev) => withAll(prev, ids, on));
   };
 
-  // Lives here, not in Custom mode, so its picks survive a switch to Presets
-  // and back.
-  const {
-    source,
-    switchSource,
-    dims,
-    mDefs,
-    groupBy,
-    toggleGroupBy,
-    metrics,
-    toggleMetric,
-    setMetricFn,
-    aggRows,
-    columns,
-  } = useCustomExport({
-    rawSubs,
-    rawLWSubs,
-    rawLYSubs,
-    rawHourly,
-    rawLWHourly,
-    rawLYHourly,
-  });
-
-  // ── Preset download ──
-  const handlePresetDownload = async () => {
-    const sections: string[] = [];
-    if (selected.has("summary"))
-      sections.push(`Weekly Summary\n${buildSummaryCsv(days)}`);
-    if (selected.has("subdept"))
-      sections.push(
-        `Sub Department\n${buildSubDeptCsv(rawSubs, rawLWSubs, rawLYSubs)}`,
-      );
-    if (selected.has("deptgrid"))
-      sections.push(
-        `Sub Dept by Day — This Week\n${buildDeptDayGridCsv(rawSubs, days)}`,
-      );
-    if (selected.has("hourly"))
-      sections.push(
-        `Hourly Breakdown\n${buildHourlyCsv(rawHourly, rawLWHourly, rawLYHourly)}`,
-      );
-    if (selected.has("items") && subDeptItems && itemSevs.size > 0) {
-      const label = subDeptName ? `Items — ${subDeptName}` : "Sub Dept Items";
-      sections.push(`${label}\n${buildItemsCsv(subDeptItems, itemSevs)}`);
-    }
-    // Items Sold is Summary's item grid as a file: one row per UPC with its
-    // totals over one date or a range (the From and To under the preset),
-    // before any search or filter. It takes the days Summary already read
-    // from the cache and reads only the rest, a day at a time. A day that
-    // fails is left out rather than losing the file, and the warning names
-    // it.
-    if (selected.has("dailyrecap")) {
-      setFetching(true);
-      const recapDates = itemsDates;
-      const week = await loadRecapWeek(recapDates);
-      setFetching(false);
-      const missing = week.filter((d) => d.failed).map((d) => d.date);
-      const rows = mergeItems(
-        week.map((d) => d.items),
-        [],
-      );
-      // No title row: the file opens on its column headings, so it sorts and
-      // filters in a spreadsheet as it stands.
-      sections.push(
-        recapCsv(
-          rows,
-          sellsByWeight(rawSubs) || rows.some((r) => r.pounds > 0),
-        ),
-      );
-      if (missing.length) {
-        toast.warn(
-          `Items Sold is missing ${missing.map(dayLabel).join(", ")}: those days could not be read`,
-        );
-      }
-    }
-    // Last, and the only one that goes to the network. A failure here must
-    // not lose the sections already built, so a null answer simply leaves
-    // Financials out of a file that still carries everything else.
-    if (selected.has("financials")) {
-      setFetching(true);
-      const fin = await fetchFinancials();
-      setFetching(false);
-      if (fin) {
-        const scopeLabel =
-          finTicked.length === 1 ? storeName : `${finTicked.length} stores`;
-        // The caveat belongs IN the file. Somebody opens this a week later
-        // with no idea a cap was involved, and a short CSV looks exactly like
-        // a complete one.
-        const note = fin.truncated
-          ? " — INCOMPLETE: the row cap bit, narrow the dates or pick fewer stores"
-          : "";
-        sections.push(
-          `Financials — ${scopeLabel}, ${finFrom} to ${finTo}${note}\n${buildFinancialsCsv(fin.data)}`,
-        );
-        if (fin.truncated) {
-          toast.warn("Financials hit the row cap — the file is incomplete");
-        }
-        if (fin.data.length === 0) {
-          toast.warn("No financials rows for those stores and dates");
-        }
-      }
-    }
-
-    if (!sections.length) return;
-    const safeName = storeName.replace(/[^a-z0-9]/gi, "_");
-    // With Items Sold ticked the file is named for its date or range, which
-    // need not be the week's.
-    const fileDates =
-      selected.has("dailyrecap") && itemsDates.length
-        ? fileDateLabel(itemsDates[0], itemsDates[itemsDates.length - 1])
-        : dateLabel;
-    downloadCsv(sections.join("\n\n"), `${safeName}_${fileDates}.csv`);
-    onClose();
-  };
-
-  // ── Custom download ──
-  const handleCustomDownload = () => {
-    if (!columns.length || !aggRows.length) return;
-    const headers = columns.map((c) => c.label);
-    const rows = aggRows.map((r) => columns.map((c) => r[c.key] ?? ""));
-    const safeName = storeName.replace(/[^a-z0-9]/gi, "_");
-    downloadCsv(
-      rowsToCsv(headers, rows),
-      `${safeName}_custom_${dateLabel}.csv`,
-    );
-    onClose();
-  };
-
-  const itemsPreset: SalesPreset = {
-    id: "items",
-    label: "Sub Dept Items",
-    description: `${subDeptName ? `${subDeptName} | ` : ""}Product-level items with severity grading (TY / LW / LY)`,
-  };
-  const presetGroups = [
-    {
-      title: "This week",
-      presets: hasItems ? [...WEEK_PRESETS, itemsPreset] : WEEK_PRESETS,
-    },
-    { title: "Any dates", presets: DATED_PRESETS },
-  ];
-  // What will be in the file: Sub Dept Items with no grade left is not.
-  const chosen = presetGroups
+  // What will download: the sub dept's items with no grade left are not.
+  const chosen = groups
     .flatMap((g) => g.presets)
     .filter(
       (p) => selected.has(p.id) && (p.id !== "items" || itemSevs.size > 0),
     );
 
-  // What a ticked dataset still needs. Financials with no store ticked would
-  // fall back to the one store, which is not what an empty list means.
-  const missing =
-    selected.has("dailyrecap") && itemsDates.length === 0
-      ? "Items Sold needs its dates"
-      : selected.has("dailyrecap") && itemsTooLong
-        ? `Items Sold takes ${MAX_EXPORT_DAYS} days or fewer`
-        : selected.has("financials") &&
-            canFilterStores &&
-            finTicked.length === 0
-          ? "Financials needs at least one store"
-          : null;
+  const handlePresetDownload = async () => {
+    setFetching(true);
+    const make = files.start();
+    const made: ExportFile[] = [];
+    const failed: string[] = [];
+    // One at a time, so a list can use what the one before it read.
+    for (const p of chosen) {
+      try {
+        made.push(await make(p.id, listName(p)));
+      } catch {
+        failed.push(listName(p));
+      }
+      if (!open.current) return;
+    }
+    if (failed.length)
+      toast.error(`Left out, could not be read: ${failed.join(", ")}`);
+    if (consolidate && made.length > 1) {
+      const spans = new Set(made.map((f) => f.dates));
+      downloadCsv(
+        oneFile(made),
+        exportFileName(
+          storeName,
+          "Sales",
+          spans.size === 1 ? made[0].dates : files.dates,
+        ),
+      );
+    } else {
+      for (const [i, f] of made.entries()) {
+        // Sent all at once, a browser can keep only the last.
+        if (i) await new Promise((next) => setTimeout(next, FILE_GAP_MS));
+        downloadCsv(f.csv, exportFileName(storeName, f.what, f.dates));
+      }
+    }
+    setFetching(false);
+    if (made.length) onClose();
+  };
+
+  const handleCustomDownload = () => {
+    const { columns, aggRows } = custom;
+    if (!columns.length || !aggRows.length) return;
+    downloadCsv(
+      rowsToCsv(
+        columns.map((c) => c.label),
+        aggRows.map((r) => columns.map((c) => r[c.key] ?? "")),
+      ),
+      exportFileName(storeName, "Custom", files.dates),
+    );
+    onClose();
+  };
+
+  /** What is still needed before this can download, if anything. */
+  const missingOf = () => {
+    const panel =
+      mode === "custom" || chosen.some((p) => PANEL_LISTS.has(p.id));
+    if (panel && files.panelRead === "loading")
+      return "Still reading this store's sales";
+    if (mode === "custom")
+      return files.panelRead === "error"
+        ? "Could not read this store's sales"
+        : null;
+    if (selected.has("itemssold") && !itemsDates.length)
+      return "Items sold needs its dates";
+    if (selected.has("itemssold") && itemsDates.length > MAX_EXPORT_DAYS)
+      return `Items sold takes ${MAX_EXPORT_DAYS} days or fewer`;
+    // With no store ticked it would fall back to the one store, which is not
+    // what an empty list means.
+    if (
+      selected.has("financials") &&
+      financials.canFilterStores &&
+      !financials.finTicked.length
+    )
+      return "Financials needs at least one store";
+    return null;
+  };
+  const missing = missingOf();
+  const ready =
+    mode === "custom"
+      ? custom.columns.length > 0 && custom.aggRows.length > 0
+      : chosen.length > 0;
 
   return {
     mode,
     setMode,
-    presetGroups,
+    /** What is being exported: the week, or the picked day. */
+    dates: files.dates,
+    groups,
+    openAt,
     selected,
-    togglePreset,
+    pickPresets,
     itemSevs,
     toggleItemSev,
+    consolidate,
+    setConsolidate,
+    canConsolidate: mode === "presets" && !missing && chosen.length > 1,
     fetching,
     itemsFrom,
     setItemsFrom,
     itemsTo,
     setItemsTo,
-    finFrom,
-    setFinFrom,
-    finTo,
-    setFinTo,
-    finStores,
-    setFinStores,
-    canFilterStores,
-    financialsNote,
-    source,
-    switchSource,
-    dims,
-    mDefs,
-    groupBy,
-    toggleGroupBy,
-    metrics,
-    toggleMetric,
-    setMetricFn,
-    aggRows,
-    columns,
+    financials,
+    custom,
     summary:
-      mode === "custom"
-        ? customSummary(columns.length, aggRows.length)
-        : (missing ?? datasetSummary(chosen.map((p) => p.label))),
-    canDownload:
-      mode === "custom"
-        ? columns.length > 0 && aggRows.length > 0
-        : chosen.length > 0 && !missing && !fetching,
+      missing ??
+      (mode === "custom"
+        ? customSummary(custom.columns.length, custom.aggRows.length)
+        : datasetSummary(
+            chosen.map((p) => p.label),
+            !consolidate,
+          )),
+    canDownload: ready && !missing && !fetching,
     download: mode === "custom" ? handleCustomDownload : handlePresetDownload,
   };
 };

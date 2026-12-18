@@ -64,11 +64,6 @@ export const buildWeekWindow = (singleDate: string): WeekWindow => {
   const lyEnd = lyWeekDates[lyWeekDates.length - 1];
   const lwWeekDates = twRealDates.map((d) => shiftIso(d, -7));
 
-  const twYear = new Date(twEnd + "T12:00:00").getFullYear();
-
-  // Static range strings
-  const staticTwDate = `${fmtDate(twStart)} – ${fmtDate(twEnd)}, ${twYear}`;
-
   return {
     twStart,
     twEnd,
@@ -80,7 +75,6 @@ export const buildWeekWindow = (singleDate: string): WeekWindow => {
     lyStart,
     lyEnd,
     lwWeekDates,
-    staticTwDate,
   };
 };
 

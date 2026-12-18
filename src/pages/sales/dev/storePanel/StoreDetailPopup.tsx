@@ -85,7 +85,6 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
     lyStart,
     lyEnd,
     lwWeekDates,
-    staticTwDate,
   } = useWeekWindow();
   const { twDateLabel, lwDateLabel, lyDateLabel } = useDateLabels();
   const { headerStoreName } = useStoreNames(selection);
@@ -107,7 +106,6 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
         <SalesExportModal
           onClose={() => setExportOpen(false)}
           storeName={selection.storeName}
-          dateLabel={staticTwDate}
           days={selection.days}
           storeId={selection.storeId}
           storeNumber={selection.storeNumber}

@@ -21,8 +21,6 @@ export interface WeekWindow {
   lyStart: string;
   lyEnd: string;
   lwWeekDates: string[];
-  /** The export's date line, with the year. */
-  staticTwDate: string;
 }
 
 /** The first and last day of each of the three weeks a store is read over. */

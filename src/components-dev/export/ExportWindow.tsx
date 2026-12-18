@@ -31,7 +31,7 @@ interface ExportWindowProps {
   children: ReactNode;
 }
 
-/** Every dev page's export window: the navy title, the Presets / Custom switch, the page's own choices, and what will download with its button. Presets is snug around its list; Custom is wide for its preview and holds its size as columns are picked. */
+/** Every dev page's export window: the navy title, the Presets / Custom switch, the page's own choices, and what will download with its button. Presets is snug around its list, up to the height of Custom; Custom is wide for its preview and holds its size as columns are picked. */
 const ExportWindow = ({
   title = "Export CSV",
   subtitle,
@@ -62,7 +62,7 @@ const ExportWindow = ({
       <div
         role="dialog"
         aria-label={title}
-        className={`cc-panel shadow-xl max-w-full max-h-full ${mode === "custom" ? "w-[1140px] h-[720px]" : "w-[600px]"}`}
+        className={`cc-panel shadow-xl max-w-full max-h-[min(100%,720px)] ${mode === "custom" ? "w-[1140px] h-[720px]" : "w-[600px]"}`}
         onClick={(e) => e.stopPropagation()}
       >
         <ExportHeader title={title} subtitle={subtitle} onClose={onClose} />

@@ -20,26 +20,16 @@ import {
 // Interfaces
 import type { SubSale, HourlySale } from "../../../../../../interfaces";
 import type { MetricPick } from "../../../../../../components-dev/export/interfaces";
+import type { Weeks } from "../../interfaces";
 import type { CustomSource } from "../interfaces/index";
 
-interface CustomExportRows {
-  rawSubs: SubSale[];
-  rawLWSubs: SubSale[];
-  rawLYSubs: SubSale[];
-  rawHourly: HourlySale[];
-  rawLWHourly: HourlySale[];
-  rawLYHourly: HourlySale[];
-}
-
-/** The Custom mode builder: its picks, and the rows they aggregate to. */
-export const useCustomExport = ({
-  rawSubs,
-  rawLWSubs,
-  rawLYSubs,
-  rawHourly,
-  rawLWHourly,
-  rawLYHourly,
-}: CustomExportRows) => {
+/** The Custom mode builder: its picks, and the rows they aggregate to. `subs`
+ *  and `hours` are the tabs' own rows: the picked day or the week, with last
+ *  week and last year cut to the days that match. */
+export const useCustomExport = (
+  subs: Weeks<SubSale>,
+  hours: Weeks<HourlySale>,
+) => {
   // ── Custom builder state — no default selections ──
   const [source, setSource] = useState<CustomSource>("subdept");
   const [groupBy, setGroupBy] = useState<Set<string>>(new Set());
@@ -116,24 +106,24 @@ export const useCustomExport = ({
 
     if (source === "subdept") {
       return [
-        ...tagPeriod(rawSubs, "This Year"),
-        ...tagPeriod(rawLWSubs, "Last Week"),
-        ...tagPeriod(rawLYSubs, "Last Year"),
+        ...tagPeriod(subs.tw, "This Year"),
+        ...tagPeriod(subs.lw, "Last Week"),
+        ...tagPeriod(subs.ly, "Last Year"),
       ];
     }
     return [
-      ...tagPeriod(rawHourly, "This Year"),
-      ...tagPeriod(rawLWHourly, "Last Week"),
-      ...tagPeriod(rawLYHourly, "Last Year"),
+      ...tagPeriod(hours.tw, "This Year"),
+      ...tagPeriod(hours.lw, "Last Week"),
+      ...tagPeriod(hours.ly, "Last Year"),
     ];
   }, [
     source,
-    rawSubs,
-    rawLWSubs,
-    rawLYSubs,
-    rawHourly,
-    rawLWHourly,
-    rawLYHourly,
+    subs.tw,
+    subs.lw,
+    subs.ly,
+    hours.tw,
+    hours.lw,
+    hours.ly,
   ]);
 
   // ── Aggregated result ──
