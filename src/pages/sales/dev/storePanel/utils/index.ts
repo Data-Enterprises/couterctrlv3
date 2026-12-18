@@ -245,6 +245,7 @@ export const LABELS: Record<PopupTab, string> = {
   comparison: "Compare",
   hourly: "Hourly",
   topitems: "Top 200",
+  evoh: "EVOH",
 };
 
 /** A store's panel reads are filed under its location and the searched week. */

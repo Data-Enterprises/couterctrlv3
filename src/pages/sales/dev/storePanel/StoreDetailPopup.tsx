@@ -30,6 +30,7 @@ import SalesExportModal from "./export/SalesExportModal";
 import PopupTopItems from "./top200/PopupTopItems";
 import Top200Compare from "./top200/storeCompare/Top200Compare";
 import DailyRecap from "./summary/DailyRecap";
+import EvohTab from "./evoh/EvohTab";
 import PopupComparisonList from "./compare/PopupComparisonList";
 import DeptReport from "./subDepts/components/DeptReport";
 import HourlySideBySide from "./hourly/components/HourlySideBySide";
@@ -146,6 +147,10 @@ const StoreDetailPopup = ({ selection, groupRows }: StoreDetailPopupProps) => {
               days={selection.days}
               selectedDate={selectedDate}
             />
+          ) : tab === "evoh" ? (
+            /* The open store's whole week, whatever day is picked. Keyed on the
+               store so its filters and open item start again with a new one. */
+            <EvohTab key={`${selection.storeId}__${selection.storeNumber}`} />
           ) : tab === "comparison" ? (
             hasGroup ? (
               <PopupComparisonList

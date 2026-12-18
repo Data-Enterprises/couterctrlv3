@@ -1,3 +1,6 @@
+// Hooks
+import type { useEvohGrid } from "../hooks/grid";
+
 /** What an item's count says: stock left, all sold, more sold than received,
  *  or nothing received at all. */
 export type EvohFlag = "left" | "out" | "neg" | "none";
@@ -43,6 +46,31 @@ export interface EvohReading {
  *  slides, the Flagged button, and the sell-through bands. */
 export type EvohPick =
   "all" | "left" | "neg" | "none" | "cost" | "flag" | "under50" | "under100" | "out";
+
+/** The grid's columns that sort. */
+export type EvohCol = "received" | "sold" | "count" | "sellThru" | "value";
+
+/** One slide of the grid: its list in order, and the page of it showing. */
+export interface EvohSlide {
+  pick: EvohPick;
+  label: string;
+  rows: EvohRow[];
+  page: EvohRow[];
+}
+
+/** The grid's filters and everything that follows from them. */
+export type EvohGridState = ReturnType<typeof useEvohGrid>;
+
+/** One sell-through band: what it holds, as the bars draw it. */
+export interface EvohBand {
+  pick: EvohPick;
+  label: string;
+  items: number;
+  value: number;
+  /** Its bar's width, against the biggest band. */
+  width: number;
+  bar: string;
+}
 
 /** Units and pounds, never added together. */
 export interface EvohAmounts {

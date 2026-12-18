@@ -6,7 +6,7 @@ import type { DayMatchedTotals, LyWindow } from "../../utils/ledgerUtils";
 import type { RecapItem } from "../summary/interfaces/index";
 
 export type PopupTab =
-  "subdept" | "hourly" | "comparison" | "topitems" | "dailyrecap";
+  "subdept" | "hourly" | "comparison" | "topitems" | "evoh" | "dailyrecap";
 
 /** The searched week and the weeks it is compared with. */
 export interface WeekWindow {

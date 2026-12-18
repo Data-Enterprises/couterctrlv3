@@ -19,13 +19,13 @@ describe("Sales' store panel tabs", () => {
         <StorePopupTabs hasGroup />
       </Provider>,
     );
-    expect(tabs()).toEqual(["Summary", "Sub depts", "Compare", "Hourly", "Top 200"]);
+    expect(tabs()).toEqual(["Summary", "Sub depts", "Compare", "Hourly", "Top 200", "EVOH"]);
     rerender(
       <Provider store={setupStore()}>
         <StorePopupTabs hasGroup={false} />
       </Provider>,
     );
-    expect(tabs()).toEqual(["Summary", "Sub depts", "Hourly", "Top 200"]);
+    expect(tabs()).toEqual(["Summary", "Sub depts", "Hourly", "Top 200", "EVOH"]);
   });
 
   it("show only the tabs that compare while a counterpart is chosen", () => {

@@ -7,12 +7,45 @@ import type { RecapItem } from "../../summary/interfaces";
 import type {
   EvohAmounts,
   EvohAverages,
+  EvohBand,
+  EvohCol,
   EvohFlag,
   EvohPair,
   EvohPick,
   EvohRow,
   EvohTotals,
 } from "../interfaces";
+
+/** The grid's slides. */
+export const SLIDES: { pick: EvohPick; label: string }[] = [
+  { pick: "all", label: "All items" },
+  { pick: "left", label: "Most value" },
+  { pick: "neg", label: "Sold more than received" },
+  { pick: "none", label: "No receiver" },
+  { pick: "cost", label: "No cost" },
+];
+
+/** What each pick is called where it is named beside the other filters. */
+const PICK_NAMES: Record<EvohPick, string> = {
+  all: "",
+  left: "Most value",
+  neg: "Sold more than received",
+  none: "No receiver",
+  cost: "No cost",
+  flag: "Flagged",
+  under50: "Under 50% sold",
+  under100: "50% to 99% sold",
+  out: "All sold",
+};
+
+/** The sell-through bands, and each one's bar. */
+const BANDS: { pick: EvohPick; label: string; bar: string }[] = [
+  { pick: "under50", label: "Under 50%", bar: "bg-brand_navy" },
+  { pick: "under100", label: "50% to 99%", bar: "bg-brand_navy" },
+  { pick: "out", label: "All sold (100%)", bar: "bg-brand_navy" },
+  { pick: "neg", label: "Over 100% (negative)", bar: "bg-severity_critical_text" },
+  { pick: "none", label: "No receiver", bar: "bg-severity_watch_text" },
+];
 
 /** A tenth of a unit or pound, as the 14 days are counted in. */
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -107,6 +140,63 @@ export const filterEvoh = (rows: EvohRow[], search: string, depts: string[]) => 
       (!only || only.has(r.subDept)) &&
       (!q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)),
   );
+};
+
+/** The slide a pick shows on: the bands and Flagged narrow All items. */
+export const slideOf = (pick: EvohPick) =>
+  Math.max(0, SLIDES.findIndex((s) => s.pick === pick));
+
+/** A column's figure, for sorting. Nothing received has no sell-through. */
+export const colValue = (r: EvohRow, col: EvohCol) => r[col];
+
+/** A slide's own order: the biggest value first, over or under, except the two
+ *  slides about what is worth most. */
+export const slideOrder = (rows: EvohRow[], pick: EvohPick) => {
+  const size = (r: EvohRow) =>
+    pick === "left" || pick === "cost" ? r.value : Math.abs(r.value);
+  return [...rows].sort((a, b) => size(b) - size(a));
+};
+
+/** What the grid is narrowed to, in words. */
+export const scopeLabel = (pick: EvohPick, depts: string[], search: string) =>
+  [
+    depts.length > 1 ? `${depts.length} sub depts` : (depts[0] ?? ""),
+    PICK_NAMES[pick],
+    search.trim() ? `"${search.trim()}"` : "",
+  ]
+    .filter(Boolean)
+    .join(", ") || "All items";
+
+/** An opened item's bars, as percents of the bigger of its two amounts: what
+ *  came in, what sold of it, and the gap between the two. */
+export const barWidths = ({ received, sold, count }: EvohRow) => {
+  const top = Math.max(received, sold, 0.1);
+  const share = (n: number) => (Math.max(0, n) / top) * 100;
+  return {
+    received: share(received),
+    sold: share(Math.min(received, sold)),
+    gap: share(Math.abs(count)),
+  };
+};
+
+/** What the gap is, in words. */
+export const gapText = (r: EvohRow, size: string) =>
+  r.flag === "none"
+    ? "No receiver in these 14 days"
+    : r.flag === "neg"
+      ? `${size} more sold than received`
+      : r.flag === "out"
+        ? "All sold"
+        : `${size} left`;
+
+/** The sell-through bands over the rows the search and sub depts leave. */
+export const evohBands = (rows: EvohRow[]): EvohBand[] => {
+  const bands = BANDS.map((b) => {
+    const held = pickRows(rows, b.pick);
+    return { ...b, items: held.length, value: sum(held, (r) => r.value) };
+  });
+  const top = Math.max(1, ...bands.map((b) => Math.abs(b.value)));
+  return bands.map((b) => ({ ...b, width: (Math.abs(b.value) / top) * 100 }));
 };
 
 const amounts = (rows: EvohRow[], of: (r: EvohRow) => number): EvohAmounts => ({

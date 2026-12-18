@@ -60,6 +60,7 @@ export type LedgerTab =
   | "comparison"
   | "category"
   | "topitems"
+  | "evoh"
   | "dailyrecap";
 
 export type SevFilter = "all" | "critical" | "watch" | "healthy";

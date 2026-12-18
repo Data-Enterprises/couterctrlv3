@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evohRow, evohTotals, filterEvoh, pickRows, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
+import { barWidths, evohBands, evohRow, evohTotals, filterEvoh, pickRows, scopeLabel, slideOrder, weekItems } from "@/pages/sales/dev/storePanel/evoh/utils";
 import type { ItemMovement } from "@/pages/sales/dev/storePanel/interfaces";
 import type { RecapItem } from "@/pages/sales/dev/storePanel/summary/interfaces";
 
@@ -116,6 +116,27 @@ describe("narrowing the grid", () => {
     const bands = (["under50", "under100", "out", "neg", "none"] as const).map(codes);
     expect(bands.flat().sort()).toEqual(["1", "2", "3", "4", "5", "6"]);
     expect(bands[2]).toEqual(["6"]);
+  });
+
+  it("orders a slide by its biggest values, over or under", () => {
+    expect(slideOrder(rows, "all").map((r) => r.code)).toEqual(["1", "5", "4", "3", "2", "6"]);
+    expect(slideOrder(pickRows(rows, "left"), "left").map((r) => r.code)).toEqual(["1", "5", "4"]);
+  });
+
+  it("draws the bands against the biggest, and says what the grid is narrowed to", () => {
+    const bands = evohBands(rows);
+    expect(bands.map((b) => b.items)).toEqual([0, 3, 1, 1, 1]);
+    expect(bands[1].width).toBe(100);
+    expect(scopeLabel("all", [], "")).toBe("All items");
+    expect(scopeLabel("flag", ["Grocery"], " corn ")).toBe('Grocery, Flagged, "corn"');
+    expect(scopeLabel("under50", ["Grocery", "Meat"], "")).toBe("2 sub depts, Under 50% sold");
+  });
+
+  it("draws an opened item's bars on one scale, the gap closing the difference", () => {
+    const over = barWidths(sugar);
+    expect(over.sold + over.gap).toBeCloseTo(100);
+    expect(barWidths(flour)).toEqual({ received: 0, sold: 0, gap: 100 });
+    expect(barWidths(coffee).received).toBe(100);
   });
 
   it("finds by name or UPC, within the sub depts picked", () => {
