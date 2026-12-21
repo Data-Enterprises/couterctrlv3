@@ -1,6 +1,7 @@
 // Utils
 import { rowsToCsv } from "../../../../../../utils/csvExport";
 import { fileDateLabel } from "../../utils/files";
+import { roundTo } from "./format";
 import { evohTotals } from "./index";
 
 // Interfaces
@@ -33,7 +34,7 @@ const HEADINGS = [
 
 /** A plain number a spreadsheet can add up; blank where there is none. */
 const num = (n: number | null, places = 2) =>
-  n === null ? "" : Number(n.toFixed(places)) || 0;
+  n === null ? "" : roundTo(n, places);
 
 /** One item a line, as the grid lists them. The cost keeps four places, so the
  *  count times it still comes to the value beside it. */

@@ -6,11 +6,19 @@ import type { EvohFlag } from "../interfaces";
 
 const minus = (n: number, text: string) => (n < 0 ? `−${text}` : text);
 
-/** Money to the cent, a half cent rounding up. The sliver added is for halves
- *  a computer holds as just under. Nothing after rounding carries no minus. */
+/** To so many places, a half rounding up whichever side of zero it is on. The
+ *  sliver added is for halves a computer holds as just under. The screen and
+ *  the export both round with it, so they always say the same. */
+export const roundTo = (n: number, places: number) => {
+  const by = 10 ** places;
+  const size = Math.round((Math.abs(n) + 1e-7) * by) / by;
+  return n < 0 && size ? -size : size;
+};
+
+/** Money to the cent. */
 export const money = (n: number) => {
-  const size = Math.round((Math.abs(n) + 1e-7) * 100) / 100;
-  return minus(size && n, formatCurrency2(size));
+  const cents = roundTo(n, 2);
+  return minus(cents, formatCurrency2(Math.abs(cents)));
 };
 
 /** Always to a tenth. */
@@ -29,7 +37,7 @@ export const amount = (n: number, weighed: boolean) => {
 };
 
 export const percent = (n: number | null, places = 0) =>
-  n === null ? "—" : `${minus(n, Math.abs(n).toFixed(places))}%`;
+  n === null ? "—" : `${minus(n, Math.abs(roundTo(n, places)).toFixed(places))}%`;
 
 export const itemCount = (n: number) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? "item" : "items"}`;

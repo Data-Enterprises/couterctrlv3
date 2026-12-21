@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evohCsv } from "@/pages/sales/dev/storePanel/evoh/utils/csv";
 import { evohRow } from "@/pages/sales/dev/storePanel/evoh/utils";
+import { money } from "@/pages/sales/dev/storePanel/evoh/utils/format";
 
 /* The file reads as the tab does: the KPIs of the items in it, then the items. */
 
@@ -43,6 +44,12 @@ describe("an EVOH file", () => {
     expect(lines(csv)).toContain("No Receiver on Hand,-16");
     expect(lines(csv)).toContain("Avg Inventory per Item (units),30");
     expect(lines(csv)).toContain("Avg Cost per lb,");
+  });
+
+  it("rounds half a cent up, as the grid does", () => {
+    const ham = row("4", "Ham", 41.3, 0, 297.5, true);
+    expect(money(ham.value)).toBe("−$1,228.68");
+    expect(lines(evohCsv([ham], about)).at(-1)).toContain(",-1228.68,");
   });
 
   it("lists each item in plain numbers, minus signs kept", () => {

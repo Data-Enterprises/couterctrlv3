@@ -1,6 +1,6 @@
 // Utils
 import { averagesOf, pickRows, tally } from "../../utils";
-import { amount, itemCount, money, percent, tenth } from "../../utils/format";
+import { amount, itemCount, money, percent, roundTo, tenth } from "../../utils/format";
 import { daysLeft, pace } from "../../item/utils";
 
 // Interfaces
@@ -49,7 +49,7 @@ export const breakdownHead = (show: EvohBreakdown, t: EvohTotals) =>
     },
   })[show];
 
-const cents = (n: number) => Math.round(n * 100) / 100;
+const cents = (n: number) => roundTo(n, 2);
 
 /** How the value on hand is reached. Sold takes up the odd cent of rounding, so
  *  the lines always come to the total under them. */
