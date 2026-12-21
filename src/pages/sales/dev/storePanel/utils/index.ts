@@ -37,6 +37,13 @@ export const statCard = (short: boolean) =>
 /** A stat line's label bar, line by line. */
 export const SKETCH_LABEL_W = ["46%", "58%", "38%", "52%"];
 
+/** A weight to three places, as the item view lists it: 105.700. */
+export const weight3 = (n: number) =>
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  });
+
 const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
     month: "short",
