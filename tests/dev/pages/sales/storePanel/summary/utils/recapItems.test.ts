@@ -49,6 +49,25 @@ describe("folding a day's item rows for the export", () => {
     expect(item.name).toBe("");
   });
 
+  it("costs an item by the case, and by weight where it is weighed", () => {
+    const [soda] = foldItems([
+      row({ net_cost: 24, cost: 30, case_size: 12, qty: 5 }),
+      row({ net_cost: 0, cost: 18, case_size: 12, qty: 2 }),
+    ]);
+    expect(soda).toMatchObject({ cogs: 13, costed: 7 });
+    const [beef] = foldItems([row({ cost: 3, case_size: 0, qty: 2, weight: 4.5 })]);
+    expect(beef).toMatchObject({ cogs: 13.5, costed: 4.5 });
+  });
+
+  it("leaves refunds and rows with no cost out of the cost", () => {
+    const [soda] = foldItems([
+      row({ cost: 2, case_size: 0, qty: 5 }),
+      row({ cost: 2, case_size: 0, qty: -1, total_sales: -2 }),
+      row({ cost: 0, net_cost: 0, case_size: 0, qty: 3 }),
+    ]);
+    expect(soda).toMatchObject({ units: 7, cogs: 10, costed: 5 });
+  });
+
   it("drops rows from sub depts the store leaves out", () => {
     expect(foldItems([row({ is_hash: true })])).toEqual([]);
   });

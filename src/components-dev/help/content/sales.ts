@@ -203,6 +203,76 @@ export const SALES_HELP: HelpContent = {
       ],
     },
     {
+      id: "evoh",
+      title: "See the estimated value on hand",
+      desc: "What every item sold this week is worth, from what came in and what went out",
+      steps: [
+        {
+          title: "Open EVOH",
+          pre: "With a store open, choose the",
+          chip: "EVOH",
+          post: "tab.",
+          anchor: "store-tabs",
+          see: "Every item the store sold in the searched week, the same list as View items on Summary, with what it received and sold over the 14 days ending that week. It stays on the week whatever day is picked.",
+        },
+        {
+          title: "Read the value on hand",
+          pre: "Est. value on hand is each item's count times its cost, for the items with stock left. At avg sold price is the same count at what it sold for.",
+          see: "Negative is the items that sold more than they received, and No receiver the items with none in the 14 days. Neither is in the value on hand.",
+          anchor: "evoh-value",
+        },
+        {
+          title: "Move through the slides",
+          pre: "All items, Most value, Sold more than received, No receiver and No cost each list their own items. A count and value in red sold more than it received; a dash under Received is no receiver.",
+          see: "The three cards follow the items the grid is showing.",
+          anchor: "evoh-grid",
+        },
+        {
+          title: "Break a card down",
+          pre: "Click",
+          chip: "View breakdown",
+          post: "on a card. Est. value on hand shows the sum and each sub dept's part of it; Averages shows the margin on hand, each sub dept's averages and the items costing more than they sold for; Sell-through shows how many items have sold how much, the slowest to sell and what runs out first.",
+          see: "Click a sub dept or a band to narrow the grid to it, and again to list them all. Click an item to open it.",
+        },
+        {
+          title: "Narrow the list",
+          pre: "Click the UPC, Description or Sub dept heading, set the filter and click Apply. Click a figure's heading to sort by it. Right-click an item to copy its UPC, or every UPC in the list.",
+          see: "Each filtered heading shows what it is set to, and each slide's tab counts the items left. Clear filters is beside the open slide's tab.",
+          anchor: "evoh-filters",
+        },
+        {
+          title: "Export the list",
+          pre: "Open Export CSV from the panel's header. Each slide is its own option under EVOH, and with the grid filtered, What the grid is showing saves just those items. Every file has the figures and averages of its items above them.",
+        },
+        {
+          title: "Open an item",
+          pre: "Click an item to open it on the right: its value and the sum behind it, received against sold, how many days the stock lasts at what it sells a day, its receivers, and its share of its sub dept. Click a week to see its days. Click the item again, or the X, to close it.",
+          see: "Count in the weeks is what is left at the end of that line. It starts from nothing 14 days ago, so it can be below zero until a receiver comes in.",
+          anchor: "evoh-item",
+        },
+        {
+          title: "Check the averages",
+          pre: "Averages gives the average EVOH, cost, sold price and count over the items with stock left, units and pounds apart.",
+          anchor: "evoh-averages",
+        },
+        {
+          title: "Check the sell-through",
+          pre: "Sell-through is sold over received at cost, for the items with a receiver. The lines under it group those items by how much of what came in has sold.",
+          anchor: "evoh-sell-through",
+        },
+      ],
+      issues: [
+        {
+          q: "An item has a dash for its cost",
+          a: "It has no cost on file for the week, so it is valued at its average sold price instead. Point at the dash to see that price. No cost lists all of them, and they are left out of the average cost.",
+        },
+        {
+          q: "Could not load the last 14 days",
+          a: "One of the reads failed. Nothing is shown from part of the data; click Retry.",
+        },
+      ],
+    },
+    {
       id: "daily-recap",
       title: "Recap the week, a day at a time",
       desc: "Each day's baskets, busiest hours, money and refunds",
@@ -236,7 +306,7 @@ export const SALES_HELP: HelpContent = {
         },
         {
           title: "Download it",
-          pre: "Open Export CSV from the panel's header and tick Items Sold. It saves the item grid from View items: one row per UPC with its sub department, vendor, sales, qty and weight, totalled over the dates under it. Tick it first, then set the dates: for one day, From and To both on that date; for a range, both ends (up to 31 days). They start on the day picked in the day cards, or the week. The file is named for those dates and opens straight on its column headings.",
+          pre: "Open Export CSV from the panel's header and tick Items sold. It saves the item grid from View items: one row per UPC with its sub department, vendor, sales, qty and weight, totalled over the dates under it. Tick it first, then set the dates: for one day, From and To both on that date; for a range, both ends (up to 31 days). They start on the day picked in the day cards, or the week. The file is named for those dates and opens straight on its column headings.",
         },
       ],
       issues: [
@@ -534,6 +604,11 @@ export const SALES_HELP: HelpContent = {
       term: "Inventory Count",
       def: "Received less sold over the last 14 days, as a change: +12 means 12 more came in than went out, and -5 means 5 more sold than arrived. It does not know what was on the shelf 14 days ago, so it is not a count of what is there now. With no receiver on file in those days, Received is 0 and the count is what sold, as a minus. A scale item reads in pounds.",
       anchor: "item-movement",
+    },
+    {
+      term: "EVOH",
+      def: "Estimated value on hand: an item's count, received less sold over the last 14 days, times its cost in the searched week. A scale item is counted and costed by the pound. It does not know what was on the shelf 14 days ago, so it is an estimate, not a count.",
+      anchor: "evoh-value",
     },
     {
       term: "Pounds, not units",

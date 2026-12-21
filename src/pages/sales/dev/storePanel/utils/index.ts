@@ -23,6 +23,35 @@ import type {
   WeekWindow,
 } from "../interfaces";
 
+/** A card in the panel: a border and the theme's navy card shadow, so the four
+ *  sit up off the panel's white (Steve asked for more lift than boards 15
+ *  and 16's flat cards). */
+export const DAY_CARD =
+  "rounded-[10px] border border-brand_line bg-brand_paper shadow-card";
+
+/** A stat card's box (Money, Baskets, Exceptions), shared with its skeleton
+ *  so the figures land without the card moving. */
+export const statCard = (short: boolean) =>
+  `${DAY_CARD} h-full min-w-0 flex flex-col px-[18px] ${short ? "pt-2.5 pb-2" : "pt-3.5 pb-3"}`;
+
+/** A stat line's label bar, line by line. */
+export const SKETCH_LABEL_W = ["46%", "58%", "38%", "52%"];
+
+/** A weight to three places, as the item view lists it: 105.700. */
+export const weight3 = (n: number) =>
+  n.toLocaleString("en-US", {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  });
+
+/** An item's count as it is kept: a weight to the thousandth, units to a tenth. */
+export const countPlaces = (weighed: boolean) => (weighed ? 3 : 1);
+
+export const roundCount = (n: number, weighed: boolean) => {
+  const by = 10 ** countPlaces(weighed);
+  return Math.round(n * by) / by;
+};
+
 const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
     month: "short",
@@ -58,11 +87,6 @@ export const buildWeekWindow = (singleDate: string): WeekWindow => {
   const lyEnd = lyWeekDates[lyWeekDates.length - 1];
   const lwWeekDates = twRealDates.map((d) => shiftIso(d, -7));
 
-  const twYear = new Date(twEnd + "T12:00:00").getFullYear();
-
-  // Static range strings
-  const staticTwDate = `${fmtDate(twStart)} – ${fmtDate(twEnd)}, ${twYear}`;
-
   return {
     twStart,
     twEnd,
@@ -74,7 +98,6 @@ export const buildWeekWindow = (singleDate: string): WeekWindow => {
     lyStart,
     lyEnd,
     lwWeekDates,
-    staticTwDate,
   };
 };
 
@@ -245,6 +268,7 @@ export const LABELS: Record<PopupTab, string> = {
   comparison: "Compare",
   hourly: "Hourly",
   topitems: "Top 200",
+  evoh: "EVOH",
 };
 
 /** A store's panel reads are filed under its location and the searched week. */

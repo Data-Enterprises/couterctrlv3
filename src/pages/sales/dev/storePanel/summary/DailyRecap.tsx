@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSalesCtx } from "../../hooks";
 import { useStoreReadOf } from "../hooks";
 import { useDayMix } from "./hooks/useDayMix";
-import { usePanelSize } from "./hooks/usePanelSize";
+import { usePanelSize } from "../hooks/usePanelSize";
 import { useWeekExceptions } from "./hooks/useWeekExceptions";
 
 // Utils

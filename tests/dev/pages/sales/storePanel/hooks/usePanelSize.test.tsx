@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { usePanelSize } from "@/pages/sales/dev/storePanel/summary/hooks/usePanelSize";
+import { usePanelSize } from "@/pages/sales/dev/storePanel/hooks/usePanelSize";
 
 let fire: () => void = () => {};
 class FakeObserver {

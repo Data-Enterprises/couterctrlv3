@@ -18,7 +18,7 @@ import RecapMoneyCard from "./RecapMoneyCard";
 import RecapPriceMix from "./RecapPriceMix";
 import RecapShapeCard from "./RecapShapeCard";
 import RecapShapeSkeleton from "./RecapShapeSkeleton";
-import RecapStatSkeleton from "./RecapStatSkeleton";
+import StatSkeleton from "../../components/StatSkeleton";
 import RecapWhenRead from "./RecapWhenRead";
 
 interface RecapDayViewProps {
@@ -74,9 +74,9 @@ const RecapDayView = ({
         title="Money"
         short={short}
         waiting={
-          <RecapStatSkeleton title="Money" rows={2} short={short}>
+          <StatSkeleton title="Money" rows={2} short={short}>
             <RecapPriceMix state={{ status: "loading" }} short={short} />
-          </RecapStatSkeleton>
+          </StatSkeleton>
         }
       >
         <RecapMoneyCard money={m} mix={mix} short={short} />
@@ -87,7 +87,7 @@ const RecapDayView = ({
         read={bothRead(subsRead, hoursRead)}
         title="Baskets"
         short={short}
-        waiting={<RecapStatSkeleton title="Baskets" rows={3} short={short} />}
+        waiting={<StatSkeleton title="Baskets" rows={3} short={short} />}
       >
         <RecapBasketsCard
           day={day}

@@ -1,6 +1,6 @@
 // Utils
 import { HEADROOM_PX } from "../utils";
-import { DAY_CARD } from "../utils/recapGrid";
+import { DAY_CARD } from "../../utils";
 import { SKETCH_FACT_W, SKETCH_HOURS } from "../utils/recapSkeleton";
 
 // Components

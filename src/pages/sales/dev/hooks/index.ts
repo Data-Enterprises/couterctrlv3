@@ -77,6 +77,7 @@ export const useSalesCtx = () =>
       topItemsCache: s.dev.salesLedger.topItemsCache,
       topItemsTyCache: s.dev.salesLedger.topItemsTyCache,
       top200View: s.dev.salesLedger.top200View,
+      evohView: s.dev.salesLedger.evohView,
       // The API connection, the search and the user's stores.
       url: s.app.url,
       token: s.app.token,

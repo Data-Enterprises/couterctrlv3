@@ -1,21 +1,19 @@
 // API
-import {
-  FINANCIALS_READY,
-  type FinancialsRow,
-} from "../../../../../../api/financials";
+import type { FinancialsRow } from "../../../../../../api/financials";
 
 // Utils
-import { fmtNum, rowsToCsv } from "../../../../../../utils/csvExport";
+import { escCsv, fmtNum, rowsToCsv } from "../../../../../../utils/csvExport";
 import { subDeptKey } from "../../../../../../utils/subDeptKey";
+import { gradeText } from "./cells";
 
 // Interfaces
 import type { SubSale, HourlySale, DayDot } from "../../../../../../interfaces";
 import type { ExportSubDeptItem } from "../../../../../../features/dev/devSalesLedgerSlice";
 import type {
   CustomSource,
+  ExportFile,
   ItemSev,
   MetricDef,
-  SalesPreset,
 } from "../interfaces/index";
 
 // ─── Formatting helpers ────────────────────────────────────────────────────────
@@ -141,19 +139,6 @@ export const buildHourlyCsv = (
   ]);
 };
 
-export const buildSummaryCsv = (days: DayDot[]) => {
-  const headers = ["Date", "TY Net Sales", "LW Net Sales", "LY Net Sales"];
-  const rows = [...days]
-    .sort((a, b) => a.sale_date.localeCompare(b.sale_date))
-    .map((d) => [
-      fmtDate(d.sale_date.split("T")[0]),
-      fmtNum(d.twNet),
-      d.lwNet !== null ? fmtNum(d.lwNet) : "",
-      d.lyNet !== null ? fmtNum(d.lyNet) : "",
-    ]);
-  return rowsToCsv(headers, rows);
-};
-
 /**
  * Every sub department against every day of the week, as a grid.
  *
@@ -194,7 +179,7 @@ export const buildDeptDayGridCsv = (subs: SubSale[], days: DayDot[]) => {
     "Sub Dept #",
     "Sub Dept",
     ...dates.map(fmtDate),
-    "Week Total",
+    "Total",
   ];
 
   const rows: (string | number)[][] = sorted.map(([dept, { id, name }]) => {
@@ -220,12 +205,6 @@ export const buildDeptDayGridCsv = (subs: SubSale[], days: DayDot[]) => {
   ]);
 
   return rowsToCsv(headers, rows);
-};
-
-const SEV_LABEL: Record<ItemSev, string> = {
-  critical: "Critical",
-  watch: "Watch",
-  healthy: "Healthy",
 };
 
 const fmtPctRaw = (pct: number | null) =>
@@ -266,7 +245,7 @@ export const buildItemsCsv = (
     return [
       i.productCode,
       i.desc,
-      i.sev ? SEV_LABEL[i.sev] : "Not graded",
+      gradeText(i.sev),
       fmtNum(i.tyNet),
       i.tyQty,
       i.lwNet !== null ? fmtNum(i.lwNet) : "",
@@ -279,6 +258,19 @@ export const buildItemsCsv = (
   });
   return rowsToCsv(headers, rows);
 };
+
+/** Tops a Financials file the row cap cut short. */
+export const FINANCIALS_SHORT =
+  "INCOMPLETE: the row cap was reached. Narrow the dates or pick fewer stores.";
+
+/** The wait between two downloads. */
+export const FILE_GAP_MS = 200;
+
+/** Several lists in one file, each under its name and dates. */
+export const oneFile = (files: ExportFile[]) =>
+  files
+    .map((f) => `${escCsv(`${f.what} | ${f.dates}`)}\n${f.csv}`)
+    .join("\n\n");
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -314,54 +306,4 @@ export const HOURLY_METRICS: MetricDef[] = [
 export const SOURCES: { key: CustomSource; label: string }[] = [
   { key: "subdept", label: "Sub Department" },
   { key: "hourly", label: "Hourly" },
-];
-
-/** The presets for the week on screen. */
-export const WEEK_PRESETS: SalesPreset[] = [
-  {
-    id: "summary",
-    label: "Weekly Summary",
-    description: "Day-by-day net sales vs last week and last year",
-  },
-  {
-    id: "subdept",
-    label: "Sub Department",
-    description: "Net sales, qty, and transactions by sub dept (TY / LW / LY)",
-  },
-  {
-    id: "deptgrid",
-    label: "Sub Dept by Day",
-    description:
-      "Every sub dept against every day of this week — net sales, with row and column totals",
-  },
-  {
-    id: "hourly",
-    label: "Hourly Breakdown",
-    description:
-      "Hourly net sales, basket size, and avg item price (TY / LW / LY)",
-  },
-];
-
-/** The presets with their own dates, which need not be the week's. */
-export const DATED_PRESETS: SalesPreset[] = [
-  {
-    id: "dailyrecap",
-    label: "Items Sold",
-    description:
-      "Summary's item grid: one row per UPC with its totals for one date or a range",
-    note: "Pick dates",
-  },
-  // Offered only once the router is deployed — see FINANCIALS_READY. The
-  // code around it stays, so turning it on is one constant.
-  ...(FINANCIALS_READY
-    ? [
-        {
-          id: "financials" as const,
-          label: "Financials",
-          description:
-            "Daily POS records by bin — qty, weight and sales, exactly as the register holds them",
-          note: "Pick dates",
-        },
-      ]
-    : []),
 ];

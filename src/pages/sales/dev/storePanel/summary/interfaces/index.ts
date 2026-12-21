@@ -110,6 +110,10 @@ export interface RecapItem {
   units: number;
   pounds: number;
   net: number;
+  /** What it cost to sell, and how much of it (units, or pounds by weight) had
+   *  a cost on file. Refunds and rows with no cost are in neither. */
+  cogs: number;
+  costed: number;
   /** The same day split by vendor, biggest net first, so the item view can
    *  filter by vendor and count only that vendor's share. Sums to the item. */
   vendors: RecapVendorPart[];
@@ -174,12 +178,3 @@ export type WeekExceptionsState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; byDay: Record<string, RecapExceptions> };
-
-/** One line under the headline: what it is, its figure, and a quieter aside. */
-export interface StatRow {
-  label: string;
-  value: string;
-  sub?: string;
-  /** The figure is still being read: a bar stands where it will go. */
-  pending?: boolean;
-}

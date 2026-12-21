@@ -3,9 +3,6 @@
  * between renders instead of flickering.
  */
 
-/** A stat line's label bar, line by line. */
-export const SKETCH_LABEL_W = ["46%", "58%", "38%", "52%"];
-
 /** The hour facts' label bars: Busiest, Slowest, Sales per hour, Baskets
  *  per hour. */
 export const SKETCH_FACT_W = ["42%", "46%", "64%", "70%"];

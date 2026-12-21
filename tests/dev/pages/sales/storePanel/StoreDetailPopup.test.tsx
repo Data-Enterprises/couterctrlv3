@@ -9,8 +9,8 @@ import StoreDetailPopup from "@/pages/sales/dev/storePanel/StoreDetailPopup";
 
 /*
  * Each tab waits only for the reads it uses: Sub depts for the three sub
- * department reads, Hourly for the three hourly ones, Stores and Top 200 for
- * none of them.
+ * department reads, Hourly for the three hourly ones, Stores, Top 200
+ * and EVOH for none of them.
  */
 
 interface Wait {
@@ -34,6 +34,7 @@ const marker = vi.hoisted(() => (name: string) => ({ default: () => name }));
 vi.mock("@/pages/sales/dev/storePanel/summary/DailyRecap", () => marker("summary"));
 vi.mock("@/pages/sales/dev/storePanel/compare/PopupComparisonList", () => marker("stores"));
 vi.mock("@/pages/sales/dev/storePanel/top200/PopupTopItems", () => marker("top 200"));
+vi.mock("@/pages/sales/dev/storePanel/evoh/EvohTab", () => marker("evoh"));
 vi.mock("@/pages/sales/dev/storePanel/subDepts/PopupSubDeptList", () => marker("sub depts"));
 vi.mock("@/pages/sales/dev/storePanel/hourly/PopupHourlyView", () => marker("hourly"));
 vi.mock("@/pages/sales/dev/storePanel/components/StorePopupHeader", () => marker("header"));
@@ -77,6 +78,7 @@ describe("the store panel's tabs", () => {
     ["comparison", "stores"],
     ["topitems", "top 200"],
     ["dailyrecap", "summary"],
+    ["evoh", "evoh"],
   ] as const)("draw %s while the store's reads are out", (tab, shown) => {
     open(tab);
     expect(net.waits).toHaveLength(6);

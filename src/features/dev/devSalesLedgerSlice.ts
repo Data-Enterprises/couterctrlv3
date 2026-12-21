@@ -51,6 +51,8 @@ import {
   DEFAULT_TOP_ITEM_SORT,
   type TopItemSort,
 } from "../../pages/sales/dev/storePanel/top200/utils/topItems";
+import { EMPTY_EVOH_VIEW } from "../../pages/sales/dev/storePanel/evoh/utils/view";
+import type { EvohView } from "../../pages/sales/dev/storePanel/evoh/interfaces";
 
 export type GradingMetric = "sales" | "qty";
 
@@ -60,6 +62,7 @@ export type LedgerTab =
   | "comparison"
   | "category"
   | "topitems"
+  | "evoh"
   | "dailyrecap";
 
 export type SevFilter = "all" | "critical" | "watch" | "healthy";
@@ -303,6 +306,8 @@ interface SalesLedgerState {
    */
   topItemsTyCache: Record<string, { rows: TopItemRow[]; points: TopItemPricePoint[] }>;
   top200View: Top200View;
+  /** The EVOH grid's filters. Cleared when the tab closes. */
+  evohView: EvohView;
   topItemsTyOrder: string[];
 
   // Raw API data (shared desktop + mobile)
@@ -396,6 +401,7 @@ const initialState: SalesLedgerState = {
   topItemsCacheOrder: [],
   topItemsTyCache: {},
   top200View: EMPTY_TOP200_VIEW,
+  evohView: EMPTY_EVOH_VIEW,
   topItemsTyOrder: [],
   financials: [],
   financialsWindow: null,
@@ -485,6 +491,9 @@ const salesLedgerSlice = createSlice({
     },
     setTop200View: (state, action: PayloadAction<Partial<Top200View>>) => {
       state.top200View = { ...state.top200View, ...action.payload };
+    },
+    setEvohView: (state, action: PayloadAction<Partial<EvohView>>) => {
+      state.evohView = { ...state.evohView, ...action.payload };
     },
     setLedgerSelectedDate: (state, action: PayloadAction<string | null>) => {
       state.selectedDate = action.payload;
@@ -827,6 +836,7 @@ export const {
   setInvestigation,
   setInvestigationGrid,
   setTop200View,
+  setEvohView,
   setLedgerSelectedDate,
   setLedgerLoading,
   setFinancials,

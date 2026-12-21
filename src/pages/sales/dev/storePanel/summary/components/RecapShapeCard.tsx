@@ -13,7 +13,7 @@ import {
   money0,
   one,
 } from "../utils/recapFormat";
-import { DAY_CARD } from "../utils/recapGrid";
+import { DAY_CARD } from "../../utils";
 import { fact } from "../utils/facts";
 import { HEADROOM_PX } from "../utils";
 
