@@ -1,5 +1,7 @@
 // Utils
+import { calculateCogs } from "../../../../../../utils/cogs";
 import { countedRows } from "../../../../../../utils/hashSubs";
+import { rowPricedUnits } from "../../../../../../utils/pricedUnits";
 
 // Interfaces
 import type { SubDeptMargin } from "../../../../../../interfaces";
@@ -45,6 +47,8 @@ export const foldItems = (rows: SubDeptMargin[]): RecapItem[] => {
         units: 0,
         pounds: 0,
         net: 0,
+        cogs: 0,
+        costed: 0,
         vendors: [],
       },
       nameNet: -Infinity,
@@ -52,6 +56,18 @@ export const foldItems = (rows: SubDeptMargin[]): RecapItem[] => {
     held.item.units += r.qty || 0;
     held.item.pounds += r.weight || 0;
     held.item.net += net;
+    const sold = rowPricedUnits(r);
+    const cogs = calculateCogs(
+      r.net_cost || 0,
+      r.cost || 0,
+      r.case_size || 0,
+      r.qty,
+      r.weight || 0,
+    );
+    if (sold > 0 && cogs > 0) {
+      held.item.cogs += cogs;
+      held.item.costed += sold;
+    }
     const name = vendorOf(r);
     let part: RecapVendorPart | undefined = held.item.vendors.find(
       (v) => v.vendor === name,

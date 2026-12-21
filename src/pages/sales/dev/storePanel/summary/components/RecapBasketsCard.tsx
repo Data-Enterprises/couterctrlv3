@@ -6,8 +6,8 @@ import { count, money, one, pounds } from "../utils/recapFormat";
 import type { DayMixState, RecapDay } from "../interfaces/index";
 
 // Components
-import RecapStatCard from "./RecapStatCard";
-import RecapViewItemsButton from "./RecapViewItemsButton";
+import CardButton from "../../components/CardButton";
+import StatCard from "../../components/StatCard";
 
 interface RecapBasketsCardProps {
   day: RecapDay;
@@ -41,9 +41,9 @@ const RecapBasketsCard = ({
   const unitPrice = avgItemPrice(day.net, day.units);
   const items = mix.status === "ready" ? count(mix.mix.items) : "—";
   return (
-    <RecapStatCard
+    <StatCard
       title="Baskets"
-      action={<RecapViewItemsButton tip={itemsTip} onClick={onViewItems} />}
+      action={<CardButton label="View items" tip={itemsTip} onClick={onViewItems} />}
       hero={day.transactions > 0 ? count(day.transactions) : "—"}
       heroSub={`transactions${basket === null ? "" : ` | ${money(basket)} avg basket`}`}
       short={short}

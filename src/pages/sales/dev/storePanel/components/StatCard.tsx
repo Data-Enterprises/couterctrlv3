@@ -1,14 +1,14 @@
 // Utils
-import { statCard } from "../utils/recapGrid";
+import { statCard } from "../utils";
 
 // Interfaces
 import type { ReactNode } from "react";
 import type { StatRow } from "../interfaces";
 
 // Components
-import Bar from "../../../../../../components-dev/skeleton/Bar";
+import Bar from "../../../../../components-dev/skeleton/Bar";
 
-interface RecapStatCardProps {
+interface StatCardProps {
   title: string;
   hero: string;
   heroSub: string;
@@ -27,7 +27,7 @@ interface RecapStatCardProps {
  * goes under the lines (Money's price mix); `action` sits at the right of
  * the title (Baskets' View items). A line still being read shows a bar.
  */
-const RecapStatCard = ({
+const StatCard = ({
   title,
   hero,
   heroSub,
@@ -35,7 +35,7 @@ const RecapStatCard = ({
   short,
   action,
   children,
-}: RecapStatCardProps) => (
+}: StatCardProps) => (
   <section aria-label={title} className={statCard(short)}>
     <div className="flex items-center justify-between gap-2">
       <h4 className="text-[14px] font-semibold text-content">{title}</h4>
@@ -81,4 +81,4 @@ const RecapStatCard = ({
   </section>
 );
 
-export default RecapStatCard;
+export default StatCard;

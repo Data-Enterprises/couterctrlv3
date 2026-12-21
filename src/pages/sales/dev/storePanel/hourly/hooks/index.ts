@@ -2,17 +2,11 @@
 import { useEffect, useState } from "react";
 import { useSalesCtx } from "../../../hooks";
 
-// API
-import { getHourly } from "../../../../../../api/sales";
-
 // Utils
-import { shiftIso } from "../../../../../../utils/grading";
-import { sameWeekDayLastYear } from "../../../../../../utils";
-import { scopeToStoreNumber } from "../../../utils/ledgerUtils";
-import { day, type HourWeeks } from "../utils";
+import { matchWeeks, readCounterpartHours } from "../../utils/counterpart";
 
 // Interfaces
-import type { HourlySale } from "../../../../../../interfaces";
+import type { HourWeeks } from "../utils";
 
 /**
  * The counterpart store's three weeks of hours, for the store-against-store
@@ -61,39 +55,14 @@ export const useCounterpartHours = (args: {
     setTheirs(null);
     setFailed(false);
 
-    const ask = (from: string, to: string) =>
-      getHourly(url, token, from, to, 0, compareStoreId, 1);
-
-    Promise.all([ask(twStart, twEnd), ask(lwStart, lwEnd), ask(lyStart, lyEnd)])
-      .then(([tw, lw, ly]) => {
-        if (!live) return;
-        // The house convention: a 200 carrying `error`, so `error === 0` is
-        // the success test. Scoped by store NUMBER, because co-located stores
-        // share an id.
-        const take = (resp: { data: { error: number; subs: HourlySale[] } }) =>
-          resp.data.error === 0
-            ? scopeToStoreNumber(resp.data.subs ?? [], compareStoreNumber)
-            : [];
-
-        // Narrowed exactly as the open store's were on the way in.
-        const lwSet = new Set(lwWeekDates);
-        const lySet = new Set(lyWeekDates);
-        const lwDay = selectedDate ? shiftIso(selectedDate, -7) : null;
-        const lyDay = selectedDate
-          ? sameWeekDayLastYear(selectedDate).date
-          : null;
-
-        setTheirs({
-          tw: selectedDate
-            ? take(tw).filter((h) => day(h.sale_date) === selectedDate)
-            : take(tw),
-          lw: take(lw).filter((h) =>
-            lwDay ? day(h.sale_date) === lwDay : lwSet.has(day(h.sale_date)),
-          ),
-          ly: take(ly).filter((h) =>
-            lyDay ? day(h.sale_date) === lyDay : lySet.has(day(h.sale_date)),
-          ),
-        });
+    readCounterpartHours(
+      { url, token },
+      { storeid: compareStoreId, storeNumber: compareStoreNumber },
+      { twStart, twEnd, lwStart, lwEnd, lyStart, lyEnd },
+    )
+      .then((weeks) => {
+        if (live)
+          setTheirs(matchWeeks(weeks, selectedDate, { lwWeekDates, lyWeekDates }));
       })
       .catch(() => live && setFailed(true));
 

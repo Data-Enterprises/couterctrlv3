@@ -4,9 +4,11 @@ import reducer, {
   EMPTY_TOP200_VIEW,
   setInvestigation,
   setInvestigationGrid,
+  setEvohView,
   setTop200View,
   type InvestigationTarget,
 } from "@/features/dev/devSalesLedgerSlice";
+import { EMPTY_EVOH_VIEW } from "@/pages/sales/dev/storePanel/evoh/utils/view";
 
 /*
  * The investigation's Items grid lives in the slice so every tab reads the
@@ -39,6 +41,14 @@ describe("the investigation grid", () => {
     expect(reducer(again, setInvestigation(null)).investigationGrid).toEqual(
       EMPTY_INVESTIGATION_GRID,
     );
+  });
+});
+
+describe("the EVOH grid's view", () => {
+  it("merges what it is given, and the empty view clears it", () => {
+    const s = reducer(start, setEvohView({ depts: ["Grocery"], pick: "neg" }));
+    expect(s.evohView).toEqual({ ...EMPTY_EVOH_VIEW, depts: ["Grocery"], pick: "neg" });
+    expect(reducer(s, setEvohView(EMPTY_EVOH_VIEW)).evohView).toEqual(EMPTY_EVOH_VIEW);
   });
 });
 

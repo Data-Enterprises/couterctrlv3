@@ -11,9 +11,6 @@ import {
 } from "../../../../../../features/dev/devSalesLedgerSlice";
 import { rememberCounterpart } from "../../../../../../features/dev/devSalesCacheSlice";
 
-// API
-import { getSubDeptDailySales } from "../../../../../../api/salesReads";
-
 // Utils
 import { shiftIso } from "../../../../../../utils/grading";
 import {
@@ -31,10 +28,14 @@ import {
   foldDepartmentRings,
   scopeToStoreNumber,
 } from "../../../utils/ledgerUtils";
-import { day } from "../utils";
+import {
+  counterpartKey,
+  matchWeeks,
+  readCounterpartSubs,
+} from "../../utils/counterpart";
 
 // Interfaces
-import type { SubDeptMargin, SubSale } from "../../../../../../interfaces";
+import type { SubDeptMargin } from "../../../../../../interfaces";
 
 /** Sub departments whose item fetch is already in the air. Outside React
  *  because it has to survive the remount it exists to absorb. */
@@ -327,66 +328,38 @@ export const useCounterpartSubs = (args: {
   const { selectedDate, url, token, apiEnv } = useSalesCtx();
   const dispatch = useAppDispatch();
 
-  const cacheKey = [
-    compareStoreId,
-    compareStoreNumber,
-    twStart,
-    twEnd,
-    lwStart,
-    lwEnd,
-    lyStart,
-    lyEnd,
-  ].join("|");
+  const cacheKey = counterpartKey(
+    { storeid: compareStoreId, storeNumber: compareStoreNumber },
+    args,
+  );
   const cached = useCounterpartCache(cacheKey);
 
   /** The cache holds the counterpart's whole weeks; this narrows them exactly
    *  as the open store's were narrowed, so picking a day costs no request. */
   const lwKey = lwWeekDates.join(",");
   const lyKey = lyWeekDates.join(",");
-  const theirs = useMemo(() => {
-    if (!cached) return undefined;
-    if (selectedDate) {
-      const lwDay = shiftIso(selectedDate, -7);
-      const lyDay = sameWeekDayLastYear(selectedDate).date;
-      return {
-        tw: cached.tw.filter((s) => day(s.sale_date) === selectedDate),
-        lw: cached.lw.filter((s) => day(s.sale_date) === lwDay),
-        ly: cached.ly.filter((s) => day(s.sale_date) === lyDay),
-      };
-    }
-    const lwSet = new Set(lwKey.split(","));
-    const lySet = new Set(lyKey.split(","));
-    return {
-      tw: cached.tw,
-      lw: cached.lw.filter((s) => lwSet.has(day(s.sale_date))),
-      ly: cached.ly.filter((s) => lySet.has(day(s.sale_date))),
-    };
-  }, [cached, selectedDate, lwKey, lyKey]);
+  const theirs = useMemo(
+    () =>
+      cached &&
+      matchWeeks(cached, selectedDate, {
+        lwWeekDates: lwKey.split(","),
+        lyWeekDates: lyKey.split(","),
+      }),
+    [cached, selectedDate, lwKey, lyKey],
+  );
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (cached) return;
     let live = true;
     setFailed(false);
-    const ask = (from: string, to: string) =>
-      getSubDeptDailySales(url, token, apiEnv, from, to, 0, compareStoreId);
-
-    Promise.all([ask(twStart, twEnd), ask(lwStart, lwEnd), ask(lyStart, lyEnd)])
-      .then(([tw, lw, ly]) => {
-        if (!live) return;
-        // The house convention is a 200 carrying `error`, so `error === 0` is
-        // the success test. Scoped by store NUMBER: co-located stores share
-        // an id.
-        const take = (resp: { data: { error: number; subs: SubSale[] } }) =>
-          resp.data.error === 0
-            ? scopeToStoreNumber(resp.data.subs, compareStoreNumber)
-            : [];
-        dispatch(
-          rememberCounterpart({
-            key: cacheKey,
-            value: { tw: take(tw), lw: take(lw), ly: take(ly) },
-          }),
-        );
+    readCounterpartSubs(
+      { url, token, apiEnv },
+      { storeid: compareStoreId, storeNumber: compareStoreNumber },
+      { twStart, twEnd, lwStart, lwEnd, lyStart, lyEnd },
+    )
+      .then((value) => {
+        if (live) dispatch(rememberCounterpart({ key: cacheKey, value }));
       })
       .catch(() => live && setFailed(true));
     return () => {

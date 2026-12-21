@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { PopupReadStatus } from "../../../interfaces";
 
 // Components
-import RecapStatCard from "./RecapStatCard";
+import StatCard from "../../components/StatCard";
 
 interface RecapWhenReadProps {
   /** How the read this card draws from stands. */
@@ -30,7 +30,7 @@ const RecapWhenRead = ({
   read === "ready" ? (
     <>{children}</>
   ) : read === "error" ? (
-    <RecapStatCard
+    <StatCard
       title={title}
       hero="—"
       heroSub="could not be read"

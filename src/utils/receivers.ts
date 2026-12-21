@@ -47,6 +47,7 @@ export const toReceiptLineFromSearch = (
   date: receiver.invoice_date,
   vendorName: receiver.vendor_name,
   sellingUnits: line.qty,
+  weight: line.weight ?? 0,
   cases: line.cases,
   billedIn: line.cases > 0 ? "cases" : "units",
   caseSize: line.cases > 0 ? line.qty / line.cases : null,

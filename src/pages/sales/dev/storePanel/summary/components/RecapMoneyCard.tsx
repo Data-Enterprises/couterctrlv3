@@ -6,7 +6,7 @@ import type { DayMixState, RecapMoney } from "../interfaces/index";
 
 // Components
 import RecapPriceMix from "./RecapPriceMix";
-import RecapStatCard from "./RecapStatCard";
+import StatCard from "../../components/StatCard";
 
 interface RecapMoneyCardProps {
   money: RecapMoney;
@@ -24,7 +24,7 @@ interface RecapMoneyCardProps {
  * the coupon columns repeat that money, so a coupon total would count twice.
  */
 const RecapMoneyCard = ({ money: m, mix, short }: RecapMoneyCardProps) => (
-  <RecapStatCard
+  <StatCard
     title="Money"
     hero={money(m.net)}
     heroSub="net sales"
@@ -35,7 +35,7 @@ const RecapMoneyCard = ({ money: m, mix, short }: RecapMoneyCardProps) => (
     ]}
   >
     <RecapPriceMix state={mix} short={short} />
-  </RecapStatCard>
+  </StatCard>
 );
 
 export default RecapMoneyCard;

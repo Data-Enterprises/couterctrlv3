@@ -3,6 +3,7 @@ import reducer, {
   rememberCounterpart,
   rememberInvestigation,
   rememberMovement,
+  rememberEvoh,
   forgetSalesCache,
   type CounterpartWeeks,
   type InvestigationWaves,
@@ -27,6 +28,7 @@ type CacheAction =
   | ReturnType<typeof rememberCounterpart>
   | ReturnType<typeof rememberInvestigation>
   | ReturnType<typeof rememberMovement>
+  | ReturnType<typeof rememberEvoh>
   | ReturnType<typeof forgetSalesCache>;
 
 /** Apply a list of actions in order, from empty. */
@@ -63,6 +65,12 @@ describe("the Sales comparison cache", () => {
     expect(state.investigation.e).toBeDefined();
   });
 
+  it("holds the last four stores' EVOH weeks", () => {
+    const state = after(...["a", "b", "c", "d", "e"].map((key) => rememberEvoh({ key, value: [] })));
+    expect(state.evohOrder).toEqual(["e", "d", "c", "b"]);
+    expect(state.evoh.a).toBeUndefined();
+  });
+
   it("moves a key it already holds to the front rather than listing it twice", () => {
     const state = after(
       rememberInvestigation({ key: "a", value: waves("a") }),
@@ -86,6 +94,7 @@ describe("the Sales comparison cache", () => {
       rememberCounterpart({ key: "a", value: weeks("one") }),
       rememberInvestigation({ key: "a", value: waves("one") }),
       rememberMovement({ key: "a", value: { movement: null, weighed: false } }),
+      rememberEvoh({ key: "a", value: [] }),
     );
     expect(loaded.counterpartOrder).toHaveLength(1);
     expect(loaded.movement.a).toBeDefined();
@@ -97,6 +106,8 @@ describe("the Sales comparison cache", () => {
     expect(searched.investigationOrder).toEqual([]);
     expect(searched.movement).toEqual({});
     expect(searched.movementOrder).toEqual([]);
+    expect(searched.evoh).toEqual({});
+    expect(searched.evohOrder).toEqual([]);
   });
 
   it("forgets everything on the way back to the entry screen too", () => {

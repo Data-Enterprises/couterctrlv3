@@ -1,5 +1,5 @@
 // Utils
-import { weight3 } from "./recapFormat";
+import { weight3 } from "../../utils";
 
 // Interfaces
 import type { PopupReadStatus } from "../../../interfaces";
