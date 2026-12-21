@@ -2,6 +2,7 @@
 import { fmtRangeLabel } from "../../../../../../../utils/dateLabels";
 import { shiftIso } from "../../../../../../../utils/grading";
 import { MOVEMENT_DAYS } from "../../../../../../../utils/stockMovement";
+import { roundCount } from "../../../utils";
 import { money, percent, tenth } from "../../utils/format";
 
 // Interfaces
@@ -24,7 +25,6 @@ export const shortDate = (iso: string) => {
 const dayLabel = (iso: string) =>
   `${new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" })}, ${shortDate(iso)}`;
 
-const round1 = (n: number) => Math.round(n * 10) / 10;
 const total = (xs: number[]) => xs.reduce((t, n) => t + n, 0);
 
 /**
@@ -33,16 +33,15 @@ const total = (xs: number[]) => xs.reduce((t, n) => t + n, 0);
  * Count is a running one: everything received up to the end of that line less
  * everything sold, so the top line always ends on the item's own count.
  */
-export const movementWeeks = ({
-  start,
-  sold,
-  net,
-  receivers,
-}: MovementDetail): MovementWeek[] => {
+export const movementWeeks = (
+  { start, sold, net, receivers }: MovementDetail,
+  weighed: boolean,
+): MovementWeek[] => {
   const dates = sold.map((_, i) => shiftIso(start, i));
   const received = dates.map((d) =>
     total(receivers.filter((r) => r.date === d).map((r) => r.qty)),
   );
+  const upTo = (xs: number[], to: number) => roundCount(total(xs.slice(0, to)), weighed);
   const span = (label: string, from: number, to: number): MovementLine => {
     const units = total(sold.slice(from, to));
     return {
@@ -50,7 +49,7 @@ export const movementWeeks = ({
       received: total(received.slice(from, to)),
       sold: units,
       price: units > 0 ? total(net.slice(from, to)) / units : null,
-      count: round1(round1(total(received.slice(0, to))) - round1(total(sold.slice(0, to)))),
+      count: roundCount(upTo(received, to) - upTo(sold, to), weighed),
     };
   };
   return [7, 0].map((from) => ({

@@ -44,6 +44,14 @@ export const weight3 = (n: number) =>
     maximumFractionDigits: 3,
   });
 
+/** An item's count as it is kept: a weight to the thousandth, units to a tenth. */
+export const countPlaces = (weighed: boolean) => (weighed ? 3 : 1);
+
+export const roundCount = (n: number, weighed: boolean) => {
+  const by = 10 ** countPlaces(weighed);
+  return Math.round(n * by) / by;
+};
+
 const fmtDate = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-US", {
     month: "short",

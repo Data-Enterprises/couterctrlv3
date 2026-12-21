@@ -21,7 +21,7 @@ const ItemReceivers = ({ row: r, receivers }: ItemReceiversProps) => (
     {receivers.map((v, i) => (
       <div
         key={`${v.date}-${i}`}
-        className="grid grid-cols-[46px_minmax(0,1fr)_74px_76px] items-baseline gap-2 py-[5px] border-b border-line_hair text-[13px] tabular-nums"
+        className="grid grid-cols-[46px_minmax(0,1fr)_84px_76px] items-baseline gap-2 py-[5px] border-b border-line_hair text-[13px] tabular-nums"
       >
         <span>{shortDate(v.date)}</span>
         <span className="truncate" title={v.vendor}>

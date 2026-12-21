@@ -1,5 +1,6 @@
 // Utils
 import { formatCurrency2 } from "../../../../../../utils";
+import { weight3 } from "../../utils";
 
 // Interfaces
 import type { EvohFlag } from "../interfaces";
@@ -25,13 +26,14 @@ export const money = (n: number) => {
 export const tenth = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-/** "112", or "64.5 lb" for an item sold by weight. */
-export const amount = (n: number, weighed: boolean) => {
+/** "112", or "64.500 lb" for an item sold by weight; `unit` off leaves out the
+ *  lb where a column has no room for it. */
+export const amount = (n: number, weighed: boolean, unit = true) => {
   const size = Math.abs(n);
   return minus(
     n,
     weighed
-      ? `${tenth(size)} lb`
+      ? `${weight3(size)}${unit ? " lb" : ""}`
       : size.toLocaleString("en-US", { maximumFractionDigits: 1 }),
   );
 };
@@ -52,5 +54,5 @@ export const GAP: Record<EvohFlag, { bar: string; ink: string }> = {
 
 /** The grid's columns, as Summary's item list lays them out: UPC, description,
  *  sub dept, then the six figures. A narrower panel tightens them. */
-export const COLS = "125px minmax(0,1fr) 125px 86px 86px 86px 84px 80px 104px";
-export const COLS_NARROW = "100px minmax(0,1fr) 100px 70px 70px 70px 72px 62px 84px";
+export const COLS = "125px minmax(0,1fr) 125px 92px 92px 92px 84px 80px 104px";
+export const COLS_NARROW = "100px minmax(0,1fr) 100px 80px 80px 80px 72px 62px 84px";

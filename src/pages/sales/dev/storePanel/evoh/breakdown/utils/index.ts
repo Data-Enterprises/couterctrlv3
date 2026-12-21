@@ -111,6 +111,7 @@ export const deptAverages = (rows: EvohRow[]): DeptAverage[] =>
       return {
         dept: held[0].subDept,
         label,
+        weighed: held[0].weighed,
         cost: a.cost.unit ?? a.cost.pound,
         price: a.price.unit ?? a.price.pound,
         count: a.inventory.unit ?? a.inventory.pound,

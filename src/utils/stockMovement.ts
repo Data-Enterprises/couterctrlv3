@@ -21,7 +21,6 @@ import type { ReceivedLine, StockMovement, SubDeptMargin } from "../interfaces";
 export const MOVEMENT_DAYS = 14;
 
 const DAY_MS = 86400000;
-const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Inclusive day count between two yyyy-mm-dd dates. */
 const daySpan = (start: string, end: string) =>
@@ -38,13 +37,17 @@ const daySpan = (start: string, end: string) =>
  * One item's movement from `start` to `end`: received, sold and the difference.
  * `sales` are the item's rows for those days already; receivers from before
  * `start` are left out here. Null when it neither arrived nor sold.
+ * `places` is how finely the figures are kept: a weight wants more than a tenth.
  */
 export const stockMovement = (
   start: string,
   end: string,
   sales: SubDeptMargin[],
   receipts: ReceivedLine[],
+  places = 1,
 ): StockMovement | null => {
+  const by = 10 ** places;
+  const round = (n: number) => Math.round(n * by) / by;
   const sold = sales.reduce((s, r) => s + rowPricedUnits(r), 0);
   const inSpan = receipts.filter((r) => r.date.slice(0, 10) >= start);
   const received = inSpan.reduce((s, r) => s + r.sellingUnits, 0);
@@ -52,9 +55,9 @@ export const stockMovement = (
   return {
     days: daySpan(start, end),
     start,
-    received: round1(received),
-    sold: round1(sold),
-    net: round1(received - sold),
+    received: round(received),
+    sold: round(sold),
+    net: round(received - sold),
     deliveries: inSpan.length,
   };
 };

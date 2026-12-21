@@ -58,6 +58,11 @@ describe("an item's estimated value on hand", () => {
     expect(ribeye.cost).toBeCloseTo(9.87);
     expect(ribeye.price).toBeCloseTo(13.99);
   });
+
+  it("keeps a weight to the thousandth, and units to a tenth", () => {
+    expect(evohRow(item("8", { pounds: 1 }), moved(20.255, 4.13, true)).count).toBe(16.125);
+    expect(evohRow(item("8"), moved(20.255, 4.13)).count).toBe(16.1);
+  });
 });
 
 describe("the week's items", () => {

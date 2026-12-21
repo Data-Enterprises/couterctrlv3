@@ -12,12 +12,13 @@ const row = (code: string, dept: string, cost: number, price: number, received: 
 const facts = (r: ReturnType<typeof row>) => Object.fromEntries(itemFacts(r).map((f) => [f.label, f.value]));
 
 describe("an item's weeks", () => {
-  const weeks = movementWeeks({
+  const detail = {
     start: "2026-11-29",
     sold: [5, 0, 0, 0, 0, 0, 0, 2.1, 0, 0, 0, 0, 0, 3.1],
     net: [10, 0, 0, 0, 0, 0, 0, 6.3, 0, 0, 0, 0, 0, 12.4],
     receivers: [{ date: "2026-12-12", vendor: "B", qty: 4, cost: 1 }, { date: "2026-12-01", vendor: "A", qty: 20, cost: 1 }],
-  });
+  };
+  const weeks = movementWeeks(detail, false);
 
   it("puts the newest week and day first, named by their dates", () => {
     expect(weeks.map((w) => w.label)).toEqual(["Dec 6 – Dec 12", "Nov 29 – Dec 5"]);
@@ -28,6 +29,12 @@ describe("an item's weeks", () => {
     expect(weeks[1].days.map((d) => d.count)).toEqual([15, 15, 15, 15, 15, -5, -5]);
     expect(weeks.map((w) => w.count)).toEqual([13.8, 15]);
     expect(weeks[0].days[0].count).toBe(13.8);
+  });
+
+  it("counts a weight to the thousandth", () => {
+    const sold = detail.sold.map((n) => n / 1.6);
+    expect(movementWeeks({ ...detail, sold }, true)[0].count).toBe(17.625);
+    expect(movementWeeks({ ...detail, sold }, false)[0].count).toBe(17.6);
   });
 
   it("prices a line at what it sold for, and leaves it out when none sold", () => {

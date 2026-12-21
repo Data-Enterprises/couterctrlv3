@@ -52,11 +52,17 @@ describe("an EVOH file", () => {
     expect(lines(evohCsv([ham], about)).at(-1)).toContain(",-1228.68,");
   });
 
+  it("writes a weight to the thousandth", () => {
+    const beef = lines(evohCsv([row("5", "Beef", 30, 20.255, 4.13, true)], about));
+    expect(beef.at(-1)).toContain(",lb,20.255,4.130,16.125,");
+    expect(beef).toContain("Avg Inventory per Item (lb),16.125");
+  });
+
   it("lists each item in plain numbers, minus signs kept", () => {
     const list = lines(csv).slice(lines(csv).indexOf("") + 1);
     expect(list[0]).toContain("Received,Sold,Count,Sell-through %,Cost,Cost Source");
     expect(list[1]).toBe("1,Rice,Grocery,,each,50,20,30,40,2,Cost,4,60,120");
-    expect(list[2]).toBe('2,"Beef, ground",Grocery,Negative,lb,10.5,12,-1.5,114.3,3,Cost,4,-4.5,-6');
+    expect(list[2]).toBe('2,"Beef, ground",Grocery,Negative,lb,10.500,12.000,-1.500,114.3,3,Cost,4,-4.5,-6');
     expect(list[3]).toBe("3,Juice,Grocery,No receiver,each,0,4,-4,,4,Avg sold price,4,-16,-16");
   });
 });

@@ -22,7 +22,7 @@ interface ItemWeeksProps {
  *  closed. */
 const ItemWeeks = ({ row: r, detail }: ItemWeeksProps) => {
   const [open, setOpen] = useState<string | null>(null);
-  const weeks = useMemo(() => movementWeeks(detail), [detail]);
+  const weeks = useMemo(() => movementWeeks(detail, r.weighed), [detail, r.weighed]);
   const aDay = r.weighed ? amount(pace(r), true) : tenth(pace(r));
   return (
     <RailSection title="By week" aside={`${aDay} a day`}>

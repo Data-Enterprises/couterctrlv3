@@ -36,6 +36,9 @@ const HEADINGS = [
 const num = (n: number | null, places = 2) =>
   n === null ? "" : roundTo(n, places);
 
+/** An amount as the grid has it: a weight always to three places. */
+const counted = (n: number, weighed: boolean) => (weighed ? n.toFixed(3) : num(n, 1));
+
 /** One item a line, as the grid lists them. The cost keeps four places, so the
  *  count times it still comes to the value beside it. */
 const itemLine = (r: EvohRow) => [
@@ -44,9 +47,9 @@ const itemLine = (r: EvohRow) => [
   r.subDept,
   FLAG_TEXT[r.flag],
   r.weighed ? "lb" : "each",
-  num(r.received, 1),
-  num(r.sold, 1),
-  num(r.count, 1),
+  counted(r.received, r.weighed),
+  counted(r.sold, r.weighed),
+  counted(r.count, r.weighed),
   num(r.sellThru, 1),
   num(r.cost, 4),
   r.noCost ? "Avg sold price" : "Cost",
@@ -81,7 +84,7 @@ export const evohCsv = (rows: EvohRow[], about: EvohFileAbout): string => {
     ["Avg Sold Price per Unit", num(a.price.unit)],
     ["Avg Sold Price per lb", num(a.price.pound)],
     ["Avg Inventory per Item (units)", num(a.inventory.unit, 1)],
-    ["Avg Inventory per Item (lb)", num(a.inventory.pound, 1)],
+    ["Avg Inventory per Item (lb)", a.inventory.pound === null ? "" : counted(a.inventory.pound, true)],
     ["Avg EVOH per Item", num(a.value)],
   ];
   return [

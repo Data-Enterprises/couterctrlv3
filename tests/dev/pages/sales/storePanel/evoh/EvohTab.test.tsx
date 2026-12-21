@@ -88,7 +88,7 @@ describe("the EVOH tab", () => {
     expect(averages.getByText("$633.85")).toBeTruthy();
     expect(averages.getByText("$9.84")).toBeTruthy();
     expect(averages.getByText("| $9.87 lb")).toBeTruthy();
-    expect(averages.getByText("| 64.5 lb")).toBeTruthy();
+    expect(averages.getByText("| 64.500 lb")).toBeTruthy();
   });
 
   it("counts items by how much of what came in has sold", () => {

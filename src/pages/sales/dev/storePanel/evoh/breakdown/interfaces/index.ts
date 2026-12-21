@@ -12,6 +12,7 @@ export interface BreakdownBar extends EvohTally {
 export interface DeptAverage {
   dept: string;
   label: string;
+  weighed: boolean;
   cost: number | null;
   price: number | null;
   count: number | null;

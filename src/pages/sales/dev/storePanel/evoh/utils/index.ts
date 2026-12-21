@@ -1,5 +1,6 @@
 // Utils
 import { normalizeProductCode } from "../../../../../../utils/productCode";
+import { roundCount } from "../../utils";
 
 // Interfaces
 import type { ItemMovement, WeekDayItems } from "../../interfaces";
@@ -36,9 +37,6 @@ const PICK_NAMES: Record<EvohPick, string> = {
   under100: "50% to 99% sold",
   out: "All sold",
 };
-
-/** A tenth of a unit or pound, as the 14 days are counted in. */
-const round1 = (n: number) => Math.round(n * 10) / 10;
 
 const sum = <T>(rows: T[], of: (row: T) => number) =>
   rows.reduce((t, r) => t + of(r), 0);
@@ -83,7 +81,8 @@ const flagOf = (received: number, count: number): EvohFlag =>
 export const evohRow = (item: RecapItem, read: ItemMovement | undefined): EvohRow => {
   const received = read?.movement?.received ?? 0;
   const sold = read?.movement?.sold ?? 0;
-  const count = round1(received - sold);
+  const weighed = read?.weighed ?? item.pounds > 0;
+  const count = roundCount(received - sold, weighed);
   const weekSold = item.pounds > 0 ? item.pounds : item.units;
   const price = weekSold > 0 ? Math.max(0, item.net / weekSold) : 0;
   const noCost = item.costed <= 0;
@@ -92,7 +91,7 @@ export const evohRow = (item: RecapItem, read: ItemMovement | undefined): EvohRo
     code: item.code,
     name: item.name,
     subDept: item.subDeptName,
-    weighed: read?.weighed ?? item.pounds > 0,
+    weighed,
     received,
     sold,
     count,

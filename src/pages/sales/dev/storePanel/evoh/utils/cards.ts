@@ -1,4 +1,5 @@
 // Utils
+import { weight3 } from "../../utils";
 import { itemCount, money, percent, tenth } from "./format";
 
 // Interfaces
@@ -11,8 +12,13 @@ const tallyRow = (label: string, { items, value }: EvohTally) => ({
 });
 
 /** A unit's average, with a pound's beside it where there is one. */
-const pairRow = (label: string, { unit, pound }: EvohPair, show: (n: number) => string) => {
-  const perPound = pound === null ? null : `${show(pound)} lb`;
+const pairRow = (
+  label: string,
+  { unit, pound }: EvohPair,
+  show: (n: number) => string,
+  showPound = show,
+) => {
+  const perPound = pound === null ? null : `${showPound(pound)} lb`;
   return unit === null
     ? { label, value: perPound ?? "—" }
     : { label, value: show(unit), sub: perPound ? ` | ${perPound}` : undefined };
@@ -35,7 +41,7 @@ export const averageFigures = ({ averages: a }: EvohTotals): EvohCardFigures => 
   rows: [
     pairRow("Cost", a.cost, money),
     pairRow("Sold price", a.price, money),
-    pairRow("Count", a.inventory, tenth),
+    pairRow("Count", a.inventory, tenth, weight3),
   ],
 });
 

@@ -9,6 +9,7 @@ import { normalizeProductCode } from "../../../../../utils/productCode";
 import { fetchReceiversByItem, toReceiptLineFromSearch } from "../../../../../utils/receivers";
 import { onlyStoreNumber } from "../../../../../utils/storeIdentity";
 import { MOVEMENT_DAYS, stockMovement } from "../../../../../utils/stockMovement";
+import { countPlaces, weight3 } from "./index";
 
 // Interfaces
 import type { ReceivedLine, SubDeptMargin } from "../../../../../interfaces";
@@ -137,6 +138,7 @@ export const fetchMovements = async (
         scope.end,
         sales,
         weighed ? receipts.map(inPounds) : receipts,
+        countPlaces(weighed),
       );
       const detail = movement ? movementDetail(days, sales, receipts, weighed) : undefined;
       return [code, { movement, weighed, detail }];
@@ -157,7 +159,7 @@ export const fetchItemMovement = async (
 
 const amount = (n: number, weighed: boolean) =>
   weighed
-    ? `${n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} lb`
+    ? `${weight3(n)} lb`
     : n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 
 /** Received, sold and the count between them, received less sold. */

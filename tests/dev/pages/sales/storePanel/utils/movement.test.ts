@@ -43,8 +43,8 @@ describe("fetchItemMovement", () => {
   });
 
   it("receives a weighed item by weight, and by quantity where the receiver has none", async () => {
-    answer([receiver("1", 10, 412.5), receiver("1", 20)], [sale("1", 90, 340.2)]);
-    expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["432.5 lb", "340.2 lb", "+92.3 lb"]);
+    answer([receiver("1", 10, 412.512), receiver("1", 20)], [sale("1", 90, 340.207)]);
+    expect(said(await fetchItemMovement(scope, "111", null))).toEqual(["432.512 lb", "340.207 lb", "+92.305 lb"]);
   });
 
   it("leaves an item sold by the each on its quantity, whatever the case weighs", async () => {
@@ -134,6 +134,6 @@ describe("movementFigures", () => {
   });
 
   it("reads a weighed item in pounds", () => {
-    expect(said(of(180, 164.3, 2, true))).toEqual(["180.0 lb", "164.3 lb", "+15.7 lb"]);
+    expect(said(of(180, 164.3, 2, true))).toEqual(["180.000 lb", "164.300 lb", "+15.700 lb"]);
   });
 });

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 
 // Utils
+import { weight3 } from "../../../utils";
 import { money, tenth } from "../../utils/format";
 import { AVERAGE_COLS, AVERAGE_HEADS, deptAverages, FIRST_DEPTS } from "../utils";
 
@@ -52,7 +53,7 @@ const DeptAverages = ({ grid: { everyDept, view, setFilter } }: DeptAveragesProp
             <span className="truncate">{d.label}</span>
             {figure(d.cost, money)}
             {figure(d.price, money)}
-            {figure(d.count, tenth)}
+            {figure(d.count, d.weighed ? weight3 : tenth)}
             {figure(d.value, money)}
           </button>
         );
